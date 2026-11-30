@@ -30,6 +30,9 @@ class EndToEndTest : BasePlatformTestCase() {
         val dir = Files.createTempDirectory("specgate-shop").toFile()
         File(javaClass.getResource("/shop")!!.toURI()).copyRecursively(dir)
         sh(dir, "git", "init", "-q", "-b", "main")
+        // The harness commits in it: a CI runner has no identity of its own.
+        sh(dir, "git", "config", "user.email", "t@t")
+        sh(dir, "git", "config", "user.name", "t")
         sh(dir, "git", "-c", "user.email=t@t", "-c", "user.name=t", "add", "-A")
         sh(dir, "git", "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "shop")
         return dir

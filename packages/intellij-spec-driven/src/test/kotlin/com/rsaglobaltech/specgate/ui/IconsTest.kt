@@ -3,6 +3,7 @@ package com.rsaglobaltech.specgate.ui
 import com.intellij.openapi.util.IconLoader
 import com.intellij.openapi.util.ScalableIcon
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
 import java.awt.Color
 import java.awt.image.BufferedImage
@@ -14,7 +15,8 @@ class IconsTest : BasePlatformTestCase() {
     fun testEveryIconScalesAndLoads() {
         for ((name, icon) in SpecgateIcons.all) {
             assertTrue("$name is not a ScalableIcon", icon is ScalableIcon)
-            assertEquals("$name did not load at 16px", 16, icon.iconWidth)
+            // 16 px at the IDE's scale: on Linux it follows the system font, so a CI runner may be above 1.
+            assertEquals("$name did not load at 16px", JBUI.scale(16), icon.iconWidth)
             for (suffix in listOf("", "_dark")) {
                 assertNotNull("$name$suffix.svg is missing", javaClass.getResource("/icons/$name$suffix.svg"))
             }
