@@ -957,6 +957,10 @@ function sandboxed(tool: string, body: string, args: string[], env: Record<strin
     path.join(home, ".local", "share", "opencode", "auth.json"),
     '{"opencode":{"type":"api","key":"mine"},"github-copilot":{"type":"oauth","access":"not-for-the-sandbox"}}'
   );
+  // Inside, PATH starts at $HOME/.local/bin and a login shell may put the machine's own tools
+  // next (macOS path_helper): the stand-in goes first, so the real tool never runs.
+  fs.mkdirSync(path.join(home, ".local", "bin"), { recursive: true });
+  fs.symlinkSync(path.join(f.parent, "bin", tool), path.join(home, ".local", "bin", tool));
   const tarball = path.join(home, "specgate-0.0.0.tgz");
   fs.writeFileSync(tarball, "not a real tarball");
   const r = spawnSync(
@@ -1019,7 +1023,14 @@ test("REQ-736 SCN-736a SCN-736c: the agent runs through sbx in the batch's own f
       /^exec env -i HOME="\$HOME" PATH="\$HOME\/\.local\/bin:\$PATH" TERM=dumb /
     );
     const named = [...inside.split(" sh -c ")[0]!.matchAll(/([A-Z_]+)=/g)].map((m) => m[1]);
-    assert.deepEqual(named, ["HOME", "PATH", "TERM", "SPECGATE_HOOK_LOG", "XDG_CONFIG_HOME"]);
+    assert.deepEqual(named, [
+      "HOME",
+      "PATH",
+      "TERM",
+      ...PROXY_NAMED,
+      "SPECGATE_HOOK_LOG",
+      "XDG_CONFIG_HOME",
+    ]);
     const [run] = t.f.runs();
     assert.equal(run!.sandbox, "sbx");
     assert.deepEqual(run!.network, ["opencode.ai", "*.opencode.ai", "registry.npmjs.org"]);
@@ -1052,6 +1063,49 @@ test("REQ-736 SCN-736b: Specgate's tarball goes into the sandbox of L0 and not i
     );
     assert.match(out(t.r), /making the sandbox for opencode \(no Specgate\)/);
     assert.match(out(t.r), /making the sandbox for opencode \(with Specgate\)/);
+  } finally {
+    t.done();
+  }
+});
+
+/** The sandbox's own proxy and certificate variables, named after HOME, PATH and TERM (SCN-736f). */
+const PROXY_NAMED = [
+  "HTTPS_PROXY",
+  "HTTP_PROXY",
+  "NO_PROXY",
+  "SSL_CERT_FILE",
+  "NODE_EXTRA_CA_CERTS",
+  "REQUESTS_CA_BUNDLE",
+  "NODE_USE_ENV_PROXY",
+];
+
+test("REQ-736 SCN-736f: the agent reaches its provider through the sandbox's proxy, and still gets no provider key", () => {
+  const body =
+    'fs.writeFileSync(require("node:path").join(__dirname, "env.json"), JSON.stringify({ proxy: process.env.HTTPS_PROXY, lower: process.env.https_proxy, cert: process.env.SSL_CERT_FILE, key: process.env.OPENAI_API_KEY ?? null }));';
+  const t = sandboxed("codex", body, ["--level", "L0", "--runs", "1", "--sandbox", "sbx"], {
+    OPENAI_API_KEY: "sk-host-key",
+    // What the sandbox's kit sets inside it: the fake sbx runs `exec` with it.
+    FAKE_SBX_ENV: JSON.stringify({
+      HTTPS_PROXY: "http://gateway.docker.internal:3128",
+      https_proxy: "http://gateway.docker.internal:3128",
+      SSL_CERT_FILE: "/etc/ssl/certs/proxy-ca.pem",
+      OPENAI_API_KEY: "proxy-managed",
+    }),
+  });
+  try {
+    assert.equal(t.r.status, 0, out(t.r));
+    const agent = t.sbx.calls().find((c) => c[0] === "exec" && c.join(" ").includes("codex exec"))!;
+    assert.ok(agent, "the agent was not run through sbx exec");
+    const inside = agent[agent.length - 1]!;
+    for (const v of [...PROXY_NAMED, "https_proxy", "http_proxy", "no_proxy"]) {
+      assert.ok(inside.includes(`${v}="$${v}"`), `${v} is not passed from the sandbox's own`);
+    }
+    assert.equal(/OPENAI_API_KEY/.test(inside), false, "a provider key was named");
+    const seen = JSON.parse(fs.readFileSync(path.join(t.f.parent, "env.json"), "utf8"));
+    assert.equal(seen.proxy, "http://gateway.docker.internal:3128");
+    assert.equal(seen.lower, "http://gateway.docker.internal:3128");
+    assert.equal(seen.cert, "/etc/ssl/certs/proxy-ca.pem");
+    assert.equal(seen.key, null, "the host's OPENAI_API_KEY reached the agent");
   } finally {
     t.done();
   }

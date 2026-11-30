@@ -1,10 +1,10 @@
 {
   "requirement": "REQ-736",
-  "at": "2026-11-24T21:05:50.072Z",
+  "at": "2026-11-30T19:49:24.454Z",
   "scenarios": {
     "command": "node scripts/scenarios.mjs @REQ-736",
     "exitCode": 0,
-    "ms": 19508,
+    "ms": 26583,
     "tags": [
       "@REQ-736"
     ]

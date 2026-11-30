@@ -24,6 +24,12 @@ Feature: The agent runs inside a sandbox that holds its run and nothing else
     When the Developer runs `specgate compat run --tool opencode --level L0 --runs 1 --sandbox sbx --use-sandbox specgate=my-box`
     Then the agent runs in my-box, no sandbox is made or removed, and my-box's workspace is empty again
 
+  @REQ-736 @SCN-736f
+  Scenario: The provider through the sandbox's proxy
+    Given `specgate compat run --tool codex --level L0 --runs 1 --sandbox sbx` with a fake sbx, and a host with OPENAI_API_KEY set
+    When the agent is started in the sandbox
+    Then its environment names HTTPS_PROXY, HTTP_PROXY, NO_PROXY and SSL_CERT_FILE from the sandbox's own, and has no OPENAI_API_KEY
+
   @REQ-736 @SCN-736c
   Scenario: Nothing left
     Given a batch that created two sandboxes
