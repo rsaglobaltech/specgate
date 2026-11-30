@@ -1,0 +1,11 @@
+▶ dist/tests/unit/harness-compat.test.js
+✔ REQ-826 SCN-826a: mcp install --client jetbrains adds the server to Air's file and keeps its servers (114.297875ms)
+✔ REQ-826 SCN-826b: --json carries global and the AI Assistant's entry, and creates the file (105.489584ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 280.365167

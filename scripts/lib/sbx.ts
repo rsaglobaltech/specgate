@@ -30,8 +30,10 @@ export function shq(value: string): string {
   return `'${value.replace(/'/g, "'\\''")}'`;
 }
 
-export function sbxCreate(name: string, kit: string, workspace: string): void {
-  const r = sbx(["create", "--name", name, kit, workspace]);
+/** Made from `template` when given: a saved image, used as it is (REQ-830). */
+export function sbxCreate(name: string, kit: string, workspace: string, template?: string): void {
+  const from = template ? ["-t", template, "--pull", "never"] : [];
+  const r = sbx(["create", "--name", name, ...from, kit, workspace]);
   if (!r.ok) {
     throw new Error(
       `sbx could not create the sandbox ${name}: ${(r.err || r.out).trim() || `exit ${r.status}`}`
@@ -144,6 +146,36 @@ export function sbxWorkspace(name: string): string | null {
       return (first as { path: string }).path;
     const mount = (one.mounts || []).find((m) => !m.endsWith(":ro"));
     return mount ? mount.split(":")[0]! : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The credentials every new sandbox gets: sbx's global secrets (REQ-831). */
+export interface SbxSecrets {
+  /** Service secrets: `openai`, `anthropic`… */
+  services: string[];
+  /** The hosts a custom secret targets: `opencode.ai`… */
+  customHosts: string[];
+}
+
+/** sbx's global secrets, or null when sbx cannot say (not installed, an old version). */
+export function sbxSecrets(): SbxSecrets | null {
+  const r = sbx(["secret", "ls", "--json"]);
+  if (!r.ok) return null;
+  try {
+    const doc = JSON.parse(r.out || "{}") as {
+      secrets?: Array<{ scope?: string; name?: string }>;
+      custom_secrets?: Array<{ scope?: string; targets?: string[] }>;
+    };
+    const global = (s: { scope?: string }) => !s.scope || s.scope === "global";
+    return {
+      services: (doc.secrets || [])
+        .filter(global)
+        .map((s) => String(s.name || ""))
+        .filter(Boolean),
+      customHosts: (doc.custom_secrets || []).filter(global).flatMap((s) => s.targets || []),
+    };
   } catch {
     return null;
   }

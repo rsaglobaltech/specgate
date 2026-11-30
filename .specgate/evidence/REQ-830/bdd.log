@@ -1,0 +1,11 @@
+▶ dist/tests/unit/sandbox-swarm.test.js
+✔ REQ-830 SCN-830a: made from the saved template, -t … --pull never, and recorded (2446.62975ms)
+✔ REQ-829, REQ-830: sandbox.scope is module or requirement (0.791292ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2493.838125

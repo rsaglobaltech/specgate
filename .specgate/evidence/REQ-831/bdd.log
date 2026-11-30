@@ -1,0 +1,11 @@
+▶ dist/tests/unit/sandbox-swarm.test.js
+✔ REQ-831 SCN-831a: codex's openai held, claude's anthropic missing — failed, with the fix (1228.816875ms)
+✔ REQ-831: the credential each agent's provider needs (25.185334ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1300.242959

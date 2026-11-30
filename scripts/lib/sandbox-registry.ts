@@ -23,6 +23,10 @@ export interface SandboxRecord {
   name: string;
   change: string;
   module: string;
+  /** REQ-829: the requirement it was made for alone, with `scope: requirement`. */
+  requirement?: string;
+  /** REQ-830: the image it was made from. */
+  template?: string;
   kit: string;
   /** The folder the sandbox sees: the module's worktrees and prompts. */
   workspace: string;
@@ -105,12 +109,15 @@ export function ensureSandbox(
   config: SandboxConfig,
   change: string,
   module: string,
-  say: (line: string) => void = () => {}
+  say: (line: string) => void = () => {},
+  /** REQ-829: with `scope: requirement`, the requirement it is made for alone. */
+  requirement?: string
 ): SandboxRecord {
+  const name = sandboxNameOf(change, requirement || module);
   // Two requirements of one module start at once under --concurrency: one
   // makes the sandbox, the other waits for it and uses it.
-  return withSandboxLock(projectDir, sandboxNameOf(change, module), () =>
-    makeSandbox(projectDir, config, change, module, say)
+  return withSandboxLock(projectDir, name, () =>
+    makeSandbox(projectDir, config, name, change, module, say, requirement)
   );
 }
 
@@ -163,11 +170,12 @@ function withSandboxLock<T>(projectDir: string, name: string, fn: () => T): T {
 function makeSandbox(
   projectDir: string,
   config: SandboxConfig,
+  name: string,
   change: string,
   module: string,
-  say: (line: string) => void
+  say: (line: string) => void,
+  requirement?: string
 ): SandboxRecord {
-  const name = sandboxNameOf(change, module);
   const known = readSandboxes(projectDir).find((r) => r.name === name);
   const alive = sbxList();
   if (known && (alive === null || alive.includes(name))) return known;
@@ -177,12 +185,14 @@ function makeSandbox(
   // How an agent line finds its sandbox from a worktree inside (REQ-698).
   fs.writeFileSync(path.join(workspace, SANDBOX_MARK), `${name}\n`);
   const kit = String(config.kit || "shell");
-  sbxCreate(name, kit, workspace);
+  sbxCreate(name, kit, workspace, config.template);
   const rules = (config.allow || []).map((host) => ({ host, id: sbxAllow(name, host) }));
   const record: SandboxRecord = {
     name,
     change,
     module,
+    ...(requirement ? { requirement } : {}),
+    ...(config.template ? { template: config.template } : {}),
     kit,
     workspace,
     created: new Date().toISOString(),

@@ -27,7 +27,17 @@ export interface SandboxConfig {
   allow?: string[];
   /** `sbx`: run once in a new sandbox (install Node, say). */
   setup?: string;
+  /**
+   * `sbx`: `module` (default), one sandbox per module of a change (REQ-698); or
+   * `requirement`, one per requirement, removed when it ends
+   * (sandbox-per-requirement REQ-829).
+   */
+  scope?: SandboxScope;
+  /** `sbx`: the saved image each sandbox is made from, `-t … --pull never` (REQ-830). */
+  template?: string;
 }
+
+export type SandboxScope = "module" | "requirement";
 
 /**
  * sandbox-swarm REQ-698: the sandbox of a change's module — `sg-<change>-<module>`,
@@ -85,7 +95,7 @@ export function readSandbox(value: unknown): SandboxConfig {
   const raw = (typeof value === "string" ? { image: value } : value) as Record<string, unknown>;
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     throw new Error(
-      "sandbox is an image name, or a mapping with image, network (none|default) and engine (docker|podman), or engine sbx with kit, allow and setup"
+      "sandbox is an image name, or a mapping with image, network (none|default) and engine (docker|podman), or engine sbx with kit, allow, setup, scope (module|requirement) and template"
     );
   }
   const image = String(raw.image || "").trim();
@@ -97,6 +107,11 @@ export function readSandbox(value: unknown): SandboxConfig {
       : String(raw.allow || "")
           .split(/[\s,]+/)
           .filter(Boolean);
+    const scope = String(raw.scope || "module").trim();
+    if (scope !== "module" && scope !== "requirement") {
+      throw new Error(`sandbox.scope is module or requirement, not ${scope}`);
+    }
+    const template = String(raw.template || "").trim();
     return {
       image,
       network: "default",
@@ -104,6 +119,8 @@ export function readSandbox(value: unknown): SandboxConfig {
       kit,
       allow,
       ...(raw.setup ? { setup: String(raw.setup) } : {}),
+      ...(scope === "requirement" ? { scope } : {}),
+      ...(template ? { template } : {}),
     };
   }
   if (!image) throw new Error("sandbox.image is required: the image that holds the agent's CLI");

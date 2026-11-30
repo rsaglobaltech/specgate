@@ -1,0 +1,11 @@
+▶ dist/tests/unit/harness-compat.test.js
+✔ REQ-828 SCN-828a: mcp install --client codex approves specgate's tools and gives the server time (601.516125ms)
+✔ REQ-828: the keys land in specgate's section only, replacing their old values (0.987125ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 656.585167

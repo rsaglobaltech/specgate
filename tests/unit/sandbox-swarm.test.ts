@@ -45,7 +45,7 @@ const SANDBOX = [
 ].join("\n");
 
 /** A library: katalog's REQ-004, ausleihe's REQ-006 and REQ-007, approved; agents in sbx. */
-function library(extraEnv: Record<string, string> = {}) {
+function library(extraEnv: Record<string, string> = {}, sandboxExtra: string[] = []) {
   const parent = fs.mkdtempSync(path.join(os.tmpdir(), "specgate-swarm-"));
   const dir = path.join(parent, "app");
   fs.mkdirSync(dir);
@@ -101,7 +101,7 @@ function library(extraEnv: Record<string, string> = {}) {
   w(
     dir,
     "harness.config.yaml",
-    `test_cmd: "node pass.js"\nagent: '"${process.execPath}" "${agent}" {prompt_file}'\n${SANDBOX}\n`
+    `test_cmd: "node pass.js"\nagent: '"${process.execPath}" "${agent}" {prompt_file}'\n${[SANDBOX, ...sandboxExtra].join("\n")}\n`
   );
   git(dir, "init", "-q", "-b", "develop");
   git(dir, "config", "user.email", "swarm@example.com");
@@ -382,4 +382,219 @@ test("REQ-698: the setup is a script of the project — it runs once, in the fir
   } finally {
     p.done();
   }
+});
+
+// ── sandbox-per-requirement: REQ-829 … REQ-831 ──────────────────────────────
+
+test("REQ-829 SCN-829a: two requirements, two sandboxes of their own — set up in each, none left", () => {
+  const p = library({}, ["  scope: requirement"]);
+  try {
+    const r = p.cli(
+      "harness",
+      "run",
+      "--max-attempts",
+      "1",
+      "--req",
+      "REQ-006",
+      "--req",
+      "REQ-007"
+    );
+    assert.match(out(r), /2 passed/, out(r));
+    const calls = p.sbx.calls();
+    const created = calls.filter((c) => c[0] === "create").map((c) => c[c.indexOf("--name") + 1]);
+    assert.deepEqual(created.sort(), ["sg-draft-ausleihe-req-006", "sg-draft-ausleihe-req-007"]);
+    const execs = calls.filter((c) => c[0] === "exec");
+    for (const name of created) {
+      const mine = execs.filter((c) => c.includes(name));
+      assert.equal(
+        mine.filter((c) => c.join(" ").includes("touch .installed")).length,
+        1,
+        `setup ran once in ${name}`
+      );
+      const agents = mine.filter((c) => c.join(" ").includes("agent.js"));
+      assert.equal(agents.length, 1, `one agent in ${name}`);
+      const req = name.endsWith("006") ? "REQ-006" : "REQ-007";
+      assert.match(agents[0][agents[0].indexOf("-w") + 1], new RegExp(`specgate-harness-${req}-`));
+    }
+    const removed = calls.filter((c) => c[0] === "rm").map((c) => c[c.length - 1]);
+    assert.deepEqual(removed.sort(), created.sort(), "both removed");
+    assert.deepEqual(Object.keys(p.sbx.state().sandboxes), [], "sbx has neither");
+    assert.deepEqual(p.sbx.state().rules, [], "their rules are gone");
+    assert.deepEqual(p.registry(), [], "none recorded");
+    assert.match(out(r), /REQ-006\s+sandbox sg-draft-ausleihe-req-006 removed/);
+  } finally {
+    p.done();
+  }
+});
+
+test("REQ-829 SCN-829b: --keep-worktrees keeps the requirement's sandbox, recorded", () => {
+  const p = library({}, ["  scope: requirement"]);
+  try {
+    const r = p.cli(
+      "harness",
+      "run",
+      "--max-attempts",
+      "1",
+      "--req",
+      "REQ-006",
+      "--keep-worktrees"
+    );
+    assert.match(out(r), /1 passed/, out(r));
+    assert.deepEqual(Object.keys(p.sbx.state().sandboxes), ["sg-draft-ausleihe-req-006"]);
+    assert.deepEqual(
+      p.registry().map((x: { name: string; requirement?: string }) => [x.name, x.requirement]),
+      [["sg-draft-ausleihe-req-006", "REQ-006"]]
+    );
+    assert.equal(p.sbx.calls().filter((c) => c[0] === "rm").length, 0);
+  } finally {
+    p.done();
+  }
+});
+
+test("REQ-829: a requirement that fails removes its sandbox too", () => {
+  const p = library({}, ["  scope: requirement"]);
+  try {
+    w(
+      p.dir,
+      "harness.config.yaml",
+      fs
+        .readFileSync(path.join(p.dir, "harness.config.yaml"), "utf8")
+        .replace('test_cmd: "node pass.js"', 'test_cmd: "node fail.js"')
+    );
+    w(p.dir, "fail.js", "process.exit(1);\n");
+    git(p.dir, "add", "-A");
+    git(p.dir, "commit", "-qm", "a failing test command");
+    const r = p.cli("harness", "run", "--max-attempts", "1", "--req", "REQ-006");
+    assert.match(out(r), /0 passed · 1 failed/, out(r));
+    assert.deepEqual(Object.keys(p.sbx.state().sandboxes), [], out(r));
+    assert.deepEqual(p.registry(), []);
+  } finally {
+    p.done();
+  }
+});
+
+test("REQ-830 SCN-830a: made from the saved template, -t … --pull never, and recorded", () => {
+  const p = library({}, ['  template: "specgate-kit:1"']);
+  try {
+    const r = p.cli("harness", "run", "--max-attempts", "1", "--req", "REQ-006");
+    assert.match(out(r), /1 passed/, out(r));
+    const [create] = p.sbx.calls().filter((c) => c[0] === "create");
+    assert.deepEqual(create.slice(0, 3), ["create", "--name", "sg-draft-ausleihe-ausleihe"]);
+    assert.deepEqual(create.slice(3, 7), ["-t", "specgate-kit:1", "--pull", "never"]);
+    assert.equal(create[7], "opencode");
+    assert.equal(p.sbx.state().sandboxes["sg-draft-ausleihe-ausleihe"].template, "specgate-kit:1");
+    assert.equal(p.registry()[0].template, "specgate-kit:1");
+  } finally {
+    p.done();
+  }
+});
+
+test("REQ-829, REQ-830: sandbox.scope is module or requirement", () => {
+  const { readSandbox } = require("../../packages/core/src/domain/Sandbox");
+  assert.equal(readSandbox({ engine: "sbx", kit: "shell" }).scope, undefined);
+  assert.equal(
+    readSandbox({ engine: "sbx", kit: "shell", scope: "requirement" }).scope,
+    "requirement"
+  );
+  assert.equal(readSandbox({ engine: "sbx", kit: "shell", template: " t:1 " }).template, "t:1");
+  assert.throws(
+    () => readSandbox({ engine: "sbx", kit: "shell", scope: "change" }),
+    /sandbox.scope is module or requirement, not change/
+  );
+});
+
+test("REQ-831 SCN-831a: codex's openai held, claude's anthropic missing — failed, with the fix", () => {
+  const p = library({
+    FAKE_SBX_SECRETS: JSON.stringify({
+      secrets: [
+        { scope: "global", type: "service", name: "openai" },
+        { scope: "sg-other", type: "service", name: "anthropic" },
+      ],
+      custom_secrets: [],
+    }),
+  });
+  try {
+    const bin = path.join(path.dirname(p.dir), "bin");
+    fs.mkdirSync(bin, { recursive: true });
+    for (const name of ["codex", "claude"])
+      fs.writeFileSync(path.join(bin, name), "#!/bin/sh\necho OK\n", { mode: 0o755 });
+    w(
+      p.dir,
+      "harness.config.yaml",
+      [
+        'test_cmd: "node pass.js"',
+        "agent: 'claude -p --output-format stream-json < {prompt_file}'",
+        "sandbox:",
+        "  engine: sbx",
+        "  kit: shell",
+        "",
+      ].join("\n")
+    );
+    w(
+      p.dir,
+      ".harness/profiles.yaml",
+      [
+        "profiles:",
+        "  cheap:",
+        "    agent: 'codex exec -s workspace-write - < {prompt_file}'",
+        "    match:",
+        "      module: ausleihe",
+        "",
+      ].join("\n")
+    );
+    const r = spawnSync(process.execPath, [CLI, "harness", "doctor", "--no-probe", "--json"], {
+      cwd: p.dir,
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        PATH: `${bin}${path.delimiter}${process.env.PATH}`,
+        SPECGATE_SBX: p.sbx.bin,
+        FAKE_SBX_SECRETS: JSON.stringify({
+          secrets: [
+            { scope: "global", type: "service", name: "openai" },
+            { scope: "sg-other", type: "service", name: "anthropic" },
+          ],
+          custom_secrets: [],
+        }),
+        NO_COLOR: "1",
+      },
+    });
+    assert.equal(r.status, 1, out(r));
+    const agents = JSON.parse(r.stdout).doctor.agents as Array<{
+      program: string;
+      answered: boolean | null;
+      credential: { provider: string; held: boolean } | null;
+      fix: string | null;
+    }>;
+    const codex = agents.find((a) => a.program === "codex")!;
+    const claude = agents.find((a) => a.program === "claude")!;
+    assert.deepEqual(codex.credential, { provider: "openai", held: true });
+    assert.equal(codex.answered, null, "not probed, not failed");
+    assert.deepEqual(
+      claude.credential,
+      { provider: "anthropic", held: false },
+      "a secret of one sandbox does not count"
+    );
+    assert.equal(claude.answered, false);
+    assert.match(claude.fix || "", /^sbx secret set anthropic/);
+  } finally {
+    p.done();
+  }
+});
+
+test("REQ-831: the credential each agent's provider needs", () => {
+  const { credentialOf, credentialHeld } = require("../../scripts/harness/doctor");
+  assert.equal(credentialOf("claude -p --model haiku"), "anthropic");
+  assert.equal(credentialOf("codex exec -m gpt-6 -"), "openai");
+  assert.equal(credentialOf("opencode run -m openai/gpt-6-astra -f x"), "openai");
+  assert.equal(credentialOf("opencode run --model=anthropic/claude-x"), "anthropic");
+  assert.equal(credentialOf("opencode run -m opencode-go/beam-free"), "opencode.ai");
+  assert.equal(credentialOf("opencode run -f x"), "opencode.ai");
+  assert.equal(credentialOf("env FOO=1 /usr/local/bin/codex exec"), "openai");
+  assert.equal(credentialOf("node agent.js"), null);
+  const held = { services: ["openai"], customHosts: ["opencode.ai", "*.opencode.ai"] };
+  assert.equal(credentialHeld("openai", held), true);
+  assert.equal(credentialHeld("anthropic", held), false);
+  assert.equal(credentialHeld("opencode.ai", held), true);
+  assert.equal(credentialHeld("opencode.ai", { services: [], customHosts: [] }), false);
 });

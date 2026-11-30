@@ -25,6 +25,8 @@ import { runWithDeadline } from "../lib/run-with-deadline";
 import { selectProfile } from "../../packages/core/src/domain/ProfileMatch";
 import { featureFilePath } from "../../packages/core/src/domain/HarnessRun";
 import type { HarnessRequirement } from "../../packages/core/src/domain/HarnessRun";
+import type { SandboxConfig } from "../../packages/core/src/domain/Sandbox";
+import { sbxSecrets, type SbxSecrets } from "../lib/sbx";
 import {
   readHarnessConfig,
   readProfileRules,
@@ -53,6 +55,11 @@ export interface AgentCheck {
   answered: boolean | null;
   reason: string | null;
   fix: string | null;
+  /**
+   * sandbox-per-requirement REQ-831: with `engine: sbx`, the credential its
+   * provider needs in a sandbox and whether sbx holds it; null when not checked.
+   */
+  credential?: { provider: string; held: boolean } | null;
 }
 
 export interface AgentRouting {
@@ -164,13 +171,104 @@ function lastLine(text: string): string {
   return lines[lines.length - 1] || "";
 }
 
+/** The model an agent command names with `-m`/`--model`, or "". */
+function modelOf(command: string): string {
+  const w = words(command);
+  for (let i = 0; i < w.length; i += 1) {
+    if ((w[i] === "-m" || w[i] === "--model") && w[i + 1]) return w[i + 1];
+    if (w[i].startsWith("--model=")) return w[i].slice(8);
+  }
+  return "";
+}
+
+/** OpenCode's own providers (Zen, Go): a custom secret for this host. */
+export const OPENCODE_HOST = "opencode.ai";
+
+/**
+ * REQ-831: the credential an agent's provider needs inside a sandbox — an sbx
+ * service (`anthropic`, `openai`…), or `opencode.ai` for OpenCode's own
+ * providers — or null for a program whose provider cannot be told.
+ */
+export function credentialOf(agent: string): string | null {
+  const program = (programOf(agent).split("/").pop() || "").toLowerCase();
+  if (program === "claude") return "anthropic";
+  if (program === "codex") return "openai";
+  if (program === "opencode") {
+    const model = modelOf(agent);
+    const provider = model.includes("/") ? model.split("/")[0].toLowerCase() : "";
+    return !provider || provider.startsWith("opencode") ? OPENCODE_HOST : provider;
+  }
+  return null;
+}
+
+/** Whether every new sandbox gets that credential (REQ-831). */
+export function credentialHeld(credential: string, secrets: SbxSecrets): boolean {
+  if (credential === OPENCODE_HOST) {
+    return secrets.customHosts.some((h) => h === OPENCODE_HOST || h === `*.${OPENCODE_HOST}`);
+  }
+  return secrets.services.includes(credential);
+}
+
+/** The command that stores it (REQ-831). */
+export function credentialFix(credential: string): string {
+  if (credential === OPENCODE_HOST)
+    return `sbx secret set-custom --host ${OPENCODE_HOST} --host '*.${OPENCODE_HOST}' --env OPENCODE_API_KEY --value-stdin`;
+  if (credential === "openai")
+    return "sbx secret set openai --oauth (your ChatGPT login), or sbx secret set openai with an API key";
+  if (credential === "anthropic")
+    return "sbx secret set anthropic with an API key (a Claude subscription logs in only in cloud sandboxes)";
+  return `sbx secret set ${credential}`;
+}
+
+/**
+ * REQ-831: in a sandbox, the agent's provider has the credential sbx holds or
+ * none. Null when not checked: no sbx sandbox, a provider not told, or sbx
+ * that cannot list its secrets.
+ */
+function sandboxCredential(
+  agent: string,
+  sandbox: SandboxConfig | undefined,
+  secrets: () => SbxSecrets | null
+): { provider: string; held: boolean } | null {
+  if (sandbox?.engine !== "sbx") return null;
+  const provider = credentialOf(agent);
+  if (!provider) return null;
+  const held = secrets();
+  if (!held) return null;
+  return { provider, held: credentialHeld(provider, held) };
+}
+
 /** Installed, and — unless `probe` is false — answering a one-line prompt. */
 export function checkAgent(
   agent: string,
   _cwd: string,
-  opts: { probe: boolean; timeoutMs?: number } = { probe: true }
+  opts: {
+    probe: boolean;
+    timeoutMs?: number;
+    /** REQ-831: with `engine: sbx`, its credential is checked too. */
+    sandbox?: SandboxConfig;
+    secrets?: () => SbxSecrets | null;
+  } = { probe: true }
 ): Omit<AgentCheck, "usedBy"> {
   const program = programOf(agent);
+  const credential = sandboxCredential(agent, opts.sandbox, opts.secrets || sbxSecrets);
+  const checked = checkOnHost(agent, program, opts);
+  if (!credential) return checked;
+  if (credential.held || !checked.installed) return { ...checked, credential };
+  return {
+    ...checked,
+    credential,
+    answered: false,
+    reason: `sbx holds no ${credential.provider} credential for the sandboxes: in one, ${program.split("/").pop()} would be refused.`,
+    fix: credentialFix(credential.provider),
+  };
+}
+
+function checkOnHost(
+  agent: string,
+  program: string,
+  opts: { probe: boolean; timeoutMs?: number }
+): Omit<AgentCheck, "usedBy"> {
   if (!onPath(program)) {
     return {
       agent,
@@ -231,7 +329,7 @@ export function checkAgents(
   projectDir: string,
   routes: readonly Route[],
   draftAgent: string | null,
-  opts: { probe: boolean; timeoutMs?: number },
+  opts: { probe: boolean; timeoutMs?: number; sandbox?: SandboxConfig },
   defaultAgent = "",
   /** Every profile's agent: checked even when nothing pending goes to it. */
   declared: readonly string[] = []
@@ -245,8 +343,11 @@ export function checkAgents(
     usedBy.set(r.agent, [...(usedBy.get(r.agent) || []), r.requirement]);
   }
   if (draftAgent) usedBy.set(draftAgent, [...(usedBy.get(draftAgent) || []), "drafting"]);
+  // REQ-831: sbx's secrets read once for every agent.
+  let secrets: SbxSecrets | null | undefined;
+  const once = () => (secrets === undefined ? (secrets = sbxSecrets()) : secrets);
   return [...usedBy.entries()].map(([agent, users]) => ({
-    ...checkAgent(agent, projectDir, opts),
+    ...checkAgent(agent, projectDir, { secrets: once, ...opts }),
     usedBy: users.length ? users : [agent === defaultAgent ? "default" : "no pending requirement"],
   }));
 }
@@ -277,6 +378,8 @@ export function agentPreflight(
     agent?: string;
     profileRules?: Array<{ name: string; match: Record<string, string> }>;
     profileAgents?: Record<string, string>;
+    /** REQ-831: with `engine: sbx`, each agent's credential is checked too. */
+    sandbox?: SandboxConfig;
   },
   pending: readonly HarnessRequirement[],
   /** The run's own deadline, ms: the probe waits no longer than it. */
@@ -292,6 +395,7 @@ export function agentPreflight(
   const bad = checkAgents(projectDir, routes, null, {
     probe: true,
     timeoutMs: Math.min(PROBE_TIMEOUT_MS, runTimeoutMs),
+    sandbox: settings.sandbox,
   }).filter(failed);
   if (bad.length === 0) return;
   const lines = bad.map((c) => `${c.usedBy.join(", ")}: ${c.agent} — ${c.reason}\n  fix: ${c.fix}`);
@@ -347,7 +451,7 @@ export function main(argv: string[]): void {
     dir,
     routes,
     routing.draftAgent,
-    { probe },
+    { probe, sandbox: (readHarnessConfig(dir) || {}).sandbox },
     routing.defaultAgent,
     Object.values(routing.agents)
   );
@@ -378,7 +482,10 @@ export function main(argv: string[]): void {
         : c.answered
           ? "answers"
           : "does not answer";
-    text += `  ${ok ? "✔" : "✖"}  ${agentLabel(c.agent)}  ${state} · ${c.usedBy.join(", ")}\n     ${c.agent}\n`;
+    const cred = c.credential
+      ? ` · ${c.credential.provider} ${c.credential.held ? "in sbx" : "not in sbx"}`
+      : "";
+    text += `  ${ok ? "✔" : "✖"}  ${agentLabel(c.agent)}  ${state}${cred} · ${c.usedBy.join(", ")}\n     ${c.agent}\n`;
     if (!ok) text += `     ${c.reason}\n     fix: ${c.fix}\n`;
   }
   process.stdout.write(text);

@@ -1,0 +1,13 @@
+{
+  "requirement": "REQ-829",
+  "at": "2026-11-30T06:08:15.466Z",
+  "scenarios": {
+    "command": "node scripts/scenarios.mjs @REQ-829",
+    "exitCode": 0,
+    "ms": 9122,
+    "tags": [
+      "@REQ-829"
+    ]
+  },
+  "artifacts": []
+}
