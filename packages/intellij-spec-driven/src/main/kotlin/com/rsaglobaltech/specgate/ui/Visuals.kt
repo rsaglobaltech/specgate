@@ -285,7 +285,7 @@ class HexIcon(private val color: Color, private val size: Int = 12) : javax.swin
             }
             hex.closePath()
             g2.color = color
-            g2.stroke = java.awt.BasicStroke(JBUI.scale(1.6f), java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND)
+            g2.stroke = java.awt.BasicStroke(com.intellij.ui.scale.JBUIScale.scale(1.6f), java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND)
             g2.draw(hex)
             val d = s / 4.5
             g2.fill(java.awt.geom.Ellipse2D.Double(cx - d / 2, cy - d / 2, d, d))

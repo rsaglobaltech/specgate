@@ -427,8 +427,9 @@ class HarnessPanel(
                 }
                 row {
                     button("Commit…") {
-                        com.intellij.openapi.actionSystem.ActionManager.getInstance().getAction("CheckinProject")?.let { a ->
-                            com.intellij.openapi.actionSystem.ex.ActionUtil.invokeAction(a, this@HarnessPanel, "SpecgateHarness", null, null)
+                        val actions = com.intellij.openapi.actionSystem.ActionManager.getInstance()
+                        actions.getAction("CheckinProject")?.let { a ->
+                            actions.tryToExecute(a, null, this@HarnessPanel, "SpecgateHarness", true)
                         }
                     }.primary().gap(RightGap.SMALL)
                     button("Start Without Them") {

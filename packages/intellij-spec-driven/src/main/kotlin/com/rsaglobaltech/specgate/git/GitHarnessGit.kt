@@ -4,7 +4,6 @@ import com.intellij.dvcs.repo.Repository
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.actionSystem.ActionManager
 import com.intellij.openapi.actionSystem.ActionPlaces
-import com.intellij.openapi.actionSystem.ex.ActionUtil
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vcs.VcsException
@@ -124,7 +123,7 @@ class GitHarnessGit(private val project: Project) : HarnessGit {
 
     override fun resolveConflicts(from: javax.swing.JComponent) {
         val action = ActionManager.getInstance().getAction("Git.ResolveConflicts") ?: return
-        ActionUtil.invokeAction(action, from, ActionPlaces.UNKNOWN, null, null)
+        ActionManager.getInstance().tryToExecute(action, null, from, ActionPlaces.UNKNOWN, true)
     }
 
     override fun onChange(parent: Disposable, listener: () -> Unit) {
