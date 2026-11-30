@@ -1,0 +1,1 @@
+{"t":1795961831,"type":"run-end","report":null,"status":[{"severity":"error","code":"harness_run_error","message":"Working tree is not clean. Commit or stash your changes before running the harness, or pass --allow-dirty to build from the last commit and leave them as they are."}]}

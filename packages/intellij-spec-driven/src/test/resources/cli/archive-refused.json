@@ -1,0 +1,12 @@
+{
+  "archive": null,
+  "status": [
+    {
+      "severity": "error",
+      "code": "archive_requirements_pending",
+      "message": "Change 'add-cart' has 1 requirement(s) not delivered yet: REQ-003.",
+      "target": "add-cart",
+      "fix": "specgate apply REQ-003"
+    }
+  ]
+}

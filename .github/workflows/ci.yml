@@ -145,6 +145,30 @@ jobs:
         run: gradle build --no-daemon
         working-directory: packages/gradle-plugin
 
+  # ── JetBrains plugin (JDK 21; Node only for its test against the real CLI) ───
+  jetbrains-plugin:
+    name: JetBrains plugin
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci
+      # RealCliTest answers a question through dist/, the build users install.
+      - name: Build TypeScript
+        run: npm run build
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Test, build and check the plugin
+        run: ./gradlew test buildPlugin verifyPluginStructure --no-daemon
+        working-directory: packages/intellij-spec-driven
+
   # ── Package validation (Ubuntu/Node 24) ──────────────────────────────────────
   package:
     name: Package

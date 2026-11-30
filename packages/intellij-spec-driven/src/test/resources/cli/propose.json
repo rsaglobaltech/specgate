@@ -1,0 +1,21 @@
+{
+  "change": {
+    "id": "add-payments",
+    "path": "docs/specs/changes/add-payments",
+    "schema": "layered",
+    "rigor": "lite",
+    "reqRange": [
+      "REQ-005",
+      "REQ-007"
+    ],
+    "kind": null,
+    "created": [
+      "docs/specs/changes/add-payments/change.yaml",
+      "docs/specs/changes/add-payments/discover.md",
+      "docs/specs/changes/add-payments/design.md",
+      "docs/specs/changes/add-payments/tasks.md",
+      "docs/specs/changes/add-payments/specs/add-payments/spec.md"
+    ]
+  },
+  "status": []
+}

@@ -1,0 +1,37 @@
+{
+  "questions": {
+    "open": [
+      {
+        "id": "Q1",
+        "change": "orders",
+        "text": "¿Qué moneda usamos para los precios?",
+        "blocks": [
+          "REQ-001"
+        ],
+        "options": [
+          "EUR",
+          "USD"
+        ],
+        "asked": "build",
+        "file": "docs/specs/changes/orders/questions.md",
+        "line": 5
+      }
+    ],
+    "answered": [
+      {
+        "id": "Q2",
+        "change": "orders",
+        "text": "¿IVA incluido en el precio?",
+        "blocks": [
+          "REQ-001"
+        ],
+        "answer": "Sí, el precio incluye IVA",
+        "asked": "build",
+        "file": "docs/specs/changes/orders/questions.md",
+        "line": 6
+      }
+    ],
+    "waitingWithoutQuestion": []
+  },
+  "status": []
+}

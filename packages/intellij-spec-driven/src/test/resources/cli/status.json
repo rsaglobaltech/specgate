@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "projectDir": "/repo",
+  "total": 3,
+  "pending": 2,
+  "counts": {
+    "total": 3,
+    "DONE": 1,
+    "NEEDS_FEATURE": 0,
+    "NEEDS_EVERYTHING": 2,
+    "NEEDS_TEST": 0,
+    "NEEDS_IMPLEMENTATION": 0,
+    "NEEDS_STATUS_UPDATE": 0,
+    "WAITING_FOR_ANSWER": 0
+  },
+  "orphanFeatures": [],
+  "journeys": [],
+  "useCases": null,
+  "stateMachines": null,
+  "packs": [],
+  "deliveredWithoutScenarios": 0,
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "title": "Preserve existing behaviour",
+      "category": "NEEDS_EVERYTHING",
+      "needs": "a test and code",
+      "capability": null
+    },
+    {
+      "id": "REQ-002",
+      "title": "Add an item to the cart",
+      "category": "DONE",
+      "needs": null,
+      "capability": "add-cart",
+      "change": "add-cart",
+      "changeKind": null
+    },
+    {
+      "id": "REQ-003",
+      "title": "Cart total",
+      "category": "NEEDS_EVERYTHING",
+      "needs": "a test and code",
+      "capability": "add-cart",
+      "change": "add-cart",
+      "changeKind": null
+    }
+  ],
+  "nextCommand": "specgate apply REQ-003",
+  "next": {
+    "command": "specgate apply REQ-003",
+    "argv": [
+      "apply",
+      "REQ-003"
+    ],
+    "placeholder": false
+  },
+  "status": []
+}

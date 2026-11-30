@@ -1,0 +1,16 @@
+{
+  "changes": [
+    {
+      "id": "add-cart",
+      "schema": "layered",
+      "rigor": "lite",
+      "kind": null,
+      "completedTasks": 1,
+      "totalTasks": 4,
+      "deltaCount": 1,
+      "status": "in-progress"
+    }
+  ],
+  "archived": 0,
+  "status": []
+}

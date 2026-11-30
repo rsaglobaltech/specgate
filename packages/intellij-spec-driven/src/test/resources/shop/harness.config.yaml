@@ -1,0 +1,6 @@
+harness_version: 1
+test_cmd: "npm test"
+agent: "claude --output-format stream-json --verbose --permission-mode acceptEdits -p < {prompt_file} | specgate harness events --from claude"
+
+approvals:
+  required: never
