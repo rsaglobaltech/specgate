@@ -38,6 +38,22 @@ dependencies {
 intellijPlatform {
     pluginConfiguration {
         version = providers.gradleProperty("pluginVersion")
+        // What's new, on the Marketplace page and in the IDE's plugin manager.
+        changeNotes = """
+            <p><b>0.1.0</b> — first release.</p>
+            <ul>
+              <li>Requirements, Changes, Questions and Gate tabs over the specgate CLI.</li>
+              <li>Answer questions and review assumptions from <code>questions.md</code> and
+                  <code>assumptions.md</code>: a gutter icon on each line, or Alt+Enter.</li>
+              <li>Harness tab: implement a requirement with your coding agent and follow each attempt
+                  and gate stage live, with tokens and cost when the agent reports them.</li>
+              <li>Branches tab: each <code>harness/REQ-NNN</code> branch, its diffs and log, merged with
+                  the IDE's own merge and conflict resolver.</li>
+              <li>Connect agents: Claude Code, Codex, OpenCode, JetBrains Air and the AI Assistant's chat to
+                  specgate's MCP server in one step; the Harness tab shows whether the Docker sandbox holds
+                  each agent's credential.</li>
+            </ul>
+        """.trimIndent()
         ideaVersion {
             sinceBuild = providers.gradleProperty("sinceBuild")
             untilBuild = provider { null }

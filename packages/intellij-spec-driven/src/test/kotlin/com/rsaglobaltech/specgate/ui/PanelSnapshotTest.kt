@@ -139,6 +139,19 @@ class PanelSnapshotTest : BasePlatformTestCase() {
         }
     }
 
+    /** Claude's stream goes to the timeline, not stdout: the console still shows what the agent does. */
+    fun testTheConsoleShowsEachStepOfAStreamedAgent() {
+        val panel = HarnessPanel(project) {}
+        panel.prepare("REQ-008")
+        listOf(
+            """{"type":"message","req":"REQ-008","attempt":1,"text":"I'll write the failing test first."}""",
+            """{"type":"step","req":"REQ-008","attempt":1,"kind":"write","tool":"Write","target":"src/orders.js","result":"ok","added":8}""",
+            """{"type":"step","req":"REQ-008","attempt":1,"kind":"test","tool":"Bash","target":"npm test","result":"ok","pass":4,"fail":0}""",
+        ).mapNotNull(com.rsaglobaltech.specgate.cli.HarnessJson::parse).forEach(panel::onEvent)
+        assertEquals("I'll write the failing test first.\n› Write src/orders.js +8\n› Bash npm test · 4 passed\n", panel.consoleText())
+        com.intellij.openapi.util.Disposer.dispose(panel)
+    }
+
     /** The form a question's icon, or Alt+Enter, opens on its row in questions.md or assumptions.md. */
     fun testPaintsTheInlineForms() {
         val out = File("build/snapshots").apply { mkdirs() }

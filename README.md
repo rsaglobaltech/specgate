@@ -145,4 +145,4 @@ PRs welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) · [MAINTAINERS.md](MAINT
 
 ## 📄 License
 
-MIT © RSA Global Tech
+[MIT](LICENSE) © RSA Global Tech

@@ -81,4 +81,16 @@ class HarnessJsonTest {
         assertEquals(SandboxCredential("anthropic", false), agents[1].credential)
         assertEquals(null, agents[2].credential)
     }
+
+    @Test
+    fun `a step names its file or command and what it did`() {
+        fun note(json: String) = (HarnessJson.parse(json) as HarnessEvent.Note).text
+        assertEquals("Read features/orders/REQ-008.feature",
+            note("""{"type":"step","req":"REQ-008","attempt":1,"kind":"read","tool":"Read","target":"features/orders/REQ-008.feature","result":"ok"}"""))
+        assertEquals("Edit test/orders.test.js +9 −1",
+            note("""{"type":"step","req":"REQ-008","attempt":1,"kind":"edit","tool":"Edit","target":"test/orders.test.js","result":"ok","added":9,"removed":1}"""))
+        assertEquals("Bash npm test · 3 passed, 1 failed · failed",
+            note("""{"type":"step","req":"REQ-008","attempt":1,"kind":"test","tool":"Bash","target":"npm test","result":"error","pass":3,"fail":1}"""))
+        assertEquals("I'll write the test first.", note("""{"type":"message","req":"REQ-008","attempt":1,"text":"I'll write the test first."}"""))
+    }
 }
