@@ -11,11 +11,17 @@ import java.io.File
 import javax.imageio.ImageIO
 
 class IconsTest : BasePlatformTestCase() {
+    override fun setUp() {
+        super.setUp()
+        // A headless test application (a CI runner, no display) leaves icon
+        // loading off and hands out a 1x1 empty icon; the IDE turns it on at start.
+        IconLoader.activate()
+    }
+
     /** The new UI's stripe button casts the tool window's icon to ScalableIcon. */
     fun testEveryIconScalesAndLoads() {
         for ((name, icon) in SpecgateIcons.all) {
             assertTrue("$name is not a ScalableIcon", icon is ScalableIcon)
-            // 16 px at the IDE's scale: on Linux it follows the system font, so a CI runner may be above 1.
             assertEquals("$name did not load at 16px", JBUI.scale(16), icon.iconWidth)
             for (suffix in listOf("", "_dark")) {
                 assertNotNull("$name$suffix.svg is missing", javaClass.getResource("/icons/$name$suffix.svg"))
