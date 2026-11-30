@@ -113,3 +113,11 @@ if (file(webstorm).exists()) {
         }
     }
 }
+
+// A failed test says why in the build's own output: CI keeps no test reports.
+tasks.withType<Test>().configureEach {
+    testLogging {
+        events("failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+}
