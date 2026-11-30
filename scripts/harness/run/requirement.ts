@@ -57,7 +57,7 @@ import { requirementReadiness } from "../../../packages/core/src/domain/Requirem
 import { runWithDeadline, wasInterrupted } from "../../lib/run-with-deadline";
 import { selectProfile } from "../../../packages/core/src/domain/ProfileMatch";
 import { requirementCapabilities } from "../../lib/capabilities";
-import { ensureSandbox, sandboxFor, setUpSandbox } from "../../lib/sandbox-registry";
+import { ensureSandbox, removeSandbox, sandboxFor, setUpSandbox } from "../../lib/sandbox-registry";
 import { withWorktreeLock } from "../worktree-lock";
 /**
  * Where a resumed run picks up, and what the gate last said.
@@ -387,7 +387,21 @@ function openWorktree(
 ): { dir: string; survivor: boolean } | { refused: RequirementResult } {
   const { projectDir, baseRef } = ctx;
   const survivor = resuming ? existingWorktreeFor(projectDir, branch) : null;
-  if (survivor) return { dir: survivor, survivor: true };
+  if (survivor) {
+    // REQ-829: the requirement's own sandbox, made again when sbx lost it.
+    if (settingsOf(ctx).sandbox?.scope === "requirement") {
+      try {
+        sandboxBase(req, ctx);
+        const box = sandboxFor(projectDir, survivor);
+        if (box) setUpSandbox(projectDir, settingsOf(ctx).sandbox!, box, survivor);
+      } catch (e) {
+        const why = `sandbox: ${(e as Error).message}`;
+        error(`${req.requirement}: ${why}`);
+        return { refused: unattempted(req.requirement, req.category, "fail", branch, why) };
+      }
+    }
+    return { dir: survivor, survivor: true };
+  }
   // sandbox-swarm REQ-698: inside the folder of its module's sandbox, made the first time.
   let base: string | null;
   try {
@@ -551,6 +565,7 @@ export function processOneRequirement(req: HarnessRequirement, ctx: RunContext):
       info(`${req.requirement}: interrupted — worktree kept at ${dir} for --resume`);
     } else if (!keepWorktrees) {
       git(projectDir, ["worktree", "remove", "--force", dir]);
+      removeOwnSandbox(req, ctx, dir);
     } else {
       info(`${req.requirement}: worktree kept at ${dir}`);
     }
@@ -639,5 +654,25 @@ function sandboxBase(req: HarnessRequirement, ctx: RunContext): string | null {
   const owning = inFlightRequirements(ctx.projectDir).find((r) => r.id === id);
   const change = owning?.change || path.basename(ctx.projectDir);
   const module = requirementCapabilities(ctx.projectDir).get(id) || "project";
-  return ensureSandbox(ctx.projectDir, sandbox, change, module, (line) => info(line)).workspace;
+  // sandbox-per-requirement REQ-829: with `scope: requirement`, its own.
+  const own = sandbox.scope === "requirement" ? id : undefined;
+  return ensureSandbox(ctx.projectDir, sandbox, change, module, (line) => info(line), own)
+    .workspace;
+}
+
+/**
+ * REQ-829: the requirement's own sandbox — its rules, the sandbox, its folder
+ * and its record — removed once its worktree is, passed or failed.
+ */
+function removeOwnSandbox(req: HarnessRequirement, ctx: RunContext, dir: string): void {
+  if (settingsOf(ctx).sandbox?.scope !== "requirement") return;
+  const box = sandboxFor(ctx.projectDir, dir);
+  if (!box || box.requirement !== req.requirement) return;
+  try {
+    removeSandbox(ctx.projectDir, box);
+    info(`${req.requirement}: sandbox ${box.name} removed`);
+  } catch (e) {
+    // Recorded still: `harness sandboxes --prune` and archive find it (REQ-701).
+    error(`${req.requirement}: sandbox ${box.name} not removed: ${(e as Error).message}`);
+  }
 }

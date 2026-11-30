@@ -1,5 +1,6 @@
 /**
- * A stand-in for Docker Sandboxes' `sbx` (sandbox-swarm REQ-698…REQ-701): it
+ * A stand-in for Docker Sandboxes' `sbx` (sandbox-swarm REQ-698…REQ-701,
+ * sandbox-per-requirement REQ-829…REQ-831): it
  * keeps its sandboxes and rules in a JSON file, logs each call, gives every
  * kit 29 hosts of its own, and runs `exec` on the host in the folder asked.
  */
@@ -12,7 +13,7 @@ export interface FakeSbx {
   bin: string;
   calls: () => string[][];
   state: () => {
-    sandboxes: Record<string, { kit: string; workspace: string }>;
+    sandboxes: Record<string, { kit: string; workspace: string; template?: string }>;
     rules: Array<{ id: string; sandbox: string; host: string }>;
   };
   /** A sandbox sbx has that nobody recorded. */
@@ -38,8 +39,10 @@ if (a[0] === "create") {
   const again = fs.existsSync(stateFile) ? JSON.parse(fs.readFileSync(stateFile, "utf8")) : st;
   if (again.sandboxes[name]) { console.error("ERROR: sandbox " + name + " already exists"); process.exit(1); }
   Object.assign(st, again);
-  const rest = a.filter((x, i) => x !== "create" && x !== "--name" && a[i - 1] !== "--name");
-  st.sandboxes[name] = { kit: rest[0], workspace: rest[1] };
+  const flag = ["--name", "-t", "--template", "--pull"];
+  const rest = a.filter((x, i) => x !== "create" && !flag.includes(x) && !flag.includes(a[i - 1]));
+  const t = a.indexOf("-t");
+  st.sandboxes[name] = { kit: rest[0], workspace: rest[1], ...(t > 0 ? { template: a[t + 1] } : {}) };
   save();
   console.log("  ✓ Created sandbox " + name);
 } else if (a[0] === "policy" && a[1] === "allow") {
@@ -62,6 +65,9 @@ if (a[0] === "create") {
   const id = a[a.indexOf("--id") + 1];
   st.rules = st.rules.filter((r) => r.id !== id);
   save();
+} else if (a[0] === "secret" && a[1] === "ls") {
+  // sandbox-per-requirement REQ-831: FAKE_SBX_SECRETS is what sbx secret ls --json says.
+  console.log(process.env.FAKE_SBX_SECRETS || JSON.stringify({ secrets: [], custom_secrets: [] }));
 } else if (a[0] === "rm") {
   const name = a[a.length - 1];
   delete st.sandboxes[name];

@@ -249,6 +249,27 @@ const YAML: KeySpec[] = [
     file: HARNESS_FILE,
     kind: "string",
   },
+  // sandbox-per-requirement REQ-829, REQ-830.
+  {
+    key: "sandbox.scope",
+    description:
+      "sbx: module (one sandbox per module) or requirement (one per requirement, removed when it ends).",
+    values: ["module", "requirement"],
+    pattern: null,
+    default: "module",
+    file: HARNESS_FILE,
+    kind: "string",
+  },
+  {
+    key: "sandbox.template",
+    description:
+      "sbx: the saved image each sandbox is made from (sbx template save), so it starts in seconds.",
+    values: null,
+    pattern: null,
+    default: null,
+    file: HARNESS_FILE,
+    kind: "string",
+  },
   {
     key: "sandbox.image",
     description: "docker or podman: the image that holds the agent's CLI.",

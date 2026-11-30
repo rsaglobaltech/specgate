@@ -1,0 +1,13 @@
+▶ dist/tests/unit/sandbox-swarm.test.js
+✔ REQ-829 SCN-829a: two requirements, two sandboxes of their own — set up in each, none left (4033.053958ms)
+✔ REQ-829 SCN-829b: --keep-worktrees keeps the requirement's sandbox, recorded (2456.759792ms)
+✔ REQ-829: a requirement that fails removes its sandbox too (2467.33525ms)
+✔ REQ-829, REQ-830: sandbox.scope is module or requirement (0.929125ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9009.879792
