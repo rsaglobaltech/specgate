@@ -44,12 +44,12 @@ En un repositorio sin él, como un proyecto puro de Maven o Gradle, no añadas u
 usa la misma versión en CI:
 
 ```bash
-npx @rsaglobaltech/specgate@1.7.0 init --dry-run
-npx @rsaglobaltech/specgate@1.7.0 init
+npx @rsaglobaltech/specgate@1.8.0 init --dry-run
+npx @rsaglobaltech/specgate@1.8.0 init
 ```
 
 Los comandos de abajo escriben `npx specgate`; en un repositorio sin
-`package.json`, léelo como `npx @rsaglobaltech/specgate@1.7.0`.
+`package.json`, léelo como `npx @rsaglobaltech/specgate@1.8.0`.
 
 En un repositorio que ya tiene un `pom.xml`, `build.gradle`, `package.json` o
 similar, `specgate init` adopta el proyecto en el sitio; es lo mismo que

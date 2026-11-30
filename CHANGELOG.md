@@ -9,6 +9,17 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 
 ## [Unreleased]
 
+## [1.8.0] — 2026-11-30
+
+### Added
+
+- **Specgate's tools in JetBrains**: `specgate mcp install --client jetbrains` writes `~/.jetbrains/mcp/mcp.json` for JetBrains Air and prints the entry for the AI Assistant's MCP settings (REQ-826).
+- `mcp install --client claude-code` writes the project's `.mcp.json`; `--client claude` keeps configuring Claude Desktop (REQ-827).
+- `mcp install --client codex` approves specgate's tools in Codex's `config.toml`, so `codex exec` calls them unattended (REQ-828).
+- **A sandbox per requirement**: `sandbox.scope: requirement` runs each requirement in a Docker sandbox of its own, removed when it ends; `sandbox.template` makes sandboxes from a saved image, with nothing fetched (REQ-829, REQ-830).
+- `harness doctor` names the credential each agent needs inside the sandboxes and whether sbx holds it; `harness run` refuses an agent whose credential is missing, with the command that stores it (REQ-831).
+- **The Specgate plugin for JetBrains IDEs** (`packages/intellij-spec-driven`): requirements, changes, questions answered from `questions.md`, the gate, the harness live and each requirement's branch, over this CLI. Published on JetBrains Marketplace on its own versions; Connect agents and the credential check need this release.
+
 ## [1.7.0] — 2026-11-28
 
 ### Added
