@@ -125,7 +125,7 @@ jobs:
         with: { node-version: '24' }
       # --strict is the whole specification gate, pinned so a release
       # cannot change it under you. It does not run your tests.
-      - run: npx --yes @rsaglobaltech/specgate@1.7.0 validate . --strict
+      - run: npx --yes @rsaglobaltech/specgate@1.8.0 validate . --strict
 ```
 
 `validate --strict` comprueba solo la especificación. Para que el job falle
