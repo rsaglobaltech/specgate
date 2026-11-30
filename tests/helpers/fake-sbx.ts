@@ -75,7 +75,8 @@ if (a[0] === "create") {
 } else if (a[0] === "ls") {
   console.log(JSON.stringify(Object.keys(st.sandboxes).map((name) => ({ name, workspaces: [st.sandboxes[name].workspace] }))));
 } else if (a[0] === "exec") {
-  const env = { ...process.env };
+  // FAKE_SBX_ENV: what the sandbox's kit sets inside it, and not on the machine.
+  const env = { ...process.env, ...JSON.parse(process.env.FAKE_SBX_ENV || "{}") };
   let i = 1, cwd = process.cwd();
   while (a[i] && a[i].startsWith("-")) {
     if (a[i] === "-e") { const [k, ...v] = a[i + 1].split("="); env[k] = v.join("="); i += 2; }

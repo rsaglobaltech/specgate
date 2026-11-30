@@ -203,8 +203,26 @@ export function useSandbox(tool: string, kind: SandboxKind, name: string): ExamS
 }
 
 /**
+ * The sandbox's proxy and certificate variables, read inside it: they carry no
+ * key, only the way through sbx's proxy, which completes the provider's
+ * credential (REQ-736, SCN-736f).
+ */
+const SANDBOX_ROUTE = [
+  "HTTPS_PROXY",
+  "HTTP_PROXY",
+  "NO_PROXY",
+  "SSL_CERT_FILE",
+  "NODE_EXTRA_CA_CERTS",
+  "REQUESTS_CA_BUNDLE",
+  "NODE_USE_ENV_PROXY",
+  "https_proxy",
+  "http_proxy",
+  "no_proxy",
+] as const;
+
+/**
  * The line that runs `command` in the sandbox from `cwd`. The agent's
- * environment is HOME, PATH and `env`: none of the host's variables and none
+ * environment is HOME, PATH, the sandbox's route out and `env`: none of the host's variables and none
  * of the kit's, so no provider key reaches it by name (REQ-736).
  */
 export function sandboxLine(
@@ -223,6 +241,9 @@ export function sandboxLine(
     `HOME="$HOME"`,
     `PATH="$HOME/.local/bin:$PATH"`,
     "TERM=dumb",
+    // The sandbox's own route out: its proxy adds the credential sbx holds for the provider.
+    // Without it the agent goes around the proxy and the provider answers 401 (SCN-736f).
+    ...SANDBOX_ROUTE.map((v) => `${v}="$${v}"`),
     ...named.map(([k, v]) => shq(`${k}=${v}`)),
   ].join(" ");
   const inside = `exec env -i ${given} sh -c ${shq(command)}`;
