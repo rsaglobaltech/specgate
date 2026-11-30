@@ -1,0 +1,44 @@
+{
+  "archive": {
+    "change": "add-cart",
+    "archivedAs": "2026-11-29-add-cart",
+    "specsUpdated": true,
+    "totals": {
+      "added": 2,
+      "modified": 0,
+      "removed": 0,
+      "specsWritten": 1,
+      "specsRetired": 0,
+      "traceability": {
+        "added": 2,
+        "updated": 0,
+        "removed": 0,
+        "legacyDropped": 0
+      }
+    },
+    "writes": [
+      {
+        "file": "docs/specs/capabilities/add-cart/spec.md",
+        "kind": "spec"
+      },
+      {
+        "file": "docs/specs/traceability.md",
+        "kind": "traceability"
+      }
+    ],
+    "deletes": [],
+    "warnings": [
+      {
+        "severity": "warning",
+        "code": "archive_tasks_incomplete",
+        "message": "Change \"add-cart\" still has 2 unchecked task(s).",
+        "target": "add-cart",
+        "fix": "Tick them in tasks.md if they are done; the gate already passed for every requirement."
+      }
+    ],
+    "evidence": null,
+    "glossaryAdded": [],
+    "sandboxesRemoved": []
+  },
+  "status": []
+}

@@ -1,0 +1,35 @@
+{
+  "doctor": {
+    "routes": [
+      {
+        "requirement": "REQ-003",
+        "module": "add-cart",
+        "profile": null,
+        "agent": "nonexistent-agent-xyz {prompt_file}"
+      }
+    ],
+    "agents": [
+      {
+        "agent": "nonexistent-agent-xyz {prompt_file}",
+        "program": "nonexistent-agent-xyz",
+        "installed": false,
+        "answered": null,
+        "reason": "nonexistent-agent-xyz is not installed: it is not on the PATH.",
+        "fix": "Install nonexistent-agent-xyz, or point the profile at an agent that is.",
+        "usedBy": [
+          "REQ-003"
+        ]
+      }
+    ],
+    "drafting": null,
+    "probed": true
+  },
+  "status": [
+    {
+      "severity": "error",
+      "code": "agent_unavailable",
+      "message": "nonexistent-agent-xyz {prompt_file}: nonexistent-agent-xyz is not installed: it is not on the PATH.",
+      "fix": "Install nonexistent-agent-xyz, or point the profile at an agent that is."
+    }
+  ]
+}

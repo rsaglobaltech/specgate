@@ -1,25 +1,57 @@
 <idea-plugin>
-  <id>com.rsaglobaltech.spec-driven</id>
-  <name>Spec-Driven</name>
-  <vendor email="oss@rsaglobaltech.com" url="https://github.com/rsaglobaltech">RSA Global Tech</vendor>
+  <id>com.rsaglobaltech.specgate</id>
+  <name>Specgate</name>
+  <vendor url="https://github.com/rsaglobaltech/specgate">RSA Global Tech</vendor>
 
   <description><![CDATA[
-    Inline diagnostics for spec-driven projects' <code>traceability.md</code> —
-    the same rules as <code>specgate validate --strict-tdd</code>, surfaced as you type.
-    Powered by the shared <code>@specgate/lsp-server</code> via LSP4IJ, so the
-    checks are never reimplemented per IDE.
+    <p><a href="https://github.com/rsaglobaltech/specgate">specgate</a> in the IDE: what is left to deliver, the
+    questions to answer, the gate, and your coding agent, without leaving the editor or editing
+    <code>questions.md</code> and <code>assumptions.md</code> by hand.</p>
+    <p>The <b>Specgate</b> tool window has a tab for each part of the work:</p>
+    <ul>
+      <li><b>Requirements</b> — how much is delivered, the next command, and each requirement by what it still
+          needs. <b>Apply</b> runs the gate for one (<code>specgate apply</code>).</li>
+      <li><b>Changes</b> — the open changes, their requirements and files. <b>New Change</b> runs
+          <code>specgate propose</code>; <b>Archive</b> previews what archiving writes, then does it.</li>
+      <li><b>Questions</b> — the questions to answer (<code>specgate answer</code>), the answers to review
+          (<code>--reviewed</code>) and the requirements to ask about (<code>specgate ask</code>). Or answer in the
+          file itself: an icon beside each question in <code>questions.md</code>, and beside each assumption to review
+          in <code>assumptions.md</code>, opens its form on that line; Alt+Enter on the row does too.</li>
+      <li><b>Gate</b> — the last <code>specgate check</code>, stage by stage, with each finding's fix; Run Gate
+          runs it again.</li>
+      <li><b>Harness</b> — implement a requirement with your coding agent (<code>specgate harness run</code>) and
+          follow every attempt and gate stage as it runs, with what the agent spent in tokens and dollars when it
+          reports it.</li>
+      <li><b>Branches</b> — each requirement's <code>harness/REQ-NNN</code> branch: its commits, its files and their
+          diffs, the Git log graph, and Merge with the IDE's own merge and conflict resolver; then Apply. Needs the
+          bundled Git plugin.</li>
+    </ul>
+    <p>It finds the CLI in the project's <code>node_modules/.bin</code>, then on <code>PATH</code>, or where
+    Settings | Tools | Specgate says. Needs specgate 1.0 or later. The plugin reads and writes no specification
+    itself: every change goes through the CLI, so the IDE and the terminal never disagree.</p>
   ]]></description>
 
   <depends>com.intellij.modules.platform</depends>
-  <depends>com.redhat.devtools.lsp4ij</depends>
+  <!-- The Branches tab: the harness's branches through the IDE's Git. Without it, no tab. -->
+  <depends optional="true" config-file="specgate-git.xml">Git4Idea</depends>
 
-  <extensions defaultExtensionNs="com.redhat.devtools.lsp4ij">
-    <server
-        id="spec-driven-lsp"
-        name="Spec-Driven Language Server"
-        factoryClass="com.rsaglobaltech.specdriven.SpecDrivenLanguageServerFactory"/>
-    <fileNamePatternMapping
-        patterns="traceability.md"
-        serverId="spec-driven-lsp"/>
+  <extensions defaultExtensionNs="com.intellij">
+    <toolWindow id="Specgate"
+                anchor="right"
+                icon="/icons/specgate.svg"
+                factoryClass="com.rsaglobaltech.specgate.ui.SpecgateToolWindowFactory"/>
+    <projectConfigurable parentId="tools"
+                         instance="com.rsaglobaltech.specgate.settings.SpecgateConfigurable"
+                         id="com.rsaglobaltech.specgate.settings"
+                         displayName="Specgate"
+                         nonDefaultProject="true"/>
+    <notificationGroup id="Specgate" displayType="BALLOON"/>
+    <postStartupActivity implementation="com.rsaglobaltech.specgate.ui.SpecgateWindow$Startup"/>
+    <editorFactoryListener implementation="com.rsaglobaltech.specgate.ui.GutterMarks$OnOpen"/>
+    <intentionAction>
+      <className>com.rsaglobaltech.specgate.ui.GutterMarks$Intention</className>
+      <category>Specgate</category>
+      <skipBeforeAfter>true</skipBeforeAfter>
+    </intentionAction>
   </extensions>
 </idea-plugin>

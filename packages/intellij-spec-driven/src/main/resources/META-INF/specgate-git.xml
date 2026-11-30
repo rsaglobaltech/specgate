@@ -1,0 +1,6 @@
+<idea-plugin>
+  <extensions defaultExtensionNs="com.intellij">
+    <projectService serviceInterface="com.rsaglobaltech.specgate.git.HarnessGit"
+                    serviceImplementation="com.rsaglobaltech.specgate.git.GitHarnessGit"/>
+  </extensions>
+</idea-plugin>

@@ -7,8 +7,8 @@ with the same vocabulary, before you run the gate.
 
 **One server, every editor.** Build the checks once here; VS Code, IntelliJ
 (via [LSP4IJ](https://github.com/redhat-developer/lsp4ij)), Neovim and any other
-LSP client consume them — no per-IDE reimplementation. This is the shared core
-the [IntelliJ plugin](../intellij-spec-driven) talks to.
+LSP client consume them — no per-IDE reimplementation. Not published to npm
+yet, so the [JetBrains plugin](../intellij-spec-driven) does not launch it.
 
 ## Diagnostics
 

@@ -20,6 +20,8 @@ mejoras/
 # since carried four modified lock files in its working tree.
 packages/*/.gradle/
 packages/*/build/
+packages/*/.intellijPlatform/
+packages/*/.kotlin/
 packages/maven-plugin/target/
 # IDE
 .idea/

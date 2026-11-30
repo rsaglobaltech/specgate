@@ -1,37 +1,115 @@
-// IntelliJ plugin build. Requires a JDK 17+ and Gradle; not built by the Node
-// CI in this repo (see README). It is a thin LSP4IJ client over
-// @specgate/lsp-server — no spec logic lives here.
+// JetBrains plugin build. Requires a JDK 21 and Gradle; built by its own CI job,
+// not by the Node pipeline (see README). The plugin calls the specgate CLI with
+// --json and never reads the Markdown itself: the CLI stays the only owner of
+// the format.
+import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+
 plugins {
     id("java")
-    id("org.jetbrains.kotlin.jvm") version "1.9.24"
-    id("org.jetbrains.intellij") version "1.17.4"
+    id("org.jetbrains.kotlin.jvm") version "2.3.21"
+    id("org.jetbrains.intellij.platform") version "2.20.1"
 }
 
 group = "com.rsaglobaltech"
-version = "0.1.0"
+version = providers.gradleProperty("pluginVersion").get()
 
 repositories {
     mavenCentral()
-}
-
-intellij {
-    version.set("2024.1")
-    type.set("IC") // IntelliJ IDEA Community
-    plugins.set(listOf("com.redhat.devtools.lsp4ij:0.7.0"))
+    intellijPlatform {
+        defaultRepositories()
+    }
 }
 
 dependencies {
-    // LSP4IJ is supplied by the IntelliJ plugin dependency above.
+    intellijPlatform {
+        // The oldest platform supported: what the plugin compiles against.
+        intellijIdeaCommunity(providers.gradleProperty("platformVersion"))
+        // Optional at run time (specgate-git.xml): the Branches tab.
+        bundledPlugin("Git4Idea")
+        pluginVerifier()
+        zipSigner()
+        testFramework(TestFrameworkType.Platform)
+    }
+    testImplementation("junit:junit:4.13.2")
 }
 
-tasks {
-    patchPluginXml {
-        sinceBuild.set("241")
-        untilBuild.set("243.*")
+intellijPlatform {
+    pluginConfiguration {
+        version = providers.gradleProperty("pluginVersion")
+        ideaVersion {
+            sinceBuild = providers.gradleProperty("sinceBuild")
+            untilBuild = provider { null }
+        }
     }
-    buildSearchableOptions { enabled = false }
+    pluginVerification {
+        ides {
+            recommended()
+        }
+    }
+    signing {
+        certificateChain = providers.environmentVariable("CERTIFICATE_CHAIN")
+        privateKey = providers.environmentVariable("PRIVATE_KEY")
+        password = providers.environmentVariable("PRIVATE_KEY_PASSWORD")
+    }
+    publishing {
+        token = providers.environmentVariable("PUBLISH_TOKEN")
+    }
+    buildSearchableOptions = false
 }
 
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain(21)
+    compilerOptions {
+        // 2024.3 bundles Kotlin 2.0's standard library: use nothing newer.
+        apiVersion = KotlinVersion.KOTLIN_2_0
+        languageVersion = KotlinVersion.KOTLIN_2_0
+        // Inherit the platform interfaces' default methods instead of copying
+        // bridges to them, which the Plugin Verifier reports as internal API use.
+        jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
+    }
+}
+
+// `./gradlew runWebStorm`: the plugin in a sandboxed copy of a local WebStorm
+// (its settings untouched). -PwebstormPath=… when it is not in /Applications.
+val webstorm = providers.gradleProperty("webstormPath").orElse("/Applications/WebStorm.app").get()
+if (file(webstorm).exists()) {
+    intellijPlatformTesting {
+        runIde {
+            register("runWebStorm") {
+                localPath = file(webstorm)
+                task {
+                    providers.gradleProperty("openProject").orNull?.let { args(it) }
+                }
+            }
+            // The same, driven over HTTP by JetBrains' Robot server on :8580,
+            // with first-run dialogs off: for looking at the plugin unattended.
+            register("runWebStormForUiTests") {
+                localPath = file(webstorm)
+                task {
+                    providers.gradleProperty("openProject").orNull?.let { args(it) }
+                    // -PuserHome=…: a home of its own, so what it connects (~/.jetbrains) is not yours.
+                    providers.gradleProperty("userHome").orNull?.let { home ->
+                        environment("HOME", home)
+                        systemProperty("user.home", home)
+                    }
+                    jvmArgumentProviders += CommandLineArgumentProvider {
+                        listOf(
+                            "-Drobot-server.port=8580",
+                            "-Dide.mac.message.dialogs.as.sheets=false",
+                            "-Djb.privacy.policy.text=<!--999.999-->",
+                            "-Djb.consents.confirmation.enabled=false",
+                            "-Didea.trust.all.projects=true",
+                            "-Dide.show.tips.on.startup.default.value=false",
+                            "-Didea.initially.ask.config=never",
+                        )
+                    }
+                }
+                plugins {
+                    robotServerPlugin()
+                }
+            }
+        }
+    }
 }

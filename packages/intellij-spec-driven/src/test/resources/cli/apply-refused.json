@@ -1,0 +1,12 @@
+{
+  "requirement": null,
+  "status": [
+    {
+      "severity": "error",
+      "code": "apply_no_test",
+      "message": "REQ-003 has no test that names it yet (TDD-1).",
+      "target": "REQ-003",
+      "fix": "write a test that names REQ-003, then run specgate apply REQ-003"
+    }
+  ]
+}

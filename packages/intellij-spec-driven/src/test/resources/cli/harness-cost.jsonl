@@ -1,0 +1,18 @@
+{"t":1795961795,"type":"run-start","schemaVersion":1,"projectDir":"/work/shop","base":"HEAD","queue":["REQ-003"],"concurrency":1,"maxAttempts":3,"dirty":{"allowed":false,"leftOut":[]}}
+{"t":1795961796,"req":"REQ-003","attempt":1,"type":"attempt","state":"start","max":3}
+{"t":1795961796,"req":"REQ-003","attempt":1,"type":"prompt","role":"agent","chars":5249,"lines":104}
+{"t":1795961796,"req":"REQ-003","attempt":1,"type":"agent-start","role":"agent"}
+{"t":1795961796,"req":"REQ-003","attempt":1,"type":"agent","model":"claude-sonnet-4-5"}
+{"t":1795961796,"req":"REQ-003","attempt":1,"type":"usage","context":35000,"window":200000,"output":400}
+{"t":1795961796,"req":"REQ-003","attempt":1,"type":"message","text":"Writing the test first."}
+{"t":1795961797,"req":"REQ-003","attempt":1,"type":"usage","context":46000,"window":200000,"output":1300}
+{"t":1795961798,"req":"REQ-003","attempt":1,"type":"output","stream":"stdout","text":"Done: one test, one getter.\n"}
+{"t":1795961798,"req":"REQ-003","attempt":1,"type":"usage","final":true,"window":200000,"input":48200,"output":3100,"cacheRead":41000,"cacheWrite":2000,"cost":0.31}
+{"t":1795961798,"req":"REQ-003","attempt":1,"type":"agent-end","role":"agent","exit":0,"timedOut":false,"ms":2138}
+{"t":1795961798,"req":"REQ-003","attempt":1,"type":"gate-start","stage":"validate --strict"}
+{"t":1795961798,"req":"REQ-003","attempt":1,"type":"gate","stage":"validate --strict","result":"pass","ms":128}
+{"t":1795961798,"req":"REQ-003","attempt":1,"type":"gate-start","stage":"test command: npm test"}
+{"t":1795961798,"req":"REQ-003","attempt":1,"type":"gate","stage":"test command: npm test","result":"pass","pass":2,"fail":0,"ms":312}
+{"t":1795961798,"req":"REQ-003","attempt":1,"type":"attempt","state":"end","result":"pass"}
+{"t":1795961799,"req":"REQ-003","type":"result","result":{"requirement":"REQ-003","category":"NEEDS_EVERYTHING","branch":"harness/REQ-003","base":"HEAD","durationMs":2962,"result":"pass","attempts":1,"attemptLog":[{"attempt":1,"endedAt":"pass","agentMs":2138,"totalMs":2921,"profiles":["agent"],"usage":[{"profile":"agent","input":48200,"output":3100,"cacheRead":41000,"cacheWrite":2000,"cost":0.31}]}]}}
+{"t":1795961799,"type":"run-end","report":{"schemaVersion":1,"total":1,"summary":{"pass":1},"results":[{"requirement":"REQ-003","category":"NEEDS_EVERYTHING","branch":"harness/REQ-003","base":"HEAD","durationMs":2962,"result":"pass","attempts":1,"attemptLog":[{"attempt":1,"endedAt":"pass","agentMs":2138,"totalMs":2921,"profiles":["agent"],"usage":[{"profile":"agent","input":48200,"output":3100,"cacheRead":41000,"cacheWrite":2000,"cost":0.31}]}]}],"dirty":{"allowed":false,"leftOut":[]},"stopped":null},"status":[]}

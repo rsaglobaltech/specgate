@@ -1,0 +1,12 @@
+{
+  "requirement": null,
+  "status": [
+    {
+      "severity": "error",
+      "code": "done_tests_failed",
+      "message": "not marked Implemented: the project's tests failed.",
+      "target": "REQ-003",
+      "fix": "make `npm test` pass, then run specgate apply REQ-003"
+    }
+  ]
+}
