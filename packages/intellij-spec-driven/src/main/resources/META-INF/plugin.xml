@@ -32,6 +32,9 @@
   ]]></description>
 
   <depends>com.intellij.modules.platform</depends>
+  <!-- 2026.3 moved the VCS log, dvcs and diff classes the Branches tab uses into
+       the Version Control plugin (com.intellij.platform.vcs); every IDE has it. -->
+  <depends>com.intellij.modules.vcs</depends>
   <!-- The Branches tab: the harness's branches through the IDE's Git. Without it, no tab. -->
   <depends optional="true" config-file="specgate-git.xml">Git4Idea</depends>
 
