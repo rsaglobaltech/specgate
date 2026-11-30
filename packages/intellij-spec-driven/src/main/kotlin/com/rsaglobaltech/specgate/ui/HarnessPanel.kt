@@ -234,11 +234,21 @@ class HarnessPanel(
     private fun ui(block: () -> Unit) =
         ApplicationManager.getApplication().invokeLater(block, com.intellij.openapi.application.ModalityState.any(), project.disposed)
 
+    /** Internal for tests: what the console shows. */
+    internal fun consoleText(): String = console.text
+
     /** Internal for the snapshot test, which replays a recorded stream. */
     internal fun onEvent(e: HarnessEvent) {
         when (e) {
             is HarnessEvent.Output -> {
                 console.append(e.text)
+                console.caretPosition = console.document.length
+            }
+            // An agent whose stream specgate reads (claude) prints nothing raw:
+            // the console shows what it says in full and each step it takes.
+            is HarnessEvent.Note -> if (e.text.isNotBlank()) {
+                val line = if (e.kind == "step") "› ${e.text}" else e.text.trim()
+                console.append((if (console.text.isEmpty() || console.text.endsWith("\n")) "" else "\n") + line + "\n")
                 console.caretPosition = console.document.length
             }
             is HarnessEvent.RunEnd -> {

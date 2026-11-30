@@ -4,9 +4,9 @@
   <vendor url="https://github.com/rsaglobaltech/specgate">RSA Global Tech</vendor>
 
   <description><![CDATA[
-    <p><a href="https://github.com/rsaglobaltech/specgate">specgate</a> in the IDE: what is left to deliver, the
-    questions to answer, the gate, and your coding agent, without leaving the editor or editing
-    <code>questions.md</code> and <code>assumptions.md</code> by hand.</p>
+    <p>Spec-driven delivery in the IDE with <a href="https://github.com/rsaglobaltech/specgate">specgate</a>:
+    what is left to deliver, the questions to answer, the gate, and your coding agent, without leaving the
+    editor or editing <code>questions.md</code> and <code>assumptions.md</code> by hand.</p>
     <p>The <b>Specgate</b> tool window has a tab for each part of the work:</p>
     <ul>
       <li><b>Requirements</b> — how much is delivered, the next command, and each requirement by what it still
@@ -30,6 +30,8 @@
     Settings | Tools | Specgate says. Needs specgate 1.0 or later; Connect agents and the
     sandbox credential check need 1.8 or later. The plugin reads and writes no specification
     itself: every change goes through the CLI, so the IDE and the terminal never disagree.</p>
+    <p><a href="https://github.com/rsaglobaltech/specgate#readme">Documentation</a> ·
+    <a href="https://github.com/rsaglobaltech/specgate/issues">Issues</a></p>
   ]]></description>
 
   <depends>com.intellij.modules.platform</depends>

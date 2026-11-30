@@ -138,8 +138,17 @@ object HarnessJson {
         }
     }
 
-    private fun note(o: JsonObject): String =
-        o.string("text") ?: o.string("tool")?.let { t -> listOfNotNull(t, o.string("summary") ?: o.string("input")).joinToString(" ") } ?: ""
+    /** A message's text, or a step as `tool target` and what it did: `Edit src/a.js +3 −1`, `Bash npm test · 4 passed`. */
+    private fun note(o: JsonObject): String {
+        o.string("text")?.let { return it }
+        val tool = o.string("tool") ?: return ""
+        val lines = listOfNotNull(o.int("added")?.let { "+$it" }, o.int("removed")?.takeIf { it > 0 }?.let { "−$it" })
+            .joinToString(" ").ifEmpty { null }
+        val tests = o.int("pass")?.let { p -> listOfNotNull("$p passed", o.int("fail")?.takeIf { it > 0 }?.let { "$it failed" }).joinToString(", ") }
+        val failed = "failed".takeIf { o.string("result") == "error" }
+        val head = listOfNotNull(tool, o.string("target")?.ifBlank { null }, lines).joinToString(" ")
+        return listOfNotNull(head, tests, failed).joinToString(" · ")
+    }
 
     private fun result(o: JsonObject): RequirementResult? = o.string("requirement")?.let { id -> RequirementResult(
         requirement = id,
