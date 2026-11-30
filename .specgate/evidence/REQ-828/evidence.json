@@ -1,0 +1,13 @@
+{
+  "requirement": "REQ-828",
+  "at": "2026-11-30T05:38:13.581Z",
+  "scenarios": {
+    "command": "node scripts/scenarios.mjs @REQ-828",
+    "exitCode": 0,
+    "ms": 774,
+    "tags": [
+      "@REQ-828"
+    ]
+  },
+  "artifacts": []
+}

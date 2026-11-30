@@ -1,0 +1,10 @@
+▶ dist/tests/unit/harness-compat.test.js
+✔ REQ-827 SCN-827a: mcp install --client claude-code adds the server to the project's .mcp.json and keeps its servers (63.85825ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108.331375

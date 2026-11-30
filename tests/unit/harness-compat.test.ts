@@ -9,6 +9,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { spawnSync } from "node:child_process";
 import { cellOf, type CompatRun } from "../../packages/core/src/domain/Compat";
+import { CODEX_UNATTENDED, withServerKeys } from "../../scripts/lib/codex-config";
 
 const ROOT_DIR = path.resolve(
   __dirname.split(/[\\/]tests(?:[\\/]|$)/)[0]!.replace(/[\\/]dist$/, "")
@@ -196,6 +197,8 @@ test("REQ-713: mcp install --client codex runs codex mcp add and says it is the 
       env: {
         ...process.env,
         PATH: `${path.join(f.parent, "bin")}${path.delimiter}${process.env.PATH}`,
+        // REQ-828 edits Codex's config.toml: never the one of whoever runs the tests.
+        CODEX_HOME: path.join(f.parent, "codex-home"),
       },
     });
     assert.equal(r.status, 0, out(r));
@@ -325,4 +328,150 @@ test("REQ-716 SCN-716a: the matrix has a row per tool, four levels, today's date
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("REQ-826 SCN-826a: mcp install --client jetbrains adds the server to Air's file and keeps its servers", () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "jb-home-"));
+  try {
+    const file = path.join(home, ".jetbrains", "mcp", "mcp.json");
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(
+      file,
+      '{"mcpServers":{"youtrack":{"url":"https://youtrack.example.com/mcp"}}}\n'
+    );
+    const r = spawnSync(process.execPath, [CLI, "mcp", "install", "--client", "jetbrains"], {
+      cwd: home,
+      encoding: "utf8",
+      env: { ...process.env, HOME: home, USERPROFILE: home },
+    });
+    assert.equal(r.status, 0, out(r));
+    const doc = JSON.parse(fs.readFileSync(file, "utf8"));
+    assert.equal(doc.mcpServers.youtrack.url, "https://youtrack.example.com/mcp");
+    assert.deepEqual(doc.mcpServers.specgate.args.slice(-2), ["mcp", "serve"]);
+    assert.match(out(r), /your own JetBrains configuration/);
+    assert.match(out(r), /AI Assistant/);
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("REQ-826 SCN-826b: --json carries global and the AI Assistant's entry, and creates the file", () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "jb-home-"));
+  try {
+    const r = spawnSync(
+      process.execPath,
+      [CLI, "mcp", "install", "--client", "jetbrains", "--json"],
+      {
+        cwd: home,
+        encoding: "utf8",
+        env: { ...process.env, HOME: home, USERPROFILE: home },
+      }
+    );
+    assert.equal(r.status, 0, out(r));
+    const doc = JSON.parse(r.stdout);
+    assert.equal(doc.global, true);
+    assert.deepEqual(doc.aiAssistant.mcpServers.specgate.args.slice(-2), ["mcp", "serve"]);
+    assert.ok(fs.existsSync(path.join(home, ".jetbrains", "mcp", "mcp.json")));
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("REQ-827 SCN-827a: mcp install --client claude-code adds the server to the project's .mcp.json and keeps its servers", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cc-project-"));
+  try {
+    fs.writeFileSync(
+      path.join(dir, ".mcp.json"),
+      '{"mcpServers":{"github":{"command":"gh-mcp"}}}\n'
+    );
+    const r = spawnSync(process.execPath, [CLI, "mcp", "install", "--client", "claude-code"], {
+      cwd: dir,
+      encoding: "utf8",
+    });
+    assert.equal(r.status, 0, out(r));
+    const doc = JSON.parse(fs.readFileSync(path.join(dir, ".mcp.json"), "utf8"));
+    assert.equal(doc.mcpServers.github.command, "gh-mcp");
+    assert.deepEqual(doc.mcpServers.specgate.args.slice(-2), ["mcp", "serve"]);
+    assert.match(out(r), /trust this project's servers/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("REQ-828 SCN-828a: mcp install --client codex approves specgate's tools and gives the server time", () => {
+  const parent = fs.mkdtempSync(path.join(os.tmpdir(), "codex-828-"));
+  try {
+    const bin = path.join(parent, "bin");
+    const home = path.join(parent, "codex-home");
+    fs.mkdirSync(bin);
+    fs.mkdirSync(home);
+    const toml = path.join(home, "config.toml");
+    fs.writeFileSync(
+      toml,
+      'model = "gpt-5.6-sol"\n\n[mcp_servers.neon]\nurl = "https://mcp.neon.tech/mcp"\n'
+    );
+    // What the real `codex mcp add` writes (Codex 0.154): the section after the others.
+    const script = path.join(parent, "codex.js");
+    fs.writeFileSync(
+      script,
+      [
+        'const fs = require("node:fs");',
+        `const f = ${JSON.stringify(toml)};`,
+        'fs.appendFileSync(f, "\\n[mcp_servers.specgate]\\ncommand = \\"npx\\"\\nargs = [\\"-y\\", \\"@rsaglobaltech/specgate@latest\\", \\"mcp\\", \\"serve\\"]\\n");',
+      ].join("\n")
+    );
+    fs.writeFileSync(
+      path.join(bin, "codex"),
+      `#!/bin/sh\nexec "${process.execPath}" "${script}" "$@"\n`,
+      {
+        mode: 0o755,
+      }
+    );
+    const r = spawnSync(process.execPath, [CLI, "mcp", "install", "--client", "codex", "--json"], {
+      cwd: parent,
+      encoding: "utf8",
+      env: { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}`, CODEX_HOME: home },
+    });
+    assert.equal(r.status, 0, out(r));
+    assert.equal(JSON.parse(r.stdout).unattended, true);
+    const text = fs.readFileSync(toml, "utf8");
+    const section = text.slice(text.indexOf("[mcp_servers.specgate]"));
+    assert.match(section, /^default_tools_approval_mode = "approve"$/m);
+    assert.match(section, /^startup_timeout_sec = 60$/m);
+    assert.match(text, /^model = "gpt-5.6-sol"$/m);
+    assert.match(text, /\[mcp_servers\.neon\]\nurl = "https:\/\/mcp\.neon\.tech\/mcp"/);
+  } finally {
+    fs.rmSync(parent, { recursive: true, force: true });
+  }
+});
+
+test("REQ-828: the keys land in specgate's section only, replacing their old values", () => {
+  const before = [
+    "[mcp_servers.specgate]",
+    'command = "npx"',
+    'default_tools_approval_mode = "prompt"',
+    "",
+    "[mcp_servers.other]",
+    'command = "x"',
+    "",
+  ].join("\n");
+  const r = withServerKeys(before, "specgate", CODEX_UNATTENDED);
+  assert.equal(r.found, true);
+  assert.equal(
+    r.toml,
+    [
+      "[mcp_servers.specgate]",
+      'command = "npx"',
+      'default_tools_approval_mode = "approve"',
+      "startup_timeout_sec = 60",
+      "",
+      "[mcp_servers.other]",
+      'command = "x"',
+      "",
+    ].join("\n")
+  );
+  assert.deepEqual(withServerKeys('model = "x"\n', "specgate", CODEX_UNATTENDED), {
+    toml: 'model = "x"\n',
+    found: false,
+  });
 });
