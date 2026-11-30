@@ -27,7 +27,8 @@
           bundled Git plugin.</li>
     </ul>
     <p>It finds the CLI in the project's <code>node_modules/.bin</code>, then on <code>PATH</code>, or where
-    Settings | Tools | Specgate says. Needs specgate 1.0 or later. The plugin reads and writes no specification
+    Settings | Tools | Specgate says. Needs specgate 1.0 or later; Connect agents and the
+    sandbox credential check need 1.8 or later. The plugin reads and writes no specification
     itself: every change goes through the CLI, so the IDE and the terminal never disagree.</p>
   ]]></description>
 
