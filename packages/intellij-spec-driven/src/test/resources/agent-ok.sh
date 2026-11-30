@@ -11,5 +11,11 @@ test('REQ-003 total', () => {
   assert.equal(c.total, 12);
 });
 T
-sed -i '' 's/  get count() { return this.items.length; }/  get count() { return this.items.length; }\n  get total() { return this.items.reduce((s, i) => s + i.price, 0); }/' src/cart.js
+# Node, not `sed -i`: macOS and GNU sed take -i differently.
+node -e '
+const fs = require("fs");
+const f = "src/cart.js";
+const count = "  get count() { return this.items.length; }";
+fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace(count, count + "\n  get total() { return this.items.reduce((s, i) => s + i.price, 0); }"));
+'
 echo "wrote the test and the code"
