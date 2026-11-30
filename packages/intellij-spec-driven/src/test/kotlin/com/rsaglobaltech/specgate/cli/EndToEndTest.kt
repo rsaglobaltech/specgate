@@ -68,16 +68,17 @@ class EndToEndTest : BasePlatformTestCase() {
         val events = mutableListOf<HarnessEvent>()
         val done = CountDownLatch(1)
         var exit = -1
+        val stderr = StringBuffer()
         HarnessProcess(
             exe, dir,
             HarnessJson.runArgs(listOf("REQ-003"), "${agent.path} {prompt_file}", 2, false, dir.path) + listOf("--setup-cmd", "none"),
             onEvent = { synchronized(events) { events += it } },
-            onStderr = {},
+            onStderr = { stderr.append(it).append('\n') },
             onExit = { exit = it; done.countDown() },
         ).start()
         assertTrue("the harness did not finish", done.await(3, TimeUnit.MINUTES))
         val end = synchronized(events) { events.last() } as HarnessEvent.RunEnd
-        assertEquals(end.problems.toString(), 0, exit)
+        assertEquals("${end.problems} ${end.results} stderr: ${stderr.toString().takeLast(3000)}", 0, exit)
         assertEquals("pass", end.results.single().result)
         assertTrue(events.any { it is HarnessEvent.Output && it.text.contains("wrote the test") })
 
