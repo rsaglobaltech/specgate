@@ -362,3 +362,84 @@ test("REQ-204 SCN-204b: the app's writes need the page's token", async () => {
     await exited;
   }
 });
+
+test("REQ-206 SCN-206d: an approval with no origin is refused; the page's is recorded", async () => {
+  const dir = project();
+  assert.equal(cli(dir, "answer", "Q1", "Solo consultar", "--change", "draft-garaje").status, 0);
+  assert.equal(cli(dir, "answer", "Q1", "--reviewed", "--change", "draft-garaje").status, 0);
+  const http = require("node:http");
+  const port = 47000 + Math.floor(Math.random() * 2000);
+  const child = require("node:child_process").spawn(
+    process.execPath,
+    [CLI, "studio", "--port", String(port)],
+    {
+      cwd: dir,
+      env: { ...process.env, NO_COLOR: "1" },
+      detached: process.platform !== "win32",
+    }
+  );
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error("studio did not start")), 8000);
+      child.stdout.on("data", (d: Buffer) => {
+        if (String(d).includes("http://")) {
+          clearTimeout(timer);
+          resolve();
+        }
+      });
+    });
+    const call = (method: string, url: string, headers: Record<string, string> = {}, body = "") =>
+      new Promise<{ status: number; body: string }>((resolve, reject) => {
+        const req = http.request(
+          { host: "127.0.0.1", port, method, path: url, headers: { host: "localhost", ...headers } },
+          (res: import("node:http").IncomingMessage) => {
+            let data = "";
+            res.on("data", (d: Buffer) => (data += d));
+            res.on("end", () => resolve({ status: res.statusCode || 0, body: data }));
+          }
+        );
+        req.on("error", reject);
+        req.end(body);
+      });
+    const page = await call("GET", "/");
+    const token = (/name="specgate-token" content="([0-9a-f]+)"/.exec(page.body) || [])[1];
+    const headers = { "content-type": "application/json", "x-specgate-token": token };
+    const body = JSON.stringify({ change: "draft-garaje" });
+    const yaml = "docs/specs/changes/draft-garaje/change.yaml";
+    const before = read(dir, yaml);
+
+    const fromShell = await call("POST", "/api/approve", headers, body);
+    assert.equal(fromShell.status, 403, fromShell.body);
+    assert.match(fromShell.body, /person's act/);
+    assert.equal(read(dir, yaml), before, "nothing recorded");
+
+    // A note with no origin is still taken: only approving is a person's act.
+    const note = JSON.stringify({ change: "draft-garaje", req: "REQ-210", text: "Más corto" });
+    assert.equal((await call("POST", "/api/note", headers, note)).status, 200);
+
+    const fromPage = await call(
+      "POST",
+      "/api/approve",
+      { ...headers, origin: `http://localhost:${port}` },
+      body
+    );
+    assert.equal(fromPage.status, 200, fromPage.body);
+    const today = new Date().toISOString().slice(0, 10);
+    assert.match(read(dir, yaml), new RegExp(`^approved: ${today}$`, "m"));
+  } finally {
+    const exited = new Promise<void>((resolve) => {
+      if (child.exitCode !== null) resolve();
+      else child.once("exit", () => resolve());
+    });
+    if (process.platform === "win32")
+      spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"]);
+    else {
+      try {
+        process.kill(-child.pid, "SIGTERM");
+      } catch {
+        child.kill();
+      }
+    }
+    await exited;
+  }
+});

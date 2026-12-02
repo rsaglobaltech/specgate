@@ -1,0 +1,10 @@
+specgate_change_version: 1
+schema: layered
+created: 2026-12-02
+rigor: lite
+skip_specs: false
+retire_capabilities: false
+req_range: [REQ-835, REQ-837]
+kind: bug
+based_on: [REQ-206@69d7edb9c0eb]
+approved: 2026-12-02

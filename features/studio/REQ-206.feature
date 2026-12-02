@@ -17,3 +17,9 @@ Feature: A draft is approved by a person
     Given draft-garaje with Q1 open and Q10 answered by hand but still blocking REQ-214
     When Review is read
     Then Approve is disabled, Q1 is listed with "answer" and Q10 with "it is in the spec", each once
+
+  @REQ-206 @SCN-206d
+  Scenario: An approval with no origin is refused
+    Given studio is running and draft-garaje passes its checklist
+    When an approval of draft-garaje is posted with this studio's token, as JSON, and no origin
+    Then it is refused with 403, change.yaml is unchanged, and the same approval from the page's loopback origin is recorded
