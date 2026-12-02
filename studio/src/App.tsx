@@ -153,6 +153,14 @@ export function App() {
     }, 3000);
     return () => clearInterval(timer);
   }, [drafting, onChanges]);
+  // REQ-844: while a change's sealed acceptance tests run once, Changes is read again.
+  const sealedRunning =
+    onChanges && !!changes.data?.changes.some((c) => c.acceptance?.run?.running);
+  useEffect(() => {
+    if (!sealedRunning) return;
+    const timer = setInterval(() => changes.reload(), 3000);
+    return () => clearInterval(timer);
+  }, [sealedRunning]);
   // When the assistant ends reading a brief, the brief it wrote is read.
   const readingBrief = onBrief && modules.data?.job?.kind === "brief";
   useEffect(() => {
@@ -234,6 +242,7 @@ export function App() {
       if (onChanges) {
         modules.reload();
         drafts.reload();
+        changes.reload();
       }
     }
     return r;

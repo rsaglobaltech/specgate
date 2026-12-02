@@ -1,0 +1,13 @@
+▶ dist/tests/unit/studio-acceptance.test.js
+✔ REQ-844 SCN-844d: not before the change is approved — listed, sealing not offered (273.363958ms)
+✔ REQ-844 SCN-844a: sealed from the page — not from a process (569.358917ms)
+✔ REQ-844 SCN-844b: changed since its seal — said, and sealing again offered (533.746875ms)
+✔ REQ-844 SCN-844c: the first run, in the background — the studio answers meanwhile (2197.796ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3735.206

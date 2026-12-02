@@ -23,6 +23,15 @@ export interface ChangeView {
   /** The ticket it was opened from, and its address on the ALM (REQ-447). */
   ticket?: string | null;
   ticketUrl?: string | null;
+  /** REQ-844: its acceptance tests, each with its state, and their first run. */
+  acceptance?: {
+    files: Array<{ path: string; scenarios: string[]; state: "sealed" | "changed" | "unsealed" }>;
+    approved: boolean;
+    run:
+      | { running: true }
+      | { running: false; command: string; passed: boolean; output: string }
+      | null;
+  } | null;
 }
 
 export interface ActionProps {
@@ -40,13 +49,78 @@ const DONE = new Set(["Implemented", "Verified", "Released"]);
 const about = (run: ActionRun | null, actions: string[], id: string) =>
   !!run && actions.includes(run.action) && run.argv.includes(id);
 
+const STATE_KEY = { sealed: "accSealed", changed: "accChanged", unsealed: "accUnsealed" } as const;
+
+/** REQ-844: the change's acceptance tests — their state, the seal, the first run. */
+function Acceptance({
+  lang,
+  change,
+  onSeal,
+}: {
+  lang: Lang;
+  change: ChangeView;
+  onSeal?: (change: string) => Promise<Result>;
+}) {
+  const a = change.acceptance;
+  if (!a) return null;
+  const allSealed = a.files.every((f) => f.state === "sealed");
+  const r = a.run;
+  return (
+    <div class="acceptance">
+      <h4>{t(lang, "accTitle")}</h4>
+      <ul class="req-states">
+        {a.files.map((f) => (
+          <li>
+            <code class="where">{f.path}</code> {f.scenarios.join(", ")}{" "}
+            <span
+              class={`chip${f.state === "sealed" ? " ok-chip" : f.state === "changed" ? " warn" : ""}`}
+            >
+              {t(lang, STATE_KEY[f.state])}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {!a.approved ? (
+        <p class="faint">{t(lang, "accApproveFirst")}</p>
+      ) : !allSealed && onSeal ? (
+        <div class="row">
+          <Busy
+            class="btn-primary"
+            busyLabel={t(lang, "accSealing")}
+            onRun={() => onSeal(change.id)}
+          >
+            {t(lang, a.files.some((f) => f.state === "changed") ? "accSealAgain" : "accSeal")}
+          </Busy>
+        </div>
+      ) : null}
+      {r ? (
+        r.running ? (
+          <p class="faint">{t(lang, "accRunning")}</p>
+        ) : (
+          <>
+            <p class={r.passed ? "ok" : "warn-text"}>
+              {t(lang, r.passed ? "accPassed" : "accFailed")} <code class="where">{r.command}</code>
+            </p>
+            {!r.passed && r.output ? <pre class="doc-text">{r.output}</pre> : null}
+          </>
+        )
+      ) : null}
+    </div>
+  );
+}
+
 export function ChangePanel({
   lang,
   change,
   run,
   output,
   onAction,
-}: { lang: Lang; change: ChangeView } & ActionProps) {
+  onSeal,
+}: {
+  lang: Lang;
+  change: ChangeView;
+  onSeal?: (change: string) => Promise<Result>;
+} & ActionProps) {
   const [sure, setSure] = useState(false);
   const previewed = about(run, ["archive-preview"], change.id) && run!.exit === 0;
   const mine = about(run, ["change-validate", "archive-preview", "archive"], change.id);
@@ -106,6 +180,7 @@ export function ChangePanel({
           ))}
         </ul>
       ) : null}
+      <Acceptance lang={lang} change={change} onSeal={onSeal} />
       {change.proposal ? (
         <details>
           <summary>{t(lang, "proposal")}</summary>

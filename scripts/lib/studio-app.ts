@@ -39,6 +39,7 @@ import {
   type Identity,
 } from "../../packages/core/src/domain/Approvals";
 import { capabilitiesOf } from "./studio-actions";
+import { acceptanceView, startFirstAcceptanceRun, type AcceptanceView } from "./acceptance";
 
 /**
  * What the visual studio shows and does (REQ-204..210): each read is built from
@@ -190,6 +191,27 @@ export interface ChangeView {
   /** The ticket it was opened from, and its address on the ALM when that is known (REQ-447). */
   ticket: string | null;
   ticketUrl: string | null;
+  /** Its acceptance tests and the last first run of them, or null when it lists none (REQ-844). */
+  acceptance: (AcceptanceView & { run: AcceptanceRunView | null }) | null;
+}
+
+/** The first run after a seal: running, or what it said (REQ-844). */
+export type AcceptanceRunView =
+  { running: true } | { running: false; command: string; passed: boolean; output: string };
+
+// The first runs this studio started, by project and change; gone when it stops.
+const acceptanceRuns = new Map<string, AcceptanceRunView>();
+const runKey = (projectDir: string, id: string) => `${path.resolve(projectDir)}::${id}`;
+
+/** Runs a change's just-sealed acceptance tests once, in the background (REQ-844, REQ-794). */
+export function startAcceptanceRun(projectDir: string, id: string, files: string[]): boolean {
+  const key = runKey(projectDir, id);
+  const started = startFirstAcceptanceRun(projectDir, files, (r) =>
+    acceptanceRuns.set(key, { running: false, ...r })
+  );
+  if (started) acceptanceRuns.set(key, { running: true });
+  else acceptanceRuns.delete(key);
+  return started;
 }
 
 /** Each open change with its progress, its proposal and tasks — not only the brief's drafts (REQ-439). */
@@ -236,6 +258,10 @@ export function changesView(projectDir: string): {
       canArchive: requirements.length > 0 && delivered === requirements.length,
       ticket,
       ticketUrl: ticket ? ticketUrlOf(projectDir, ticket) : null,
+      acceptance: ((a) =>
+        a ? { ...a, run: acceptanceRuns.get(runKey(projectDir, id)) || null } : null)(
+        acceptanceView(projectDir, id)
+      ),
     };
   });
   return {
