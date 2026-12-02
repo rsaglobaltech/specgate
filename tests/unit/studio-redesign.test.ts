@@ -292,6 +292,34 @@ test("REQ-206 SCN-206a: the new Changes — a draft with nothing missing can be 
   assert.match(html, />Approve the draft</);
 });
 
+test("REQ-206 SCN-206e: a change not drafted from the brief is reviewed and approved in Changes", () => {
+  const fixTotals = { ...draft([]), change: "fix-totals", module: "fix-totals" };
+  const html: string = studio.renderChanges(
+    "en",
+    { brief: false, modules: [], job: null, step: "" },
+    [fixTotals],
+    {
+      changes: [
+        {
+          id: "fix-totals",
+          module: null,
+          approved: "",
+          requirements: [{ id: "REQ-002", title: "Free shipping", status: "Draft" }],
+          delivered: 0,
+          tasks: { done: 0, total: 0, items: [] },
+          proposal: "",
+          canArchive: false,
+        },
+      ],
+    }
+  );
+  assert.match(html, /<h2 id="change-h">fix-totals<\/h2>/);
+  assert.match(html, /The system SHALL not charge shipping above the amount\./);
+  assert.match(html, /Nothing stops it/);
+  assert.match(html, />Approve the draft</);
+  assert.doesNotMatch(html, /disabled[^>]*>Approve the draft/);
+});
+
 test("REQ-216 SCN-216b: the new Changes — while one module is drafted, no other starts", () => {
   const html: string = studio.renderChanges(
     "en",

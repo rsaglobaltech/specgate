@@ -12,6 +12,7 @@ import {
 import * as crypto from "node:crypto";
 import { answer as answerQuestion, reviewed as reviewQuestion } from "../../../lib/clarification";
 import { approveChange, noteChange } from "../../../lib/change-review";
+import { syncIfApproved } from "../../../lib/bdd";
 import type { LayerId } from "../../../../packages/core/src/domain/ChangeLayers";
 import {
   changesView,
@@ -596,8 +597,13 @@ export class StudioCommand extends BaseCommand {
             if (url === "/api/approve") {
               // REQ-319, REQ-562: one layer, approved for the viewer — the proxy's user in a team.
               const layer = body.layer ? (String(body.layer) as LayerId) : undefined;
-              const r = approveChange(dir, String(body.change || ""), today, layer, viewer);
-              return { status: r.ok ? 200 : 422, payload: r };
+              const id = String(body.change || "");
+              const r = approveChange(dir, id, today, layer, viewer);
+              if (!r.ok) return { status: 422, payload: r };
+              // REQ-660 SCN-660c: approved here as with the command, its scenarios
+              // are feature files before any code — in a team, on the user's branch.
+              const features = r.approved ? syncIfApproved(dir, id) : [];
+              return { status: 200, payload: { ...r, features } };
             }
             if (url === "/api/note") {
               const r = noteChange(

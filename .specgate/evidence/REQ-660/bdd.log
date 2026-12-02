@@ -1,0 +1,23 @@
+▶ dist/tests/unit/bdd-gate.test.js
+✔ REQ-660 SCN-660a: approved, before any code — REQ-031's feature file, tagged with its change, with SCN-031 and SCN-032 (580.020667ms)
+✔ REQ-660 SCN-660b: archived, the change's tag dropped, the scenarios kept (578.451458ms)
+✔ REQ-660: the delta changed after approval — change features writes the file again (936.616083ms)
+✔ REQ-660: an approved change's feature file is no orphan — doctor, status and fix leave it to the archive (843.243916ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3035.295875
+▶ dist/tests/unit/studio-app.test.js
+✔ REQ-660 SCN-660c: approved in the studio, its scenarios are feature files before any code (354.032916ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 418.465083

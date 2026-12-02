@@ -214,3 +214,5 @@
 {"req":"REQ-831","capability":"harness","at":"2026-11-30T06:08:25.393Z"}
 {"req":"REQ-736","capability":"agent-integration","at":"2026-11-30T19:49:24.437Z"}
 {"req":"REQ-206","capability":"studio","at":"2026-12-02T07:18:13.293Z"}
+{"req":"REQ-206","capability":"studio","at":"2026-12-02T08:54:39.496Z"}
+{"req":"REQ-660","capability":"trusted-gate","at":"2026-12-02T08:54:39.601Z"}

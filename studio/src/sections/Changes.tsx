@@ -427,9 +427,14 @@ export function Changes({
   const [said, setSaid] = useState<Result | null>(null);
   // A change that is not one of the brief's modules is chosen as `c:<id>`.
   const others = changes.filter((c) => !c.module || !list.some((x) => x.key === c.module));
+  // With no module of the brief to show, the first other change is open.
   const pickedChange = chosen.startsWith("c:")
     ? others.find((c) => `c:${c.id}` === chosen)
-    : undefined;
+    : !list.length && !chosen
+      ? others[0]
+      : undefined;
+  // REQ-206 SCN-206e: a change not drafted from the brief is reviewed and approved here too.
+  const pickedDraft = pickedChange ? drafts.find((d) => d.change === pickedChange.id) : undefined;
   const [adding, setAdding] = useState(false);
   const m = pickedChange ? undefined : list.find((x) => x.key === chosen) || first;
   const moduleChange = m ? changes.find((c) => c.module === m.key) : undefined;
@@ -522,6 +527,15 @@ export function Changes({
               <div class="detail-head">
                 <h2 id="change-h">{pickedChange.id}</h2>
               </div>
+              {pickedDraft ? (
+                <Review
+                  lang={lang}
+                  draft={pickedDraft}
+                  onApprove={onApprove}
+                  onNote={onNote}
+                  onConfirm={onConfirm}
+                />
+              ) : null}
               <ChangePanel lang={lang} change={pickedChange} {...action} />
             </section>
           ) : null}

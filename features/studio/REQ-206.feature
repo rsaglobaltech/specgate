@@ -23,3 +23,9 @@ Feature: A draft is approved by a person
     Given studio is running and draft-garaje passes its checklist
     When an approval of draft-garaje is posted with this studio's token, as JSON, and no origin
     Then it is refused with 403, change.yaml is unchanged, and the same approval from the page's loopback origin is recorded
+
+  @REQ-206 @SCN-206e
+  Scenario: A change not drafted from the brief is approved in the studio
+    Given a change `fix-totals` opened with `specgate change new`, not one of the brief's modules, that passes its checklist
+    When it is opened in Changes
+    Then Review shows its requirements with Approve enabled, and Approve records it approved with today's date
