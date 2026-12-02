@@ -542,6 +542,17 @@ export class StudioCommand extends BaseCommand {
           json(403, { ok: false, message: "Refused: not the live page of this studio." });
           return;
         }
+        // REQ-206 SCN-206d: approving is a person's act. The command trusts a
+        // terminal (REQ-746); here, a browser's page, which always names its
+        // origin. A post with none comes from a process, not from Approve.
+        if (url === "/api/approve" && !header("origin")) {
+          json(403, {
+            ok: false,
+            message:
+              "Approving is a person's act: approve it on the studio's page, or in a terminal with specgate change approve <id>.",
+          });
+          return;
+        }
         let raw = "";
         req.on("data", (d: Buffer) => {
           raw += d;
