@@ -1,0 +1,25 @@
+▶ dist/tests/unit/studio-redesign.test.js
+✔ REQ-217 SCN-217a: the new Report — 2 built of 3, both with their scenario, the one waiting with its question (2.119ms)
+✔ REQ-217 SCN-217c/d: the new Report — the last gate run by stage, or the specification said as such (0.425ms)
+✔ REQ-217 SCN-217b: the new Report — the page to print and the file to download (0.206708ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 125.701125
+▶ dist/tests/unit/studio-route.test.js
+✔ REQ-217 SCN-217a: the report of a project half built (64.580625ms)
+✔ REQ-217 SCN-217c: the report gives the last gate run, its date, commit and stages (3.326625ms)
+✔ REQ-217 SCN-217d: no gate run yet — the specification's gate, said as such (2.636166ms)
+✔ REQ-217 SCN-217b: the report downloads as one HTML page; writes need the token (359.773292ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 480.732209

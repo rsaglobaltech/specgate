@@ -33,6 +33,7 @@ import { killTree } from "./kill-tree";
 import { approvedOn } from "./change-review";
 import { studioLog } from "./harness-events";
 import { buildView, drafts, gate } from "./studio-app";
+import { readLastCheck } from "./last-check";
 import { findCliRoot } from "./project-root";
 
 /**
@@ -917,13 +918,54 @@ export function startDraft(
 
 // ── The report (REQ-217) ────────────────────────────────────────────────────
 
+/**
+ * The report's gate (REQ-217): the last full `specgate check` when one ran —
+ * its date, commit and stages — or else the specification alone, said as such.
+ */
+export interface ReportGate {
+  ok: boolean;
+  findings: string[];
+  source: "check" | "spec";
+  ranAt: string | null;
+  commit: string | null;
+  stages: Array<{ stage: string; name?: string; result: string }>;
+}
+
+function reportGate(projectDir: string, withGate: boolean): ReportGate {
+  const last = readLastCheck(projectDir);
+  if (last) {
+    const failed = last.stages.filter((st) => st.result === "failed");
+    return {
+      ok: last.passed,
+      source: "check",
+      ranAt: last.ranAt,
+      commit: last.commit,
+      stages: last.stages.map((st) => ({
+        stage: st.stage,
+        ...(st.name ? { name: st.name } : {}),
+        result: st.result,
+      })),
+      findings: failed
+        .flatMap((st) => {
+          const errors = st.findings.filter((f) => f.severity === "error");
+          return errors.length
+            ? errors.map((f) => `${st.name || st.stage}: ${f.message}`)
+            : [`${st.name || st.stage}: failed`];
+        })
+        .slice(0, 10),
+    };
+  }
+  const g = withGate ? gate(projectDir) : { ok: true, findings: [] };
+  return { ...g, source: "spec", ranAt: null, commit: null, stages: [] };
+}
+
 export interface ReportView {
   project: string;
   date: string;
   built: number;
   total: number;
   scenarios: number;
-  gate: { ok: boolean; findings: string[] };
+  gate: ReportGate;
   cost: number | null;
   minutes: number;
   modules: Array<{
@@ -1128,7 +1170,7 @@ export function report(projectDir: string, withGate = true): ReportView {
     built: delivered.length,
     total: byReq.size,
     scenarios: delivered.reduce((n, d) => n + d.scenarios.length, 0),
-    gate: withGate ? gate(projectDir) : { ok: true, findings: [] },
+    gate: reportGate(projectDir, withGate),
     cost: costs.length ? Math.round(costs.reduce((a, b) => a + b, 0) * 100) / 100 : null,
     minutes: Math.round(minutes),
     modules: [...modules.values()].sort((a, b) => a.name.localeCompare(b.name)),
@@ -1188,7 +1230,7 @@ ul{padding-left:18px}
 <div class="k">
 <div class="c">Built<b>${r.built} / ${r.total}</b></div>
 <div class="c">Examples proven<b>${r.scenarios}</b></div>
-<div class="c">Gate<b>${r.gate.ok ? "passes" : "fails"}</b></div>
+<div class="c">Gate<b>${r.gate.ok ? "passes" : "fails"}</b><span class="m">${r.gate.source === "check" ? `specgate check · ${esc((r.gate.ranAt || "").slice(0, 10))}${r.gate.commit ? ` · ${esc(r.gate.commit.slice(0, 7))}` : ""}` : "Specification only — run the gate for the tests"}</span></div>
 <div class="c">Agent<b>${r.cost === null ? "—" : `$${r.cost.toFixed(2)}`}</b><span class="m">${r.minutes} min</span></div>
 </div>
 <section><h2>By module</h2><table><tr><th>Module</th><th>Built</th><th>Examples</th><th></th></tr>${rows}</table></section>
@@ -1197,6 +1239,16 @@ ul{padding-left:18px}
 ${
   r.quality.measured
     ? `<section><h2>Quality of the code</h2><p>Diff coverage ${r.quality.coverage ?? "—"}% · mutation score ${r.quality.mutation ?? "—"}% (means over ${r.quality.measured} requirement(s) the checks measured).</p><p class="m">${r.quality.checks.map((c) => `${esc(c.name)}: ${c.ran} ran${c.skipped ? `, ${c.skipped} skipped` : ""}`).join(" · ")}</p></section>`
+    : ""
+}
+${
+  r.gate.stages.length
+    ? `<section><h2>The gate, stage by stage</h2><ul>${r.gate.stages.map((st) => `<li>${esc(st.name || st.stage)}: ${esc(st.result)}</li>`).join("")}</ul>${r.gate.findings.length ? `<ul>${r.gate.findings.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}</section>`
+    : ""
+}
+${
+  r.gaps
+    ? `<section><h2>Gaps</h2><p>spec → implementation ${r.gaps.specImpl === null ? "—" : `${Math.round(r.gaps.specImpl * 100)} %`} · intent → spec ${r.gaps.intentSpec === null ? "—" : `${Math.round(r.gaps.intentSpec * 100)} %`}</p><p class="m">Share of built requirements with each gap, as harness report computes them.</p></section>`
     : ""
 }
 <section><h2>Decisions</h2><p>${r.answered} questions answered · ${r.assumptions} assumptions recorded.</p></section>

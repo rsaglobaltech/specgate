@@ -1,0 +1,11 @@
+▶ dist/tests/unit/harness-gaps.test.js
+✔ REQ-304 SCN-304a: a report after two runs (242.353833ms)
+✔ REQ-304 SCN-304b: the gaps on the page and in the download (236.610583ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 597.418375

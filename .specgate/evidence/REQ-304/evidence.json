@@ -1,0 +1,13 @@
+{
+  "requirement": "REQ-304",
+  "at": "2026-12-02T09:20:38.812Z",
+  "scenarios": {
+    "command": "node scripts/scenarios.mjs @REQ-304",
+    "exitCode": 0,
+    "ms": 694,
+    "tags": [
+      "@REQ-304"
+    ]
+  },
+  "artifacts": []
+}

@@ -563,6 +563,33 @@ test("REQ-217 SCN-217a: the new Report — 2 built of 3, both with their scenari
   assert.match(html, /href="#\/questions"/);
 });
 
+test("REQ-217 SCN-217c/d: the new Report — the last gate run by stage, or the specification said as such", () => {
+  const ran: string = studio.renderReport("en", {
+    ...reportData(),
+    gate: {
+      ok: false,
+      findings: ["tests: npm test exited 1"],
+      source: "check",
+      ranAt: "2026-12-01T10:00:00.000Z",
+      commit: "abcdef1234567890",
+      stages: [
+        { stage: "validate", result: "passed" },
+        { stage: "tests", result: "failed" },
+      ],
+    },
+  });
+  assert.match(ran, /<b class="bad">Fails<\/b><span class="faint">tests: npm test exited 1/);
+  assert.match(ran, /The gate, stage by stage/);
+  assert.match(ran, /specgate check · 2026-12-01 · abcdef1/);
+  assert.match(ran, /tests: failed/);
+  const spec: string = studio.renderReport("en", {
+    ...reportData(),
+    gate: { ok: true, findings: [], source: "spec", ranAt: null, commit: null, stages: [] },
+  });
+  assert.match(spec, /Specification only — run the gate for the tests/);
+  assert.doesNotMatch(spec, /The gate, stage by stage/);
+});
+
 test("REQ-217 SCN-217b: the new Report — the page to print and the file to download", () => {
   const html: string = studio.renderReport("es", reportData());
   assert.match(

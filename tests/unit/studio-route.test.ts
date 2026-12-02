@@ -463,6 +463,52 @@ test("REQ-217 SCN-217a: the report of a project half built", () => {
   assert.match(r.missing[0].question, /two slots in a row/);
 });
 
+test("REQ-217 SCN-217c: the report gives the last gate run, its date, commit and stages", () => {
+  const dir = halfBuilt();
+  writer(dir)(
+    ".specgate/last-check.json",
+    JSON.stringify({
+      schemaVersion: 1,
+      ranAt: "2026-12-01T10:00:00.000Z",
+      commit: "abcdef1234567890",
+      branch: "main",
+      dirty: false,
+      passed: false,
+      ci: false,
+      stages: [
+        { stage: "validate", command: null, result: "passed", ms: 1, findings: [] },
+        {
+          stage: "tests",
+          command: "npm test",
+          result: "failed",
+          ms: 2,
+          findings: [{ severity: "error", code: "tests_failed", message: "npm test exited 1" }],
+        },
+      ],
+      status: [],
+    })
+  );
+  const r = lib().report(dir, false);
+  assert.equal(r.gate.source, "check");
+  assert.equal(r.gate.ok, false);
+  assert.deepEqual(
+    r.gate.stages.map((s: { stage: string; result: string }) => `${s.stage}:${s.result}`),
+    ["validate:passed", "tests:failed"]
+  );
+  assert.deepEqual(r.gate.findings, ["tests: npm test exited 1"]);
+  const html: string = lib().reportHtml(r);
+  assert.match(html, /Gate<b>fails<\/b><span class="m">specgate check · 2026-12-01 · abcdef1/);
+  assert.match(html, /<li>tests: failed<\/li>/);
+});
+
+test("REQ-217 SCN-217d: no gate run yet — the specification's gate, said as such", () => {
+  const dir = halfBuilt();
+  const r = lib().report(dir, false);
+  assert.equal(r.gate.source, "spec");
+  assert.deepEqual(r.gate.stages, []);
+  assert.match(lib().reportHtml(r), /Specification only — run the gate for the tests/);
+});
+
 test("REQ-217 SCN-217b: the report downloads as one HTML page; writes need the token", async () => {
   const dir = halfBuilt();
   const port = 42000 + Math.floor(Math.random() * 2000);
