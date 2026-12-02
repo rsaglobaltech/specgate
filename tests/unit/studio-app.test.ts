@@ -363,10 +363,18 @@ test("REQ-204 SCN-204b: the app's writes need the page's token", async () => {
   }
 });
 
-test("REQ-206 SCN-206d: an approval with no origin is refused; the page's is recorded", async () => {
-  const dir = project();
-  assert.equal(cli(dir, "answer", "Q1", "Solo consultar", "--change", "draft-garaje").status, 0);
-  assert.equal(cli(dir, "answer", "Q1", "--reviewed", "--change", "draft-garaje").status, 0);
+type Call = (
+  method: string,
+  url: string,
+  headers?: Record<string, string>,
+  body?: string
+) => Promise<{ status: number; body: string }>;
+
+/** Runs `specgate studio` on dir, gives fn the page's token and a caller, then stops it. */
+async function withStudio(
+  dir: string,
+  fn: (s: { call: Call; port: number; headers: Record<string, string> }) => Promise<void>
+) {
   const http = require("node:http");
   const port = 47000 + Math.floor(Math.random() * 2000);
   const child = require("node:child_process").spawn(
@@ -388,8 +396,8 @@ test("REQ-206 SCN-206d: an approval with no origin is refused; the page's is rec
         }
       });
     });
-    const call = (method: string, url: string, headers: Record<string, string> = {}, body = "") =>
-      new Promise<{ status: number; body: string }>((resolve, reject) => {
+    const call: Call = (method, url, headers = {}, body = "") =>
+      new Promise((resolve, reject) => {
         const req = http.request(
           {
             host: "127.0.0.1",
@@ -409,7 +417,34 @@ test("REQ-206 SCN-206d: an approval with no origin is refused; the page's is rec
       });
     const page = await call("GET", "/");
     const token = (/name="specgate-token" content="([0-9a-f]+)"/.exec(page.body) || [])[1];
-    const headers = { "content-type": "application/json", "x-specgate-token": token };
+    await fn({
+      call,
+      port,
+      headers: { "content-type": "application/json", "x-specgate-token": token },
+    });
+  } finally {
+    const exited = new Promise<void>((resolve) => {
+      if (child.exitCode !== null) resolve();
+      else child.once("exit", () => resolve());
+    });
+    if (process.platform === "win32")
+      spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"]);
+    else {
+      try {
+        process.kill(-child.pid, "SIGTERM");
+      } catch {
+        child.kill();
+      }
+    }
+    await exited;
+  }
+}
+
+test("REQ-206 SCN-206d: an approval with no origin is refused; the page's is recorded", async () => {
+  const dir = project();
+  assert.equal(cli(dir, "answer", "Q1", "Solo consultar", "--change", "draft-garaje").status, 0);
+  assert.equal(cli(dir, "answer", "Q1", "--reviewed", "--change", "draft-garaje").status, 0);
+  await withStudio(dir, async ({ call, port, headers }) => {
     const body = JSON.stringify({ change: "draft-garaje" });
     const yaml = "docs/specs/changes/draft-garaje/change.yaml";
     const before = read(dir, yaml);
@@ -432,20 +467,27 @@ test("REQ-206 SCN-206d: an approval with no origin is refused; the page's is rec
     assert.equal(fromPage.status, 200, fromPage.body);
     const today = new Date().toISOString().slice(0, 10);
     assert.match(read(dir, yaml), new RegExp(`^approved: ${today}$`, "m"));
-  } finally {
-    const exited = new Promise<void>((resolve) => {
-      if (child.exitCode !== null) resolve();
-      else child.once("exit", () => resolve());
-    });
-    if (process.platform === "win32")
-      spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"]);
-    else {
-      try {
-        process.kill(-child.pid, "SIGTERM");
-      } catch {
-        child.kill();
-      }
+  });
+});
+
+test("REQ-660 SCN-660c: approved in the studio, its scenarios are feature files before any code", async () => {
+  const dir = project();
+  assert.equal(cli(dir, "answer", "Q1", "Solo consultar", "--change", "draft-garaje").status, 0);
+  assert.equal(cli(dir, "answer", "Q1", "--reviewed", "--change", "draft-garaje").status, 0);
+  await withStudio(dir, async ({ call, port, headers }) => {
+    const r = await call(
+      "POST",
+      "/api/approve",
+      { ...headers, origin: `http://localhost:${port}` },
+      JSON.stringify({ change: "draft-garaje" })
+    );
+    assert.equal(r.status, 200, r.body);
+    const features: string[] = JSON.parse(r.body).features;
+    assert.ok(features.length > 0, r.body);
+    for (const f of features) {
+      const text = read(dir, f);
+      assert.match(text, /^@change:draft-garaje$/m, f);
+      assert.match(text, /@SCN-/, f);
     }
-    await exited;
-  }
+  });
 });
