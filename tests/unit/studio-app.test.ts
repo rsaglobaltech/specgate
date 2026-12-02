@@ -391,7 +391,13 @@ test("REQ-206 SCN-206d: an approval with no origin is refused; the page's is rec
     const call = (method: string, url: string, headers: Record<string, string> = {}, body = "") =>
       new Promise<{ status: number; body: string }>((resolve, reject) => {
         const req = http.request(
-          { host: "127.0.0.1", port, method, path: url, headers: { host: "localhost", ...headers } },
+          {
+            host: "127.0.0.1",
+            port,
+            method,
+            path: url,
+            headers: { host: "localhost", ...headers },
+          },
           (res: import("node:http").IncomingMessage) => {
             let data = "";
             res.on("data", (d: Buffer) => (data += d));
