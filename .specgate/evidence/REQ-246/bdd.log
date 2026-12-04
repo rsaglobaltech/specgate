@@ -1,0 +1,11 @@
+▶ dist/tests/unit/brief-cards.test.js
+✔ REQ-246 SCN-246a: forja's template, modules empty (173.771666ms)
+✔ REQ-246 SCN-246b: Customer among the people the brief names (177.41075ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 415.59125
