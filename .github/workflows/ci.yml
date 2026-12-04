@@ -125,8 +125,17 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      # Maven Central answers 429 to a burst of downloads, which happens when the
+      # pom changes and the cache misses. Wait and try again; a real build
+      # failure fails all three times.
       - name: Build specgate-maven-plugin
-        run: mvn -B -q package
+        run: |
+          for i in 1 2 3; do
+            mvn -B -q package && exit 0
+            echo "::warning::mvn package failed (attempt $i), retrying in $((i * 30))s"
+            sleep $((i * 30))
+          done
+          exit 1
         working-directory: packages/maven-plugin
 
   # ── Gradle plugin (Java 11+, no Node needed at runtime) ──────────────────────
