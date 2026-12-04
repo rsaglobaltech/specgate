@@ -100,7 +100,8 @@ async function withStudio(
   dir: string,
   fn: (s: { call: Call; port: number; headers: Record<string, string> }) => Promise<void>
 ) {
-  const port = 49000 + Math.floor(Math.random() * 900);
+  // Not 49xxx: Windows runners reserve ports there, and the studio cannot listen.
+  const port = 40000 + Math.floor(Math.random() * 1000);
   const child = spawn(process.execPath, [CLI, "studio", "--port", String(port)], {
     cwd: dir,
     env: { ...process.env, NO_COLOR: "1" },
@@ -108,7 +109,9 @@ async function withStudio(
   });
   try {
     await new Promise<void>((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error("studio did not start")), 8000);
+      let err = "";
+      const timer = setTimeout(() => reject(new Error(`studio did not start: ${err}`)), 8000);
+      child.stderr.on("data", (d: Buffer) => (err += d));
       child.stdout.on("data", (d: Buffer) => {
         if (String(d).includes("http://")) {
           clearTimeout(timer);
