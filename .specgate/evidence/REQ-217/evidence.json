@@ -1,0 +1,13 @@
+{
+  "requirement": "REQ-217",
+  "at": "2026-12-02T09:20:38.703Z",
+  "scenarios": {
+    "command": "node scripts/scenarios.mjs @REQ-217",
+    "exitCode": 0,
+    "ms": 743,
+    "tags": [
+      "@REQ-217"
+    ]
+  },
+  "artifacts": []
+}

@@ -12,7 +12,17 @@ export interface ReportData {
   built: number;
   total: number;
   scenarios: number;
-  gate: { ok: boolean; findings: string[] };
+  gate: {
+    ok: boolean;
+    findings: string[];
+    /** REQ-217: the last `specgate check`, or the specification alone. */
+    source?: "check" | "spec";
+    ranAt?: string | null;
+    commit?: string | null;
+    stages?: Array<{ stage: string; name?: string; result: string }>;
+  };
+  /** REQ-304: the two gaps, or null with no ledger. */
+  gaps?: { specImpl: number | null; intentSpec: number | null } | null;
   cost: number | null;
   minutes: number;
   modules: Array<{
@@ -37,6 +47,8 @@ export interface ReportData {
 
 const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 const pct = (n: number | null) => (n === null ? "—" : `${n} %`);
+/** A gap is a share, 0 to 1 (REQ-304). */
+const share = (n: number | null) => pct(n === null ? null : Math.round(n * 100));
 
 export function Report({
   lang,
@@ -56,7 +68,10 @@ export function Report({
     [
       t(lang, "rGate"),
       data.gate.ok ? t(lang, "rGateOk") : t(lang, "rGateBad"),
-      data.gate.findings[0] || "",
+      data.gate.findings[0] ||
+        (data.gate.source === "check"
+          ? `${(data.gate.ranAt || "").slice(0, 10)}${data.gate.commit ? ` · ${data.gate.commit.slice(0, 7)}` : ""}`
+          : t(lang, "rSpecOnly")),
       data.gate.ok ? "good" : "bad",
     ],
     [
@@ -100,6 +115,37 @@ export function Report({
           </div>
         ))}
       </section>
+      {data.gate.stages && data.gate.stages.length ? (
+        <section class="card" aria-labelledby="gate-h">
+          <h2 id="gate-h">{t(lang, "rGateStages")}</h2>
+          <p class="faint">
+            specgate check · {(data.gate.ranAt || "").slice(0, 10)}
+            {data.gate.commit ? ` · ${data.gate.commit.slice(0, 7)}` : ""}
+          </p>
+          {data.gate.stages.map((st) => (
+            <div
+              class={`check ${st.result === "passed" ? "ok-line" : st.result === "failed" ? "err-line" : ""}`}
+            >
+              <span aria-hidden="true">
+                {st.result === "passed" ? "✓" : st.result === "failed" ? "✖" : "·"}
+              </span>
+              <span>
+                {st.name || st.stage}: {st.result}
+              </span>
+            </div>
+          ))}
+        </section>
+      ) : null}
+      {data.gaps ? (
+        <section class="card" aria-labelledby="gaps-h">
+          <h2 id="gaps-h">{t(lang, "rGaps")}</h2>
+          <p>
+            spec → implementation <b>{share(data.gaps.specImpl)}</b> · intent → spec{" "}
+            <b>{share(data.gaps.intentSpec)}</b>
+          </p>
+          <p class="faint">{t(lang, "rGapsP")}</p>
+        </section>
+      ) : null}
       <section class="card" aria-labelledby="by-module-h">
         <h2 id="by-module-h">{t(lang, "byModule")}</h2>
         <div class="table-wrap">

@@ -464,7 +464,7 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-275 | SCN-275a | `features/studio/REQ-275.feature` | - | - | - | - | `studio/src/sections/Build.tsx` | tests/unit/live-gate-steps.test.ts | Implemented |
 | REQ-270 | SCN-270a | `features/studio/REQ-270.feature` | - | - | - | - | `scripts/lib/studio-app.ts` | tests/unit/studio-inflight.test.ts | Implemented |
 | REQ-280 | SCN-280a | `features/studio/REQ-280.feature` | - | - | - | - | `scripts/lib/studio-route.ts` | tests/unit/harness-run7.test.ts | Implemented |
-| REQ-304 | SCN-304a | `features/studio/REQ-304.feature` | - | - | - | - | `scripts/lib/studio-route.ts` | tests/unit/harness-gaps.test.ts | Implemented |
+| REQ-304 | SCN-304a | `features/studio/REQ-304.feature` | - | - | - | - | `scripts/lib/studio-route.ts, studio/src/sections/Report.tsx` | tests/unit/harness-gaps.test.ts | Implemented |
 | REQ-429 | SCN-429a | `features/studio/REQ-429.feature` | - | - | - | - | `packages/core/src/domain/Clarification.ts, packages/core/src/domain/DraftChecklist.ts` | tests/unit/studio-unblock.test.ts | Implemented |
 | REQ-430 | SCN-430a | `features/studio/REQ-430.feature` | - | - | - | - | `scripts/lib/studio-app.ts, scripts/lib/studio-cache.ts, studio/src/ui/Busy.tsx` | tests/unit/studio-unblock.test.ts | Implemented |
 | REQ-431 | SCN-431a | `features/studio/REQ-431.feature` | - | - | - | - | `packages/core/src/domain/HarnessRun.ts, scripts/cli/commands/spec/StudioCommand.ts, scripts/lib/studio-app.ts, scripts/lib/studio-route.ts, studio/src/sections/Brief.tsx, studio/src/sections/Build.tsx, studio/src/sections/Settings.tsx, studio/src/ui/AgentForm.tsx` | tests/unit/studio-redesign.test.ts, tests/unit/studio-unblock.test.ts | Implemented |

@@ -19,7 +19,7 @@ const ROOT_DIR = require("node:path").resolve(
 );
 const CLI = path.join(ROOT_DIR, "bin", "specgate.js");
 const { summariseRuns } = require("../../packages/core/src/domain/HarnessReport");
-const { report } = require("../../scripts/lib/studio-route");
+const { report, reportHtml } = require("../../scripts/lib/studio-route");
 
 const madeDirs: string[] = [];
 require("node:test").after(() => {
@@ -260,4 +260,22 @@ test("REQ-304 SCN-304a: a report after two runs", () => {
 
   const empty = project();
   assert.equal(report(empty, false).gaps, null, "no ledger, no rates");
+});
+
+test("REQ-304 SCN-304b: the gaps on the page and in the download", () => {
+  const dir = project();
+  writeLedger(
+    dir,
+    ledger(rejectedThenPassed("REQ-002", "quality check: pmd"), passedAtOnce("REQ-003"))
+  );
+  const view = report(dir, false);
+  const html = reportHtml(view);
+  assert.match(html, /spec → implementation 50 % · intent → spec 0 %/);
+  const studio = require(path.join(ROOT_DIR, "dist", "studio-test", "studio.cjs"));
+  const page: string = studio.renderReport("en", view);
+  assert.match(page, /spec → implementation <b>50 %<\/b> · intent → spec <b>0 %<\/b>/);
+
+  const empty = report(project(), false);
+  assert.doesNotMatch(reportHtml(empty), /<h2>Gaps<\/h2>/);
+  assert.doesNotMatch(studio.renderReport("en", empty), /id="gaps-h"/);
 });
