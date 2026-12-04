@@ -9,6 +9,18 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 
 ## [Unreleased]
 
+## [1.9.0] — 2026-12-04
+
+### Added
+
+- **Acceptance tests in the studio**: a change's acceptance tests are listed with their seal state, sealed from the page and run once in the background (REQ-844).
+
+### Fixed
+
+- Studio: an approval with no `Origin` is refused; any open change can be approved, and approving writes its feature files (REQ-206, REQ-660).
+- Studio: the report shows the last `specgate check` run stage by stage, and both gaps (REQ-217, REQ-304).
+- `propose --from-brief`: the Customer warning names forja's template and only appears when Customer is the only actor (REQ-246, #559).
+
 ## [1.8.0] — 2026-11-30
 
 ### Added

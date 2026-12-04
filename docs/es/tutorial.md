@@ -103,7 +103,7 @@ Si quieres, instala la CLI de forma global para que `specgate` funcione en todas
 
 ```bash
 npm install -g @rsaglobaltech/specgate@latest
-specgate --version          # 1.8.0
+specgate --version          # 1.9.0
 specgate --help             # the six you start with: init; propose, apply, status, archive; check
 specgate --help --all       # the whole surface
 ```
