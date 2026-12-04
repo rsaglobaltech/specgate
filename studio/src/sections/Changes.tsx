@@ -76,7 +76,10 @@ export interface ChangesProps {
   drafts: DraftView[];
   onDraft: (module: string) => Promise<Result>;
   onStopDraft: () => Promise<Result>;
-  onApprove: (change: string, layer?: "discover" | "design" | "tasks") => Promise<Result>;
+  onApprove: (
+    change: string,
+    layer?: "discover" | "design" | "tasks" | "acceptance"
+  ) => Promise<Result>;
   onNote: (change: string, requirement: string, text: string) => Promise<Result>;
   onConfirm: (change: string, question: string) => Promise<Result>;
   /** Every open change (REQ-439), and whether an ALM is configured. */
@@ -536,7 +539,12 @@ export function Changes({
                   onConfirm={onConfirm}
                 />
               ) : null}
-              <ChangePanel lang={lang} change={pickedChange} {...action} />
+              <ChangePanel
+                lang={lang}
+                change={pickedChange}
+                onSeal={(id) => onApprove(id, "acceptance")}
+                {...action}
+              />
             </section>
           ) : null}
           {m ? (
@@ -591,7 +599,12 @@ export function Changes({
                 </div>
               )}
               {moduleChange && action ? (
-                <ChangePanel lang={lang} change={moduleChange} {...action} />
+                <ChangePanel
+                  lang={lang}
+                  change={moduleChange}
+                  onSeal={(id) => onApprove(id, "acceptance")}
+                  {...action}
+                />
               ) : null}
               {m.findings.length && m.stage !== "drafting" ? (
                 <div class="card">

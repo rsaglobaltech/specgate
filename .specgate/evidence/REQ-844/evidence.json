@@ -1,0 +1,13 @@
+{
+  "requirement": "REQ-844",
+  "at": "2026-12-02T09:29:18.611Z",
+  "scenarios": {
+    "command": "node scripts/scenarios.mjs @REQ-844",
+    "exitCode": 0,
+    "ms": 3836,
+    "tags": [
+      "@REQ-844"
+    ]
+  },
+  "artifacts": []
+}

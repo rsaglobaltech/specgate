@@ -13,9 +13,11 @@ import * as crypto from "node:crypto";
 import { answer as answerQuestion, reviewed as reviewQuestion } from "../../../lib/clarification";
 import { approveChange, noteChange } from "../../../lib/change-review";
 import { syncIfApproved } from "../../../lib/bdd";
+import { sealAcceptance } from "../../../lib/acceptance";
 import type { LayerId } from "../../../../packages/core/src/domain/ChangeLayers";
 import {
   changesView,
+  startAcceptanceRun,
   buildView,
   drafts,
   gate,
@@ -598,6 +600,24 @@ export class StudioCommand extends BaseCommand {
               // REQ-319, REQ-562: one layer, approved for the viewer — the proxy's user in a team.
               const layer = body.layer ? (String(body.layer) as LayerId) : undefined;
               const id = String(body.change || "");
+              // REQ-844: sealing the acceptance tests, as `change approve --layer acceptance`.
+              if ((layer as string) === "acceptance") {
+                const a = sealAcceptance(dir, id, today, viewer);
+                if (!a.ok) return { status: 422, payload: a };
+                // In a team the seal goes to the user's branch as a pull request: the
+                // checkout it was written in is not kept, so the gate runs them there.
+                const running = dir === projectDir && startAcceptanceRun(dir, id, a.sealed);
+                return {
+                  status: 200,
+                  payload: {
+                    ok: true,
+                    change: id,
+                    layers: ["acceptance"],
+                    sealed: a.sealed,
+                    running,
+                  },
+                };
+              }
               const r = approveChange(dir, id, today, layer, viewer);
               if (!r.ok) return { status: 422, payload: r };
               // REQ-660 SCN-660c: approved here as with the command, its scenarios

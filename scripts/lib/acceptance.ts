@@ -12,7 +12,7 @@
  */
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { parseYamlLite } from "../../packages/core/src/domain/YamlLite";
 import type { Identity } from "../../packages/core/src/domain/Approvals";
@@ -414,11 +414,8 @@ export function firstAcceptanceRun(
   projectDir: string,
   files: string[]
 ): { command: string; passed: boolean; output: string } | null {
-  const cmd = acceptanceCommand(projectDir);
-  if (!cmd || files.length === 0) return null;
-  const command = cmd.includes("{files}")
-    ? cmd.split("{files}").join(files.map(quote).join(" "))
-    : cmd;
+  const command = firstRunCommand(projectDir, files);
+  if (!command) return null;
   const run = spawnSync(forShell(command), {
     cwd: projectDir,
     encoding: "utf8",
@@ -426,11 +423,93 @@ export function firstAcceptanceRun(
     timeout: 300_000,
     maxBuffer: 64 * 1024 * 1024,
   });
-  const lines = `${run.stdout || ""}${run.stderr || ""}`.trim().split("\n");
-  // The lines that say why — an error, a failure, a missing file — rather than a stack's tail.
+  return {
+    command,
+    passed: run.status === 0,
+    output: whyLines(`${run.stdout || ""}${run.stderr || ""}`),
+  };
+}
+
+/** The command that runs the sealed files once, or null when no `acceptance_cmd` is set. */
+function firstRunCommand(projectDir: string, files: string[]): string | null {
+  const cmd = acceptanceCommand(projectDir);
+  if (!cmd || files.length === 0) return null;
+  return cmd.includes("{files}") ? cmd.split("{files}").join(files.map(quote).join(" ")) : cmd;
+}
+
+/** The lines that say why — an error, a failure, a missing file — rather than a stack's tail. */
+function whyLines(text: string): string {
+  const lines = text.trim().split("\n");
   const why = lines.filter(
     (l) => /error|fail|cannot|not found|no such|✖|assert/i.test(l) && !/^\s+at\s/.test(l)
   );
-  const output = (why.length ? why.slice(0, 10) : lines.slice(-15)).join("\n");
-  return { command, passed: run.status === 0, output };
+  return (why.length ? why.slice(0, 10) : lines.slice(-15)).join("\n");
+}
+
+/**
+ * studio-acceptance REQ-844: the same first run as a child process, for a
+ * server that must keep answering while it runs. False when there is nothing
+ * to run; `done` is called once, with what `firstAcceptanceRun` would return.
+ */
+export function startFirstAcceptanceRun(
+  projectDir: string,
+  files: string[],
+  done: (r: { command: string; passed: boolean; output: string }) => void
+): boolean {
+  const command = firstRunCommand(projectDir, files);
+  if (!command) return false;
+  let out = "";
+  let ended = false;
+  const finish = (passed: boolean, extra = "") => {
+    if (ended) return;
+    ended = true;
+    clearTimeout(timer);
+    done({ command, passed, output: whyLines(out + extra) });
+  };
+  const child = spawn(forShell(command), { cwd: projectDir, shell: true });
+  const take = (d: Buffer) => {
+    if (out.length < 4 * 1024 * 1024) out += String(d);
+  };
+  child.stdout?.on("data", take);
+  child.stderr?.on("data", take);
+  child.on("error", (e) => finish(false, `\n${e.message}`));
+  child.on("close", (code) => finish(code === 0));
+  const timer = setTimeout(() => {
+    child.kill();
+    finish(false, "\nfailed: it ran over five minutes and was stopped");
+  }, 300_000);
+  return true;
+}
+
+export type AcceptanceFileState = "sealed" | "changed" | "unsealed";
+
+/** studio-acceptance REQ-844: what Changes shows of a change's acceptance tests. */
+export interface AcceptanceView {
+  files: Array<{ path: string; scenarios: string[]; state: AcceptanceFileState }>;
+  /** Sealing waits for the change's approval (REQ-757). */
+  approved: boolean;
+}
+
+/** A change's listed acceptance tests with each one's state, or null when it lists none. */
+export function acceptanceView(projectDir: string, id: string): AcceptanceView | null {
+  const list = acceptanceList(projectDir, id);
+  if (!list || list.length === 0) return null;
+  const seals = readAcceptanceSeals(projectDir, id)?.seals || {};
+  return {
+    files: list.map((l) => {
+      const key = norm(path.relative(projectDir, path.resolve(projectDir, l.path)));
+      const sealed = seals[key];
+      const text = sealed ? read(path.join(projectDir, key)) : null;
+      return {
+        path: l.path,
+        scenarios: l.scenarios,
+        state: !sealed
+          ? "unsealed"
+          : text !== null && fileHash(text) === sealed
+            ? "sealed"
+            : "changed",
+      };
+    }),
+    approved: !!changeApprovals(projectDir, id).approved,
+  };
 }

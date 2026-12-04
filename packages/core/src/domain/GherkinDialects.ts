@@ -3,7 +3,7 @@
  *
  * **Vendored data, not a fork.** Copied verbatim from
  * `@cucumber/gherkin`'s own `gherkin-languages.json` (MIT, Cucumber Ltd —
- * see `THIRD-PARTY-NOTICES.md`), version 42.0.0, and generated from it
+ * see `THIRD-PARTY-NOTICES.md`), version 43.0.0, and generated from it
  * rather than transcribed, because a table typed by hand is a table that
  * silently disagrees with the runner.
  *
@@ -54,7 +54,7 @@ export interface GherkinDialect {
  * release that changes no dialect still has to move this line, so the number in
  * the file never claims more than it was checked against.
  */
-export const DIALECT_TABLE_VERSION = "42.0.1";
+export const DIALECT_TABLE_VERSION = "43.0.0";
 
 export const DIALECTS: Readonly<Record<string, GherkinDialect>> = {
   en: {

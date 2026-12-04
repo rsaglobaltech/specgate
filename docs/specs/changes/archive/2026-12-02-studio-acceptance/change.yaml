@@ -1,0 +1,9 @@
+specgate_change_version: 1
+schema: layered
+created: 2026-12-02
+rigor: lite
+skip_specs: false
+retire_capabilities: false
+req_range: [REQ-844, REQ-846]
+kind: enhancement
+approved: 2026-12-02
