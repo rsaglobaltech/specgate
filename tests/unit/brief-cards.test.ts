@@ -639,8 +639,25 @@ test("REQ-246 SCN-246a: forja's template, modules empty", (t: TestContext) => {
   assert.notEqual(r.status, 0);
   for (const field of ["product", "surfaces", "actors", "modules"])
     assert.match(r.stdout, new RegExp(field), field);
-  assert.match(r.stdout, /Customer/);
+  assert.match(r.stdout, /The actor Customer is the one forja's template writes/);
+  assert.match(r.stdout, /keep it only if the brief has customers/);
   assert.match(r.stdout, /specgate draft --agent/);
+});
+
+test("REQ-246 SCN-246b: Customer among the people the brief names", (t: TestContext) => {
+  const { cli } = project(
+    t,
+    FORJA_BRIEF.replace(
+      "  - { name: Customer, surfaces: [api, web] }",
+      "  - { name: Customer, surfaces: [api, web] }\n  - { name: Courier, surfaces: [mobile] }"
+    )
+  );
+  const r = cli("draft");
+  assert.notEqual(r.status, 0);
+  for (const field of ["product", "surfaces", "actors", "modules"])
+    assert.match(r.stdout, new RegExp(field), field);
+  assert.doesNotMatch(r.stdout, /template writes/);
+  assert.doesNotMatch(r.stdout, /looks like the template/);
 });
 
 // ── REQ-251..253 (truck-flote, third run) ───────────────────────────────────

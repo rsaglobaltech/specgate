@@ -1124,10 +1124,16 @@ export class DraftCommand extends BaseCommand {
             );
           }
           const actors = [...actorSurfaces(brief.text).keys()];
-          if (actors.includes("customer") && briefModules(brief.text).length === 0) {
+          // REQ-246: forja's template leaves Customer as the only actor and no
+          // modules. Customer among other actors is a person the brief names.
+          if (
+            actors.length === 1 &&
+            actors[0] === "customer" &&
+            briefModules(brief.text).length === 0
+          ) {
             out.write(
               ui.warn(
-                "The actor Customer looks like the template's: name the people the brief describes."
+                "The actor Customer is the one forja's template writes: keep it only if the brief has customers, and name the people it describes."
               ) + "\n"
             );
           }
