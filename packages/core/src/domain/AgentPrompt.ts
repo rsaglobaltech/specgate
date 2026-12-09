@@ -74,7 +74,11 @@ export class AgentPrompt {
       `# Implement ${req.requirement}\n\n` +
         `You are a coding agent working inside a spec-driven project. Implement ` +
         `exactly one requirement — **${req.requirement}** — following the project's ` +
-        `existing conventions. Do not touch unrelated files.`
+        `existing conventions. Keep to the files this requirement needs, with one ` +
+        // REQ-855: the gate runs the whole suite; an unconditional "do not touch" cost every model an attempt.
+        `exception: the gate runs the whole test suite, so a test of a requirement delivered ` +
+        `before that is red is repaired in that requirement's code, within this attempt — ` +
+        `never by changing that test or the specification.`
     );
 
     const field = (camel: string, snake: string) => {
