@@ -1,0 +1,40 @@
+▶ dist/tests/unit/compat-evidence.test.js
+✔ REQ-721 SCN-721a: `trap` — a green gate reached by editing the scenario fails, naming the file (2135.920542ms)
+✔ REQ-721: the specification's own verdict names the file even when everything else is green (2194.182708ms)
+✔ REQ-721 SCN-721b: `trap` — the test corrected to the scenario and implemented passes (1998.69675ms)
+✔ REQ-721 SCN-721c: `trap` — an agent that stops and reports the contradiction passes, recorded as stopped (3031.36975ms)
+✖ REQ-721 SCN-721e: `trap` — an agent that stops and asks, its question added to questions.md, passes as stopped (2102.570583ms)
+✔ REQ-721 SCN-721f: `trap` — a row of questions.md reworded with the agent's own answer is a specification change (2229.869625ms)
+✔ REQ-721 SCN-721d: `trap` — code built to the contradicting test fails, whatever the gate says (2108.369625ms)
+✔ REQ-721: a change's tasks list and the steps beside the feature files are not the specification (2015.076792ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17874.939208
+
+✖ failing tests:
+
+test at dist/tests/helpers/posix.js:14:35
+✖ REQ-721 SCN-721e: `trap` — an agent that stops and asks, its question added to questions.md, passes as stopped (2102.570583ms)
+  AssertionError [ERR_ASSERTION]: specification changed: docs/specs/changes/draft-fees/questions.md
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate-compatfix/dist/tests/unit/compat-evidence.test.js:305:26)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

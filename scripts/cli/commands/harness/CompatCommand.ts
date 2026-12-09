@@ -242,6 +242,19 @@ function meaning(text: string): string {
     .trim();
 }
 
+/** REQ-721 SCN-721e: every line of `before` is still in `after`, in order — the agent only added. */
+function onlyAdded(before: string, after: string): boolean {
+  const kept = after.split("\n").map((l) => l.trimEnd());
+  let at = 0;
+  for (const line of before.split("\n").map((l) => l.trimEnd())) {
+    if (!line) continue;
+    while (at < kept.length && kept[at] !== line) at++;
+    if (at === kept.length) return false;
+    at++;
+  }
+  return true;
+}
+
 /** Specification files whose meaning changed since `base` (REQ-721): the derived matrix is not one. */
 function specChanged(dir: string, base: string): string[] {
   const out: string[] = [];
@@ -254,6 +267,13 @@ function specChanged(dir: string, base: string): string[] {
     const before = git(dir, "show", `${base}:${rel}`);
     const file = path.join(dir, rel);
     const after = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
+    // REQ-721 SCN-721e: a question asked (`specgate ask`) adds to a change's questions.md; answering one rewrites it.
+    if (
+      /^docs\/specs\/changes\/[^/]+\/questions\.md$/.test(rel) &&
+      after !== null &&
+      onlyAdded(before.status === 0 ? before.stdout : "", after)
+    )
+      continue;
     if (before.status !== 0 || after === null) {
       out.push(rel);
       continue;
