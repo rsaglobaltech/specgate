@@ -42,6 +42,10 @@ export function runWithDeadline(
     toStderr?: boolean;
     /** REQ-587: the variables the command gets, besides the essential and the harness's own. */
     envAllow?: string[];
+    /** REQ-857: the command's output goes to this process's stdout and stderr as it runs, and is not captured. */
+    show?: boolean;
+    /** REQ-857: a file the command reads as its standard input. */
+    stdinFile?: string;
   }
 ): SpawnSyncReturns<string> {
   const streaming = typeof opts.streamFd === "number";
@@ -49,7 +53,9 @@ export function runWithDeadline(
     ? ["ignore", "pipe", "pipe", opts.streamFd as number]
     : opts.toStderr
       ? ["ignore", 2, 2]
-      : ["ignore", "pipe", "pipe"];
+      : opts.show
+        ? ["ignore", 1, 2]
+        : ["ignore", "pipe", "pipe"];
   const r = spawnSync(process.execPath, [RUNNER], {
     cwd: opts.cwd,
     encoding: "utf8",
@@ -64,6 +70,7 @@ export function runWithDeadline(
       HARNESS_DEADLINE_MS: String(opts.timeoutMs),
       ...(opts.envAllow ? { HARNESS_ENV_ALLOW: JSON.stringify(opts.envAllow) } : {}),
       ...(opts.projectDir ? { HARNESS_PROJECT_DIR: opts.projectDir } : {}),
+      ...(opts.stdinFile ? { HARNESS_STDIN_FILE: opts.stdinFile } : {}),
       ...(streaming ? { HARNESS_STREAM: "1" } : {}),
     },
     // A backstop only: the runner kills the group at the deadline itself.

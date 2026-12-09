@@ -266,6 +266,14 @@ function sessionPrompt(
     packages = packagesFor(dir, req.requirement).map((p) => p.id);
     return buildPrompt(req, dir, {
       promptPrefix: settings.promptPrefix,
+      // REQ-858: what this session may use.
+      limits: {
+        seconds: Math.round(limitFor(settings, "agent", ctx.timeoutMs) / 1000),
+        setting: "timeouts.agent",
+        attempt,
+        maxAttempts: settings.maxAttempts,
+        ...state.budget.snapshot(),
+      },
       hint: step.role
         ? [roleInstruction(step.role, req.requirement), hint].filter(Boolean).join("\n\n")
         : hint,
