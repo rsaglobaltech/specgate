@@ -23,3 +23,15 @@ Feature: The exam through the harness
     Given a run at level H whose tool answers every attempt with a provider error and makes no call
     When the run is judged
     Then the run is invalid with the provider's words, and is in no cell
+
+  @REQ-850 @SCN-850e
+  Scenario: The harness refused to start
+    Given a run at level H in which `specgate harness run` refuses before any agent starts
+    When the run is judged
+    Then the run is invalid with the harness's message, no agent was started, and it is in no cell
+
+  @REQ-850 @SCN-850f
+  Scenario: A copy with no git identity of its own
+    Given a run at level H on a machine, or in a sandbox, whose git has no user name or email
+    When the harness lands the requirement
+    Then it commits with the exam's identity and the run is judged like any other

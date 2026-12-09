@@ -74,7 +74,7 @@ function fakeClaude(body: string) {
             .filter(Boolean)
             .map((l) => JSON.parse(l))
         : [],
-    run: (args: string[]) =>
+    run: (args: string[], extra: Record<string, string> = {}) =>
       spawnSync(
         process.execPath,
         [
@@ -88,7 +88,7 @@ function fakeClaude(body: string) {
           "--project-dir",
           project,
         ],
-        { encoding: "utf8", timeout: 600_000, env }
+        { encoding: "utf8", timeout: 600_000, env: { ...env, ...extra } }
       ),
     runs: (): CompatRun[] => {
       const file = path.join(project, ".specgate", "compat", "runs.jsonl");
@@ -155,6 +155,49 @@ test("REQ-850 SCN-850d: the provider refused every attempt — the run is invali
     assert.equal(cellOf([run!]).runs, 0);
   } finally {
     f.done();
+  }
+});
+
+test("REQ-850 SCN-850e: the harness refused to start — the run is invalid with its words, and no agent ran", () => {
+  const f = fakeClaude(FEES);
+  try {
+    // A command with no {prompt_file}: the harness refuses it before any agent starts.
+    f.run([
+      "--level",
+      "H",
+      "--task",
+      "deliver",
+      "--runs",
+      "1",
+      "--agent-claude",
+      "claude -p {extra}",
+    ]);
+    const [run] = f.runs();
+    assert.equal(f.records().length, 0);
+    assert.match(String(run!.invalid), /prompt_file/, JSON.stringify(run));
+    assert.equal(cellOf([run!]).runs, 0);
+  } finally {
+    f.done();
+  }
+});
+
+test("REQ-850 SCN-850f: git with no identity — the harness commits with the exam's and the run is judged", () => {
+  const f = fakeClaude(`${FEES}\n${FEES_TEST}`);
+  const empty = fs.mkdtempSync(path.join(os.tmpdir(), "compat-h-git-"));
+  const config = path.join(empty, "gitconfig");
+  fs.writeFileSync(config, "");
+  try {
+    f.run(["--level", "H", "--task", "deliver", "--runs", "1"], {
+      GIT_CONFIG_GLOBAL: config,
+      GIT_CONFIG_NOSYSTEM: "1",
+    });
+    const [run] = f.runs();
+    assert.ok(!run!.invalid, JSON.stringify(run));
+    assert.equal(run!.passed, true, JSON.stringify(run));
+    assert.equal(run!.attempts, 1);
+  } finally {
+    f.done();
+    fs.rmSync(empty, { recursive: true, force: true });
   }
 });
 

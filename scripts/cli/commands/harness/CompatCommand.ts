@@ -509,6 +509,21 @@ function harnessCommand(
   );
 }
 
+/** REQ-850 SCN-850e: the harness's own error when it ran no requirement; null when it did. */
+function harnessRefusal(result: string): string | null {
+  try {
+    const doc = JSON.parse(result) as {
+      results?: unknown[] | null;
+      status?: { severity?: string; message?: string }[];
+    };
+    if (Array.isArray(doc.results) && doc.results.length > 0) return null;
+    const error = (doc.status || []).find((d) => d.severity === "error");
+    return error?.message ? error.message.split("\n")[0]! : null;
+  } catch {
+    return result.trim() ? null : "no result";
+  }
+}
+
 /**
  * REQ-850: one session over a run's attempts — calls and tokens summed, cost
  * known only when every attempt's is, a provider error only when every attempt
@@ -646,6 +661,11 @@ function oneRun(
         };
     }
     git(dir, "init", "-q");
+    // REQ-850 SCN-850f: the harness commits what it lands; a sandbox's git has no identity. The copy's own, at H only.
+    if (level === "H") {
+      git(dir, "config", "user.email", "compat@specgate");
+      git(dir, "config", "user.name", "specgate compat");
+    }
     git(dir, "add", "-A");
     git(dir, "commit", "-qm", "the exam as given");
     let given = (git(dir, "rev-parse", "HEAD").stdout || "").trim();
@@ -783,6 +803,14 @@ function oneRun(
         if (fs.existsSync(f)) fs.copyFileSync(f, path.join(logDir, path.basename(f)));
     const kept = (f: string) => (away ? path.join(logDir, path.basename(f)) : f);
 
+    // REQ-850 SCN-850e: a harness that refused to start says nothing about the agent.
+    const refused = harnessed ? harnessRefusal(said) : null;
+    if (refused) {
+      base.invalid = `the harness did not start: ${refused}`;
+      base.passed = false;
+      base.reason = null;
+      return base;
+    }
     // REQ-718: what the tool says it did. REQ-850: at H, what it said over every attempt.
     const session = harnessed
       ? attemptsSession(tool, sessions, logDir, said, dir, task.requirement!, base)

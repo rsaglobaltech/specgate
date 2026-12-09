@@ -1,12 +1,14 @@
 ▶ dist/tests/unit/compat-harness-level.test.js
-✔ REQ-850 SCN-850a SCN-850b: the requirement through the harness — retried once, then passed, attempts and usage recorded (12954.193042ms)
-✔ REQ-850 SCN-850c: a task without a requirement is skipped at H (435.011458ms)
-✔ REQ-850 SCN-850d: the provider refused every attempt — the run is invalid with its words (4849.756334ms)
-ℹ tests 3
+✔ REQ-850 SCN-850a SCN-850b: the requirement through the harness — retried once, then passed, attempts and usage recorded (4587.221541ms)
+✔ REQ-850 SCN-850c: a task without a requirement is skipped at H (272.717625ms)
+✔ REQ-850 SCN-850d: the provider refused every attempt — the run is invalid with its words (2058.725625ms)
+✔ REQ-850 SCN-850e: the harness refused to start — the run is invalid with its words, and no agent ran (1668.191084ms)
+✔ REQ-850 SCN-850f: git with no identity — the harness commits with the exam's and the run is judged (4013.925584ms)
+ℹ tests 5
 ℹ suites 0
-ℹ pass 3
+ℹ pass 5
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 18383.962583
+ℹ duration_ms 12646.55325
