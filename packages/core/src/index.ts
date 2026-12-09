@@ -25,6 +25,7 @@ export * from "./domain/GherkinQuality";
 export * from "./domain/GherkinTags";
 export * from "./domain/GitSafety";
 export * from "./domain/HarnessConfig";
+export * from "./domain/HarnessRules";
 export * from "./domain/HarnessReport";
 export * from "./domain/HarnessRun";
 export * from "./domain/Language";

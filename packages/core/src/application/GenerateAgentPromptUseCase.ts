@@ -3,6 +3,7 @@ import { AgentPrompt, PromptRequirement, PromptOptions } from "../domain/AgentPr
 import { featureFilePath } from "../domain/HarnessRun";
 import { choosePrecedent, excerpt, PrecedentRow } from "../domain/Precedents";
 import { extractRequirementSection } from "../domain/SpecSections";
+import { rulesForHarness } from "../domain/HarnessRules";
 import {
   detectTraceabilityMode,
   parseMatrixContexts,
@@ -24,7 +25,9 @@ export class GenerateAgentPromptUseCase {
     // AGENTS.md is the agent contract (ADR-0031). Until `specgate update`
     // folds a team's AI_RULES.md into it, both are read: the team's rules must
     // not drop out of the prompt because AGENTS.md appeared.
-    const agentsMd = this.configRepo.readProjectFile(projectDir, "AGENTS.md");
+    // REQ-853: without the interactive workflow the harness runs in the agent's place.
+    const agentsFile = this.configRepo.readProjectFile(projectDir, "AGENTS.md");
+    const agentsMd = agentsFile ? rulesForHarness(agentsFile, opts.testCmd) : agentsFile;
     const legacyRules = this.configRepo.readProjectFile(projectDir, "AI_RULES.md");
     const aiRulesContent = [agentsMd, legacyRules].filter(Boolean).join("\n\n") || null;
     const rulesFile = [agentsMd && "AGENTS.md", legacyRules && "AI_RULES.md"]
