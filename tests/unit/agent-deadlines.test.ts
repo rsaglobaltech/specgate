@@ -204,6 +204,9 @@ function harnessRun(config: string[]) {
   );
   const git = gitIn(dir);
   git("init", "-q", "-b", "main");
+  // The harness refuses a repository with no git identity (CI runners have none).
+  git("config", "user.email", "t@example.com");
+  git("config", "user.name", "T");
   git("add", "-A");
   git("commit", "-qm", "chore: seed");
   const kept = path.join(parent, "prompt.md");
