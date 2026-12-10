@@ -612,13 +612,44 @@ function changesIn(s: Scratch): Array<{ path: string; change: PlanChange }> {
   return out;
 }
 
-function readAnswer(work: string): Record<string, unknown> {
+/**
+ * The agent's answer file, or why it could not be read (REQ-859): a missing or
+ * broken answer was read as `{}`, and the plan lost its reasons without a word.
+ */
+function readAnswer(work: string): { answer: Record<string, unknown> } | { problem: string } {
+  const file = path.join(work, ANSWER_FILE);
+  if (!fs.existsSync(file)) return { problem: "the file does not exist" };
   try {
-    const v = JSON.parse(fs.readFileSync(path.join(work, ANSWER_FILE), "utf8"));
-    return v && typeof v === "object" && !Array.isArray(v) ? v : {};
-  } catch {
-    return {};
+    const v = JSON.parse(fs.readFileSync(file, "utf8"));
+    return v && typeof v === "object" && !Array.isArray(v)
+      ? { answer: v }
+      : { problem: "it is JSON, but not one object" };
+  } catch (e) {
+    return { problem: `it is not valid JSON (${(e as Error).message})` };
   }
+}
+
+/** REQ-859: what the agent is told when its answer could not be read: write it again, and nothing else. */
+function answerAgainPrompt(problem: string, changed: string[]): string {
+  return [
+    `# ${ANSWER_FILE} could not be read`,
+    "",
+    `You changed the specification in this folder, but \`${ANSWER_FILE}\` could not be read: ${problem}.`,
+    "",
+    `Write \`${ANSWER_FILE}\` again at the root of this folder, as one JSON object:`,
+    "",
+    "```json",
+    '{ "why": { "<path>": "<one line: why this file changes>" },',
+    '  "then": ["specgate validate"],',
+    '  "read": ["<each file you read>"] }',
+    "```",
+    "",
+    "The files you changed:",
+    ...changed.map((f) => `- ${f}`),
+    "",
+    "Change no other file: your changes to the specification are kept as they are.",
+    "",
+  ].join("\n");
 }
 
 // ── ask ───────────────────────────────────────────────────────────────────────
@@ -702,7 +733,30 @@ export async function agentAsk(
     }
 
     const status: Diagnostic[] = [...ctx.status];
-    const answer = readAnswer(scratch.work);
+    let got = readAnswer(scratch.work);
+    const changed = changesIn(scratch)
+      .map((c) => c.path)
+      .filter((f) => f !== ANSWER_FILE);
+    // REQ-859: an agent that changed something and left no readable answer is asked once more.
+    if ("problem" in got && changed.length) {
+      const againFile = path.join(scratch.root, "answer-again.md");
+      const again = answerAgainPrompt(got.problem, changed);
+      fs.writeFileSync(againFile, again, "utf8");
+      await runAgent(agent.command, scratch.work, again, againFile, seconds * 1000);
+      got = readAnswer(scratch.work);
+      if ("problem" in got)
+        status.push(
+          warning(
+            "ask_answer_unreadable",
+            `The agent's ${ANSWER_FILE} could not be read, even when asked again: ${got.problem}. The plan has no reasons for its files.`,
+            {
+              target: ANSWER_FILE,
+              fix: "Read the diff of each file before applying the plan, or ask again.",
+            }
+          )
+        );
+    }
+    const answer = "answer" in got ? got.answer : {};
     const why = (answer.why && typeof answer.why === "object" ? answer.why : {}) as Record<
       string,
       unknown

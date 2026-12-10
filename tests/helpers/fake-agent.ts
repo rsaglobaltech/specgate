@@ -30,6 +30,19 @@ process.stdin.on("end", () => {
     setTimeout(() => process.exit(0), 20000);
     return;
   }
+  // REQ-859: an answer file that is not JSON; "badjson" mends it when asked again, "badjson-always" never.
+  if (mode === "badjson" || mode === "badjson-always") {
+    if (prompt.includes("could not be read")) {
+      if (mode === "badjson") answer({ why: { "spec.md": "Mended answer." }, then: ["specgate validate"], read: ["spec.md"] });
+      else fs.writeFileSync(".specgate-ask.json", "{ still not json");
+      usage();
+      return;
+    }
+    fs.appendFileSync("spec.md", "\\n- Orders can be cancelled up to 24 h before shipping.\\n");
+    fs.writeFileSync(".specgate-ask.json", "{ why: not json");
+    usage();
+    return;
+  }
   if (mode === "noop") {
     usage();
     return;
