@@ -14,6 +14,7 @@
  * writes the agent's output and events to file descriptor 3 (REQ-496).
  */
 import "./blocking-stdio";
+import * as fs from "node:fs";
 import { spawn, spawnSync } from "node:child_process";
 import { StringDecoder } from "node:string_decoder";
 import { forShell } from "./shell-command";
@@ -25,6 +26,8 @@ const command = process.env.HARNESS_CMD || "";
 const deadline = Number(process.env.HARNESS_DEADLINE_MS || "0");
 const streaming = process.env.HARNESS_STREAM === "1";
 const projectDir = process.env.HARNESS_PROJECT_DIR || null;
+/** REQ-857: a file the command reads as its input — a prompt an agent takes on stdin. */
+const stdinFile = process.env.HARNESS_STDIN_FILE || "";
 const eventsFile = process.env.AGENT_EVENTS_FILE || "";
 const req = process.env.AGENT_EVENTS_REQ || "";
 const attempt = Number(process.env.AGENT_EVENTS_ATTEMPT) || undefined;
@@ -57,6 +60,7 @@ for (const name of [
   "SPECGATE_HARNESS_STREAM_FD",
   "SPECGATE_HARNESS_ROOT_PID",
   "HARNESS_ENV_ALLOW",
+  "HARNESS_STDIN_FILE",
 ]) {
   delete env[name];
 }
@@ -67,7 +71,11 @@ const child = spawn(forShell(command), {
   env,
   // Streamed, the output passes through here on its way to the harness;
   // otherwise the agent writes straight into the pipes the harness reads.
-  stdio: streaming ? ["ignore", "pipe", "pipe"] : ["ignore", "inherit", "inherit"],
+  stdio: [
+    stdinFile ? fs.openSync(stdinFile, "r") : "ignore",
+    streaming ? "pipe" : "inherit",
+    streaming ? "pipe" : "inherit",
+  ],
 });
 
 const poll = eventsFile

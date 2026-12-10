@@ -225,5 +225,12 @@
 {"req":"REQ-851","capability":"agent-integration","at":"2026-12-09T08:19:20.513Z"}
 {"req":"REQ-850","capability":"agent-integration","at":"2026-12-09T08:36:21.875Z"}
 {"req":"REQ-721","capability":"agent-integration","at":"2026-12-09T09:33:45.493Z"}
+{"req":"REQ-859","capability":"agent-integration","at":"2026-12-10T05:41:31.721Z"}
+{"req":"REQ-860","capability":"agent-integration","at":"2026-12-10T05:41:37.621Z"}
+{"req":"REQ-853","capability":"harness","at":"2026-12-09T09:22:57.673Z"}
+{"req":"REQ-855","capability":"harness","at":"2026-12-09T10:38:01.468Z"}
+{"req":"REQ-856","capability":"harness","at":"2026-12-09T18:38:28.913Z"}
+{"req":"REQ-857","capability":"harness","at":"2026-12-09T22:49:44.320Z"}
+{"req":"REQ-858","capability":"harness","at":"2026-12-09T22:49:55.987Z"}
 {"req":"REQ-861","capability":"harness","at":"2026-12-10T13:59:14.114Z"}
 {"req":"REQ-862","capability":"harness","at":"2026-12-10T13:59:23.152Z"}

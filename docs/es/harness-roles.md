@@ -60,6 +60,11 @@ intento; después no empieza ningún reintento. Un agente que no informa de cost
 la ejecución avisa con `cost_unknown` una vez por requisito. `--budget-seconds` y
 `--max-requirements` limitan la ejecución entera; esto limita un requisito.
 
+El agente conoce sus límites (REQ-858): su prompt tiene una sección
+`## Your limits` con los segundos que puede durar su sesión (`timeouts.agent`),
+qué intento es de cuántos y, cuando están puestos, `max_cost_usd` y
+`max_tokens` con lo que ya gastaron las sesiones anteriores del requisito.
+
 La ejecución entera, y los tokens, también tienen techo (REQ-585):
 
 ```yaml

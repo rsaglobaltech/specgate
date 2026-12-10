@@ -76,6 +76,7 @@ export function buildPrompt(
   const rules = harnessRules(own);
   const prompt = useCase.execute(req as PromptRequirement, projectDir, {
     ...promptOpts,
+    testCmd,
     stageRules: testCmd ? [...rules, testRule(testCmd)] : rules,
   });
   // REQ-316: what each role asks of this requirement, written once by that role.

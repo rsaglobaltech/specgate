@@ -1,0 +1,12 @@
+▶ dist/tests/unit/stop-hook-told.test.js
+✔ REQ-860 SCN-860a: the first stop on a red gate is refused, and the agent is told why (0.815083ms)
+✔ REQ-860 SCN-860b: the second stop on a red gate ends the session, and the person is shown the findings (0.169042ms)
+✔ REQ-860: a green gate says nothing (1.38025ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 74.266334

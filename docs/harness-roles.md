@@ -59,6 +59,11 @@ attempt; no retry starts after it. An agent that reports no cost counts as free,
 the run warns `cost_unknown` once per requirement. `--budget-seconds` and
 `--max-requirements` limit the whole run; this limits one requirement.
 
+The agent is told its limits (REQ-858): its prompt has a `## Your limits`
+section with the seconds its session may run (`timeouts.agent`), which attempt
+this is out of how many, and, when they are set, `max_cost_usd` and
+`max_tokens` with what the requirement's earlier sessions already spent.
+
 The whole run, and tokens, have ceilings too (REQ-585):
 
 ```yaml
