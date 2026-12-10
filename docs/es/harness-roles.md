@@ -1,4 +1,4 @@
-<!-- translation-of: 8a4507056709 -->
+<!-- translation-of: b6db67cfb8fe -->
 # Carriles, roles y límites
 
 Lo que puede hacer el agente del harness, y quién decide: divide el trabajo en carriles para
@@ -132,6 +132,15 @@ Se aplica cuando todas las dimensiones que lista (`kind`, `capability`, `tag`)
 coinciden con el requisito. El prompt lo recibe bajo "Role constraints", el
 check de revisión da una línea de consejo por paquete, y la vista en directo, el
 registro de la ejecución y `harness report` nombran cada paquete como `role@version`.
+
+## Lo que recibe el siguiente intento
+
+El siguiente intento recibe lo que dijo el gate: entero cuando es corto, y
+cuando es largo, su comienzo, la primera línea que apunta al código y el archivo
+del worktree que lo guarda entero, `.specops/harness-feedback/REQ-NNN-gate.txt`.
+Los hallazgos de un revisor van igual, y un check `builtin:review` lee el cambio
+de `REQ-NNN-review.diff` en esa carpeta. Git ignora esa carpeta: ningún commit
+la lleva y ningún check de carriles o de alcance de escritura la cuenta.
 
 ## Siguiente
 

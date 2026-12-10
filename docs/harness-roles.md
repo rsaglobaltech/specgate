@@ -132,6 +132,15 @@ matches the requirement. The prompt gets it under "Role constraints", the
 review check gives one line of advice per package, and the live view, the
 run record and `harness report` name each package as `role@version`.
 
+## What the next attempt is told
+
+The next attempt is told what the gate said: whole when it is short, and when
+it is long, the start of it, the first line that points at the code, and the
+file in the worktree that holds all of it, `.specops/harness-feedback/REQ-NNN-gate.txt`.
+A reviewer's findings go the same way, and a `builtin:review` check reads the
+change from `REQ-NNN-review.diff` there. Git ignores that folder: no commit
+carries it, and no lane or write-scope check counts it.
+
 ## Next
 
 - [The harness](harness.md): one turn in sequence, worktrees and chains

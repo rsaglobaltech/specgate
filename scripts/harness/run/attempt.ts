@@ -30,6 +30,7 @@ import {
 import { protectingPattern } from "../../../packages/core/src/domain/WriteScope";
 import { agentUnavailable, specSideFailure } from "../../../packages/core/src/domain/RetryPolicy";
 import { PROMPT_ARCHIVE_DIR } from "../../../packages/core/src/domain/EmptyAttempt";
+import { handOver } from "./feedback";
 import {
   NO_PROBE,
   probeFinding,
@@ -262,6 +263,7 @@ function sessionPrompt(
   const { req, ctx } = env;
   const { worktreeDir, settings, hint } = ctx;
   let packages: string[] = [];
+  const findings = step.advisory ? undefined : state.reviewFindings || undefined;
   const prompt = judged(worktreeDir, (dir) => {
     packages = packagesFor(dir, req.requirement).map((p) => p.id);
     return buildPrompt(req, dir, {
@@ -270,7 +272,12 @@ function sessionPrompt(
         ? [roleInstruction(step.role, req.requirement), hint].filter(Boolean).join("\n\n")
         : hint,
       previousFailure: state.previousFailure || undefined,
-      reviewFindings: step.advisory ? undefined : state.reviewFindings || undefined,
+      // feedback-files REQ-863: a long text whole in a file, not its tail.
+      previousFailureFile: handOver(worktreeDir, req.requirement, "gate", state.previousFailure),
+      reviewFindings: findings,
+      reviewFindingsFile: findings
+        ? handOver(worktreeDir, req.requirement, "review", findings)
+        : undefined,
       attempt,
       maxAttempts: settings.maxAttempts,
       // Read from the worktree, which carries the matrix at the base

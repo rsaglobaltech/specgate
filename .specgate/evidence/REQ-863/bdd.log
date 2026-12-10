@@ -1,0 +1,12 @@
+▶ dist/tests/unit/feedback-files.test.js
+✔ REQ-863 SCN-863a SCN-863c: a long gate output reaches the next attempt whole, in a file git does not see (11026.928958ms)
+✔ REQ-863 SCN-863b: a short gate output is shown whole in the prompt, with no file (29.543708ms)
+✔ REQ-863: --resume in a worktree that still holds the file hands the whole output back (879.415917ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12530.115833

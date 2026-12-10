@@ -26,6 +26,7 @@ import {
 } from "./shared";
 import { HarnessSettings } from "../../../packages/core/src/infrastructure/HarnessConfigFile";
 import { PROMPT_ARCHIVE_DIR } from "../../../packages/core/src/domain/EmptyAttempt";
+import { feedbackPath, readFeedback } from "./feedback";
 import { RequirementPlan } from "../../../packages/core/src/domain/RequirementPlan";
 import { ResumeAt, attemptRequirement, projectCache } from "./attempt";
 import { analyseGherkinSource } from "../../../packages/core/src/domain/GherkinQuality";
@@ -97,9 +98,13 @@ export function resumeFrom(worktreeDir: string, requirement: string): ResumeAt {
 
   let previousFailure = "";
   try {
-    previousFailure = previousFailureFromPrompt(
-      fs.readFileSync(path.join(dir, point.latest.fileName), "utf8")
-    );
+    const archived = fs.readFileSync(path.join(dir, point.latest.fileName), "utf8");
+    previousFailure = previousFailureFromPrompt(archived);
+    // feedback-files REQ-863: the prompt showed the start of a long output and
+    // named its file; a worktree that still holds the file gives it back whole.
+    const rel = feedbackPath(requirement, "gate");
+    const whole = previousFailure && archived.includes(rel) && readFeedback(worktreeDir, rel);
+    if (whole) previousFailure = whole;
   } catch {
     /* an unreadable archive is not a reason to refuse to resume */
   }
