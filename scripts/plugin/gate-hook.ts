@@ -19,7 +19,9 @@
  * Contract (verified against the hooks reference):
  *   - stdin: JSON with `cwd`, `prompt_id`, `hook_event_name`
  *   - exit 2: blocks the stop, and stderr is what Claude is told
- *   - exit 0: allows it
+ *   - exit 0: allows it; stderr then reaches neither Claude nor the person, so
+ *     a red gate let through is said as `{"systemMessage": …}` on stdout, which
+ *     Claude Code and Codex show the person as a warning (REQ-860)
  * Anything unexpected exits 0. A hook that breaks a session because the CLI
  * was missing would be worse than no hook at all.
  */
@@ -115,6 +117,22 @@ export function decide(
   return { block: true, message: findings };
 }
 
+/** What the hook prints and how it exits, for a decision (REQ-860). */
+export function hookOutput(decision: GateDecision): {
+  code: number;
+  stdout: string;
+  stderr: string;
+} {
+  if (decision.block) return { code: 2, stdout: "", stderr: `${decision.message}\n` };
+  if (!decision.message) return { code: 0, stdout: "", stderr: "" };
+  // Let through once told: the person, not the agent, needs to know it ended red.
+  const shown =
+    "The spec gate is still red: the agent was told once and stopped again, so the " +
+    "session ends with this work not finished.\n\n" +
+    decision.message;
+  return { code: 0, stdout: `${JSON.stringify({ systemMessage: shown })}\n`, stderr: "" };
+}
+
 export function runValidate(cwd: string): { ok: boolean; diagnostics: GateDiagnostic[] } {
   if (!fs.existsSync(path.join(cwd, "spec.md"))) throw new Error("not a spec-driven project");
 
@@ -153,8 +171,10 @@ export function main(raw: string): number {
     decision: decision.block ? "blocked" : decision.message ? "told" : "passed",
     ...(decision.message ? { reason: decision.message } : {}),
   });
-  if (decision.message) process.stderr.write(`${decision.message}\n`);
-  return decision.block ? 2 : 0;
+  const out = hookOutput(decision);
+  if (out.stdout) process.stdout.write(out.stdout);
+  if (out.stderr) process.stderr.write(out.stderr);
+  return out.code;
 }
 
 if (require.main === module) {

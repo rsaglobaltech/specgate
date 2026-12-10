@@ -93,6 +93,8 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-828 | SCN-828a | `features/agent-integration/REQ-828.feature` | - | - | - | - | `scripts/cli/commands/mcp/McpInstallCommand.ts, scripts/lib/codex-config.ts` | tests/unit/harness-compat.test.ts | Implemented |
 | REQ-850 | SCN-850a | `features/agent-integration/REQ-850.feature` | - | - | - | - | `packages/core/src/domain/Compat.ts, scripts/cli/commands/harness/CompatCommand.ts` | tests/unit/compat-harness-level.test.ts | Implemented |
 | REQ-851 | SCN-851a | `features/agent-integration/REQ-851.feature` | - | - | - | - | `packages/core/src/domain/Compat.ts` | tests/unit/compat-harness-level.test.ts | Implemented |
+| REQ-859 | SCN-859a | `features/agent-integration/REQ-859.feature` | - | - | - | - | `scripts/lib/agent-plan.ts` | tests/helpers/fake-agent.ts, tests/unit/no-silent-failures.test.ts | Implemented |
+| REQ-860 | SCN-860a | `features/agent-integration/REQ-860.feature` | - | - | - | - | `packages/claude-plugin/scripts/gate-hook.js, scripts/plugin/gate-hook.ts` | tests/unit/stop-hook-told.test.ts | Implemented |
 | REQ-466 | SCN-466a | `features/api/REQ-466.feature` | - | - | - | - | `scripts/api/index.ts, scripts/cli/commands/spec/ClarifyCommands.ts, scripts/cli/commands/spec/MatrixCommand.ts, scripts/cli/commands/spec/StatusCommand.ts` | tests/unit/specgate-api.test.ts | Implemented |
 | REQ-467 | SCN-467a | `features/api/REQ-467.feature` | - | - | - | - | `scripts/cli/commands/spec/MatrixCommand.ts, scripts/cli/commands/spec/StatusCommand.ts` | tests/unit/specgate-api.test.ts | Implemented |
 | REQ-468 | SCN-468a | `features/api/REQ-468.feature` | - | - | - | - | - | tests/unit/specgate-api.test.ts | Implemented |
