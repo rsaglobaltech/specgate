@@ -1,0 +1,14 @@
+▶ dist/tests/unit/harness-prompt-one-voice.test.js
+✔ REQ-853 SCN-853a: the interactive workflow left out, Never and project rules kept (82.879959ms)
+✔ REQ-853 SCN-853b: the team's own section after Specgate's block is kept as written (58.046667ms)
+✔ REQ-853 SCN-853c: before the quoted rules, the prompt says which voice wins (56.161875ms)
+✔ REQ-853 SCN-853d: one test command — the gate's (52.262ms)
+✔ REQ-853 SCN-853e: an AGENTS.md written by hand is quoted whole, after the statement (52.934833ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 387.666917
