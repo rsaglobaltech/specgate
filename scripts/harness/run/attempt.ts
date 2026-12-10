@@ -247,6 +247,17 @@ function runSessions(
   return PROCEED;
 }
 
+/** REQ-856: what the advisory reviewer is asked for, before the implementer's next attempt. */
+function advisoryInstruction(requirement: string): string {
+  return (
+    `Read the work in this worktree — the previous attempt at ${requirement} — against the ` +
+    "requirement, every scenario and the project's rules, and the gate's reasons below. List " +
+    "what the implementer should change, each as `- path:line — what is wrong and why`. Change " +
+    "no file: what you write is discarded, and what you say is handed to the implementer as " +
+    "advice for the next attempt."
+  );
+}
+
 /**
  * What one step's agent is told. Built per step, not per attempt: the reviewer
  * runs first and the implementing step that follows must see what it said.
@@ -265,6 +276,8 @@ function sessionPrompt(
   const prompt = judged(worktreeDir, (dir) => {
     packages = packagesFor(dir, req.requirement).map((p) => p.id);
     return buildPrompt(req, dir, {
+      // REQ-856: the advisory reviewer is told to review, not handed the implementer's prompt.
+      ...(step.advisory ? { role: "review" as const } : {}),
       promptPrefix: settings.promptPrefix,
       // REQ-858: what this session may use.
       limits: {
@@ -274,9 +287,11 @@ function sessionPrompt(
         maxAttempts: settings.maxAttempts,
         ...state.budget.snapshot(),
       },
-      hint: step.role
-        ? [roleInstruction(step.role, req.requirement), hint].filter(Boolean).join("\n\n")
-        : hint,
+      hint: step.advisory
+        ? advisoryInstruction(req.requirement)
+        : step.role
+          ? [roleInstruction(step.role, req.requirement), hint].filter(Boolean).join("\n\n")
+          : hint,
       previousFailure: state.previousFailure || undefined,
       reviewFindings: step.advisory ? undefined : state.reviewFindings || undefined,
       attempt,
@@ -796,6 +811,7 @@ function probeAfterCommit(env: AttemptEnv, before: ProbeOutcome): ProbeOutcome {
   info(`${req.requirement}: probing with '${settings.adversaryProfile}'`);
   const probe = runAdversarialProbe(worktreeDir, req, settings, timeoutMs, (instruction) =>
     promptInFlight(req, worktreeDir, {
+      role: "adversary",
       promptPrefix: settings.promptPrefix,
       hint: instruction,
       withPrecedents: settings.promptPrecedents === true,
