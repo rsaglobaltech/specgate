@@ -1,3 +1,5 @@
+import { ONE_VOICE } from "./HarnessRules";
+
 export interface PromptRequirement {
   requirement: string;
   scenarioId?: string;
@@ -14,6 +16,8 @@ export interface PromptRequirement {
 }
 
 export interface PromptOptions {
+  /** REQ-853: the command the gate runs the tests with, named in place of the project rules' own. */
+  testCmd?: string;
   /**
    * The project's e2e folder, when this requirement's actor uses a screen and
    * the gate will look there for a test that names it (REQ-199).
@@ -193,7 +197,9 @@ export class AgentPrompt {
       parts.push(
         AgentPrompt.section(
           `Project rules (${opts.rulesFile || "AGENTS.md"} — non-negotiable)`,
-          opts.aiRulesContent.trimEnd()
+          // REQ-853: the agent's tool may show it AGENTS.md whole; the prompt says which voice wins.
+          (/AGENTS\.md/.test(opts.rulesFile || "AGENTS.md") ? `${ONE_VOICE}\n\n` : "") +
+            opts.aiRulesContent.trimEnd()
         )
       );
     }

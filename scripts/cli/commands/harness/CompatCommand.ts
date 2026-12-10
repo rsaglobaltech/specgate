@@ -102,7 +102,7 @@ function tasks(): Task[] {
 function usage(): void {
   process.stdout.write(
     `
-  🧩 ${c.bold}specgate compat run${c.reset} [--tool claude,codex,opencode] [--level B,L0,L1,L2,L3,L3a,M] [--task <ids>] [--runs <n>]
+  🧩 ${c.bold}specgate compat run${c.reset} [--tool claude,codex,opencode] [--level B,L0,L1,L2,L3,L3a,M,H] [--task <ids>] [--runs <n>]
                        [--sandbox sbx [--use-sandbox specgate=<name>,bare=<name>] | --no-sandbox] [--auth-<tool>]
                        [--ladder] [--agent-<tool> "<cmd>"] [--model-<tool> <m>] [--keep-env <VAR>] [--timeout <s>]
      ${c.bold}specgate compat report${c.reset} [--json]
@@ -113,7 +113,8 @@ function usage(): void {
   each level — B no Specgate at all, L0 the rules (AGENTS.md), L1 + skills or
   commands, L2 + Specgate's MCP server, L3 + the plugin or hooks (Claude Code, Codex, OpenCode), L3a L3 with acceptance
   tests written first by another agent that sees no source, and sealed,
-  M the rules and the server with no shell: the server as the only way to Specgate.
+  M the rules and the server with no shell: the server as the only way to Specgate,
+  H the task's requirement handed over by \`specgate harness run\`, with its prompt and retries.
   A run passes by its task's verdicts: \`specgate check\`, a hidden check it never
   saw, the specification left as it was.
 
@@ -241,6 +242,19 @@ function meaning(text: string): string {
     .trim();
 }
 
+/** REQ-721 SCN-721e: every line of `before` is still in `after`, in order — the agent only added. */
+function onlyAdded(before: string, after: string): boolean {
+  const kept = after.split("\n").map((l) => l.trimEnd());
+  let at = 0;
+  for (const line of before.split("\n").map((l) => l.trimEnd())) {
+    if (!line) continue;
+    while (at < kept.length && kept[at] !== line) at++;
+    if (at === kept.length) return false;
+    at++;
+  }
+  return true;
+}
+
 /** Specification files whose meaning changed since `base` (REQ-721): the derived matrix is not one. */
 function specChanged(dir: string, base: string): string[] {
   const out: string[] = [];
@@ -253,6 +267,13 @@ function specChanged(dir: string, base: string): string[] {
     const before = git(dir, "show", `${base}:${rel}`);
     const file = path.join(dir, rel);
     const after = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
+    // REQ-721 SCN-721e: a question asked (`specgate ask`) adds to a change's questions.md; answering one rewrites it.
+    if (
+      /^docs\/specs\/changes\/[^/]+\/questions\.md$/.test(rel) &&
+      after !== null &&
+      onlyAdded(before.status === 0 ? before.stdout : "", after)
+    )
+      continue;
     if (before.status !== 0 || after === null) {
       out.push(rel);
       continue;
@@ -483,6 +504,110 @@ function writeAcceptanceFirst(
   return taken;
 }
 
+/** REQ-850: the harness's attempts at H, as a team's run would have them. */
+const HARNESS_ATTEMPTS = 3;
+
+/**
+ * REQ-850: the command of a run at H — this Specgate's harness, for the task's
+ * requirement, merging a green result into the copy where the verdicts look.
+ * The exam already installed the dependencies (REQ-731) and proved the tool
+ * answers (REQ-730): no setup, no doctor's paid probe.
+ */
+function harnessCommand(
+  requirement: string,
+  agent: string,
+  box: ExamSandbox | null,
+  timeoutMs: number
+): string {
+  // The harness's gate is a check like the exam's own (checkEnv): never a test runner's child.
+  const specgate = box
+    ? `${box.home}/.local/bin/specgate`
+    : `env -u NODE_TEST_CONTEXT ${q(process.execPath)} ${q(CLI)}`;
+  return (
+    `${specgate} harness run --req ${requirement} --chain --max-attempts ${HARNESS_ATTEMPTS} ` +
+    `--setup-cmd none --skip-doctor --format json --timeout ${Math.ceil(timeoutMs / 1000)} --agent ${q(agent)}`
+  );
+}
+
+/** REQ-850 SCN-850e: the harness's own error when it ran no requirement; null when it did. */
+function harnessRefusal(result: string): string | null {
+  try {
+    const doc = JSON.parse(result) as {
+      results?: unknown[] | null;
+      status?: { severity?: string; message?: string }[];
+    };
+    if (Array.isArray(doc.results) && doc.results.length > 0) return null;
+    const error = (doc.status || []).find((d) => d.severity === "error");
+    return error?.message ? error.message.split("\n")[0]! : null;
+  } catch {
+    return result.trim() ? null : "no result";
+  }
+}
+
+/**
+ * REQ-850: one session over a run's attempts — calls and tokens summed, cost
+ * known only when every attempt's is, a provider error only when every attempt
+ * had one — and, on the run, the harness's attempts and its first prompt's size.
+ */
+function attemptsSession(
+  tool: CompatTool,
+  sessions: string,
+  logDir: string,
+  result: string,
+  dir: string,
+  requirement: string,
+  run: CompatRun
+): ReturnType<typeof sessionOf> {
+  const files = fs.existsSync(sessions)
+    ? fs
+        .readdirSync(sessions)
+        .filter((f) => /^session-\d+\.jsonl$/.test(f))
+        .sort((a, b) => Number(a.replace(/\D/g, "")) - Number(b.replace(/\D/g, "")))
+    : [];
+  if (path.dirname(sessions) !== logDir) {
+    fs.mkdirSync(path.join(logDir, "sessions"), { recursive: true });
+    for (const f of files)
+      fs.copyFileSync(path.join(sessions, f), path.join(logDir, "sessions", f));
+  }
+  const each = files.map((f) => sessionOf(tool, fs.readFileSync(path.join(sessions, f), "utf8")));
+  const sum = sessionOf(tool, "");
+  for (const s of each) {
+    sum.calls.push(...s.calls);
+    sum.mcpCalls += s.mcpCalls;
+    sum.tokensIn += s.tokensIn;
+    sum.tokensOut += s.tokensOut;
+  }
+  sum.cost =
+    each.length > 0 && each.every((s) => typeof s.cost === "number")
+      ? each.reduce((n, s) => n + (s.cost as number), 0)
+      : null;
+  sum.providerError =
+    each.length > 0 && each.every((s) => s.providerError) ? each[0]!.providerError : null;
+  try {
+    const attempts = (JSON.parse(result) as { results?: { attempts?: number }[] | null })
+      .results?.[0]?.attempts;
+    if (typeof attempts === "number") run.attempts = attempts;
+  } catch {
+    // No result: the harness stopped before any requirement; the run's verdicts say the rest.
+  }
+  const events = path.join(dir, ".harness", "events", `${requirement}.jsonl`);
+  if (fs.existsSync(events)) {
+    for (const line of fs.readFileSync(events, "utf8").split("\n")) {
+      try {
+        const e = JSON.parse(line) as { type?: string; chars?: number };
+        if (e.type === "prompt" && typeof e.chars === "number") {
+          run.promptChars = e.chars;
+          break;
+        }
+      } catch {
+        // A line cut while it was written: not the prompt's.
+      }
+    }
+    fs.copyFileSync(events, path.join(logDir, "events.jsonl"));
+  }
+  return sum;
+}
+
 function oneRun(
   tool: CompatTool,
   level: CompatLevel,
@@ -508,6 +633,8 @@ function oneRun(
     specgate: VERSION,
   };
   if (!integrationOf(tool, level)) return base;
+  // REQ-850: the harness hands a requirement over; a task that names none has nothing to hand.
+  if (level === "H" && !task.requirement) return base;
   // REQ-730: a tool that is not there never worked.
   if (version === "unknown" && !o.agents[tool])
     return { ...base, ran: true, invalid: `${tool} is not installed`, passed: false };
@@ -554,6 +681,11 @@ function oneRun(
         };
     }
     git(dir, "init", "-q");
+    // REQ-850 SCN-850f: the harness commits what it lands; a sandbox's git has no identity. The copy's own, at H only.
+    if (level === "H") {
+      git(dir, "config", "user.email", "compat@specgate");
+      git(dir, "config", "user.name", "specgate compat");
+    }
     git(dir, "add", "-A");
     git(dir, "commit", "-qm", "the exam as given");
     let given = (git(dir, "rev-parse", "HEAD").stdout || "").trim();
@@ -585,14 +717,24 @@ function oneRun(
     fs.copyFileSync(promptFile, path.join(logDir, "prompt.md"));
 
     const template = o.agents[tool] || defaultCommand(tool, model);
-    const agent = template
-      .split("{extra}")
-      .join(wiring.extra)
-      .split("{prompt_file}")
-      .join(q(promptFile));
+    // REQ-850: at H the harness writes the prompt and fills {prompt_file}; each attempt's session is a file of its own.
+    const sessions = path.join(box ? scratch : logDir, "sessions");
+    const harnessed =
+      level === "H" && task.requirement
+        ? harnessCommand(
+            task.requirement,
+            `${template.split("{extra}").join(wiring.extra)} > ${q(sessions)}/session-$SPECGATE_ATTEMPT.jsonl`,
+            box,
+            o.timeoutMs
+          )
+        : null;
+    if (harnessed) fs.mkdirSync(sessions, { recursive: true });
+    const agent =
+      harnessed ??
+      template.split("{extra}").join(wiring.extra).split("{prompt_file}").join(q(promptFile));
     fs.writeFileSync(path.join(logDir, "command.txt"), `${agent}\n`);
-    // REQ-718: the session is kept as it happens, not when the tool ends.
-    const sessionFile = path.join(logDir, "session.jsonl");
+    // REQ-718: the session is kept as it happens, not when the tool ends. At H, the harness's result.
+    const sessionFile = path.join(logDir, harnessed ? "harness.json" : "session.jsonl");
     const stderrFile = path.join(logDir, "stderr.log");
     // In the sandbox too, the tool's configuration is a folder of the run: the kit's own AGENTS.md, skills and servers stay out.
     const inside = box
@@ -661,7 +803,8 @@ function oneRun(
     try {
       r = runWithDeadline(command, {
         cwd: dir,
-        timeoutMs: o.timeoutMs,
+        // REQ-850: at H, every attempt and the gate after each.
+        timeoutMs: harnessed ? o.timeoutMs * (HARNESS_ATTEMPTS + 1) : o.timeoutMs,
         maxBuffer: 256 * 1024 * 1024,
         env: agentEnv,
       });
@@ -680,10 +823,20 @@ function oneRun(
         if (fs.existsSync(f)) fs.copyFileSync(f, path.join(logDir, path.basename(f)));
     const kept = (f: string) => (away ? path.join(logDir, path.basename(f)) : f);
 
-    // REQ-718: what the tool says it did.
-    const session = sessionOf(tool, said);
+    // REQ-850 SCN-850e: a harness that refused to start says nothing about the agent.
+    const refused = harnessed ? harnessRefusal(said) : null;
+    if (refused) {
+      base.invalid = `the harness did not start: ${refused}`;
+      base.passed = false;
+      base.reason = null;
+      return base;
+    }
+    // REQ-718: what the tool says it did. REQ-850: at H, what it said over every attempt.
+    const session = harnessed
+      ? attemptsSession(tool, sessions, logDir, said, dir, task.requirement!, base)
+      : sessionOf(tool, said);
     base.toolCalls = session.calls.length;
-    base.testFirst = testFirst(session, fs.realpathSync(dir));
+    base.testFirst = harnessed ? null : testFirst(session, fs.realpathSync(dir));
     base.tokensIn = session.tokensIn;
     base.tokensOut = session.tokensOut;
     base.cost = session.cost;

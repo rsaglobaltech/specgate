@@ -1,0 +1,49 @@
+▶ dist/tests/unit/no-silent-failures.test.js
+✖ REQ-859 SCN-859a: an unreadable answer is asked for once more, with why it could not be read (1060.197334ms)
+✖ REQ-859 SCN-859b: an answer still unreadable is said, with the file, the error and a fix (1391.416334ms)
+✔ REQ-859: an agent that changes nothing and writes no answer is not asked again (887.3795ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3529.070084
+
+✖ failing tests:
+
+test at dist/tests/unit/no-silent-failures.test.js:46:1
+✖ REQ-859 SCN-859a: an unreadable answer is asked for once more, with why it could not be read (1060.197334ms)
+  AssertionError [ERR_ASSERTION]: the agent was asked once more
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/no-silent-failures.test.js:50:16)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/no-silent-failures.test.js:63:1
+✖ REQ-859 SCN-859b: an answer still unreadable is said, with the file, the error and a fix (1391.416334ms)
+  AssertionError [ERR_ASSERTION]: asked once more, and no more
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/no-silent-failures.test.js:67:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

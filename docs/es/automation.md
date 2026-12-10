@@ -54,8 +54,11 @@ Run `specgate validate . --strict` to see all of it.
 ```
 
 La sesión no termina mientras el gate falla. El hook bloquea **una vez por
-prompt**: la segunda vez reporta los hallazgos y deja que la sesión termine,
-porque una persona necesita ver la respuesta. Un proyecto sin `spec.md`, o una
+prompt**: la segunda vez deja que la sesión termine y te muestra, como aviso,
+que el gate sigue en rojo y sus hallazgos (REQ-860). Bloquear hasta que el gate
+esté en verde podría dejar una sesión en un bucle que nadie puede terminar; el
+gate del harness es el cerrojo que ningún agente salta, y este hook es el
+recordatorio dentro de tu sesión. Un proyecto sin `spec.md`, o una
 máquina sin `specgate` en su `PATH`, se deja en paz.
 
 `claude-plugin` es el único destino que `specgate agents init` no escribe por
