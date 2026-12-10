@@ -94,6 +94,11 @@ export type GateSettings = Partial<HarnessSettings> & {
   verbose?: boolean;
   /** outside-judge REQ-747: the controls as they were before the agent started, kept by the harness. */
   controlsBefore?: ControlRecord;
+  /**
+   * agent-runs-gate REQ-861: false when the agent runs the gate itself — the
+   * checks that start another agent are left to the harness's gate.
+   */
+  agentChecks?: boolean;
 };
 
 /** What the gate said: green, or the stage it failed at and why. */
@@ -464,7 +469,9 @@ export function runGate(
         [stage],
         ctx,
         asItRuns,
-        agentChecks(worktreeDir, req, settings, timeoutMs, testCmd)
+        settings.agentChecks === false
+          ? {}
+          : agentChecks(worktreeDir, req, settings, timeoutMs, testCmd)
       )) {
         outcomes.push(o);
         // REQ-267: a check that could not run is not the agent's to fix.
@@ -676,8 +683,10 @@ export function agentChecks(
       return settings.agent || "";
     }
   };
-  const promptFor = (instruction: string) =>
+  // REQ-856: each check's agent gets a prompt of its own role.
+  const promptFor = (instruction: string, role: "review" | "adversary") =>
     promptInFlight(req as HarnessRequirement, worktreeDir, {
+      role,
       promptPrefix: settings.promptPrefix,
       hint: instruction,
       withPrecedents: settings.promptPrecedents === true,
@@ -717,7 +726,8 @@ export function agentChecks(
               reviewAdvice(
                 judged(worktreeDir, (d) => packagesFor(d, String(req.requirement || "")))
               ) +
-              change
+              change,
+              "review"
           ),
           limitFor(settings, "review", timeoutMs),
           "review",
@@ -754,7 +764,8 @@ ${said.slice(0, 2000)}`,
             `Try to **break** the implementation of ${req.requirement}: write one additional ` +
               "test, in the project's test style, for a case it should handle and might not — an " +
               "empty input, a boundary, a duplicate, a failure path. Write the test and nothing " +
-              "else; do not modify the implementation, the specification or any existing test."
+              "else; do not modify the implementation, the specification or any existing test.",
+            "adversary"
           ),
           limitFor(settings, "review", timeoutMs),
           "adversary",

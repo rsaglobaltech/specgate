@@ -27,33 +27,57 @@ export type PromptOptions = CorePromptOptions;
  * agent told to run them ran whatever `specgate` was on its PATH — an old
  * global install with no `apply` — and spent the attempt on it.
  */
-const HARNESS_RULES: string[] = [
-  ...(STAGES?.apply?.rules ?? []).filter(
-    (r) => !/is the queue|Close each requirement with `specgate apply/.test(r)
-  ),
-  "Do not run `specgate` yourself: when you finish, the harness runs the gate and marks the " +
-    "requirement. The `specgate` on your PATH may not even be this project's version.",
-  // REQ-189: the one command an agent runs — asking beats guessing.
-  // REQ-234: the gate checks commit messages against Conventional Commits 1.0.0.
-  "Do not commit: the harness commits your work as `feat(<REQ>): …`. If you must commit, " +
-    "write Conventional Commits 1.0.0 with the requirement as scope — `feat(REQ-007): …`, " +
-    "`test(REQ-007): …`, `fix(REQ-007): …` — or the gate refuses the attempt.",
-  'The one exception: when the requirement leaves a decision open that its statement, scenarios and assumptions do not settle, do not guess. Run `specgate ask <REQ> "<your question>"` and stop: the harness ends the attempt without spending another and asks the person.',
-];
+function harnessRules(own?: OwnCommands): string[] {
+  const specgate = own ? own.specgate : "specgate";
+  return [
+    ...(STAGES?.apply?.rules ?? []).filter(
+      (r) => !/is the queue|Close each requirement with `specgate apply/.test(r)
+    ),
+    // agent-runs-gate REQ-862: on this machine, the agent checks its own work
+    // with this specgate, called by its path; in a sandbox it cannot reach it.
+    own
+      ? `Before you stop, check your work with \`${own.gate}\`: it runs the gate the harness ` +
+        "runs after you — validation, the tests, the quality checks — except the reviewers, and " +
+        "it changes nothing. Run it written exactly so" +
+        (own.specgate === "specgate"
+          ? ". "
+          : ": the `specgate` on your PATH may be another version. ") +
+        "Fix what it says is red and run it again. If your permissions refuse it, do not " +
+        "try another way: finish and stop. When you stop, the harness runs the gate itself, marks " +
+        "the requirement and commits."
+      : "Do not run `specgate` yourself: when you finish, the harness runs the gate and marks the " +
+        "requirement. The `specgate` on your PATH may not even be this project's version.",
+    // REQ-189: the one command an agent runs — asking beats guessing.
+    // REQ-234: the gate checks commit messages against Conventional Commits 1.0.0.
+    "Do not commit: the harness commits your work as `feat(<REQ>): …`. If you must commit, " +
+      "write Conventional Commits 1.0.0 with the requirement as scope — `feat(REQ-007): …`, " +
+      "`test(REQ-007): …`, `fix(REQ-007): …` — or the gate refuses the attempt.",
+    `The one exception: when the requirement leaves a decision open that its statement, scenarios and assumptions do not settle, do not guess. Run \`${specgate} ask <REQ> "<your question>"\` and stop: the harness ends the attempt without spending another and asks the person.`,
+  ];
+}
+
+/** REQ-862: this specgate by its path, as the prompt names it. */
+export interface OwnCommands {
+  /** `<node> <bin>`. */
+  specgate: string;
+  /** `<node> <bin> harness gate <REQ>`. */
+  gate: string;
+}
 
 export function buildPrompt(
   req: Record<string, unknown>,
   projectDir: string,
-  opts: PromptOptions & { testCmd?: string } = {}
+  opts: PromptOptions & { testCmd?: string; own?: OwnCommands } = {}
 ): string {
   const repo = new DiskHarnessConfigRepository();
   const useCase = new GenerateAgentPromptUseCase(repo);
 
-  const { testCmd, ...promptOpts } = opts;
+  const { testCmd, own, ...promptOpts } = opts;
+  const rules = harnessRules(own);
   const prompt = useCase.execute(req as PromptRequirement, projectDir, {
     ...promptOpts,
     testCmd,
-    stageRules: testCmd ? [...HARNESS_RULES, testRule(testCmd)] : HARNESS_RULES,
+    stageRules: testCmd ? [...rules, testRule(testCmd)] : rules,
   });
   // REQ-316: what each role asks of this requirement, written once by that role.
   const roles = rolePromptSection(packagesFor(projectDir, String(req.requirement || "")));
