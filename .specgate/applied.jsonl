@@ -225,3 +225,5 @@
 {"req":"REQ-851","capability":"agent-integration","at":"2026-12-09T08:19:20.513Z"}
 {"req":"REQ-850","capability":"agent-integration","at":"2026-12-09T08:36:21.875Z"}
 {"req":"REQ-721","capability":"agent-integration","at":"2026-12-09T09:33:45.493Z"}
+{"req":"REQ-861","capability":"harness","at":"2026-12-10T13:59:14.114Z"}
+{"req":"REQ-862","capability":"harness","at":"2026-12-10T13:59:23.152Z"}

@@ -4,6 +4,7 @@
  * attempt is spent.
  */
 
+import { ownCommands } from "../../lib/own-command";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -280,6 +281,8 @@ function sessionPrompt(
       testCmd: settings.testCmd,
       e2eDir:
         settings.e2eDir && onScreen(worktreeDir, req.requirement) ? settings.e2eDir : undefined,
+      // agent-runs-gate REQ-862: the gate it may run itself, by this specgate's path.
+      own: ownCommands(req.requirement, Boolean(settings.sandbox)),
     });
   });
   if (packages.length > 0) runStateOf(ctx).notePackagesUsed(req.requirement, packages);
