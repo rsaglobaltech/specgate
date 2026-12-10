@@ -91,18 +91,6 @@ Consulta [Dependencias](agent-setup.md#dependencies-the-setup-command).
 El agente recibe `SPECGATE_REQ` y `SPECGATE_ATTEMPT` en su entorno.
 Los worktrees se eliminan tras cada requisito; `--keep-worktrees` los conserva.
 
-El agente puede comprobar su trabajo antes de parar. Su prompt nombra
-`specgate harness gate REQ-NNN` como el specgate que corre el harness:
-`specgate` a secas cuando es el del PATH, y si no `node` con la ruta de su
-`bin/specgate.js`. Una lista de permisos que admite `specgate` o `node` lo
-deja pasar. Corre el gate que el
-harness corre tras el intento, con los mismos ajustes, salvo los checks que
-arrancan otro agente (`builtin:review`, `builtin:adversary`). No marca nada,
-no hace commit y deja el worktree como estaba. El gate del propio harness
-sigue decidiendo. Claude Code tiene permiso para ese comando junto a los
-tests. Un agente en un sandbox no llega a esa ruta, así que su prompt no
-nombra el comando.
-
 ## Una cadena de requisitos, con merge según pasan
 
 ```bash

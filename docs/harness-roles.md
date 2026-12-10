@@ -132,6 +132,20 @@ matches the requirement. The prompt gets it under "Role constraints", the
 review check gives one line of advice per package, and the live view, the
 run record and `harness report` name each package as `role@version`.
 
+## The agent checks its own work
+
+The agent can check its own work before it stops. Its prompt names
+`specgate harness gate REQ-NNN` as the specgate running the harness: plain
+`specgate` when that is the one on the PATH, otherwise `node` and the path of
+its `bin/specgate.js`. A permission list that allows `specgate` or `node`
+lets it through. It runs the gate the
+harness runs after the attempt, with the same settings, except the checks
+that start another agent (`builtin:review`, `builtin:adversary`). It marks
+nothing, commits nothing and leaves the worktree as it was. The harness's own
+gate still decides. Claude Code is allowed that command beside the tests. An
+agent in a [sandbox](harness.md#agents-per-module-checked-first-a-swarm-in-sandboxes)
+cannot reach that path, so its prompt does not name the command.
+
 ## Next
 
 - [The harness](harness.md): one turn in sequence, worktrees and chains
