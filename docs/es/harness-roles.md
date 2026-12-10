@@ -1,4 +1,4 @@
-<!-- translation-of: 8a4507056709 -->
+<!-- translation-of: a6ffd0c2be49 -->
 # Carriles, roles y límites
 
 Lo que puede hacer el agente del harness, y quién decide: divide el trabajo en carriles para
@@ -137,6 +137,20 @@ Se aplica cuando todas las dimensiones que lista (`kind`, `capability`, `tag`)
 coinciden con el requisito. El prompt lo recibe bajo "Role constraints", el
 check de revisión da una línea de consejo por paquete, y la vista en directo, el
 registro de la ejecución y `harness report` nombran cada paquete como `role@version`.
+
+## El agente comprueba su propio trabajo
+
+El agente puede comprobar su trabajo antes de parar. Su prompt nombra
+`specgate harness gate REQ-NNN` como el specgate que corre el harness:
+`specgate` a secas cuando es el del PATH, y si no `node` con la ruta de su
+`bin/specgate.js`. Una lista de permisos que admite `specgate` o `node` lo
+deja pasar. Corre el gate que el
+harness corre tras el intento, con los mismos ajustes, salvo los checks que
+arrancan otro agente (`builtin:review`, `builtin:adversary`). No marca nada,
+no hace commit y deja el worktree como estaba. El gate del propio harness
+sigue decidiendo. Claude Code tiene permiso para ese comando junto a los
+tests. Un agente en un sandbox no llega a esa ruta, así que su prompt no
+nombra el comando.
 
 ## Siguiente
 

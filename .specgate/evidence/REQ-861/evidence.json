@@ -1,0 +1,18 @@
+{
+  "requirement": "REQ-861",
+  "at": "2026-12-10T13:59:14.125Z",
+  "scenarios": {
+    "command": "node scripts/scenarios.mjs @REQ-861",
+    "exitCode": 0,
+    "ms": 2362,
+    "tags": [
+      "@REQ-861"
+    ]
+  },
+  "artifacts": [],
+  "before": {
+    "command": "node scripts/scenarios.mjs @REQ-861",
+    "exitCode": 1,
+    "at": "2026-12-10T12:45:05.288Z"
+  }
+}

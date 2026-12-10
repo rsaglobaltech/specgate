@@ -93,6 +93,11 @@ export type GateSettings = Partial<HarnessSettings> & {
   verbose?: boolean;
   /** outside-judge REQ-747: the controls as they were before the agent started, kept by the harness. */
   controlsBefore?: ControlRecord;
+  /**
+   * agent-runs-gate REQ-861: false when the agent runs the gate itself — the
+   * checks that start another agent are left to the harness's gate.
+   */
+  agentChecks?: boolean;
 };
 
 /** What the gate said: green, or the stage it failed at and why. */
@@ -463,7 +468,9 @@ export function runGate(
         [stage],
         ctx,
         asItRuns,
-        agentChecks(worktreeDir, req, settings, timeoutMs, testCmd)
+        settings.agentChecks === false
+          ? {}
+          : agentChecks(worktreeDir, req, settings, timeoutMs, testCmd)
       )) {
         outcomes.push(o);
         // REQ-267: a check that could not run is not the agent's to fix.

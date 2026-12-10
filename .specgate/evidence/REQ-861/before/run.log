@@ -1,0 +1,127 @@
+▶ dist/tests/unit/agent-runs-gate.test.js
+✖ REQ-861 SCN-861a: a red gate is said, and the worktree is left as it was (364.604125ms)
+✖ REQ-861 SCN-861b: a green gate, the agent checks skipped and no agent started (356.872125ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 798.172208
+
+✖ failing tests:
+
+test at dist/tests/unit/agent-runs-gate.test.js:131:25
+✖ REQ-861 SCN-861a: a red gate is said, and the worktree is left as it was (364.604125ms)
+  AssertionError [ERR_ASSERTION]: 
+    ◆ specgate  v1.9.0
+      Specs as executable contracts — requirements, scenarios and traceability that CI enforces.
+  
+    Usage ───────────────────────────────────────
+      specgate <command> [options]     specgate <command> --help  for its options
+  
+    Start here ──────────────────────────────────
+      ⚡  init            Start here: adopts a repo that has code, scaffolds one that does not.
+  
+    Every day ───────────────────────────────────
+      💡  propose         Open a change: an idea, or the next module of docs/brief.md.
+      🏁  apply           Deliver the next requirement: test first, the gate, Implemented.
+      🧭  status          What is left, requirement by requirement, and the one command to run next.
+      📦  archive         Close a change once all its requirements are delivered.
+  
+    CI ──────────────────────────────────────────
+      ✅  check           The gate in CI and before a pull request: specs, links, coverage, tests.
+  
+    Examples ────────────────────────────────────
+      # Existing repo or empty directory
+      $ npx @rsaglobaltech/specgate@latest init
+      # An idea becomes a change
+      $ specgate propose add-dynamic-pricing
+      # Your plan is in docs/brief.md
+      $ specgate propose --from-brief
+      # The next requirement, through the gate
+      $ specgate apply
+      # Every requirement in it delivered
+      $ specgate archive add-dynamic-pricing
+  
+    More ────────────────────────────────────────
+      57 more commands cover packs, automation, agents and reporting.
+      specgate config set profile full     make the full list the default
+      specgate --help --all                show every command
+  
+    ✖  Unknown harness sub-command: gate. Expected: run, prompt, init, events, report, sandboxes, doctor, stop, continue
+  
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/agent-runs-gate.test.js:138:26)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/agent-runs-gate.test.js:148:25
+✖ REQ-861 SCN-861b: a green gate, the agent checks skipped and no agent started (356.872125ms)
+  AssertionError [ERR_ASSERTION]: 
+    ◆ specgate  v1.9.0
+      Specs as executable contracts — requirements, scenarios and traceability that CI enforces.
+  
+    Usage ───────────────────────────────────────
+      specgate <command> [options]     specgate <command> --help  for its options
+  
+    Start here ──────────────────────────────────
+      ⚡  init            Start here: adopts a repo that has code, scaffolds one that does not.
+  
+    Every day ───────────────────────────────────
+      💡  propose         Open a change: an idea, or the next module of docs/brief.md.
+      🏁  apply           Deliver the next requirement: test first, the gate, Implemented.
+      🧭  status          What is left, requirement by requirement, and the one command to run next.
+      📦  archive         Close a change once all its requirements are delivered.
+  
+    CI ──────────────────────────────────────────
+      ✅  check           The gate in CI and before a pull request: specs, links, coverage, tests.
+  
+    Examples ────────────────────────────────────
+      # Existing repo or empty directory
+      $ npx @rsaglobaltech/specgate@latest init
+      # An idea becomes a change
+      $ specgate propose add-dynamic-pricing
+      # Your plan is in docs/brief.md
+      $ specgate propose --from-brief
+      # The next requirement, through the gate
+      $ specgate apply
+      # Every requirement in it delivered
+      $ specgate archive add-dynamic-pricing
+  
+    More ────────────────────────────────────────
+      57 more commands cover packs, automation, agents and reporting.
+      specgate config set profile full     make the full list the default
+      specgate --help --all                show every command
+  
+    ✖  Unknown harness sub-command: gate. Expected: run, prompt, init, events, report, sandboxes, doctor, stop, continue
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/agent-runs-gate.test.js:162:26)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
