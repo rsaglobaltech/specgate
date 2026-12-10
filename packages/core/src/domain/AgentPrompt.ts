@@ -29,6 +29,19 @@ export interface PromptOptions {
    */
   e2eDir?: string;
   promptPrefix?: string;
+  /** REQ-858: what this session may use, stated so the agent can pace itself. */
+  limits?: {
+    /** How long this session may run, and the setting that sets it. */
+    seconds: number;
+    setting: string;
+    attempt: number;
+    maxAttempts: number;
+    maxCostUsd?: number;
+    spentUsd?: number;
+    maxTokens?: number;
+    tokens?: number;
+  };
+
   hint?: string;
   previousFailure?: string;
   /** What an advisory reviewer said about the previous attempt. */
@@ -299,6 +312,9 @@ export class AgentPrompt {
         )
       );
 
+    if (opts.limits)
+      parts.push(AgentPrompt.section("Your limits", AgentPrompt.limitLines(opts.limits)));
+
     // REQ-856: the advisory reviewer reads why the previous attempt failed, as context, not as orders.
     if (opts.previousFailure && judging) {
       parts.push(
@@ -337,6 +353,25 @@ export class AgentPrompt {
     }
 
     return parts.join("\n");
+  }
+
+  /** REQ-858: the session's time, the attempt, and each budget that is set. */
+  private static limitLines(l: NonNullable<PromptOptions["limits"]>): string {
+    const lines = [
+      `- Time: this session is stopped after ${l.seconds} seconds (\`${l.setting}\`), with everything it started.`,
+      `- Attempt ${l.attempt} of ${l.maxAttempts}: the gate decides each one; when it rejects one, the next starts from its reasons.`,
+    ];
+    if (typeof l.maxCostUsd === "number")
+      lines.push(
+        `- Cost: $${l.maxCostUsd.toFixed(2)} for this requirement (\`max_cost_usd\`), ` +
+          `$${(l.spentUsd || 0).toFixed(2)} spent before this session; no session starts once it is reached.`
+      );
+    if (typeof l.maxTokens === "number")
+      lines.push(
+        `- Tokens: ${l.maxTokens} for this requirement (\`max_tokens\`), ` +
+          `${l.tokens || 0} used before this session; no session starts once it is reached.`
+      );
+    return lines.join("\n");
   }
 
   private static section(title: string, body: string): string {

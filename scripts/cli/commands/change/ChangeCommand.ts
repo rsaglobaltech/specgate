@@ -120,6 +120,8 @@ export const TEMPLATES = {
 import { c } from "../../../lib/ui";
 import * as ui from "../../../lib/ui";
 import { removeTempFile } from "../../../lib/temp-file";
+import { runWithDeadline } from "../../../lib/run-with-deadline";
+import { agentTimeoutSeconds, timedOutMessage } from "../../../lib/agent-timeout";
 import { changeApprovals } from "../../../lib/approvals";
 import { lowerOnLeak } from "../../../lib/trust";
 
@@ -1152,12 +1154,19 @@ function cmdAuthor(opts: ChangeOptions) {
   fs.writeFileSync(promptFile, prompt, "utf8");
   try {
     const command = agentCommand.split("{prompt_file}").join(promptFile);
-    const agent = spawnSync(command, {
-      shell: true,
+    // REQ-857: under a deadline that ends the agent and everything it started.
+    const agent = runWithDeadline(command, {
       cwd: projectDir,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
+      timeoutMs: agentTimeoutSeconds() * 1000,
+      maxBuffer: 64 * 1024 * 1024,
     });
+    if ((agent.error as NodeJS.ErrnoException | undefined)?.code === "ETIMEDOUT") {
+      return fail(opts, NULL_SHAPE, [
+        error("author_agent_timed_out", `The agent ${timedOutMessage(agentTimeoutSeconds())}.`, {
+          fix: "Re-run with --dry-run to see the prompt it was given.",
+        }),
+      ]);
+    }
     if (agent.status !== 0) {
       return fail(opts, NULL_SHAPE, [
         error("author_agent_failed", `The agent exited ${agent.status}.`, {

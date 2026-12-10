@@ -279,6 +279,14 @@ function sessionPrompt(
       // REQ-856: the advisory reviewer is told to review, not handed the implementer's prompt.
       ...(step.advisory ? { role: "review" as const } : {}),
       promptPrefix: settings.promptPrefix,
+      // REQ-858: what this session may use.
+      limits: {
+        seconds: Math.round(limitFor(settings, "agent", ctx.timeoutMs) / 1000),
+        setting: "timeouts.agent",
+        attempt,
+        maxAttempts: settings.maxAttempts,
+        ...state.budget.snapshot(),
+      },
       hint: step.advisory
         ? advisoryInstruction(req.requirement)
         : step.role
