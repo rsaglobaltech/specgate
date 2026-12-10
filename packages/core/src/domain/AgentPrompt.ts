@@ -15,7 +15,12 @@ export interface PromptRequirement {
   [key: string]: any;
 }
 
+/** REQ-856: who the prompt is for — the implementer, or an agent that only judges the work. */
+export type PromptRole = "implement" | "review" | "adversary";
+
 export interface PromptOptions {
+  /** REQ-856: the agent's job; `implement` when absent. */
+  role?: PromptRole;
   /** REQ-853: the command the gate runs the tests with, named in place of the project rules' own. */
   testCmd?: string;
   /**
@@ -74,16 +79,36 @@ export class AgentPrompt {
       parts.push("---");
     }
 
-    parts.push(
-      `# Implement ${req.requirement}\n\n` +
-        `You are a coding agent working inside a spec-driven project. Implement ` +
-        `exactly one requirement — **${req.requirement}** — following the project's ` +
-        `existing conventions. Keep to the files this requirement needs, with one ` +
-        // REQ-855: the gate runs the whole suite; an unconditional "do not touch" cost every model an attempt.
-        `exception: the gate runs the whole test suite, so a test of a requirement delivered ` +
-        `before that is red is repaired in that requirement's code, within this attempt — ` +
-        `never by changing that test or the specification.`
-    );
+    const role: PromptRole = opts.role || "implement";
+    const judging = role !== "implement";
+    // REQ-856: an agent that judges is told its own job first, not the implementer's.
+    if (role === "review")
+      parts.push(
+        `# Review ${req.requirement}\n\n` +
+          `You are reviewing work on one requirement — **${req.requirement}** — in a ` +
+          `spec-driven project, against its statement, its scenarios and the project's rules ` +
+          `below. You do not implement it. Change no file: the harness puts the worktree back ` +
+          `as it was after you. Your task says what to return.`
+      );
+    else if (role === "adversary")
+      parts.push(
+        `# Try to break ${req.requirement}\n\n` +
+          `You are testing someone else's implementation of one requirement — ` +
+          `**${req.requirement}** — in a spec-driven project, against its statement, its ` +
+          `scenarios and the project's rules below. You do not implement it or fix it. What ` +
+          `you write is run once and then removed. Your task says what to write.`
+      );
+    else
+      parts.push(
+        `# Implement ${req.requirement}\n\n` +
+          `You are a coding agent working inside a spec-driven project. Implement ` +
+          `exactly one requirement — **${req.requirement}** — following the project's ` +
+          `existing conventions. Keep to the files this requirement needs, with one ` +
+          // REQ-855: the gate runs the whole suite; an unconditional "do not touch" cost every model an attempt.
+          `exception: the gate runs the whole test suite, so a test of a requirement delivered ` +
+          `before that is red is repaired in that requirement's code, within this attempt — ` +
+          `never by changing that test or the specification.`
+      );
 
     const field = (camel: string, snake: string) => {
       const val = req[camel] !== undefined ? req[camel] : req[snake];
@@ -105,7 +130,7 @@ export class AgentPrompt {
         : []),
     ].join("\n");
     // REQ-198: a modified requirement already has a test and code, for its old text.
-    if (req.category === "NEEDS_REWORK") {
+    if (req.category === "NEEDS_REWORK" && !judging) {
       parts.push(
         AgentPrompt.section(
           "This requirement changed",
@@ -136,7 +161,7 @@ export class AgentPrompt {
     parts.push(AgentPrompt.section("Requirement facts", facts));
 
     if (opts.hint) {
-      parts.push(AgentPrompt.section("Suggested approach", opts.hint));
+      parts.push(AgentPrompt.section(judging ? "Your task" : "Suggested approach", opts.hint));
     }
 
     // `req add` writes `-` in the Feature file column by design, and this used
@@ -266,14 +291,26 @@ export class AgentPrompt {
       "The harness ticks this requirement's tasks in the change's `tasks.md` itself once it is " +
         "delivered: leave that file as it is.",
     ];
-    parts.push(
-      AgentPrompt.section(
-        "Definition of done",
-        doneRules.map((r, i) => `${i + 1}. ${r}`).join("\n")
-      )
-    );
+    if (!judging)
+      parts.push(
+        AgentPrompt.section(
+          "Definition of done",
+          doneRules.map((r, i) => `${i + 1}. ${r}`).join("\n")
+        )
+      );
 
-    if (opts.previousFailure) {
+    // REQ-856: the advisory reviewer reads why the previous attempt failed, as context, not as orders.
+    if (opts.previousFailure && judging) {
+      parts.push(
+        AgentPrompt.section(
+          `Why the gate rejected the previous attempt (attempt ${(opts.attempt || 2) - 1}` +
+            `${opts.maxAttempts ? ` of ${opts.maxAttempts}` : ""})`,
+          "```\n" + String(opts.previousFailure).trim().slice(-4000) + "\n```"
+        )
+      );
+    }
+
+    if (opts.previousFailure && !judging) {
       parts.push(
         AgentPrompt.section(
           `Previous attempt failed (attempt ${(opts.attempt || 2) - 1}` +
@@ -286,7 +323,7 @@ export class AgentPrompt {
       );
     }
 
-    if (opts.reviewFindings) {
+    if (opts.reviewFindings && !judging) {
       parts.push(
         AgentPrompt.section(
           "Reviewer findings",
