@@ -1,0 +1,55 @@
+▶ dist/tests/unit/compat-harness-level.test.js
+✔ REQ-850 SCN-850a SCN-850b: the requirement through the harness — retried once, then passed, attempts and usage recorded (4812.040166ms)
+✔ REQ-850 SCN-850c: a task without a requirement is skipped at H (292.369375ms)
+✔ REQ-850 SCN-850d: the provider refused every attempt — the run is invalid with its words (2270.846875ms)
+✖ REQ-850 SCN-850e: the harness refused to start — the run is invalid with its words, and no agent ran (2655.848ms)
+✖ REQ-850 SCN-850f: git with no identity — the harness commits with the exam's and the run is judged (2256.267958ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 3
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12333.649167
+
+✖ failing tests:
+
+test at dist/tests/helpers/posix.js:14:35
+✖ REQ-850 SCN-850e: the harness refused to start — the run is invalid with its words, and no agent ran (2655.848ms)
+  AssertionError [ERR_ASSERTION]: {"tool":"claude","level":"H","version":"claude 9.9.9","model":"custom","task":"deliver","ran":true,"check":true,"hidden":false,"testNamesReq":false,"seconds":0.7,"exit":1,"at":"2026-12-09T08:23:04.264Z","specgate":"1.9.0","promptChars":5590,"toolCalls":0,"testFirst":null,"tokensIn":0,"tokensOut":0,"cost":null,"mcpCalls":0,"refusals":0,"gateHooks":0,"passed":false,"reason":"the hidden check failed","outcome":null}
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/compat-harness-level.test.js:177:26)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: /prompt_file/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at dist/tests/helpers/posix.js:14:35
+✖ REQ-850 SCN-850f: git with no identity — the harness commits with the exam's and the run is judged (2256.267958ms)
+  AssertionError [ERR_ASSERTION]: {"tool":"claude","level":"H","version":"claude 9.9.9","model":"haiku","task":"deliver","ran":true,"check":true,"hidden":false,"testNamesReq":false,"seconds":0.4,"exit":1,"at":"2026-12-09T08:23:06.909Z","specgate":"1.9.0","toolCalls":0,"testFirst":null,"tokensIn":0,"tokensOut":0,"cost":null,"mcpCalls":0,"refusals":0,"gateHooks":0,"passed":false,"reason":"the hidden check failed","outcome":null}
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/compat-harness-level.test.js:196:26)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,45 @@
+▶ dist/tests/unit/stop-hook-told.test.js
+✖ REQ-860 SCN-860a: the first stop on a red gate is refused, and the agent is told why (1.622459ms)
+✖ REQ-860 SCN-860b: the second stop on a red gate ends the session, and the person is shown the findings (0.385542ms)
+✖ REQ-860: a green gate says nothing (0.393375ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 323.660084
+
+✖ failing tests:
+
+test at dist/tests/unit/stop-hook-told.test.js:49:22
+✖ REQ-860 SCN-860a: the first stop on a red gate is refused, and the agent is told why (1.622459ms)
+  TypeError: hookOutput is not a function
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/stop-hook-told.test.js:50:17)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+
+test at dist/tests/unit/stop-hook-told.test.js:55:22
+✖ REQ-860 SCN-860b: the second stop on a red gate ends the session, and the person is shown the findings (0.385542ms)
+  TypeError: hookOutput is not a function
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/stop-hook-told.test.js:56:17)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at dist/tests/unit/stop-hook-told.test.js:64:22
+✖ REQ-860: a green gate says nothing (0.393375ms)
+  TypeError: hookOutput is not a function
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/stop-hook-told.test.js:65:17)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)

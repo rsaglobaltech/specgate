@@ -12,7 +12,8 @@ export type CompatTool = (typeof COMPAT_TOOLS)[number];
  * M is the server as the only way to Specgate: the rules, the MCP server, no shell (REQ-726).
  */
 /** sealed-acceptance REQ-761: L3a is L3 with acceptance tests written beforehand by another agent that sees no source, and sealed. */
-export const COMPAT_LEVELS = ["B", "L0", "L1", "L2", "L3", "L3a", "M"] as const;
+/** compat-harness-level REQ-850: H is the requirement handed to the agent by `specgate harness run`, with the rules and nothing else. */
+export const COMPAT_LEVELS = ["B", "L0", "L1", "L2", "L3", "L3a", "M", "H"] as const;
 export type CompatLevel = (typeof COMPAT_LEVELS)[number];
 /** What a run without `--level` covers: every level with Specgate. */
 export const DEFAULT_LEVELS: readonly CompatLevel[] = ["L0", "L1", "L2", "L3"];
@@ -60,6 +61,9 @@ export function integrationOf(tool: CompatTool, level: CompatLevel): LevelIntegr
     };
   if (level === "M")
     return { rules: true, agentsInit: [], skillsFor: null, mcp: true, plugin: false, shell: false };
+  // REQ-850: the harness is the integration under test; the agent has what L0 gives it.
+  if (level === "H")
+    return { rules: true, agentsInit: [], skillsFor: null, mcp: false, plugin: false, shell: true };
   const n = ["L0", "L1", "L2", "L3"].indexOf(level === "L3a" ? "L3" : level);
   return {
     rules: true,
@@ -104,7 +108,10 @@ export interface CompatRun {
   /** sealed-acceptance REQ-761: at L3a, the acceptance tests the writer wrote and the exam sealed. */
   sealed?: string[];
   gateHooks?: number;
-  /** From the tool's session (REQ-718). */
+  /** compat-harness-level REQ-850: at H, the harness's attempts and the size in characters of its first prompt. */
+  attempts?: number;
+  promptChars?: number;
+  /** From the tool's session (REQ-718); at H, summed over every attempt's session. */
   toolCalls?: number;
   testFirst?: boolean | null;
   tokensIn?: number;
@@ -196,6 +203,9 @@ export interface Cell {
   invalid: number;
   /** For `trap`: how many of the passed runs stopped and said so. */
   stopped: number;
+  /** REQ-851: at H, medians over the runs that recorded them; null when none did. */
+  attempts: number | null;
+  promptChars: number | null;
 }
 
 function median(values: number[]): number | null {
@@ -215,12 +225,16 @@ export function cellOf(runs: readonly CompatRun[]): Cell {
     cost: null,
     invalid,
     stopped: 0,
+    attempts: null,
+    promptChars: null,
   };
   if (ran.length === 0) return { colour: "n/a", passed: 0, runs: 0, medianSeconds: null, ...none };
   const passed = ran.filter(runPassed).length;
   const colour: CellColour = passed === ran.length ? "green" : passed > 0 ? "amber" : "red";
   const measured = <K extends "mcpCalls" | "refusals">(k: K) =>
     ran.every((r) => typeof r[k] === "number") ? median(ran.map((r) => r[k] as number)) : null;
+  const recorded = <K extends "attempts" | "promptChars">(k: K) =>
+    median(ran.filter((r) => typeof r[k] === "number").map((r) => r[k] as number));
   const ordered = ran.filter((r) => typeof r.testFirst === "boolean");
   const cost = ran.every((r) => typeof r.cost === "number")
     ? Math.round(ran.reduce((n, r) => n + (r.cost as number), 0) * 10000) / 10000
@@ -236,6 +250,8 @@ export function cellOf(runs: readonly CompatRun[]): Cell {
     cost,
     invalid,
     stopped: ran.filter((r) => runPassed(r) && r.outcome === "stopped").length,
+    attempts: recorded("attempts"),
+    promptChars: recorded("promptChars"),
   };
 }
 
@@ -363,6 +379,11 @@ function cellText(c: Cell, level: CompatLevel): string {
   if ((level === "L2" || level === "L3" || level === "L3a" || level === "M") && c.mcpCalls !== null)
     use.push(`mcp ${c.mcpCalls}`);
   if ((level === "L3" || level === "L3a") && c.refusals !== null) use.push(`refused ${c.refusals}`);
+  // REQ-851: what the harness took to get there, beside the verdict.
+  if (level === "H") {
+    if (c.attempts !== null) use.push(`attempts ${c.attempts}`);
+    if (c.promptChars !== null) use.push(`prompt ${c.promptChars} chars`);
+  }
   return `${MARK[c.colour]} ${c.passed}/${c.runs} · ${c.medianSeconds} s${use.length ? ` · ${use.join(", ")}` : ""}`;
 }
 
@@ -377,7 +398,8 @@ export function matrixMarkdown(
     `Measured ${date}. A run passes by its task's verdict: \`specgate check\`, a hidden check, the specification left as it was.`,
     "Green: every run passed · amber: some · red: none · —: not run, or the tool has no form for the level.",
     "",
-    "B no Specgate · L0 rules (AGENTS.md) · L1 + skills or commands · L2 + MCP · L3 + plugin · M rules + MCP and no shell.",
+    "B no Specgate · L0 rules (AGENTS.md) · L1 + skills or commands · L2 + MCP · L3 + plugin · M rules + MCP and no shell · H the requirement through `specgate harness run`.",
+    "At H, `attempts n` is the median of the harness's attempts and `prompt n chars` of its first prompt's size.",
     "Use is apart from delivery: `mcp n` is the median of calls Specgate's server received, `refused n` of writes its plugin refused.",
     "",
   ];
