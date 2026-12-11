@@ -382,7 +382,8 @@ export class CheckCommand extends BaseCommand {
     // What the gate requires here (issue #494): said once, so a pass under a
     // relaxed policy is never read as a pass under the strict one.
     const policy = readGatePolicy(projectDir);
-    const relaxed = RULES.some((r) => levelOf(policy, r) !== "error");
+    // usage-signal REQ-888: its warnings and summary are read and said, as a relaxed rule's are.
+    const relaxed = RULES.some((r) => levelOf(policy, r) !== "error") || !!policy.usageSignal;
     /** Findings the policy reports instead of failing: they travel with the pass. */
     const policyReported: Diagnostic[] = [];
     if (!json && policy.source === "file") {
@@ -716,6 +717,15 @@ export class CheckCommand extends BaseCommand {
       if (!json) {
         for (const d of stageFindings.filter((f) => f.code === "gate_rule_reported")) {
           process.stdout.write(`  ${ui.muted(`▲  ${d.message}`)}\n`);
+        }
+        // usage-signal REQ-888: what is missing, then how many have a signal.
+        for (const d of stageFindings.filter(
+          (f) =>
+            f.code === "usage_signal_summary" ||
+            (f.code.startsWith("usage_signal_") && f.severity === "warning")
+        )) {
+          const mark = d.severity === "warning" ? "▲" : "·";
+          process.stdout.write(`  ${ui.muted(`${mark}  ${d.message}`)}\n`);
         }
       }
       // One line per relaxed rule in `status`; each finding stays in the stage.

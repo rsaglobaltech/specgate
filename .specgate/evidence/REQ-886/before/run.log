@@ -1,0 +1,142 @@
+▶ dist/tests/unit/usage-signal.test.js
+✖ REQ-886 SCN-886a: a delivered scenario's own call is its signal, with file and line (1323.59175ms)
+✖ REQ-886 SCN-886b: a call in a test file does not count (1644.559542ms)
+✖ REQ-886: a file outside paths does not count (1744.124583ms)
+✖ REQ-886 SCN-886c: the requirement's id covers its scenarios, and says it is shared (1269.519542ms)
+✖ REQ-886: a scenario's own call wins over its requirement's (0.464917ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6266.229583
+
+✖ failing tests:
+
+test at dist/tests/unit/usage-signal.test.js:107:1
+✖ REQ-886 SCN-886a: a delivered scenario's own call is its signal, with file and line (1323.59175ms)
+  AssertionError [ERR_ASSERTION]: {
+    "validation": null,
+    "status": [
+      {
+        "severity": "error",
+        "code": "gate_policy_invalid",
+        "message": ".specgate/gate.yaml cannot be read: `usage_signal` is not a key of the gate policy.",
+        "fix": "The keys are preset, rules, enforce_from, bdd, link, evidence and trust."
+      }
+    ]
+  }
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a0a2110cebc8c8636/dist/tests/unit/usage-signal.test.js:112:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/usage-signal.test.js:121:1
+✖ REQ-886 SCN-886b: a call in a test file does not count (1644.559542ms)
+  AssertionError [ERR_ASSERTION]: {
+    "validation": null,
+    "status": [
+      {
+        "severity": "error",
+        "code": "gate_policy_invalid",
+        "message": ".specgate/gate.yaml cannot be read: `usage_signal` is not a key of the gate policy.",
+        "fix": "The keys are preset, rules, enforce_from, bdd, link, evidence and trust."
+      }
+    ]
+  }
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a0a2110cebc8c8636/dist/tests/unit/usage-signal.test.js:128:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/usage-signal.test.js:131:1
+✖ REQ-886: a file outside paths does not count (1744.124583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a0a2110cebc8c8636/dist/tests/unit/usage-signal.test.js:136:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/usage-signal.test.js:138:1
+✖ REQ-886 SCN-886c: the requirement's id covers its scenarios, and says it is shared (1269.519542ms)
+  AssertionError [ERR_ASSERTION]: {
+    "validation": null,
+    "status": [
+      {
+        "severity": "error",
+        "code": "gate_policy_invalid",
+        "message": ".specgate/gate.yaml cannot be read: `usage_signal` is not a key of the gate policy.",
+        "fix": "The keys are preset, rules, enforce_from, bdd, link, evidence and trust."
+      }
+    ]
+  }
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a0a2110cebc8c8636/dist/tests/unit/usage-signal.test.js:143:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/usage-signal.test.js:152:1
+✖ REQ-886: a scenario's own call wins over its requirement's (0.464917ms)
+  TypeError: Cannot read properties of undefined (reading 'state')
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a0a2110cebc8c8636/dist/tests/unit/usage-signal.test.js:160:32)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)

@@ -1,4 +1,4 @@
-<!-- translation-of: 5264ebf79fd7 -->
+<!-- translation-of: 5a270d11f7e7 -->
 # El gate
 
 El gate es lo que hay entre un change y tu rama principal. Demuestra que cada
@@ -17,6 +17,7 @@ fallo que reporte.
 | [En CI](ci.md) | El job que escribe `ci init`, para GitHub, GitLab, Azure o Jenkins, convertido en check obligatorio |
 | [Adóptalo sin un build en rojo](baselines.md) | Los hallazgos de hoy registrados como deuda, para que solo fallen los nuevos |
 | [Lee un fallo](failures.md) | Cada código con el que falla el gate, qué significa y qué hacer |
+| [Señales de uso](usage-signal.md) | Cada escenario entregado sale con un evento de uso que lleva su nombre, y el gate lo comprueba |
 
 ## Qué ejecuta
 

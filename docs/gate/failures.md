@@ -46,6 +46,7 @@ each finding with `code`, `file`, `line` and `fix`.
 | `check_quality_failed` | A quality check found something new, or could not run under `--ci` | Each check's own finding is above it: `quality_check_failed` |
 | `baseline_incomplete` | `check --baseline` was asked to record what a baseline cannot hold | Fix what validate reports, then record again — [Adopt it without a red build](baselines.md) |
 | `gate_policy_invalid` | `.specgate/gate.yaml` names a preset, rule, level or date it cannot read | Use what the fix lists — [Configure the gate](policy.md) |
+| `usage_signal_missing` | With `usage_signal: { required: true }`, a delivered scenario has no call of `calls` under `paths` naming it | Emit the event naming the scenario's id, or tag it `@no-usage-signal` with a reason — [Usage signals](usage-signal.md) |
 
 A `trust:` entry in `.specgate/gate.yaml` that is not a level from 1 to 5, or
 names no capability, is not reported as `gate_policy_invalid`. It shows inside

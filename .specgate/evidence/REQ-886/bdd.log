@@ -1,0 +1,14 @@
+▶ dist/tests/unit/usage-signal.test.js
+✔ REQ-886 SCN-886a: a delivered scenario's own call is its signal, with file and line (840.195375ms)
+✔ REQ-886 SCN-886b: a call in a test file does not count (966.329375ms)
+✔ REQ-886: a file outside paths does not count (749.859916ms)
+✔ REQ-886 SCN-886c: the requirement's id covers its scenarios, and says it is shared (1042.93925ms)
+✔ REQ-886: a scenario's own call wins over its requirement's (13.147125ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3766.937417

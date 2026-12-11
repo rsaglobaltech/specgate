@@ -1,0 +1,13 @@
+▶ dist/tests/unit/usage-signal.test.js
+✔ REQ-887 SCN-887a: a call split across lines, with ?., is found at its first line (7.576125ms)
+✔ REQ-887: a call's receiver split from its method by a line break still matches (0.676916ms)
+✔ REQ-887 SCN-887b: a call in a comment or a string does not count (1.75525ms)
+✔ REQ-887: a parenthesis inside a string argument does not close the call (0.729291ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 191.517292

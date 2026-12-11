@@ -1,0 +1,67 @@
+▶ dist/tests/unit/usage-signal.test.js
+✖ REQ-887 SCN-887a: a call split across lines, with ?., is found at its first line (3.597875ms)
+✖ REQ-887: a call's receiver split from its method by a line break still matches (0.339958ms)
+✖ REQ-887 SCN-887b: a call in a comment or a string does not count (88.963333ms)
+✖ REQ-887: a parenthesis inside a string argument does not close the call (5.181375ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 450.096916
+
+✖ failing tests:
+
+test at dist/tests/unit/usage-signal.test.js:165:1
+✖ REQ-887 SCN-887a: a call split across lines, with ?., is found at its first line (3.597875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a0a2110cebc8c8636/dist/tests/unit/usage-signal.test.js:177:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/usage-signal.test.js:185:1
+✖ REQ-887: a call's receiver split from its method by a line break still matches (0.339958ms)
+  TypeError: Cannot read properties of undefined (reading 'line')
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a0a2110cebc8c8636/dist/tests/unit/usage-signal.test.js:187:83)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at dist/tests/unit/usage-signal.test.js:190:1
+✖ REQ-887 SCN-887b: a call in a comment or a string does not count (88.963333ms)
+  TypeError: Cannot read properties of undefined (reading 'state')
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a0a2110cebc8c8636/dist/tests/unit/usage-signal.test.js:198:34)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at dist/tests/unit/usage-signal.test.js:204:1
+✖ REQ-887: a parenthesis inside a string argument does not close the call (5.181375ms)
+  TypeError: Cannot read properties of undefined (reading 'args')
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a0a2110cebc8c8636/dist/tests/unit/usage-signal.test.js:207:23)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
