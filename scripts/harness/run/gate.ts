@@ -727,7 +727,7 @@ export function agentChecks(
                 judged(worktreeDir, (d) => packagesFor(d, String(req.requirement || "")))
               ) +
               change,
-              "review"
+            "review"
           ),
           limitFor(settings, "review", timeoutMs),
           "review",
