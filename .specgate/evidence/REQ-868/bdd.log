@@ -1,0 +1,15 @@
+▶ dist/tests/unit/help-json.test.js
+✔ REQ-868 SCN-868a: `status --help --json` is one JSON document about status (544.678792ms)
+✔ REQ-868 SCN-868b: `change new --help --json` names the sub-command, its tool and a flag's argument (564.917333ms)
+✔ REQ-868: a group answers with its sub-commands (1033.828834ms)
+✔ REQ-868: diagnostics are the codes the command's own code reports (586.762584ms)
+✔ REQ-868 SCN-868c: every command's --help --json parses and lists exactly its help's flags (27970.962125ms)
+✔ REQ-868 SCN-868d: a name that is no command exits 2 with a JSON diagnostic (126.050375ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31100.663875

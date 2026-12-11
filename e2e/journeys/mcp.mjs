@@ -102,6 +102,22 @@ export default [
             arguments: { projectDir: dir, requirement: "REQ-002" },
           },
         },
+        // lean-mcp-help REQ-865 … REQ-867: the list is short, the rest one call away.
+        {
+          jsonrpc: "2.0",
+          id: 8,
+          method: "tools/call",
+          params: { name: "specgate_describe", arguments: { name: "specgate_new" } },
+        },
+        {
+          jsonrpc: "2.0",
+          id: 9,
+          method: "tools/call",
+          params: {
+            name: "specgate_call",
+            arguments: { name: "specgate_status", arguments: { projectDir: dir } },
+          },
+        },
       ]
         .map((m) => JSON.stringify(m))
         .join("\n");
@@ -123,11 +139,25 @@ export default [
       t.expect(status.schemaVersion === 1, "a tool call runs the CLI and returns its JSON", r);
       t.expect(byId[4] && byId[4].error, "the old csda_* names no longer resolve (ADR-0032)", r);
 
-      const tool = (n) => byId[2].result.tools.find((x) => x.name === n);
       t.expect(
-        tool("specgate_new").inputSchema.required.includes("title") &&
+        Buffer.byteLength(JSON.stringify(byId[2].result), "utf8") <= 4096 &&
+          names.includes("specgate_describe") &&
+          names.includes("specgate_call") &&
+          !names.includes("specgate_new"),
+        "tools/list is the daily few within 4 KB, and the two that open the rest",
+        r
+      );
+      const tool = (n) => byId[2].result.tools.find((x) => x.name === n);
+      const described = JSON.parse(byId[8].result.content[0].text);
+      t.expect(
+        described.inputSchema.required.includes("title") &&
           tool("mark_requirement_done").inputSchema.required.includes("requirement"),
-        "the schema names the argument each tool needs",
+        "the schema names the argument each tool needs, listed or described",
+        r
+      );
+      t.expect(
+        JSON.parse(byId[9].result.content[0].text).schemaVersion === 1,
+        "specgate_call runs a tool by name",
         r
       );
       const created = JSON.parse(byId[5].result.content[0].text);

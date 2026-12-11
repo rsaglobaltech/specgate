@@ -254,6 +254,10 @@ and `lastCheck` are also functions of `@rsaglobaltech/specgate/api` that
 answer the same document in-process:
 [Read a project from Node](automation.md#read-a-project-from-node).
 
+`specgate <command> [<sub-command>] --help --json` describes one command as
+JSON — its flags, the fields of its answer, the MCP tool that fronts it and
+the codes it can report — and `specgate --help --json` lists every command.
+
 | Code | Meaning                                              |
 | ---- | ---------------------------------------------------- |
 | `0`  | Success, including advisory warnings                 |

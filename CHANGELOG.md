@@ -9,6 +9,15 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 
 ## [Unreleased]
 
+### Added
+
+- `specgate <command> [<sub-command>] --help --json`: one JSON document per command — flags with their argument and description, its JSON contract and the answer fields `contract/surface.json` records, the MCP tool that fronts it, the diagnostic codes it can report; `specgate --help --json` lists every command (REQ-868, REQ-869, #589).
+- MCP tools `specgate_describe` (every tool in one line, or one tool's schema) and `specgate_call` (run any tool by name, under the same guards) (REQ-866, REQ-867).
+
+### Changed
+
+- **The MCP server lists 7 tools instead of 67** — `tools/list` went from 17,236 to about 2,100 bytes. Every tool is still callable by its name; `specgate_describe` lists them and `SPECGATE_MCP_TOOLS=all` lists them all as before. A client that only offers listed tools to its model reaches the rest through `specgate_call` (REQ-865, #589).
+
 ## [1.9.0] — 2026-12-04
 
 ### Added

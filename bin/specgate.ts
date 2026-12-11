@@ -12,6 +12,7 @@ import { ICommand } from "../scripts/lib/command";
 import { SURFACE, helpRows, coreHelpRows, hiddenCommandCount } from "../scripts/lib/surface";
 import type { Command, HelpSection } from "../scripts/lib/surface";
 import { findProjectRoot } from "../scripts/lib/project-root";
+import { commandHelpJson, helpIndexJson } from "../scripts/lib/help-json";
 
 /** Resolve a registry row's `script` segments to a path under dist/scripts. */
 function resolveScript(segments: string[]): string {
@@ -243,6 +244,15 @@ function runNodeScript(scriptPath: string, args: string[]): void {
 export class CreateSpecDrivenAppCommand implements ICommand {
   public execute(args: string[] = []): void {
     args = args.length ? args : process.argv.slice(2);
+
+    // lean-mcp-help REQ-868, REQ-869: the help an agent asks for, as one JSON
+    // document, before any command runs — whatever the help profile.
+    if ((args.includes("--help") || args.includes("-h")) && args.includes("--json")) {
+      const words = args.filter((a) => !a.startsWith("-"));
+      const doc = words.length === 0 ? helpIndexJson(VERSION) : commandHelpJson(args);
+      process.stdout.write(`${JSON.stringify(doc, null, 2)}\n`);
+      process.exit(doc && "status" in doc && doc.command === null ? 2 : 0);
+    }
 
     // Inside a project, a bare `specgate` answers "where am I, and what next?"
     // — the question people have when they type it — rather than the list of

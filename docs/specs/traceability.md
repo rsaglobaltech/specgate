@@ -95,6 +95,11 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-851 | SCN-851a | `features/agent-integration/REQ-851.feature` | - | - | - | - | `packages/core/src/domain/Compat.ts` | tests/unit/compat-harness-level.test.ts | Implemented |
 | REQ-859 | SCN-859a | `features/agent-integration/REQ-859.feature` | - | - | - | - | `scripts/lib/agent-plan.ts` | tests/helpers/fake-agent.ts, tests/unit/no-silent-failures.test.ts | Implemented |
 | REQ-860 | SCN-860a | `features/agent-integration/REQ-860.feature` | - | - | - | - | `packages/claude-plugin/scripts/gate-hook.js, scripts/plugin/gate-hook.ts` | tests/unit/stop-hook-told.test.ts | Implemented |
+| REQ-865 | SCN-865a | `features/agent-integration/REQ-865.feature` | - | - | - | - | `packages/mcp-spec-driven/src/catalog.ts, packages/mcp-spec-driven/src/server.ts` | e2e/journeys/mcp.mjs, packages/mcp-spec-driven/test/unit/server.test.ts, tests/unit/lean-mcp.test.ts | Implemented |
+| REQ-866 | SCN-866a | `features/agent-integration/REQ-866.feature` | - | - | - | - | `scripts/semver/surface.ts` | tests/unit/lean-mcp.test.ts | Implemented |
+| REQ-867 | SCN-867a | `features/agent-integration/REQ-867.feature` | - | - | - | - | `packages/mcp-spec-driven/src/catalog.ts, packages/mcp-spec-driven/src/server.ts, scripts/semver/surface.ts` | e2e/journeys/mcp.mjs, tests/unit/lean-mcp.test.ts | Implemented |
+| REQ-868 | SCN-868a | `features/agent-integration/REQ-868.feature` | - | - | - | - | `scripts/lib/help-json.ts, scripts/semver/surface.ts` | tests/unit/help-json.test.ts | Implemented |
+| REQ-869 | SCN-869a | `features/agent-integration/REQ-869.feature` | - | - | - | - | `scripts/lib/help-json.ts` | tests/unit/help-json.test.ts | Implemented |
 | REQ-466 | SCN-466a | `features/api/REQ-466.feature` | - | - | - | - | `scripts/api/index.ts, scripts/cli/commands/spec/ClarifyCommands.ts, scripts/cli/commands/spec/MatrixCommand.ts, scripts/cli/commands/spec/StatusCommand.ts` | tests/unit/specgate-api.test.ts | Implemented |
 | REQ-467 | SCN-467a | `features/api/REQ-467.feature` | - | - | - | - | `scripts/cli/commands/spec/MatrixCommand.ts, scripts/cli/commands/spec/StatusCommand.ts` | tests/unit/specgate-api.test.ts | Implemented |
 | REQ-468 | SCN-468a | `features/api/REQ-468.feature` | - | - | - | - | - | tests/unit/specgate-api.test.ts | Implemented |

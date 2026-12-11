@@ -1,4 +1,4 @@
-<!-- translation-of: 3e2d28ca8291 -->
+<!-- translation-of: f8b7dd6ba6ee -->
 # Referencia de comandos
 
 Cada comando de Specgate, una línea cada uno, agrupados por la tarea que estás
@@ -254,6 +254,11 @@ formato y cada código de diagnóstico. Desde Node, `status`, `questions`,
 `matrix`, `report` y `lastCheck` son también funciones de
 `@rsaglobaltech/specgate/api` que responden el mismo documento dentro del proceso:
 [Lee un proyecto desde Node](automation.md#lee-un-proyecto-desde-node).
+
+`specgate <command> [<sub-command>] --help --json` describe un comando como
+JSON —sus flags, los campos de su respuesta, la herramienta MCP que lo expone
+y los códigos que puede reportar— y `specgate --help --json` lista todos los
+comandos.
 
 | Código | Significado |
 | ---- | ---------------------------------------------------- |

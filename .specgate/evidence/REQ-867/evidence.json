@@ -1,0 +1,18 @@
+{
+  "requirement": "REQ-867",
+  "at": "2026-12-11T05:19:22.902Z",
+  "scenarios": {
+    "command": "node scripts/scenarios.mjs @REQ-867",
+    "exitCode": 0,
+    "ms": 1131,
+    "tags": [
+      "@REQ-867"
+    ]
+  },
+  "artifacts": [],
+  "before": {
+    "command": "node scripts/scenarios.mjs @REQ-867",
+    "exitCode": 1,
+    "at": "2026-12-10T20:10:08.596Z"
+  }
+}

@@ -12,7 +12,7 @@
  * required by Claude Desktop, Cursor, Aider, and other MCP-aware clients.
  */
 
-import { TOOLS } from "./tools";
+import { listedTools, routeCall } from "./catalog";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
@@ -227,26 +227,25 @@ export class McpServer implements IServer {
           break;
 
         case "tools/list":
-          this.writeResult(id, {
-            tools: Object.entries(TOOLS).map(([name, t]) => ({
-              name,
-              description: t.description,
-              inputSchema: t.inputSchema,
-            })),
-          });
+          // lean-mcp-help REQ-865: a few tools and the two that open the rest;
+          // every tool stays callable by its name. SPECGATE_MCP_TOOLS=all lists them all.
+          this.writeResult(id, { tools: listedTools(process.env) });
           break;
 
         case "tools/call": {
           const call = params as ToolsCallParams | null | undefined;
           const toolName = call && call.name;
           const args = (call && call.arguments) || {};
-          const tool = TOOLS[toolName as keyof typeof TOOLS];
-          // compat-evidence REQ-717: what this server was asked, for whoever measures its use.
+          const route = routeCall(toolName, args);
+          const tool = route.tool;
+          // compat-evidence REQ-717: what this server was asked, for whoever measures its use;
+          // a specgate_call is recorded as the tool it ran (lean-mcp-help REQ-867).
           if (process.env.SPECGATE_MCP_LOG) {
             try {
+              const ran = route.via ? { tool: route.name, via: route.via } : { tool: route.name };
               fs.appendFileSync(
                 process.env.SPECGATE_MCP_LOG,
-                `${JSON.stringify({ t: Date.now() / 1000, tool: String(toolName), known: Boolean(tool) })}\n`,
+                `${JSON.stringify({ t: Date.now() / 1000, ...ran, known: route.known })}\n`,
                 "utf8"
               );
             } catch {

@@ -34,6 +34,7 @@
     "types/",
     "templates/",
     "compat/",
+    "contract/surface.json",
     "examples/",
     "vendor/",
     "README.md",

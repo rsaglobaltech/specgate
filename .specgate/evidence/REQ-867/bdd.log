@@ -1,0 +1,13 @@
+▶ dist/tests/unit/lean-mcp.test.js
+✔ REQ-867 SCN-867a: specgate_call answers what the direct call answers (7.158166ms)
+✔ REQ-867 SCN-867b: the contract-edit guard holds through specgate_call (3.139333ms)
+✔ REQ-867 SCN-867c: specgate_call refuses itself, the describer and a name no tool has (0.305792ms)
+✔ REQ-867: SPECGATE_MCP_LOG records the tool specgate_call ran, and that it ran through it (2.626791ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 352.842667

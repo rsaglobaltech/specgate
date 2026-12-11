@@ -1,0 +1,64 @@
+▶ dist/tests/unit/lean-mcp.test.js
+✖ REQ-867 SCN-867a: specgate_call answers what the direct call answers (4.794958ms)
+✖ REQ-867 SCN-867b: the contract-edit guard holds through specgate_call (2.902084ms)
+✖ REQ-867 SCN-867c: specgate_call refuses itself, the describer and a name no tool has (0.302084ms)
+✖ REQ-867: SPECGATE_MCP_LOG records the tool specgate_call ran, and that it ran through it (9.476833ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 234.208791
+
+✖ failing tests:
+
+test at dist/tests/unit/lean-mcp.test.js:123:25
+✖ REQ-867 SCN-867a: specgate_call answers what the direct call answers (4.794958ms)
+  TypeError: Cannot read properties of undefined (reading 'isError')
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a2f444f81d4034c46/dist/tests/unit/lean-mcp.test.js:127:43)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+
+test at dist/tests/unit/lean-mcp.test.js:130:25
+✖ REQ-867 SCN-867b: the contract-edit guard holds through specgate_call (2.902084ms)
+  TypeError: Cannot read properties of undefined (reading 'isError')
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a2f444f81d4034c46/dist/tests/unit/lean-mcp.test.js:137:43)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at dist/tests/unit/lean-mcp.test.js:141:25
+✖ REQ-867 SCN-867c: specgate_call refuses itself, the describer and a name no tool has (0.302084ms)
+  TypeError: Cannot read properties of undefined (reading 'isError')
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a2f444f81d4034c46/dist/tests/unit/lean-mcp.test.js:144:46)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at dist/tests/unit/lean-mcp.test.js:148:25
+✖ REQ-867: SPECGATE_MCP_LOG records the tool specgate_call ran, and that it ran through it (9.476833ms)
+  AssertionError [ERR_ASSERTION]: [{"t":1796933408.505,"tool":"specgate_call","known":false}]
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a2f444f81d4034c46/dist/tests/unit/lean-mcp.test.js:163:22)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
