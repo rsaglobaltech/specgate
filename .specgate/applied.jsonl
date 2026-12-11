@@ -228,6 +228,12 @@
 {"req":"REQ-859","capability":"agent-integration","at":"2026-12-10T05:41:31.721Z"}
 {"req":"REQ-860","capability":"agent-integration","at":"2026-12-10T05:41:37.621Z"}
 {"req":"REQ-853","capability":"harness","at":"2026-12-09T09:22:57.673Z"}
+{"req":"REQ-855","capability":"harness","at":"2026-12-09T10:38:01.468Z"}
+{"req":"REQ-856","capability":"harness","at":"2026-12-09T18:38:28.913Z"}
+{"req":"REQ-857","capability":"harness","at":"2026-12-09T22:49:44.320Z"}
+{"req":"REQ-858","capability":"harness","at":"2026-12-09T22:49:55.987Z"}
+{"req":"REQ-861","capability":"harness","at":"2026-12-10T13:59:14.114Z"}
+{"req":"REQ-862","capability":"harness","at":"2026-12-10T13:59:23.152Z"}
 {"req":"REQ-890","capability":"trusted-gate","at":"2026-12-11T05:19:03.660Z"}
 {"req":"REQ-891","capability":"trusted-gate","at":"2026-12-11T05:19:37.190Z"}
 {"req":"REQ-892","capability":"trusted-gate","at":"2026-12-11T05:20:39.103Z"}
