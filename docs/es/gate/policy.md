@@ -1,4 +1,5 @@
-<!-- translation-of: b7a96c883b78 -->
+<!-- translation-of: 1e7eefed3758 -->
+
 # Configurar el gate
 
 No todos los equipos quieren que cada regla haga fallar un pull request desde
@@ -32,6 +33,7 @@ rules:
 # bdd: required
 # link: strict
 # evidence: required
+# usage_signal: ...   # apagada si no se escribe: usage-signal.md
 ```
 
 Cada regla tiene uno de tres niveles:
@@ -113,11 +115,46 @@ quieras que decida el preset, o pon cada regla en el nivel que quieras.
 | `bdd: required` | Los escenarios son ejecutables: el gate los ejecuta con `bdd_cmd` de `harness.config.yaml` (la etapa Scenarios). `specgate init` la escribe cuando el proyecto tiene un runner para sus archivos feature; si no, `specgate migrate bdd`, que además marca `@skip` el escenario de línea base de un proyecto adoptado: ningún step lo ejecuta, lo cumple el comando de tests (`bdd_baseline_runs` hasta entonces) |
 | `link: strict` | Un test vincula un requisito, o un escenario, solo donde nombra su id fuera de un comentario: en el nombre de un test, un tag, un string o el código. Un comentario `// REQ-007` ya no hace del archivo el test de REQ-007, y `apply` lo dice cuando lo rechaza. `test=` en la traza sigue vinculando. Sin ella, o con `link: mention`, cualquier mención vincula |
 | `evidence: required` | `specgate archive` rechaza un change con un requisito entregado sin antes (`archive_no_before`); `--force` lo archiva tal cual. Sin ella, o con `evidence: optional`, el archive nombra ese requisito y sigue. En ambos casos, cuando los escenarios se ejecutan, `archive` escribe el `EVIDENCE.md` del change ([Evidencia antes y después](../evidence.md)) |
+| `usage_signal` | Cada escenario entregado sale con un evento de uso que lleva su nombre: `required: true` o `warn`, las `calls:` que lo emiten, los `paths:` del código. Apagada en todos los presets hasta que se escribe ([Señales de uso](usage-signal.md)) |
 | `trust` | El nivel de confianza de cada módulo, de 1 a 5, para el harness: `trust: { pagos: 2, catalogo: 4 }`. Cada clave debe ser una capability de `docs/specs/capabilities/`; cualquier otra hace fallar el gate (`pagos is not a capability of this project`). `specgate trust` muestra lo que se ha ganado cada módulo. Un proyecto sin `trust:` no cambia |
+| `approval` | Quién puede aprobar un change, comprobado en el CI de un pull request: `approval: { via: github_review, approvers: [ana, luis] }` (más abajo). Un proyecto sin `approval:` no cambia |
+
+| `branches` | Una política más estricta por rama o patrón (abajo) |
+| `waivers` | Hallazgos aceptados por nombre, con un motivo, un responsable y una caducidad (abajo) |
 
 Cualquier otra clave hace fallar el gate: en la terminal `check` nombra la
 clave (`` `foo` is not a key of the gate policy ``) y falla con
 `check_validate_failed`; con `--json`, el hallazgo es `gate_policy_invalid`.
+
+## Aprobaciones que respalda un revisor
+
+`change approve` pide una terminal, y el studio su propia página; un proceso
+que miente a propósito puede falsificar ambas. Con `approval:`, una aprobación
+cuenta en CI solo cuando un aprobador de la lista ha aprobado, en GitHub, el
+pull request que la lleva: el agente puede escribir `approvals.json`, no puede
+revisar con tu cuenta.
+
+```yaml
+approval:
+  via: github_review
+  approvers: [ana, luis]   # logins de GitHub
+```
+
+`check` toma como llevado cada change cuya aprobación la rama añade o cambia
+respecto al merge base, incluido uno archivado en la rama; una aprobación que
+ya está en la base no se vuelve a pedir. En el CI del pull request
+(`on: pull_request`, con `GITHUB_TOKEN` y `permissions: pull-requests: read`)
+lee las revisiones; decide la última revisión de cada aprobador que aprueba,
+pide cambios o se descarta.
+
+| Hallazgo | Cuándo | El gate |
+| --- | --- | --- |
+| `approval_review_missing` | Ningún aprobador de la lista aprobó el pull request; nombra el change y quién puede | falla |
+| `approval_review_unavailable` | En un pull request, sin token, o GitHub lo rechazó | falla |
+| `approval_review_not_checked` | Sin pull request: un portátil, o el push a main tras el merge | avisa, pasa |
+
+Hazlo un check obligatorio, y activa "Dismiss stale pull request approvals"
+en la protección de la rama si una revisión debe cubrir el último commit.
 
 ## Endurécelo en una fecha
 
@@ -130,6 +167,69 @@ Hasta esa fecha cada `error` se reporta como warning, y el gate dice hasta
 cuándo. A partir de la fecha, los errores lo hacen fallar. El equipo ve
 exactamente qué va a fallar, durante el tiempo que necesite para corregirlo, y
 nadie tiene que acordarse de editar el archivo de CI.
+
+## Una política más estricta por rama
+
+Relajada en las ramas de feature, estricta donde se entrega el código:
+
+```yaml
+preset: standard
+rules:
+  coverage: off
+branches:
+  main:
+    preset: strict
+  "release/*":
+    preset: strict
+    enforce_from: 2027-01-15
+```
+
+Cada entrada admite `preset`, `rules` y `enforce_from`. Se aplica la primera
+entrada, en el orden del archivo, que coincide con la rama. Una entrada con
+`preset:` parte de ese preset —`main` arriba es el gate `strict` entero,
+coverage incluido—; una sin él parte de las reglas del propio archivo y cambia
+las que lista. En un patrón, `*` es cualquier carácter salvo `/`
+(`release/*` coincide con `release/1.10`, no con `release/1.10/hotfix`) y `**`
+es cualquier carácter.
+
+**Qué rama.** En GitHub Actions, un pull request se juzga por la rama en la
+que se fusiona (`GITHUB_BASE_REF`): un pull request hacia `main` cumple la
+política de `main`, se llame como se llame su rama. Si no, la rama en la que
+corre la ejecución (`GITHUB_REF_NAME`), y en un portátil la rama que git tiene
+activa. Todas las entradas se comprueban en cualquier rama, así que una errata
+en `release/*` también hace fallar el gate en una rama de feature, como
+`gate_policy_invalid`. La forma `{ … }` de YAML no se lee aquí: escribe cada
+entrada como un bloque indentado.
+
+## Dispensar un hallazgo
+
+Cuando el equipo decide convivir un tiempo con un hallazgo, lo dice por su
+nombre en vez de bajar la regla entera:
+
+```yaml
+waivers:
+  - rule: tdd                 # o code: strict_tdd_1
+    requirement: REQ-003      # o file: src/legacy/** (ambos: deben coincidir los dos)
+    reason: importación heredada; los tests llegan con la reescritura
+    owner: ana
+    expires: 2027-01-31       # el último día que vale
+```
+
+Un hallazgo que coincide se reporta como `gate_finding_waived` —el hallazgo,
+el motivo, el responsable y la fecha— y no hace fallar el gate. Desde el día
+siguiente a `expires`, el propio waiver hace fallar el gate con
+`gate_waiver_expired`, coincida aún con un hallazgo o no: renuévalo, con una
+fecha nueva y el motivo por el que sigue valiendo, o corrige el hallazgo y
+quítalo.
+
+Un waiver nombra una `rule` o un `code`, un `requirement` o un `file`, y los
+tres `reason`, `owner` y `expires`; uno que no lo hace hace fallar el gate con
+`gate_policy_invalid`, nombrándolo (`waivers[2]: has no owner`). Los waivers
+cubren las reglas de `validate --strict` —`tdd`, `scenarios`, `requirements`,
+`links`, `coverage`, `use_cases`, `state_machines`—; las etapas de `check`
+(`ids`, `quality`, `controls`, `scope`, `acceptance`) se fijan con su nivel.
+A diferencia de una [línea base](baselines.md), que acepta en bloque los
+hallazgos de hoy, un waiver tiene nombre, motivo y fin.
 
 ## Cámbialo sin abrir el archivo
 
@@ -157,6 +257,17 @@ Con `--json`, los hallazgos reportados están en `status` como warnings, cada
 uno con su propio código, más un `gate_rule_reported` por regla. Una política
 que no se puede leer hace fallar el gate con `gate_policy_invalid` y todos sus
 problemas.
+
+Con `branches:`, la línea nombra la rama y la entrada que se aplicó, y
+`validate --strict` dice lo mismo en una nota `gate_policy_branch`:
+
+```text
+  ·  Policy         .specgate/gate.yaml (strict, branch main → main)
+  ·  Policy         .specgate/gate.yaml (standard, branch feat/cancel, no entry of branches: matches)
+```
+
+Para ver los hallazgos en las líneas del pull request y en code scanning, ve
+[En CI](ci.md#anotaciones-y-sarif).
 
 ## Siguiente
 

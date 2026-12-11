@@ -22,6 +22,7 @@ COPY types ./types
 COPY packages ./packages
 COPY templates ./templates
 COPY compat ./compat
+COPY contract ./contract
 COPY examples ./examples
 COPY vendor ./vendor
 COPY schemas ./schemas

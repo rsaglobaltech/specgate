@@ -290,6 +290,8 @@ export function printDryRun(
     ui.header("harness run", `dry run · ${pending.length} requirement(s) would be processed`) +
       (settings.agent ? ui.kv("Agent", maskCommand(settings.agent), 14) : "") +
       ui.kv("Setup", settings.setupCmd || "none", 14) +
+      // prompt-profiles REQ-870: which prompt the agent is given.
+      ui.kv("Prompt", settings.promptProfile || "guided", 14) +
       (args.chain ? ui.kv("Chain", "each green requirement merged into this branch", 14) : "")
   );
   const inFlight = inFlightRequirements(projectDir);
@@ -313,6 +315,7 @@ export function printDryRun(
         hint: hintByReq.get(req.requirement) as string | undefined,
         withPrecedents: settings.promptPrecedents === true,
         testCmd: settings.testCmd,
+        profile: settings.promptProfile,
         own: ownCommands(req.requirement, Boolean(settings.sandbox)),
       })
     );

@@ -1,0 +1,11 @@
+▶ dist/tests/unit/usage-signal.test.js
+✔ REQ-889 SCN-889a: @no-usage-signal exempts the scenario, listed with its reason (685.349833ms)
+✔ REQ-889 SCN-889b: exempt with no reason is a warning (737.211292ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1613.628375

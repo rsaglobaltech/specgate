@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "total": 1,
+  "summary": {
+    "fail": 1
+  },
+  "results": [
+    {
+      "requirement": "REQ-002",
+      "category": "NEEDS_STATUS_UPDATE",
+      "branch": "harness/REQ-002",
+      "base": "HEAD",
+      "durationMs": 37056,
+      "result": "fail",
+      "attempts": 1,
+      "attemptLog": [
+        {
+          "attempt": 1,
+          "endedAt": "pass",
+          "agentMs": 35689,
+          "totalMs": 37006,
+          "profiles": [
+            "agent"
+          ]
+        }
+      ],
+      "error": "post-merge gate: scenarios\nREQ-002's scenarios did not pass: SCN-002a, SCN-002b.\n  ran: npx cucumber-js --tags \"@REQ-002\"\n   ? Then the fee is 1.50\n       Undefined. Implement with the following snippet:\n\n         Then('the fee is {float}', function (float) {\n           // Write code here that turns the phrase above into concrete actions\n           return 'pending';\n         });\n\n\n2) Scenario: The cap # features/fees/REQ-002.feature:11\n   ? Given a book returned 30 days late\n       Undefined. Implement with the following snippet:\n\n         Given('a book returned {int} days late', function (int) {\n         // Given('a book returned {float} days late', function (float) {\n           // Write code here that turns the phrase above into concrete actions\n           return 'pending';\n         });\n\n   ? When the fee is computed\n       Undefined. Implement with the following snippet:\n\n         When('the fee is computed', function () {\n           // Write code here that turns the phrase above into concrete actions\n           return 'pending';\n         });\n\n   ? Then the fee is 10.00\n       Undefined. Implement with the following snippet:\n\n         Then('the fee is {float}', function (float) {\n           // Write code here that turns the phrase above into concrete actions\n           return 'pending';\n         });\n\n\n2 scenarios (2 undefined)\n6 steps (6 undefined)\n0m00.001s (executing steps: 0m00.000s)\nThis Node.js version (v24.14.0) has not been tested with this version of Cucumber; it should work normally, but please raise an issue if you see anything unexpected.\n  fix: make the code do what each scenario says — and its steps check it —, not what a test that disagrees with the scenario says."
+    }
+  ],
+  "dirty": {
+    "allowed": false,
+    "leftOut": []
+  },
+  "stopped": null
+}

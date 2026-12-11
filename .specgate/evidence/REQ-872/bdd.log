@@ -1,0 +1,11 @@
+▶ dist/tests/unit/prompt-profiles.test.js
+✔ REQ-872 SCN-872a: guided and lean side by side — pass rate, attempts, tokens, cost, time (24.664541ms)
+✔ REQ-872 SCN-872b: lean runs in a row of their own in the matrix (1.180375ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 273.184416

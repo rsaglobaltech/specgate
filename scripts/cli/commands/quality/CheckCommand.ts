@@ -61,20 +61,23 @@ import { stackFileCommand } from "../../../lib/stack-detect";
 import { startShell, type StageRun } from "../../../lib/stage-run";
 import { progress, runLogged } from "../../../lib/progress";
 import type { Diagnostic } from "../../../lib/diagnostics";
+import { cliVersion, githubAnnotations, toSarif, uniqueFindings } from "../../../lib/sarif";
 import {
   GATE_POLICY_FILE,
   describePolicy,
   levelOf,
+  notEnforcedYet,
   readGatePolicy,
   RULES,
 } from "../../../lib/gate-policy";
+import { approvalReviewFindings } from "../../../lib/approval-review";
 
 const NULL_SHAPE = { check: null };
 
 function usage(): void {
   process.stdout.write(
     `
-  ✅ ${c.bold}specgate check${c.reset} [dir] [--test-cmd "<command>"] [--base <branch>] [--ci] [--json]
+  ✅ ${c.bold}specgate check${c.reset} [dir] [--test-cmd "<command>"] [--base <branch>] [--ci] [--sarif <file>] [--json]
   ✅ ${c.bold}specgate check --affected${c.reset} [dir] [--base <ref>] [--no-cache]   only what the change touches
   ✅ ${c.bold}specgate check --last${c.reset} [dir] [--json]   the last gate result, without running it
   ✅ ${c.bold}specgate check --baseline${c.reset} [dir] [--json]   record today's findings; only new ones fail
@@ -118,6 +121,13 @@ function usage(): void {
   selection of tests it ran: mode (affected or full), reason, base, changed,
   requirements, tests, cached and command. Each check keeps its result in the
   repository's git folder; --last reads it back.
+
+  --sarif <file> writes every finding, pass or fail, as SARIF 2.1.0 for
+  GitHub code scanning. With --ci in GitHub Actions (GITHUB_ACTIONS=true),
+  each error and warning is also printed as an ::error / ::warning annotation.
+
+  .specgate/gate.yaml can set a stricter policy per branch (branches:) and
+  accept a finding until a date (waivers:); see docs/gate/policy.md.
 
   --baseline writes the matrix findings validate --strict has today to
   docs/specs/gate-baseline.json. After it, check and validate fail only on a
@@ -253,6 +263,7 @@ export class CheckCommand extends BaseCommand {
     let noCache = false;
     let noScenarios = false;
     let baseline = false;
+    let sarifFile: string | undefined;
     const positional: string[] = [];
     for (let i = 0; i < argv.length; i++) {
       const a = argv[i];
@@ -283,6 +294,16 @@ export class CheckCommand extends BaseCommand {
           io.usage(NULL_SHAPE, [
             error("missing_value", "--base needs a branch.", {
               fix: "specgate check --base develop",
+            }),
+          ]);
+        }
+      } else if (a === "--sarif") {
+        // REQ-892: the findings as SARIF 2.1.0, for code scanning.
+        sarifFile = argv[++i];
+        if (sarifFile === undefined || sarifFile.startsWith("-")) {
+          io.usage(NULL_SHAPE, [
+            error("missing_value", "--sarif needs a file.", {
+              fix: "specgate check --sarif specgate.sarif",
             }),
           ]);
         }
@@ -354,8 +375,27 @@ export class CheckCommand extends BaseCommand {
       scenariosCmd: scenariosRequired(projectDir) ? scenarioCommand(projectDir) || null : null,
       acceptance: sealedAcceptance(projectDir).length > 0,
     });
+    /**
+     * REQ-892: every stage's findings and the verdict, as SARIF with
+     * `--sarif`, and as annotations under GitHub Actions with `--ci`.
+     */
+    const publish = (diags: readonly Diagnostic[]) => {
+      const all = uniqueFindings([...gate.list().map((s) => s.findings || []), diags]);
+      if (sarifFile) {
+        const file = path.resolve(sarifFile);
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(
+          file,
+          JSON.stringify(toSarif(all, { projectDir, version: cliVersion() }), null, 2) + "\n"
+        );
+      }
+      if (ci && !json && process.env.GITHUB_ACTIONS === "true") {
+        for (const line of githubAnnotations(all, projectDir)) process.stdout.write(`${line}\n`);
+      }
+    };
     /** Fail the gate: keep the result, then answer with every stage. */
     const fail = (payload: { check: unknown }, diags: Diagnostic[]): never => {
+      publish(diags);
       recordCheck(projectDir, false);
       recordLastCheck(projectDir, {
         passed: false,
@@ -382,7 +422,12 @@ export class CheckCommand extends BaseCommand {
     // What the gate requires here (issue #494): said once, so a pass under a
     // relaxed policy is never read as a pass under the strict one.
     const policy = readGatePolicy(projectDir);
-    const relaxed = RULES.some((r) => levelOf(policy, r) !== "error");
+    // REQ-891: a waiver relaxes too — its findings are read back to be said.
+    // usage-signal REQ-888: its warnings and summary are read and said, as a relaxed rule's are.
+    const relaxed =
+      RULES.some((r) => levelOf(policy, r) !== "error") ||
+      (policy.waivers?.length ?? 0) > 0 ||
+      !!policy.usageSignal;
     /** Findings the policy reports instead of failing: they travel with the pass. */
     const policyReported: Diagnostic[] = [];
     if (!json && policy.source === "file") {
@@ -435,14 +480,16 @@ export class CheckCommand extends BaseCommand {
     const blocking = ticketKeys.filter((d) => d.severity === "error");
     if (blocking.length > 0) {
       recordCheck(projectDir, false);
-      io.fail(NULL_SHAPE, [
+      const steeringFailed = [
         ...ticketKeys,
         error(
           "check_steering_failed",
           `The gate failed: ${[...new Set(blocking.map((d) => d.code))].join(", ")}.`,
           { fix: "Fix what is reported above, then run `specgate check` again." }
         ),
-      ]);
+      ];
+      publish(steeringFailed);
+      io.fail(NULL_SHAPE, steeringFailed);
     }
 
     // Two branches allocate ids as max+1 over their own checkout; the
@@ -606,6 +653,36 @@ export class CheckCommand extends BaseCommand {
             ),
       ]);
     }
+    // approval-github-review REQ-881..883: a change the branch approves counts
+    // once a listed approver approved the pull request on GitHub.
+    if (policy.approval && policy.problems.length === 0) {
+      const found = await approvalReviewFindings(
+        projectDir,
+        policy.approval,
+        ids.state === "checked" ? ids.base : null
+      );
+      // enforce_from: until its date, every error of the policy is a warning.
+      const relaxedNow = notEnforcedYet(policy);
+      const errors = relaxedNow ? [] : found.filter((d) => d.severity === "error");
+      if (errors.length > 0) {
+        gate.set("changes", "failed", errors, { ms: since(changesStarted) });
+        fail(NULL_SHAPE, [
+          ...ticketKeys,
+          ...errors,
+          error(
+            "check_approval_not_reviewed",
+            `The gate failed: the approval of ${[...new Set(errors.map((d) => `'${d.target}'`))].join(", ")} is not backed by a review of the pull request.`,
+            { fix: errors[0].fix || "specgate check --help" }
+          ),
+        ]);
+      }
+      for (const d of found) {
+        const w =
+          d.severity === "error" ? warning(d.code, d.message, { target: d.target, fix: d.fix }) : d;
+        unwritten.push(w);
+        if (!json) process.stdout.write(ui.warn(`${w.message}  [${w.code}]`) + ui.fix(w.fix ?? ""));
+      }
+    }
     gate.set("changes", view ? "passed" : "skipped", unwritten, { ms: since(changesStarted) });
 
     const plan = planGateCheck(view ? view.dir : projectDir, testCmd, archCmd);
@@ -713,13 +790,25 @@ export class CheckCommand extends BaseCommand {
       }
       gate.set("validate", "passed", stageFindings, { ms });
       // What the policy reports instead of failing: said under the stage.
+      // REQ-891: and what a waiver accepts, with its reason, owner and date.
+      const said = (f: Diagnostic) =>
+        f.code === "gate_rule_reported" || f.code === "gate_finding_waived";
       if (!json) {
-        for (const d of stageFindings.filter((f) => f.code === "gate_rule_reported")) {
+        for (const d of stageFindings.filter(said)) {
           process.stdout.write(`  ${ui.muted(`▲  ${d.message}`)}\n`);
         }
+        // usage-signal REQ-888: what is missing, then how many have a signal.
+        for (const d of stageFindings.filter(
+          (f) =>
+            f.code === "usage_signal_summary" ||
+            (f.code.startsWith("usage_signal_") && f.severity === "warning")
+        )) {
+          const mark = d.severity === "warning" ? "▲" : "·";
+          process.stdout.write(`  ${ui.muted(`${mark}  ${d.message}`)}\n`);
+        }
       }
-      // One line per relaxed rule in `status`; each finding stays in the stage.
-      policyReported.push(...stageFindings.filter((f) => f.code === "gate_rule_reported"));
+      // One line per relaxed rule or waived finding in `status`; each finding stays in the stage.
+      policyReported.push(...stageFindings.filter(said));
     }
 
     // 2. The architecture check and the tests: side by side unless the
@@ -1019,6 +1108,7 @@ export class CheckCommand extends BaseCommand {
       ...idWarnings,
       ...policyReported,
     ];
+    publish(status);
     recordCheck(projectDir, true);
     recordLastCheck(projectDir, { passed: true, ci, stages: gate.list(), status, selection });
     io.emit(

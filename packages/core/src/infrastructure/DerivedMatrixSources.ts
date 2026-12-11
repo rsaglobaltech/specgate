@@ -101,6 +101,26 @@ function read(root: string, rel: string): SourceFile | null {
   }
 }
 
+/**
+ * Every source file, split by the test convention, the gate's own tooling
+ * left out: one walk for both. The code half is where the derived matrix
+ * finds a requirement's code, and where a usage signal is looked for
+ * (usage-signal REQ-886), so "a test file" means one thing to both.
+ */
+export function readSourceFiles(projectDir: string): { tests: SourceFile[]; code: SourceFile[] } {
+  const sourcePaths: string[] = [];
+  walk(projectDir, "", (r) => CODE_EXT.test(r) && !r.endsWith(".feature"), sourcePaths);
+  const tests: SourceFile[] = [];
+  const code: SourceFile[] = [];
+  const tooling = gateTooling(projectDir);
+  for (const rel of sourcePaths) {
+    if (tooling.has(rel)) continue;
+    const f = read(projectDir, rel);
+    if (f) (isTestFile(rel) ? tests : code).push(f);
+  }
+  return { tests, code };
+}
+
 export function readDerivationSources(projectDir: string): DerivationSources {
   const spec = fs.existsSync(path.join(projectDir, "spec.md"))
     ? fs.readFileSync(path.join(projectDir, "spec.md"), "utf8")
@@ -112,17 +132,7 @@ export function readDerivationSources(projectDir: string): DerivationSources {
     .map((r) => read(projectDir, `features/${r}`))
     .filter((f): f is SourceFile => f !== null);
 
-  // One walk for both: every source file, split by the test convention.
-  const sourcePaths: string[] = [];
-  walk(projectDir, "", (r) => CODE_EXT.test(r) && !r.endsWith(".feature"), sourcePaths);
-  const tests: SourceFile[] = [];
-  const code: SourceFile[] = [];
-  const tooling = gateTooling(projectDir);
-  for (const rel of sourcePaths) {
-    if (tooling.has(rel)) continue;
-    const f = read(projectDir, rel);
-    if (f) (isTestFile(rel) ? tests : code).push(f);
-  }
+  const { tests, code } = readSourceFiles(projectDir);
 
   const capDir = path.join(projectDir, "docs", "specs", "capabilities");
   const capabilities: SourceFile[] = [];

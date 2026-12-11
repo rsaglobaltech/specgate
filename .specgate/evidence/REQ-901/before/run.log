@@ -1,0 +1,73 @@
+▶ dist/tests/unit/brief-stakeholders.test.js
+✖ REQ-901 SCN-901a: the attributes are read and the statement is checked alone (4.686375ms)
+✖ REQ-901 SCN-901b: an unknown source, an unknown priority and an id used twice (41.142208ms)
+✖ REQ-901: an actor is a source; Spanish keys and priorities; a plain rule is untouched (2.959375ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 663.779833
+
+✖ failing tests:
+
+test at dist/tests/unit/brief-stakeholders.test.js:114:1
+✖ REQ-901 SCN-901a: the attributes are read and the statement is checked alone (4.686375ms)
+  TypeError: ruleAttributes is not a function
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-afadf40f09d388233/dist/tests/unit/brief-stakeholders.test.js:116:15)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+
+test at dist/tests/unit/brief-stakeholders.test.js:129:1
+✖ REQ-901 SCN-901b: an unknown source, an unknown priority and an id used twice (41.142208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   [
+  -     'B16_rule_source',
+  -     'warning',
+  -     'Marketing'
+  -   ],
+  -   [
+  -     'B16_rule_priority',
+  -     'warning',
+  -     'urgent'
+  -   ],
+  -   [
+  -     'B16_rule_id',
+  -     'warning',
+  -     'R1'
+  -   ]
+  - ]
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-afadf40f09d388233/dist/tests/unit/brief-stakeholders.test.js:137:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ [ 'B16_rule_source', 'warning', 'Marketing' ], [ 'B16_rule_priority', 'warning', 'urgent' ], [ 'B16_rule_id', 'warning', 'R1' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/brief-stakeholders.test.js:145:1
+✖ REQ-901: an actor is a source; Spanish keys and priorities; a plain rule is untouched (2.959375ms)
+  TypeError: ruleAttributes is not a function
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-afadf40f09d388233/dist/tests/unit/brief-stakeholders.test.js:150:15)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)

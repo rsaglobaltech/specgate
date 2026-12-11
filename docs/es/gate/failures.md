@@ -1,4 +1,5 @@
-<!-- translation-of: 0d7483cf3392 -->
+<!-- translation-of: 9c689d93153d -->
+
 # Lee un fallo del gate
 
 Cada fallo que reporta el gate dice dónde, qué, su código entre corchetes, y
@@ -48,6 +49,9 @@ muestra cada una como `not run`. En CI el mismo texto está en el log del job;
 | `check_quality_failed` | Un check de calidad encontró algo nuevo, o no pudo ejecutarse con `--ci` | El hallazgo propio de cada check está encima: `quality_check_failed` |
 | `baseline_incomplete` | Se pidió a `check --baseline` registrar lo que un baseline no puede contener | Corrige lo que reporta validate y vuelve a registrar: [Adóptalo sin un build en rojo](baselines.md) |
 | `gate_policy_invalid` | `.specgate/gate.yaml` nombra un preset, una regla, un nivel o una fecha que no puede leer | Usa lo que indica la corrección: [Configurar el gate](policy.md) |
+| `usage_signal_missing` | Con `usage_signal: { required: true }`, un escenario entregado no tiene ninguna llamada de `calls` bajo `paths` que lo nombre | Emite el evento con el id del escenario, o etiquétalo `@no-usage-signal` con un motivo: [Señales de uso](usage-signal.md) |
+
+| `gate_waiver_expired` | Un waiver de `.specgate/gate.yaml` pasó su fecha `expires` | Corrige el hallazgo y quita el waiver, o renuévalo con su responsable: [Dispensar un hallazgo](policy.md#dispensar-un-hallazgo) |
 
 Una entrada de `trust:` en `.specgate/gate.yaml` que no es un nivel del 1 al 5,
 o que no nombra una capability, no se reporta como `gate_policy_invalid`.
@@ -73,6 +77,9 @@ que una persona apruebe la nueva versión.
 | `file_outside_design` | Un archivo de código nuevo que el diseño aprobado del change no nombra (regla `scope`) | Nómbralo en el `design.md` del change y haz que se apruebe de nuevo el diseño, o abre un change para él: `specgate propose <change-id>` |
 | `acceptance_not_sealed` | Un test de aceptación que aprobó una persona ha cambiado o ya no está (regla `acceptance`) | `git checkout -- <archivo>`, o que una persona apruebe la nueva versión: `specgate change approve <id> --layer acceptance` |
 | `controls_changed_on_branch` | `check --base`: la rama cambia los controles —el guard, `.specgate/gate.yaml`, las aprobaciones de un change, la evidencia, un test de aceptación sellado—. Un warning por defecto (regla `controls`) | Quien revisa lo lee como parte del pull request. Haz que `.specgate/` y `docs/specs/changes/*/approvals.json` tengan code owners para que esa revisión sea obligatoria |
+| `approval_review_missing` | `approval: { via: github_review }`: la rama aprueba un change y ningún aprobador de la lista aprobó el pull request en GitHub | Que uno de los aprobadores que nombra revise y apruebe el pull request; después vuelve a ejecutar los checks |
+| `approval_review_unavailable` | En el CI de un pull request no se pudieron leer sus revisiones: sin `GITHUB_TOKEN`, o GitHub lo rechazó | Da al job un token que pueda leer pull requests: `GITHUB_TOKEN` con `permissions: pull-requests: read` |
+| `approval_review_not_checked` | Un warning: no hay pull request (un portátil, el push a main), así que la aprobación no se comprobó contra una revisión | Ninguno: lo comprueba el CI del pull request (`on: pull_request`) |
 
 ## Rechazado antes del gate
 

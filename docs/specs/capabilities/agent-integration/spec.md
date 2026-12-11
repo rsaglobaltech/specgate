@@ -1293,3 +1293,191 @@ The system SHALL, in the `Stop` hook, refuse the agent's stop while the gate is 
 - THEN the session ends (exit 0) and the hook prints `{"systemMessage": …}` saying the gate is still red, the work not finished, and the findings with their fixes
 
 <!-- specgate:trace actor=Developer feature=features/agent-integration/REQ-860.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-871 — The exam runs the harness with a chosen prompt profile
+
+The system SHALL, on `specgate compat run --prompt-profile <guided|lean>`, set that profile in the copy's `harness.config.yaml` for every run at level `H`, before the agent starts; SHALL record on every run at `H` its `promptProfile`, `guided` when none was chosen; and SHALL refuse, with `compat_bad_flag` and before any run, a profile that is neither, or a profile given for levels that do not include `H`.
+
+#### Scenario: SCN-871a — The lean profile in the copy
+
+- GIVEN `specgate compat run --tool claude --level H --task deliver --runs 1 --prompt-profile lean --no-sandbox` with a fake agent
+- WHEN the run starts
+- THEN the copy's `harness.config.yaml` says `prompt_profile: lean`, and the run's line in runs.jsonl has `promptProfile` `lean`
+
+#### Scenario: SCN-871b — No profile chosen
+
+- GIVEN `specgate compat run --tool claude --level H --task deliver --runs 1 --no-sandbox` with a fake agent
+- WHEN the run is recorded
+- THEN its line has `promptProfile` `guided` and the copy's `harness.config.yaml` names no profile
+
+#### Scenario: SCN-871c — A profile the exam cannot apply
+
+- GIVEN `specgate compat run --tool claude --level L0 --prompt-profile lean`, or `--level H --prompt-profile terse`
+- WHEN the Developer runs it
+- THEN it is refused with `compat_bad_flag` and no agent starts
+
+<!-- specgate:trace actor=Developer feature=features/agent-integration/REQ-871.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-872 — The report compares the prompt profiles
+
+The system SHALL, on `specgate compat report`, add to `matrix.md` and to `--json` a table of the runs at level `H`, one row per task, tool, model, level and prompt profile — a run recorded without a profile counting as `guided` —, each row giving its valid runs, the runs passed and the pass rate, the median attempts, the median tokens in and out, the API-equivalent cost per run, and the median seconds; and SHALL keep a model's `lean` runs out of its `guided` cells in the matrix, in a row of their own named after the profile.
+
+#### Scenario: SCN-872a — Guided and lean side by side
+
+- GIVEN valid runs of claude sonnet at level H on `recover`: three guided, all passed, with 2, 1 and 1 attempts, and three lean, two passed, with 1 attempt each
+- WHEN the report is made
+- THEN the profiles table has a `guided` row with 3/3, 100 % and attempts 1, and a `lean` row with 2/3, 67 % and attempts 1, each with its median tokens, cost and seconds
+
+#### Scenario: SCN-872b — Lean runs apart in the matrix
+
+- GIVEN the runs of SCN-872a
+- WHEN the report is made
+- THEN the matrix has a row `sonnet` whose H cell is 3/3, and a row `sonnet (lean prompt)` whose H cell is 2/3
+
+<!-- specgate:trace actor=Developer feature=features/agent-integration/REQ-872.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-873 — API-equivalent cost, from the tool or a price table, never invented
+
+The system SHALL name money computed from tokens "API-equivalent cost" wherever `specgate compat report` or `specgate harness report` shows it, since a person on a subscription does not pay it; SHALL record on each exam run its cache-read and cache-write tokens beside its tokens in; SHALL read an optional price table from `.specgate/prices.json`, per model the US dollars per million `input`, `output`, `cacheRead` and `cacheWrite` tokens, the cache prices defaulting to the input price; SHALL give a run whose tool stated no cost the cost of its tokens at its model's prices; and SHALL show the cost as unknown when the tool stated none and the table has no price for the model, or there is no table.
+
+#### Scenario: SCN-873a — Codex priced from the table
+
+- GIVEN a valid codex run on model `gpt-5.6-terra` with 1,000,000 tokens in, of which 400,000 cache reads, and 100,000 out, no cost stated, and `.specgate/prices.json` giving that model input 1.25, output 10 and cacheRead 0.125
+- WHEN the report is made
+- THEN the run's API-equivalent cost is 0.75 + 0.05 + 1 = 1.8 dollars
+
+#### Scenario: SCN-873b — No price, no cost
+
+- GIVEN the same run and no `.specgate/prices.json`
+- WHEN the report is made
+- THEN its cost is unknown — `—` in the table and null in the JSON — and no number is shown for it
+
+#### Scenario: SCN-873c — The cost the tool stated wins
+
+- GIVEN a valid claude run that stated a cost of 0.42 and a table that prices its model
+- WHEN the report is made
+- THEN its API-equivalent cost is 0.42
+
+#### Scenario: SCN-873d — Named for what it is
+
+- GIVEN a harness run whose profiles declare token prices
+- WHEN the Developer runs `specgate harness report`
+- THEN the money from the tokens is labelled `API-equivalent cost`, and the exam's matrix names its cost column `API-equivalent cost`
+
+<!-- specgate:trace actor=Developer feature=features/agent-integration/REQ-873.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-865 — The MCP server lists a few tools, within 4 KB
+
+The system SHALL answer `tools/list` of its MCP server with `specgate_status`, `specgate_change_instructions`, `specgate_check`, `mark_requirement_done`, `read_spec`, `specgate_describe` and `specgate_call` only, in at most 4,096 bytes of JSON; SHALL, when `SPECGATE_MCP_TOOLS` is `all`, list every tool it has, `specgate_describe` and `specgate_call` included; and SHALL keep every tool it had callable by its own name through `tools/call`, listed or not.
+
+> Measured on 2026-12-10: `tools/list` listed 67 tools in 17,236 bytes, loaded before the person's first message, and the compatibility runs recorded mcpCalls = 0.
+
+#### Scenario: SCN-865a — The list is short
+
+- GIVEN the MCP server with no `SPECGATE_MCP_TOOLS`
+- WHEN a client sends `tools/list`
+- THEN it lists `specgate_status`, `specgate_change_instructions`, `specgate_check`, `mark_requirement_done`, `read_spec`, `specgate_describe` and `specgate_call`, and the answer's JSON is at most 4,096 bytes
+
+#### Scenario: SCN-865b — A tool left off the list still answers by its name
+
+- GIVEN the MCP server with no `SPECGATE_MCP_TOOLS`
+- WHEN a client calls `specgate_new`, which is not listed, by its name
+- THEN the server runs it, and it is refused as before while no change is open and contract edits are not allowed
+
+#### Scenario: SCN-865c — A client that wants every tool
+
+- GIVEN the MCP server with `SPECGATE_MCP_TOOLS=all`
+- WHEN a client sends `tools/list`
+- THEN it lists every tool the server has, `specgate_describe` and `specgate_call` included
+
+<!-- specgate:trace actor=Developer feature=features/agent-integration/REQ-865.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-866 — `specgate_describe` tells the agent what else there is
+
+The system SHALL offer the MCP tool `specgate_describe`, which, with no argument, answers every tool's name, a one-line summary and whether `tools/list` lists it; with `name`, that tool's description, input schema and the CLI command it runs; and, for a name no tool has, an error that names `specgate_describe` as the way to the list.
+
+#### Scenario: SCN-866a — Every tool, one line each
+
+- GIVEN the MCP server
+- WHEN a client calls `specgate_describe` with no argument
+- THEN the answer has one entry per tool the server has, each with its name, a summary of one line and `listed`
+
+#### Scenario: SCN-866b — One tool, in full
+
+- GIVEN the MCP server
+- WHEN a client calls `specgate_describe` with `name: "specgate_new"`
+- THEN the answer has its description, an input schema whose `required` names `projectDir` and `title`, and the command `new`
+
+#### Scenario: SCN-866c — A name no tool has
+
+- GIVEN the MCP server
+- WHEN a client calls `specgate_describe` with `name: "specgate_nope"`
+- THEN the call is an error that says no tool has that name and names `specgate_describe`
+
+<!-- specgate:trace actor=Developer feature=features/agent-integration/REQ-866.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-867 — `specgate_call` runs any tool, under the same guards
+
+The system SHALL offer the MCP tool `specgate_call`, which takes a tool's `name` and its `arguments` and answers exactly what calling that tool by its name answers — refused where that call is refused, the guard against editing the specification without an open change or `mcpAllowContractEdits` included —; SHALL refuse `specgate_call` and `specgate_describe` as its `name`, and a name no tool has; and, when `SPECGATE_MCP_LOG` names a file, SHALL record the tool it ran and that it ran through `specgate_call`.
+
+#### Scenario: SCN-867a — The same answer as the direct call
+
+- GIVEN a project, and the MCP server
+- WHEN a client calls `specgate_call` with `name: "read_spec"` and the project as `projectDir`
+- THEN the answer is the one a direct call of `read_spec` with the same arguments gives
+
+#### Scenario: SCN-867b — The guard holds through it
+
+- GIVEN a project with no open change and contract edits not allowed
+- WHEN a client calls `specgate_call` with `name: "specgate_new"`
+- THEN the call is refused with the same reason a direct call of `specgate_new` gives, naming `mcpAllowContractEdits`
+
+#### Scenario: SCN-867c — Not itself, not a name no tool has
+
+- GIVEN the MCP server
+- WHEN a client calls `specgate_call` with `name: "specgate_call"`, and then with `name: "specgate_nope"`
+- THEN both calls are errors, and nothing runs
+
+<!-- specgate:trace actor=Developer feature=features/agent-integration/REQ-867.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-868 — `specgate <command> --help --json` describes the command as one JSON document
+
+The system SHALL answer `specgate <command> [<sub-command>] --help --json` with one JSON document: `command`, `summary`, `usage`, `subcommands` (each with its name and summary), `flags` (each with its name, its argument when it takes one, and its description), `json` (the key, whether it is a gate, its arguments and flag, or null), `jsonFields` (the `json:` items `contract/surface.json` records for the command, as path and type), `mcp` (the tool that fronts it, or null) and `diagnostics` (the codes the command's own code can report); the flags SHALL be read from the command's own human help, so that for every command and sub-command there is they are the flags that help lists; and a name that is no command SHALL be an error with exit 2.
+
+#### Scenario: SCN-868a — One command, as JSON
+
+- GIVEN the CLI
+- WHEN an agent runs `specgate status --help --json`
+- THEN stdout is one JSON document with `command` `status`, its summary, `json.key` `status`, `jsonFields` including `next.argv:array`, `mcp` `specgate_status`, `--project-dir` among its flags, and `diagnostics` as a list
+
+#### Scenario: SCN-868b — A sub-command, with its argument
+
+- GIVEN the CLI
+- WHEN an agent runs `specgate change new --help --json`
+- THEN `command` is `change new`, `mcp` is `specgate_change_new`, and the flag `--capability` has its argument
+
+#### Scenario: SCN-868c — Every command's flags are its help's flags
+
+- GIVEN every command and sub-command the CLI has
+- WHEN a test runs each with `--help --json` and with `--help`
+- THEN each answer is JSON, and its flags are exactly the flags the human help lists
+
+#### Scenario: SCN-868d — A name that is no command
+
+- GIVEN the CLI
+- WHEN an agent runs `specgate nope --help --json`
+- THEN it exits 2 and stdout is a JSON document whose diagnostic names `nope`
+
+<!-- specgate:trace actor=Developer feature=features/agent-integration/REQ-868.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-869 — `specgate --help --json` lists the commands
+
+The system SHALL answer `specgate --help --json` with one JSON document: the version, and every command there is with its summary, its sub-commands, the MCP tool that fronts it and whether it speaks the JSON contract, and how to ask for one command (`specgate <command> --help --json`), whatever the help profile.
+
+#### Scenario: SCN-869a — Every command, as JSON
+
+- GIVEN the CLI
+- WHEN an agent runs `specgate --help --json`
+- THEN stdout is one JSON document with the CLI's version and one entry per command of the surface, `change` with its sub-command `new`
+
+<!-- specgate:trace actor=Developer feature=features/agent-integration/REQ-869.feature kind=functional status=Implemented -->

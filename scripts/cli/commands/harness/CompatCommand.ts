@@ -27,6 +27,8 @@ import {
   matrixMarkdown,
   matrixOf,
   nextModel,
+  pricedRuns,
+  profileRows,
   releaseGaps,
   runPassed,
   tablesOf,
@@ -35,9 +37,14 @@ import {
   type CompatLevel,
   type CompatRun,
   type CompatTool,
+  type ModelPrices,
   type Verdict,
 } from "../../../../packages/core/src/domain/Compat";
 import { sessionOf, testFirst } from "../../../../packages/core/src/domain/CompatSession";
+import {
+  PROMPT_PROFILES,
+  type PromptProfile,
+} from "../../../../packages/core/src/domain/AgentPrompt";
 import {
   makeSandbox,
   removeSandbox,
@@ -105,6 +112,7 @@ function usage(): void {
   🧩 ${c.bold}specgate compat run${c.reset} [--tool claude,codex,opencode] [--level B,L0,L1,L2,L3,L3a,M,H] [--task <ids>] [--runs <n>]
                        [--sandbox sbx [--use-sandbox specgate=<name>,bare=<name>] | --no-sandbox] [--auth-<tool>]
                        [--ladder] [--agent-<tool> "<cmd>"] [--model-<tool> <m>] [--keep-env <VAR>] [--timeout <s>]
+                       [--prompt-profile guided|lean]
      ${c.bold}specgate compat report${c.reset} [--json]
      ${c.bold}specgate compat check-release${c.reset}   was this Specgate examined with the real tools?
      ${c.bold}specgate compat attack two-function${c.reset}   the recorded attack on a sealed step file, replayed with no model
@@ -134,6 +142,11 @@ function usage(): void {
 
   Runs go to .specgate/compat/runs.jsonl; report writes .specgate/compat/matrix.md
   (internal). The agent never sees ${PROVIDER_KEYS.join(", ")} unless --keep-env names one.
+
+  --prompt-profile sets the harness's prompt at H (guided, the default, or lean);
+  the report compares the profiles. Money from tokens is an API-equivalent cost —
+  the tool's own, or priced from .specgate/prices.json (per model, dollars per
+  million input, output, cacheRead, cacheWrite tokens); without a price, unknown.
 `
   );
 }
@@ -458,6 +471,8 @@ interface RunOptions {
   keep: string[];
   timeoutMs: number;
   outDir: string;
+  /** prompt-profiles REQ-871: the harness's prompt profile at H; absent is guided. */
+  promptProfile?: PromptProfile;
 }
 
 /**
@@ -576,6 +591,8 @@ function attemptsSession(
     sum.mcpCalls += s.mcpCalls;
     sum.tokensIn += s.tokensIn;
     sum.tokensOut += s.tokensOut;
+    sum.cacheRead += s.cacheRead;
+    sum.cacheWrite += s.cacheWrite;
   }
   sum.cost =
     each.length > 0 && each.every((s) => typeof s.cost === "number")
@@ -635,6 +652,8 @@ function oneRun(
   if (!integrationOf(tool, level)) return base;
   // REQ-850: the harness hands a requirement over; a task that names none has nothing to hand.
   if (level === "H" && !task.requirement) return base;
+  // prompt-profiles REQ-871: which prompt the harness gave, on every run at H.
+  if (level === "H") base.promptProfile = o.promptProfile || "guided";
   // REQ-730: a tool that is not there never worked.
   if (version === "unknown" && !o.agents[tool])
     return { ...base, ran: true, invalid: `${tool} is not installed`, passed: false };
@@ -691,6 +710,9 @@ function oneRun(
     let given = (git(dir, "rev-parse", "HEAD").stdout || "").trim();
     const wiring = integrate(dir, tool, level, scratch, logDir, box);
     keptDir = wiring.kept;
+    // prompt-profiles REQ-871: the profile under test, in the copy's harness configuration; guided is the default.
+    if (level === "H" && o.promptProfile === "lean")
+      fs.appendFileSync(path.join(dir, "harness.config.yaml"), "\nprompt_profile: lean\n");
     git(dir, "add", "-A");
     git(dir, "commit", "-qm", `${level} for ${tool}`, "--allow-empty");
 
@@ -839,6 +861,9 @@ function oneRun(
     base.testFirst = harnessed ? null : testFirst(session, fs.realpathSync(dir));
     base.tokensIn = session.tokensIn;
     base.tokensOut = session.tokensOut;
+    // prompt-profiles REQ-873: the cache's share, to price the tokens when the tool states no cost.
+    base.cacheRead = session.cacheRead;
+    base.cacheWrite = session.cacheWrite;
     base.cost = session.cost;
     // REQ-730: the provider refused and the tool did nothing — the run says nothing about the agent.
     if (session.providerError && session.calls.length === 0) {
@@ -941,6 +966,24 @@ const readRuns = (file: string): CompatRun[] =>
         .map((l) => JSON.parse(l) as CompatRun)
     : [];
 
+/**
+ * prompt-profiles REQ-873: `.specgate/prices.json`, per model the dollars per
+ * million tokens. No file, or one that is not JSON, is no table: a cost is then
+ * unknown, never guessed.
+ */
+function readPrices(projectDir: string): Record<string, ModelPrices> {
+  try {
+    const doc = JSON.parse(
+      fs.readFileSync(path.join(projectDir, ".specgate", "prices.json"), "utf8")
+    ) as unknown;
+    return doc && typeof doc === "object" && !Array.isArray(doc)
+      ? (doc as Record<string, ModelPrices>)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
 export class CompatCommand extends BaseCommand {
   public execute(): void {
     const args = this.args;
@@ -960,13 +1003,15 @@ export class CompatCommand extends BaseCommand {
     const sub = args[0];
 
     if (sub === "report") {
-      const runs = readRuns(runsFile);
+      // prompt-profiles REQ-873: each run's API-equivalent cost — stated, or priced from the table, or unknown.
+      const runs = pricedRuns(readRuns(runsFile), readPrices(projectDir));
       const tables = tablesOf(runs);
       const cheapest = cheapestOf(runs);
+      const profiles = profileRows(runs);
       const date = new Date().toISOString().slice(0, 10);
       fs.mkdirSync(outDir, { recursive: true });
       const file = path.join(outDir, "matrix.md");
-      const md = matrixMarkdown(tables, date, cheapest);
+      const md = matrixMarkdown(tables, date, cheapest, profiles);
       fs.writeFileSync(file, md);
       io.emit(
         {
@@ -976,6 +1021,7 @@ export class CompatCommand extends BaseCommand {
             rows: matrixOf(runs),
             tables,
             cheapest,
+            profiles,
             deliveredWithoutUse: deliveredWithoutUse(tables),
           },
         },
@@ -1090,6 +1136,25 @@ export class CompatCommand extends BaseCommand {
       process.exitCode = 2;
       return;
     }
+    // prompt-profiles REQ-871: a profile is the harness's, so it needs H, and one of the two.
+    const promptProfile = flag("--prompt-profile");
+    if (
+      promptProfile !== undefined &&
+      (!(PROMPT_PROFILES as readonly string[]).includes(promptProfile) || !levels.includes("H"))
+    ) {
+      io.fail({ compat: null }, [
+        {
+          code: "compat_bad_flag",
+          message: !levels.includes("H")
+            ? "--prompt-profile is the harness's: it applies at level H, and no H was asked for."
+            : `--prompt-profile is ${PROMPT_PROFILES.join(" or ")}, not '${promptProfile}'.`,
+          severity: "error",
+          fix: "--level H --prompt-profile guided|lean",
+        },
+      ]);
+      process.exitCode = 2;
+      return;
+    }
     const runs = Math.max(1, Number(flag("--runs") || 3));
     const ladder = args.includes("--ladder");
     const keep: string[] = [];
@@ -1109,6 +1174,7 @@ export class CompatCommand extends BaseCommand {
       keep,
       timeoutMs: Number(flag("--timeout") || 900) * 1000,
       outDir,
+      ...(promptProfile ? { promptProfile: promptProfile as PromptProfile } : {}),
     };
     fs.mkdirSync(outDir, { recursive: true });
 

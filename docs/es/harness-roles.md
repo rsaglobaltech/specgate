@@ -1,4 +1,5 @@
-<!-- translation-of: a6ffd0c2be49 -->
+<!-- translation-of: 46dc6400b8d2 -->
+
 # Carriles, roles y límites
 
 Lo que puede hacer el agente del harness, y quién decide: divide el trabajo en carriles para
@@ -151,6 +152,43 @@ no hace commit y deja el worktree como estaba. El gate del propio harness
 sigue decidiendo. Claude Code tiene permiso para ese comando junto a los
 tests. Un agente en un sandbox no llega a esa ruta, así que su prompt no
 nombra el comando.
+
+## Perfiles de prompt
+
+`prompt_profile` en `harness.config.yaml` elige cómo habla el harness a su
+agente (REQ-870). Lo que debe cumplirse no cambia; solo cuánto se dice:
+
+| Perfil | El prompt |
+| --- | --- |
+| `guided` (por defecto) | Como siempre: AGENTS.md citado con su cabecera, la Definition of done con sus razones, un precedente cuando `prompt_precedents: true` |
+| `lean` | Del bloque de Specgate en AGENTS.md solo `## Never` y `## Project rules` (tu propio texto fuera del bloque se queda), la Definition of done como sus reglas duras, una línea cada una, sin precedente |
+
+`specgate harness prompt REQ-007` nombra el perfil encima del prompt. Un modelo
+de frontera puede rendir mejor con `lean`, uno más pequeño peor; mídelo con tus
+modelos antes de cambiar. Los mantenedores de Specgate los comparan con el
+examen de compatibilidad: `specgate compat run --level H --prompt-profile lean`,
+y `compat report` da tasa de aprobados, intentos, tokens, coste y tiempo por
+modelo, nivel y perfil.
+
+El dinero calculado a partir de tokens es un *coste equivalente de API*: lo que
+costarían los tokens a los precios de la API del proveedor. Una suscripción no
+lo paga. El examen toma la cifra de la propia herramienta, o pone precio a los
+tokens desde `.specgate/prices.json` (dólares por millón de tokens; los precios
+de caché valen por defecto el de entrada); sin precio para el modelo el coste es
+desconocido, nunca supuesto (REQ-873):
+
+```json
+{ "gpt-5.6-terra": { "input": 1.25, "output": 10, "cacheRead": 0.125 } }
+```
+
+## Lo que recibe el siguiente intento
+
+El siguiente intento recibe lo que dijo el gate: entero cuando es corto, y
+cuando es largo, su comienzo, la primera línea que apunta al código y el archivo
+del worktree que lo guarda entero, `.specops/harness-feedback/REQ-NNN-gate.txt`.
+Los hallazgos de un revisor van igual, y un check `builtin:review` lee el cambio
+de `REQ-NNN-review.diff` en esa carpeta. Git ignora esa carpeta: ningún commit
+la lleva y ningún check de carriles o de alcance de escritura la cuenta.
 
 ## Siguiente
 

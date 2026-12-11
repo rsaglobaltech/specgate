@@ -1,0 +1,80 @@
+{
+  "check": null,
+  "stages": [
+    {
+      "stage": "ids",
+      "command": null,
+      "result": "skipped",
+      "ms": 27,
+      "findings": [
+        {
+          "severity": "info",
+          "code": "ids_not_compared",
+          "message": "Requirement ids were not compared with a base: no base branch (pass --base <branch>).",
+          "fix": "specgate check --base <branch>"
+        }
+      ]
+    },
+    {
+      "stage": "changes",
+      "command": null,
+      "result": "passed",
+      "ms": 61,
+      "findings": []
+    },
+    {
+      "stage": "validate",
+      "command": "specgate validate --strict",
+      "result": "passed",
+      "ms": 127,
+      "findings": [
+        {
+          "severity": "warning",
+          "code": "bdd_not_set_up",
+          "message": "The scenarios are not executable yet: no feature runner is required by this project's gate.",
+          "fix": "specgate migrate bdd — the scenarios become feature files a runner checks, before any code.",
+          "file": ".specgate/gate.yaml"
+        }
+      ]
+    },
+    {
+      "stage": "architecture",
+      "command": null,
+      "result": "skipped",
+      "ms": null,
+      "findings": []
+    },
+    {
+      "stage": "tests",
+      "command": "npm test --silent",
+      "result": "failed",
+      "ms": 234,
+      "findings": [
+        {
+          "severity": "error",
+          "code": "check_tests_failed",
+          "message": "The gate failed: `npm test --silent` — the failing tests name REQ-001.",
+          "fix": "Repair REQ-001's code so its test passes again — never its test. That is within any change's scope: the design's scope judges new files only. Then run `specgate check` again."
+        }
+      ]
+    }
+  ],
+  "selection": {
+    "mode": "full",
+    "reason": "the whole suite, as always: `specgate check --affected` runs only what the change touches",
+    "base": null,
+    "changed": [],
+    "requirements": [],
+    "tests": [],
+    "cached": [],
+    "command": "npm test --silent"
+  },
+  "status": [
+    {
+      "severity": "error",
+      "code": "check_tests_failed",
+      "message": "The gate failed: `npm test --silent` — the failing tests name REQ-001.",
+      "fix": "Repair REQ-001's code so its test passes again — never its test. That is within any change's scope: the design's scope judges new files only. Then run `specgate check` again."
+    }
+  ]
+}

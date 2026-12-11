@@ -1,0 +1,12 @@
+▶ dist/tests/unit/approval-github-review.test.js
+✔ REQ-882 SCN-882a: no review by an approver fails the gate, naming the change and who may approve (9435.983666ms)
+✔ REQ-882 SCN-882b: an approving review by a listed approver passes (4847.52175ms)
+✔ REQ-882 SCN-882c: approved by someone not listed, or taken back, still fails (3467.45875ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18208.486709

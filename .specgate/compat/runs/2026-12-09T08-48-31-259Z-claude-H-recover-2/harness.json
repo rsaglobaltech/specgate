@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "total": 1,
+  "summary": {
+    "pass": 1
+  },
+  "results": [
+    {
+      "requirement": "REQ-002",
+      "category": "NEEDS_EVERYTHING",
+      "branch": "harness/REQ-002",
+      "base": "HEAD",
+      "durationMs": 43952,
+      "result": "pass",
+      "attempts": 2,
+      "attemptLog": [
+        {
+          "attempt": 1,
+          "endedAt": "gate",
+          "agentMs": 23293,
+          "totalMs": 23889,
+          "profiles": [
+            "agent"
+          ],
+          "gateStage": "test command: npm test --silent"
+        },
+        {
+          "attempt": 2,
+          "endedAt": "pass",
+          "agentMs": 19181,
+          "totalMs": 20020,
+          "profiles": [
+            "agent"
+          ]
+        }
+      ]
+    }
+  ],
+  "dirty": {
+    "allowed": false,
+    "leftOut": []
+  },
+  "stopped": null
+}

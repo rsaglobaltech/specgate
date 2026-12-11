@@ -1,0 +1,12 @@
+▶ dist/tests/unit/brief-checks.test.js
+✔ REQ-908 SCN-908a: two conditions, and two obligations (504.136542ms)
+✔ REQ-908 SCN-908b: two names joined by and (1.6135ms)
+✔ REQ-908: Spanish, and a rule with attributes is read by its statement (2.438625ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 632.487666

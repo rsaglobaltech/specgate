@@ -1,0 +1,3 @@
+2026-11-30T17:46:09.508111Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("http/request failed: error sending request for url (http://mcp-gateway.docker.internal/mcp)")))
+2026-11-30T17:46:09.774192Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("http/request failed: error sending request for url (http://mcp-gateway.docker.internal/mcp)")))
+2026-11-30T17:46:10.788703Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("http/request failed: error sending request for url (http://mcp-gateway.docker.internal/mcp)")))

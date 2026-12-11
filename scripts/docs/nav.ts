@@ -544,6 +544,20 @@ export const NAV: readonly NavSection[] = [
         },
       },
       {
+        slug: "gate/usage-signal",
+        group: "The gate, step by step",
+        step: 7,
+        label: "Usage signals",
+        blurb:
+          "Each delivered scenario ships with a usage event named after it — PostHog, Segment, OpenTelemetry or a log line — and the gate checks it is wired.",
+        es: {
+          label: "Señales de uso",
+          blurb:
+            "Cada escenario entregado sale con un evento de uso que lleva su nombre —PostHog, Segment, OpenTelemetry o una línea de log— y el gate comprueba que está conectado.",
+          group: "El gate, paso a paso",
+        },
+      },
+      {
         slug: "validating",
         label: "Validating",
         blurb: "Every check the gate runs, what each status owes, and the flags behind check.",

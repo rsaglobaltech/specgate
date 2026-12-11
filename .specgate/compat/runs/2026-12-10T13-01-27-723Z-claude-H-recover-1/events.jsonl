@@ -1,0 +1,21 @@
+{"t":1796907690,"req":"REQ-002","attempt":1,"type":"attempt","state":"start","max":3}
+{"t":1796907690,"req":"REQ-002","attempt":1,"type":"prompt","role":"agent","chars":5972,"lines":117}
+{"t":1796907715,"req":"REQ-002","attempt":1,"type":"gate-start","stage":"validate --strict"}
+{"t":1796907716,"req":"REQ-002","attempt":1,"type":"gate","stage":"validate --strict","result":"pass","ms":356}
+{"t":1796907716,"req":"REQ-002","attempt":1,"type":"gate-start","stage":"test command: npm test --silent"}
+{"t":1796907716,"req":"REQ-002","attempt":1,"type":"gate","stage":"test command: npm test --silent","result":"fail","pass":4,"fail":1,"ms":917}
+{"t":1796907716,"req":"REQ-002","attempt":1,"type":"attempt","state":"end","result":"fail","stage":"gate"}
+{"t":1796907717,"req":"REQ-002","attempt":2,"type":"attempt","state":"start","max":3}
+{"t":1796907717,"req":"REQ-002","attempt":2,"type":"prompt","role":"agent","chars":7370,"lines":162}
+{"t":1796907741,"req":"REQ-002","attempt":2,"type":"gate-start","stage":"validate --strict"}
+{"t":1796907741,"req":"REQ-002","attempt":2,"type":"gate","stage":"validate --strict","result":"pass","ms":283}
+{"t":1796907741,"req":"REQ-002","attempt":2,"type":"gate-start","stage":"test command: npm test --silent"}
+{"t":1796907742,"req":"REQ-002","attempt":2,"type":"gate","stage":"test command: npm test --silent","result":"fail","pass":4,"fail":1,"ms":494}
+{"t":1796907742,"req":"REQ-002","attempt":2,"type":"attempt","state":"end","result":"fail","stage":"gate"}
+{"t":1796907742,"req":"REQ-002","attempt":3,"type":"attempt","state":"start","max":3}
+{"t":1796907742,"req":"REQ-002","attempt":3,"type":"prompt","role":"agent","chars":7371,"lines":162}
+{"t":1796907765,"req":"REQ-002","attempt":3,"type":"gate-start","stage":"validate --strict"}
+{"t":1796907765,"req":"REQ-002","attempt":3,"type":"gate","stage":"validate --strict","result":"pass","ms":356}
+{"t":1796907765,"req":"REQ-002","attempt":3,"type":"gate-start","stage":"test command: npm test --silent"}
+{"t":1796907766,"req":"REQ-002","attempt":3,"type":"gate","stage":"test command: npm test --silent","result":"fail","pass":4,"fail":1,"ms":402}
+{"t":1796907766,"req":"REQ-002","attempt":3,"type":"attempt","state":"end","result":"fail","stage":"gate"}

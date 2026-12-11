@@ -1,0 +1,340 @@
+▶ dist/tests/unit/approval-github-review.test.js
+✖ REQ-883 SCN-883a: inside a pull request with no token, the gate fails saying so (6495.996416ms)
+✖ REQ-883 SCN-883b: GitHub refuses, and the gate fails naming the answer (5665.711834ms)
+✖ REQ-883 SCN-883c: with no pull request, a warning, and the gate passes (6729.283584ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19268.902666
+
+✖ failing tests:
+
+test at dist/tests/unit/approval-github-review.test.js:284:25
+✖ REQ-883 SCN-883a: inside a pull request with no token, the gate fails saying so (6495.996416ms)
+  AssertionError [ERR_ASSERTION]: {
+    "check": null,
+    "stages": [
+      {
+        "stage": "ids",
+        "command": null,
+        "result": "passed",
+        "ms": 1158,
+        "findings": [
+          {
+            "severity": "warning",
+            "code": "controls_changed_on_branch",
+            "message": "the approval of export-csv changed on this branch, against main: a person who reviews the branch reads it before it merges.",
+            "fix": "Review it as part of the pull request; make .specgate/ and docs/specs/changes/*/approvals.json code-owned so that review is required."
+          }
+        ]
+      },
+      {
+        "stage": "changes",
+        "command": null,
+        "result": "skipped",
+        "ms": 8,
+        "findings": [
+          {
+            "severity": "warning",
+            "code": "approval_not_sealed",
+            "message": "export-csv was approved before approvals sealed the requirements: one of them can change and the gate will not see it. Seal it: specgate change approve export-csv.",
+            "target": "docs/specs/changes/export-csv",
+            "fix": "specgate change approve export-csv"
+          }
+        ]
+      },
+      {
+        "stage": "validate",
+        "command": "specgate validate --strict",
+        "result": "failed",
+        "ms": 858,
+        "findings": [
+          {
+            "severity": "error",
+            "code": "gate_policy_invalid",
+            "message": ".specgate/gate.yaml cannot be read: `approval` is not a key of the gate policy.",
+            "fix": "The keys are preset, rules, enforce_from, bdd, link, evidence and trust."
+          },
+          {
+            "severity": "error",
+            "code": "check_validate_failed",
+            "message": "The gate failed: validate --strict.",
+            "fix": "Fix what validate reports above, then run `specgate check` again."
+          }
+        ]
+      },
+      {
+        "stage": "architecture",
+        "command": null,
+        "result": "skipped",
+        "ms": null,
+        "findings": []
+      },
+      {
+        "stage": "tests",
+        "command": null,
+        "result": "skipped",
+        "ms": null,
+        "findings": [
+          {
+            "severity": "warning",
+            "code": "tests_not_configured",
+            "message": "No test command configured — this checked the specification, not the code.",
+            "fix": "specgate config set test_cmd \"<command>\""
+          }
+        ]
+      }
+    ],
+    "selection": {
+      "mode": "full",
+      "reason": "no test command is configured",
+      "base": null,
+      "changed": [],
+      "requirements": [],
+      "tests": [],
+      "cached": [],
+      "command": null
+    },
+    "status": [
+      {
+        "severity": "error",
+        "code": "check_validate_failed",
+        "message": "The gate failed: validate --strict.",
+        "fix": "Fix what validate reports above, then run `specgate check` again."
+      }
+    ]
+  }
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a880737dafb6de9bb/dist/tests/unit/approval-github-review.test.js:290:26)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/approval-github-review.test.js:298:25
+✖ REQ-883 SCN-883b: GitHub refuses, and the gate fails naming the answer (5665.711834ms)
+  AssertionError [ERR_ASSERTION]: {
+    "check": null,
+    "stages": [
+      {
+        "stage": "ids",
+        "command": null,
+        "result": "passed",
+        "ms": 1123,
+        "findings": [
+          {
+            "severity": "warning",
+            "code": "controls_changed_on_branch",
+            "message": "the approval of export-csv changed on this branch, against main: a person who reviews the branch reads it before it merges.",
+            "fix": "Review it as part of the pull request; make .specgate/ and docs/specs/changes/*/approvals.json code-owned so that review is required."
+          }
+        ]
+      },
+      {
+        "stage": "changes",
+        "command": null,
+        "result": "skipped",
+        "ms": 5,
+        "findings": [
+          {
+            "severity": "warning",
+            "code": "approval_not_sealed",
+            "message": "export-csv was approved before approvals sealed the requirements: one of them can change and the gate will not see it. Seal it: specgate change approve export-csv.",
+            "target": "docs/specs/changes/export-csv",
+            "fix": "specgate change approve export-csv"
+          }
+        ]
+      },
+      {
+        "stage": "validate",
+        "command": "specgate validate --strict",
+        "result": "failed",
+        "ms": 626,
+        "findings": [
+          {
+            "severity": "error",
+            "code": "gate_policy_invalid",
+            "message": ".specgate/gate.yaml cannot be read: `approval` is not a key of the gate policy.",
+            "fix": "The keys are preset, rules, enforce_from, bdd, link, evidence and trust."
+          },
+          {
+            "severity": "error",
+            "code": "check_validate_failed",
+            "message": "The gate failed: validate --strict.",
+            "fix": "Fix what validate reports above, then run `specgate check` again."
+          }
+        ]
+      },
+      {
+        "stage": "architecture",
+        "command": null,
+        "result": "skipped",
+        "ms": null,
+        "findings": []
+      },
+      {
+        "stage": "tests",
+        "command": null,
+        "result": "skipped",
+        "ms": null,
+        "findings": [
+          {
+            "severity": "warning",
+            "code": "tests_not_configured",
+            "message": "No test command configured — this checked the specification, not the code.",
+            "fix": "specgate config set test_cmd \"<command>\""
+          }
+        ]
+      }
+    ],
+    "selection": {
+      "mode": "full",
+      "reason": "no test command is configured",
+      "base": null,
+      "changed": [],
+      "requirements": [],
+      "tests": [],
+      "cached": [],
+      "command": null
+    },
+    "status": [
+      {
+        "severity": "error",
+        "code": "check_validate_failed",
+        "message": "The gate failed: validate --strict.",
+        "fix": "Fix what validate reports above, then run `specgate check` again."
+      }
+    ]
+  }
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a880737dafb6de9bb/dist/tests/unit/approval-github-review.test.js:304:26)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/approval-github-review.test.js:311:25
+✖ REQ-883 SCN-883c: with no pull request, a warning, and the gate passes (6729.283584ms)
+  AssertionError [ERR_ASSERTION]: {
+    "check": null,
+    "stages": [
+      {
+        "stage": "ids",
+        "command": null,
+        "result": "passed",
+        "ms": 1178,
+        "findings": [
+          {
+            "severity": "warning",
+            "code": "controls_changed_on_branch",
+            "message": "the approval of export-csv changed on this branch, against main: a person who reviews the branch reads it before it merges.",
+            "fix": "Review it as part of the pull request; make .specgate/ and docs/specs/changes/*/approvals.json code-owned so that review is required."
+          }
+        ]
+      },
+      {
+        "stage": "changes",
+        "command": null,
+        "result": "skipped",
+        "ms": 6,
+        "findings": [
+          {
+            "severity": "warning",
+            "code": "approval_not_sealed",
+            "message": "export-csv was approved before approvals sealed the requirements: one of them can change and the gate will not see it. Seal it: specgate change approve export-csv.",
+            "target": "docs/specs/changes/export-csv",
+            "fix": "specgate change approve export-csv"
+          }
+        ]
+      },
+      {
+        "stage": "validate",
+        "command": "specgate validate --strict",
+        "result": "failed",
+        "ms": 902,
+        "findings": [
+          {
+            "severity": "error",
+            "code": "gate_policy_invalid",
+            "message": ".specgate/gate.yaml cannot be read: `approval` is not a key of the gate policy.",
+            "fix": "The keys are preset, rules, enforce_from, bdd, link, evidence and trust."
+          },
+          {
+            "severity": "error",
+            "code": "check_validate_failed",
+            "message": "The gate failed: validate --strict.",
+            "fix": "Fix what validate reports above, then run `specgate check` again."
+          }
+        ]
+      },
+      {
+        "stage": "architecture",
+        "command": null,
+        "result": "skipped",
+        "ms": null,
+        "findings": []
+      },
+      {
+        "stage": "tests",
+        "command": null,
+        "result": "skipped",
+        "ms": null,
+        "findings": [
+          {
+            "severity": "warning",
+            "code": "tests_not_configured",
+            "message": "No test command configured — this checked the specification, not the code.",
+            "fix": "specgate config set test_cmd \"<command>\""
+          }
+        ]
+      }
+    ],
+    "selection": {
+      "mode": "full",
+      "reason": "no test command is configured",
+      "base": null,
+      "changed": [],
+      "requirements": [],
+      "tests": [],
+      "cached": [],
+      "command": null
+    },
+    "status": [
+      {
+        "severity": "error",
+        "code": "check_validate_failed",
+        "message": "The gate failed: validate --strict.",
+        "fix": "Fix what validate reports above, then run `specgate check` again."
+      }
+    ]
+  }
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a880737dafb6de9bb/dist/tests/unit/approval-github-review.test.js:314:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

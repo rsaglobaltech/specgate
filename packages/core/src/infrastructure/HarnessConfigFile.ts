@@ -32,6 +32,7 @@ import { HarnessSettings, TIMEOUT_KINDS, type TimeoutKind } from "../domain/Harn
 import { readQuality } from "../domain/QualityChecks";
 import { readSandbox } from "../domain/Sandbox";
 import type { TokenPrices } from "../domain/RunBudget";
+import { PROMPT_PROFILES, type PromptProfile } from "../domain/AgentPrompt";
 
 export const HARNESS_CONFIG_FILE = "harness.config.yaml";
 
@@ -88,6 +89,8 @@ export const KNOWN_KEYS = new Set([
   // REQ-678: where the running app is reached.
   "app_url",
   "prompt_precedents",
+  // prompt-profiles REQ-870: guided or lean.
+  "prompt_profile",
   "adversary_profile",
   // ADR-0040: the quality and security checks, and the thresholds Specgate measures.
   "quality",
@@ -203,6 +206,16 @@ export function readHarnessConfig(projectDir: string): Partial<HarnessSettings> 
   }
   if (parsed.prompt_precedents !== undefined) {
     config.promptPrecedents = /^(1|true|yes|on)$/i.test(String(parsed.prompt_precedents).trim());
+  }
+  if (parsed.prompt_profile !== undefined) {
+    const profile = String(parsed.prompt_profile).trim();
+    if (!(PROMPT_PROFILES as readonly string[]).includes(profile)) {
+      throw new Error(
+        `${HARNESS_CONFIG_FILE}: prompt_profile is \`guided\` or \`lean\`, not '${profile}'.\n` +
+          "Fix: write `prompt_profile: guided` (the full prompt, the default) or `prompt_profile: lean`."
+      );
+    }
+    config.promptProfile = profile as PromptProfile;
   }
   if (parsed.test_cmd !== undefined) config.testCmd = String(parsed.test_cmd);
   if (parsed.test_cmd_affected !== undefined) {
@@ -520,6 +533,8 @@ export function resolveHarnessSettings(
     // From the file only. Whether an agent is shown examples is a property of
     // the project, not of the run somebody is starting.
     promptPrecedents: file.promptPrecedents === true,
+    // REQ-870: from the file only, like prompt_precedents.
+    ...(file.promptProfile ? { promptProfile: file.promptProfile } : {}),
     profileAgents: file.profileAgents || {},
     // From the file only, for the same reason as the role ladder: a flag that
     // widens what the agent may edit is a flag somebody types to go green.

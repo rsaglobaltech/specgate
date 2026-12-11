@@ -1,0 +1,12 @@
+▶ dist/tests/unit/brief-stakeholders.test.js
+✔ REQ-901 SCN-901a: the attributes are read and the statement is checked alone (1191.212583ms)
+✔ REQ-901 SCN-901b: an unknown source, an unknown priority and an id used twice (825.687375ms)
+✔ REQ-901: an actor is a source; Spanish keys and priorities; a plain rule is untouched (1.181917ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2508.596

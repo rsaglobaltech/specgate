@@ -35,6 +35,7 @@ import {
 } from "../../../packages/core/src/infrastructure/HarnessConfigFile";
 import type { TimeoutKind } from "../../../packages/core/src/domain/HarnessConfig";
 import { PROMPT_ARCHIVE_DIR } from "../../../packages/core/src/domain/EmptyAttempt";
+import { writeFeedback } from "./feedback";
 import { NO_PROBE, ProbeOutcome } from "../../../packages/core/src/domain/AdversarialProbe";
 import {
   checkGateRun,
@@ -694,7 +695,22 @@ export function agentChecks(
     "builtin:review": (check) => {
       const command = commandFor(check, settings.reviewProfile || "");
       if (!command) return { ok: true, output: "no agent configured to review" };
-      const diff = (git(worktreeDir, ["diff", "HEAD"]).stdout || "").slice(0, 60000);
+      // feedback-files REQ-864: the change whole in a file the reviewer reads,
+      // with what it touches in the prompt; inlined, as before, only when the
+      // file cannot be written.
+      const whole = git(worktreeDir, ["diff", "HEAD"]).stdout || "";
+      const diffFile = writeFeedback(
+        worktreeDir,
+        String(req.requirement || "REQ"),
+        "review.diff",
+        whole
+      );
+      const change = diffFile
+        ? `\n\nThe change is in \`${diffFile}\`: read it whole before you answer. What it ` +
+          "touches, lines added and removed:\n\n```\n" +
+          ((git(worktreeDir, ["diff", "--stat", "HEAD"]).stdout || "").trim() || "(no change)") +
+          "\n```"
+        : "\n\n```diff\n" + whole.slice(0, 60000) + "\n```";
       const restore = snapshotWorktree(worktreeDir);
       let said = "";
       try {
@@ -702,7 +718,7 @@ export function agentChecks(
           worktreeDir,
           command,
           promptFor(
-            `Review only; change no file. Compare the change below with ${req.requirement}, its ` +
+            `Review only; change no file. Compare the change with ${req.requirement}, its ` +
               "statement and every scenario. Answer with a first line `VERDICT: PASS` when the " +
               "change does what the requirement says and nothing it forbids, or `VERDICT: FAIL` " +
               "followed by each reason as `- path:line — what is wrong`." +
@@ -710,9 +726,7 @@ export function agentChecks(
               reviewAdvice(
                 judged(worktreeDir, (d) => packagesFor(d, String(req.requirement || "")))
               ) +
-              "\n\n```diff\n" +
-              diff +
-              "\n```",
+              change,
             "review"
           ),
           limitFor(settings, "review", timeoutMs),

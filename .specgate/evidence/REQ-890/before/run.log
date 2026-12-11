@@ -1,0 +1,163 @@
+▶ dist/tests/unit/gate-policy-waivers.test.js
+✖ REQ-890: a pattern's * stays in one segment, ** crosses them (69.211792ms)
+✖ REQ-890: a pull request's base branch wins over the run's, which wins over git (218.229042ms)
+✖ REQ-890: the first matching entry applies; a preset starts over, no preset adds to the file's rules (3.138042ms)
+✖ REQ-890 SCN-890a: a pull request into main is judged by main's policy (5152.364834ms)
+✖ REQ-890 SCN-890b: a feature branch keeps the file's policy (5337.031375ms)
+✖ REQ-890 SCN-890c: a branch entry that cannot be read (4573.716083ms)
+✔ REQ-890: no branches: and no CI — the policy as before, no note (5245.169416ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 1
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20946.882291
+
+✖ failing tests:
+
+test at dist/tests/unit/gate-policy-waivers.test.js:135:1
+✖ REQ-890: a pattern's * stays in one segment, ** crosses them (69.211792ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok((0, gate_branch_1.branchMatches)("main", "main"))
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-af3d6c64a6d5c8088/dist/tests/unit/gate-policy-waivers.test.js:136:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/gate-policy-waivers.test.js:145:1
+✖ REQ-890: a pull request's base branch wins over the run's, which wins over git (218.229042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - {
+  -   from: 'GITHUB_BASE_REF',
+  -   name: 'main'
+  - }
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-af3d6c64a6d5c8088/dist/tests/unit/gate-policy-waivers.test.js:149:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { name: 'main', from: 'GITHUB_BASE_REF' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/gate-policy-waivers.test.js:162:1
+✖ REQ-890: the first matching entry applies; a preset starts over, no preset adds to the file's rules (3.138042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   {
+  +     fix: 'The keys are preset, rules, enforce_from, bdd, link, evidence and trust.',
+  +     message: '`branches` is not a key of the gate policy'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-af3d6c64a6d5c8088/dist/tests/unit/gate-policy-waivers.test.js:180:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { message: '`branches` is not a key of the gate policy', fix: 'The keys are preset, rules, enforce_from, bdd, link, evidence and trust.' } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/gate-policy-waivers.test.js:206:1
+✖ REQ-890 SCN-890a: a pull request into main is judged by main's policy (5152.364834ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /strict_tdd_1|TDD-1/. Input:
+  
+  '  ✖  .specgate/gate.yaml cannot be read: `branches` is not a key of the gate policy.\n' +
+    '     The keys are preset, rules, enforce_from, bdd, link, evidence and trust.\n'
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-af3d6c64a6d5c8088/dist/tests/unit/gate-policy-waivers.test.js:214:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '  ✖  .specgate/gate.yaml cannot be read: `branches` is not a key of the gate policy.\n     The keys are preset, rules, enforce_from, bdd, link, evidence and trust.\n',
+    expected: /strict_tdd_1|TDD-1/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/gate-policy-waivers.test.js:221:1
+✖ REQ-890 SCN-890b: a feature branch keeps the file's policy (5337.031375ms)
+  AssertionError [ERR_ASSERTION]: {
+    "validation": null,
+    "status": [
+      {
+        "severity": "error",
+        "code": "gate_policy_invalid",
+        "message": ".specgate/gate.yaml cannot be read: `branches` is not a key of the gate policy.",
+        "fix": "The keys are preset, rules, enforce_from, bdd, link, evidence and trust."
+      }
+    ]
+  }
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-af3d6c64a6d5c8088/dist/tests/unit/gate-policy-waivers.test.js:227:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/gate-policy-waivers.test.js:241:1
+✖ REQ-890 SCN-890c: a branch entry that cannot be read (4573.716083ms)
+  AssertionError [ERR_ASSERTION]: branches.main
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-af3d6c64a6d5c8088/dist/tests/unit/gate-policy-waivers.test.js:249:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

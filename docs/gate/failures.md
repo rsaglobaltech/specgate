@@ -46,6 +46,9 @@ each finding with `code`, `file`, `line` and `fix`.
 | `check_quality_failed` | A quality check found something new, or could not run under `--ci` | Each check's own finding is above it: `quality_check_failed` |
 | `baseline_incomplete` | `check --baseline` was asked to record what a baseline cannot hold | Fix what validate reports, then record again — [Adopt it without a red build](baselines.md) |
 | `gate_policy_invalid` | `.specgate/gate.yaml` names a preset, rule, level or date it cannot read | Use what the fix lists — [Configure the gate](policy.md) |
+| `usage_signal_missing` | With `usage_signal: { required: true }`, a delivered scenario has no call of `calls` under `paths` naming it | Emit the event naming the scenario's id, or tag it `@no-usage-signal` with a reason — [Usage signals](usage-signal.md) |
+
+| `gate_waiver_expired` | A waiver of `.specgate/gate.yaml` is past its `expires` date | Fix the finding and remove the waiver, or renew it with its owner — [Waive one finding](policy.md#waive-one-finding) |
 
 A `trust:` entry in `.specgate/gate.yaml` that is not a level from 1 to 5, or
 names no capability, is not reported as `gate_policy_invalid`. It shows inside
@@ -71,6 +74,9 @@ person approve the new version.
 | `file_outside_design` | A new source file that the approved design of the change does not name (rule `scope`) | Name it in the change's `design.md` and have the design approved again, or open a change for it: `specgate propose <change-id>` |
 | `acceptance_not_sealed` | An acceptance test a person approved has changed or is gone (rule `acceptance`) | `git checkout -- <file>`, or a person approves the new version: `specgate change approve <id> --layer acceptance` |
 | `controls_changed_on_branch` | `check --base`: the branch changes the controls — the guard, `.specgate/gate.yaml`, a change's approvals, evidence, a sealed acceptance test. A warning by default (rule `controls`) | The reviewer reads it as part of the pull request. Make `.specgate/` and `docs/specs/changes/*/approvals.json` code-owned so that review is required |
+| `approval_review_missing` | `approval: { via: github_review }`: the branch approves a change and no listed approver approved the pull request on GitHub | One of the approvers it names reviews and approves the pull request; then run the checks again |
+| `approval_review_unavailable` | In a pull request's CI, its reviews could not be read: no `GITHUB_TOKEN`, or GitHub refused | Give the job a token that may read pull requests: `GITHUB_TOKEN` with `permissions: pull-requests: read` |
+| `approval_review_not_checked` | A warning: there is no pull request (a laptop, the push to main), so the approval was not checked against a review | None: the pull request's CI (`on: pull_request`) checks it |
 
 ## Refused before the gate
 

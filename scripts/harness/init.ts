@@ -310,6 +310,7 @@ const MERGEABLE_KEYS = new Set([
   "allow_paths",
   "message_report",
   "prompt_precedents",
+  "prompt_profile",
   "adversary_profile",
 ]);
 

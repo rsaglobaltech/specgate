@@ -1,0 +1,14 @@
+▶ dist/tests/unit/gate-policy-waivers.test.js
+✔ REQ-891: a waiver matches by rule or code, requirement or file glob (9.531833ms)
+✔ REQ-891 SCN-891a: a waived finding does not fail the gate (8951.712042ms)
+✔ REQ-891 SCN-891b: an expired waiver fails the gate (3021.043ms)
+✔ REQ-891 SCN-891c: a waiver with no owner (3021.467208ms)
+✔ REQ-891: every way a waiver cannot be read is a problem (1.47ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15201.854291

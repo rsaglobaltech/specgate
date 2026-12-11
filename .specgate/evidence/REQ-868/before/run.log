@@ -1,0 +1,399 @@
+  +     '  🧩 specgate add <usecase|entity|port> <module/Name> [options]\n' +
+  +     '\n' +
+  +     '  Adds code where the architecture expects it, with it)',
+  +   'req: not JSON (\n' +
+  +     '  📝 specgate req — add, link and close requirements without hand-editing the matrix\n' +
+  +     '\n' +
+  +     '  specgate req                   )',
+  +   'req add: not JSON (\n' +
+  +     '  📝 specgate req add "<title>" [field flags]\n' +
+  +     '\n' +
+  +     '  Reserves the next REQ-NNN, adds its row to docs/specs/traceability.md\n' +
+  +     ')',
+  +   'req link: not JSON (\n' +
+  +     '  📝 specgate req link REQ-NNN <field flag>...\n' +
+  +     '\n' +
+  +     '  Sets fields on every row of REQ-NNN. At least one flag is required.\n' +
+  +     '\n' +
+  +     ')',
+  +   'req done: not JSON (Same as specgate apply: deliver a requirement through the gate.\n' +
+  +     '\n' +
+  +     'Usage:\n' +
+  +     '  specgate done [<REQ-id> …] [--status <Status>])',
+  +   'req rm: not JSON (\n' +
+  +     '  📝 specgate req rm REQ-NNN [--dry-run] [--force]\n' +
+  +     '\n' +
+  +     "  Removes the requirement's rows and its spec.md section.\n" +
+  +     '\n' +
+  +     '    --dr)',
+  +   'req list: not JSON (\n' +
+  +     '  📝 specgate req — add, link and close requirements without hand-editing the matrix\n' +
+  +     '\n' +
+  +     '  specgate req                   )',
+  +   'fix: not JSON (\n' +
+  +     '  🛠  fix  — auto-repair mechanical traceability violations\n' +
+  +     '\n' +
+  +     '  USAGE\n' +
+  +     '    specgate fix [--yes] [--dry-run] [--json] [--p)',
+  +   'change: not JSON (\n' +
+  +     '  🔄 change  — propose, review and archive a change\n' +
+  +     '\n' +
+  +     '  USAGE\n' +
+  +     '    specgate change <new|list|show|status|instructions|aut)',
+  +   'change new: not JSON (  Same as specgate propose: an idea becomes a change.\n' +
+  +     '\n' +
+  +     '  🔄 change  — propose, review and archive a change\n' +
+  +     '\n' +
+  +     '  USAGE\n' +
+  +     '    )',
+  +   'change list: not JSON (\n' +
+  +     '  🔄 change  — propose, review and archive a change\n' +
+  +     '\n' +
+  +     '  USAGE\n' +
+  +     '    specgate change <new|list|show|status|instructions|aut)',
+  +   'change show: not JSON (\n' +
+  +     '  🔄 change  — propose, review and archive a change\n' +
+  +     '\n' +
+  +     '  USAGE\n' +
+  +     '    specgate change <new|list|show|status|instructions|aut)',
+  +   'change status: not JSON (\n' +
+  +     '  🔄 change  — propose, review and archive a change\n' +
+  +     '\n' +
+  +     '  USAGE\n' +
+  +     '    specgate change <new|list|show|status|instructions|aut)',
+  +   'change validate: not JSON (\n' +
+  +     '  🔄 change  — propose, review and archive a change\n' +
+  +     '\n' +
+  +     '  USAGE\n' +
+  +     '    specgate change <new|list|show|status|instructions|aut)',
+  +   'change archive: not JSON (  Same as specgate archive: close a change once its requirements are delivered.\n' +
+  +     '\n' +
+  +     '  🔄 change  — propose, review and arch)',
+  +   'change instructions: not JSON (Usage:\n' +
+  +     '  specgate change instructions <proposal|specs|design|tasks|apply|archive> [<change-id>] [--json]\n' +
+  +     '\n' +
+  +     'Everything nee)',
+  +   'change author: not JSON (\n' +
+  +     '  🔄 change  — propose, review and archive a change\n' +
+  +     '\n' +
+  +     '  USAGE\n' +
+  +     '    specgate change <new|list|show|status|instructions|aut)',
+  +   'change approve: not JSON (\n' +
+  +     '  🔄 change  — propose, review and archive a change\n' +
+  +     '\n' +
+  +     '  USAGE\n' +
+  +     '    specgate change <new|list|show|status|instructions|aut)',
+  +   'propose: not JSON (\n' +
+  +     '  💡 propose  — open a change\n' +
+  +     '\n' +
+  +     '  USAGE\n' +
+  +     '    specgate propose <change-id> [--capability <name>] [--from-value-drift <REQ:)',
+  +   'brief: not JSON (\n' +
+  +     '  ◆ specgate brief <sub-command> [options]\n' +
+  +     '\n' +
+  +     '  Sub-commands ────────────────────────────────\n' +
+  +     '    ➕  brief add           )',
+  +   'brief add: not JSON (Usage:\n' +
+  +     '  specgate brief add <module> "<text>" [--project-dir <path>] [--json]\n' +
+  +     '\n' +
+  +     'A new requirement for a module the brief )',
+  +   'brief import: not JSON (Usage:\n' +
+  +     '  specgate brief import <board.json>… [--brief <file>] [--project-dir <path>] [--json]\n' +
+  +     '\n' +
+  +     "A DDD workshop's boards, )",
+  +   'brief model: not JSON (Usage:\n' +
+  +     '  specgate brief model [--project-dir <path>] [--json]\n' +
+  +     '\n' +
+  +     "The project's domain model: its bounded contexts, integra)",
+  +   'brief export: not JSON (Usage:\n' +
+  +     '  specgate brief export [--out <dir>] [--project-dir <path>] [--json]\n' +
+  +     '\n' +
+  +     'The domain model as boards DDD Toolbox ope)',
+  +   'questions: not JSON (Usage:\n' +
+  +     '  specgate questions [--project-dir <path>] [--json]\n' +
+  +     '\n' +
+  +     'Everything waiting for an answer: the open questions of eve)',
+  +   'answer: not JSON (Usage:\n' +
+  +     '  specgate answer <Q> "<answer>" [--change <id>] [--project-dir <path>] [--json]\n' +
+  +     '  specgate answer <Q> --reviewed)',
+  +   'ask: not JSON (Usage:\n' +
+  +     '  specgate ask <REQ> "<question>" [--project-dir <path>] [--json]\n' +
+  +     '\n' +
+  +     'Asks instead of guessing: adds the question to)',
+  +   'explore: not JSON (Usage:\n' +
+  +     '  specgate explore ["<question>"] [--agent "<cmd>"] [--project-dir <path>] [--json]\n' +
+  +     '\n' +
+  +     'A project snapshot for think)',
+  +   'apply: not JSON (Deliver one requirement: its test first, then the gate marks it Implemented.\n' +
+  +     '\n' +
+  +     'Usage:\n' +
+  +     '  specgate apply [<REQ-id> …] [--st)',
+  +   'archive: not JSON (\n' +
+  +     '  📦 archive  — close a change\n' +
+  +     '\n' +
+  +     '  USAGE\n' +
+  +     '    specgate archive <change-id> [--dry-run] [--force] [--project-dir <path>] [)',
+  +   'pack: not JSON (\n' +
+  +     '  ◆ specgate pack <sub-command> [options]\n' +
+  +     '\n' +
+  +     '  Sub-commands ────────────────────────────────\n' +
+  +     '    📦  pack init           )',
+  +   'pack init: not JSON (\n' +
+  +     '  📦 pack init  — scaffold a domain-pack skeleton\n' +
+  +     '\n' +
+  +     '  USAGE\n' +
+  +     '    specgate pack init --out <dir> [--name <name>] [--type <)',
+  +   'pack lint: not JSON (Usage:\n' +
+  +     '  specgate pack lint --pack-root <path> --pack <domain/type> [--strict]\n' +
+  +     '  specgate pack lint --pack-root <path> -)',
+  +   'pack infer: not JSON (Usage:\n' +
+  +     '  specgate pack infer --from <feature-file> [--format yaml|json]\n' +
+  +     '\n' +
+  +     'Reads a Gherkin .feature file and prints a prop)',
+  +   'pack bundle: not JSON (Usage:\n' +
+  +     '  specgate pack bundle --repo <url> --out <file.bundle>\n' +
+  +     '\n' +
+  +     'Creates a git bundle with every branch and tag of the pa)',
+  +   'specops: not JSON (\n' +
+  +     '  ◆ specgate specops <sub-command> [options]\n' +
+  +     '\n' +
+  +     '  Sub-commands ────────────────────────────────\n' +
+  +     '    ➕  specops add       )',
+  +   'specops add: not JSON (\n' +
+  +     '  ➕ specops add  — add a pack to this project\n' +
+  +     '\n' +
+  +     '  USAGE\n' +
+  +     '    specgate specops add --pack-repo <url> --pack-version <tag> )',
+  +   'specops remove: not JSON (\n' +
+  +     '  ➖ specops remove  — drop a pack from .specops.lock\n' +
+  +     '\n' +
+  +     '  USAGE\n' +
+  +     '    specgate specops remove <pack-id> [--project-dir <pat)',
+  +   'specops sync: not JSON (Usage:\n' +
+  +     '  specgate specops sync [--project-dir <path>] [--pack <pack-id>] [--pack-version <tag>] [--cache-dir <path>] [--)',
+  +   'specops diff: not JSON (Usage:\n' +
+  +     '  specgate specops diff [--project-dir <path>] [--pack <pack-id>] [--pack-version <tag>] [--cache-dir <path>] [--)',
+  +   'specops contribute: not JSON (\n' +
+  +     '  📤 specops contribute  — send a local change back to the pack\n' +
+  +     '\n' +
+  +     '  USAGE\n' +
+  +     '    specgate specops contribute --change <chan)',
+  +   'harness: not JSON (\n' +
+  +     '  ◆ specgate harness <sub-command> [options]\n' +
+  +     '\n' +
+  +     '  Sub-commands ────────────────────────────────\n' +
+  +     '    🤖  harness run      )',
+  +   'harness run: not JSON (Usage:\n' +
+  +     '  specgate harness run [options]\n' +
+  +     '\n' +
+  +     'Runs the plan → agent → verify → done loop for every pending requirement.\n' +
+  +     '\n' +
+  +     '  --)',
+  +   'harness prompt: not JSON (\n' +
+  +     '  specgate harness prompt <REQ-id> [--project-dir <path>]\n' +
+  +     '\n' +
+  +     '  Prints the prompt `harness run` would hand an agent for on)',
+  +   'harness init: not JSON (\n' +
+  +     '  🤖 harness init — scaffold the harness configuration\n' +
+  +     '\n' +
+  +     '  USAGE\n' +
+  +     '    specgate harness init [options]\n' +
+  +     '\n' +
+  +     '  WRITES\n' +
+  +     '    harne)',
+  +   'harness events: not JSON (Usage:\n' +
+  +     '  <agent> | specgate harness events --from claude\n' +
+  +     '\n' +
+  +     "Reads Claude Code's `--output-format stream-json` on standard )",
+  +   'harness report: not JSON (\n' +
+  +     '  📈 harness report  — what the harness has cost\n' +
+  +     '\n' +
+  +     '  USAGE\n' +
+  +     '    specgate harness report [--project-dir <path>] [--last <n)',
+  +   'harness sandboxes: not JSON (Usage:\n' +
+  +     '  specgate harness sandboxes [--prune] [--json] [--project-dir <path>]\n' +
+  +     '\n' +
+  +     'Each sandbox the harness made (sandbox: {)',
+  +   'harness doctor: not JSON (Usage:\n' +
+  +     '  specgate harness doctor [--json] [--no-probe] [--project-dir <path>]\n' +
+  +     '\n' +
+  +     'Which agent each pending requirement gets)',
+  +   'harness stop: not JSON (Usage:\n' +
+  +     '  specgate harness stop --after-current [--project-dir <path>] [--json]\n' +
+  +     '  specgate harness stop --now [--project-)',
+  +   'harness continue: not JSON (Usage:\n' +
+  +     '  specgate harness continue [--stop] [--project-dir <path>] [--json]\n' +
+  +     '\n' +
+  +     'Answers a harness run paused between attemp)',
+  +   'release-notes: not JSON (Usage:\n' +
+  +     '  specgate release-notes <from>..<to> [--out <file>] [--project-dir <path>] [--json]\n' +
+  +     '\n' +
+  +     'The changes archived betwee)',
+  +   'acceptance: not JSON (Usage:\n' +
+  +     '  specgate acceptance <change> [--project-dir <path>] [--json]\n' +
+  +     '  specgate acceptance <change> --sign "<name>" [--)',
+  +   'guide: not JSON (Usage:\n' +
+  +     '  specgate guide [--actor <name>] [--project-dir <path>] [--json]\n' +
+  +     '\n' +
+  +     'Writes docs/guide/<actor>.md for each actor a )',
+  +   'stack: not JSON (Usage:\n' +
+  +     '  specgate stack [--project-dir <path>] [--json]\n' +
+  +     '\n' +
+  +     'Writes docs/specs/stack.md: the layers detected — migration, pe)',
+  +   'adr: not JSON (\n' +
+  +     '  ◆ specgate adr <sub-command> [options]\n' +
+  +     '\n' +
+  +     '  Sub-commands ────────────────────────────────\n' +
+  +     '    🏛️  adr new             )',
+  +   'adr new: not JSON (Usage:\n' +
+  +     '  specgate adr new "<title>" [--project-dir <path>] [--json]\n' +
+  +     '  specgate adr supersede <NNNN> "<title>" [--project)',
+  +   'adr supersede: not JSON (Usage:\n' +
+  +     '  specgate adr new "<title>" [--project-dir <path>] [--json]\n' +
+  +     '  specgate adr supersede <NNNN> "<title>" [--project)',
+  +   'adr list: not JSON (Usage:\n' +
+  +     '  specgate adr new "<title>" [--project-dir <path>] [--json]\n' +
+  +     '  specgate adr supersede <NNNN> "<title>" [--project)',
+  +   'review: not JSON (Usage:\n' +
+  +     '  specgate review <change> [--out <file>] [--project-dir <path>] [--json]\n' +
+  +     '\n' +
+  +     'Writes one HTML page of a change for p)',
+  +   'config: not JSON (\n' +
+  +     '  ◆ specgate config <sub-command> [options]\n' +
+  +     '\n' +
+  +     '  Sub-commands ────────────────────────────────\n' +
+  +     '    ·  config init        )',
+  +   'config init: not JSON (\n' +
+  +     '  ⚙️  config init  — write a commented project.yaml starter\n' +
+  +     '\n' +
+  +     '  USAGE\n' +
+  +     '    specgate config init [--out <path>] [--force]\n' +
+  +     ')',
+  +   'config set: not JSON (Usage:\n' +
+  +     '  specgate config set <key> <value>\n' +
+  +     '  specgate config set test_cmd "npm test"\n' +
+  +     '  specgate config set profiles.fast)',
+  +   'config unset: not JSON (Usage:\n' +
+  +     '  specgate config set <key> <value>\n' +
+  +     '  specgate config set test_cmd "npm test"\n' +
+  +     '  specgate config set profiles.fast)',
+  +   'config get: not JSON (Usage:\n' +
+  +     '  specgate config set <key> <value>\n' +
+  +     '  specgate config set test_cmd "npm test"\n' +
+  +     '  specgate config set profiles.fast)',
+  +   'config list: not JSON (Usage:\n' +
+  +     '  specgate config set <key> <value>\n' +
+  +     '  specgate config set test_cmd "npm test"\n' +
+  +     '  specgate config set profiles.fast)',
+  +   'config keys: not JSON (Usage:\n' +
+  +     '  specgate config set <key> <value>\n' +
+  +     '  specgate config set test_cmd "npm test"\n' +
+  +     '  specgate config set profiles.fast)',
+  +   'agents: not JSON (\n' +
+  +     '  ◆ specgate agents <sub-command> [options]\n' +
+  +     '\n' +
+  +     '  Sub-commands ────────────────────────────────\n' +
+  +     '    🤖  agents init       )',
+  +   'agents init: not JSON (\n' +
+  +     '  🤖 agents init  — wire the loop into your agent tools\n' +
+  +     '\n' +
+  +     '  USAGE\n' +
+  +     '    specgate agents init [--tool <names>] [--project-d)',
+  +   'agents install: not JSON (\n' +
+  +     '  🛡  agents install  — the agent guards, once for every project\n' +
+  +     '\n' +
+  +     '  USAGE\n' +
+  +     '    specgate agents install --global [--tool )',
+  +   'agent: not JSON (Usage:\n' +
+  +     '  specgate agent ask "<request>" [--req <REQ>]… [--file <path>]… [--plan] [--json]\n' +
+  +     '  specgate agent apply <plan-i)',
+  +   'agent ask: not JSON (Usage:\n' +
+  +     '  specgate agent ask "<request>" [--req <REQ>]… [--file <path>]… [--plan] [--json]\n' +
+  +     '  specgate agent apply <plan-i)',
+  +   'agent apply: not JSON (Usage:\n' +
+  +     '  specgate agent ask "<request>" [--req <REQ>]… [--file <path>]… [--plan] [--json]\n' +
+  +     '  specgate agent apply <plan-i)',
+  +   'agent discard: not JSON (Usage:\n' +
+  +     '  specgate agent ask "<request>" [--req <REQ>]… [--file <path>]… [--plan] [--json]\n' +
+  +     '  specgate agent apply <plan-i)',
+  +   'agent plans: not JSON (Usage:\n' +
+  +     '  specgate agent ask "<request>" [--req <REQ>]… [--file <path>]… [--plan] [--json]\n' +
+  +     '  specgate agent apply <plan-i)',
+  +   'update: not JSON (\n' +
+  +     '  🔄 update  — refresh generated files, keeping your edits\n' +
+  +     '\n' +
+  +     '  USAGE\n' +
+  +     '    specgate update [--project-dir <path>] [--dry-r)',
+  +   'schema: not JSON (Usage:\n' +
+  +     '  specgate schema which [<name>]        where a schema comes from, and its graph\n' +
+  +     '  specgate schema init <name>   )',
+  +   'schema which: not JSON (Usage:\n' +
+  +     '  specgate schema which [<name>]        where a schema comes from, and its graph\n' +
+  +     '  specgate schema init <name>   )',
+  +   'schema init: not JSON (Usage:\n' +
+  +     '  specgate schema which [<name>]        where a schema comes from, and its graph\n' +
+  +     '  specgate schema init <name>   )',
+  +   'schema fork: not JSON (Usage:\n' +
+  +     '  specgate schema which [<name>]        where a schema comes from, and its graph\n' +
+  +     '  specgate schema init <name>   )',
+  +   'schema validate: not JSON (Usage:\n' +
+  +     '  specgate schema which [<name>]        where a schema comes from, and its graph\n' +
+  +     '  specgate schema init <name>   )',
+  +   'completion: not JSON (Usage: specgate completion <bash|zsh|fish> [--install]\n' +
+  +     '\n' +
+  +     '  specgate completion fish --install     write it where fish alr)',
+  +   'completion bash: not JSON (# specgate bash completion\n' +
+  +     '_specgate() {\n' +
+  +     '  local cur prev\n' +
+  +     '  cur="${COMP_WORDS[COMP_CWORD]}"\n' +
+  +     '  prev="${COMP_WORDS[COMP_CW)',
+  +   'completion zsh: not JSON (#compdef specgate sgate create-spec-driven-app\n' +
+  +     '# specgate zsh completion\n' +
+  +     '_specgate() {\n' +
+  +     '  if (( CURRENT == 2 )); then\n' +
+  +     '   )',
+  +   'completion fish: not JSON (# specgate fish completion\n' +
+  +     '# Only complete the first word when no subcommand has been given yet.\n' +
+  +     'complete -c specgate -n)',
+  +   'studio: not JSON (\n' +
+  +     '  🎨 studio  — local read-only visualizer (status + REQ graph)\n' +
+  +     '\n' +
+  +     '  USAGE\n' +
+  +     '    specgate studio [--port <n>] [--host <addr>)',
+  +   'mcp: not JSON (\n' +
+  +     '  specgate mcp install --client <claude|claude-code|cursor|opencode|codex|jetbrains> [--json]\n' +
+  +     '  specgate mcp serve [--l)',
+  +   'mcp serve: not JSON (mcp-spec-driven 0.1.0 ready\n)',
+  +   'mcp install: not JSON (\n' +
+  +     '  specgate mcp install --client <claude|claude-code|cursor|opencode|codex|jetbrains> [--json]\n' +
+  +     '\n' +
+  +     '  Writes the MCP server )'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a2f444f81d4034c46/dist/tests/unit/help-json.test.js:87:22)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'init: not JSON (Usage:\n  specgate init [--config <path>] [--out <directory>] [--yes] [--force] [--dry-run]\n                 [--no-git] [)', 'adopt: not JSON (Usage:\n  specgate adopt [--project-dir <dir>] [--dry-run] [--monorepo] [--scope <path>]\n                 [--no-capabilit)', 'reverse: not JSON (Usage:\n  specgate reverse --modules [--project-dir <path>] [--json]\n  specgate reverse <module> [--agent "<cmd>"] [--pro)', 'onboard: not JSON (\n  🧭 onboard  — the guided tour for an existing repository\n\n  USAGE\n    specgate onboard [--project-dir <path>] [--tour)', 'doctor: not JSON (Usage:\n  specgate doctor [--project-dir <dir>] [--json]\n\nRuns every diagnostic (environment, structure, traceability in )', 'merge-traceability: not JSON (merge-traceability: expected the three paths git passes as %O %A %B.\nFix: this is a git merge driver, not a command to r)', 'merge-capability-spec: not JSON (merge-capability-spec: expected the three paths git passes as %O %A %B.\nFix: this is a git merge driver, not a command t)', 'status: not JSON (\n  📊 status  — project state at a glance + what to do next\n\n  USAGE\n    specgate status [--project-dir <path>] [--json])', 'ci: not JSON (\n  ◆ specgate ci <sub-command> [options]\n\n  Sub-commands ────────────────────────────────\n    🚦  ci init             Ge)', 'ci init: not JSON (Usage:\n  specgate ci init [--provider <provider>] [options]\n\nProviders: github | gitlab | azure | jenkins\n\nOptions:\n  --)', "ci status: not JSON (Usage:\n  specgate ci status [--project-dir <dir>] [--json]\n\nWhat the project's CI checks, each validation specgate knows)", 'alm: not JSON (Usage:\n  specgate alm sync   [--project-dir <dir>] [--dry-run]\n  specgate alm link   <REQ-id> <issue-key> [--project-dir)', 'alm sync: not JSON (Usage:\n  specgate alm sync   [--project-dir <dir>] [--dry-run]\n  specgate alm link   <REQ-id> <issue-key> [--project-dir)', 'alm link: not JSON (Usage:\n  specgate alm sync   [--project-dir <dir>] [--dry-run]\n  specgate alm link   <REQ-id> <issue-key> [--project-dir)', 'alm status: not JSON (Usage:\n  specgate alm sync   [--project-dir <dir>] [--dry-run]\n  specgate alm link   <REQ-id> <issue-key> [--project-dir)', 'alm pull: not JSON (Usage:\n  specgate alm sync   [--project-dir <dir>] [--dry-run]\n  specgate alm link   <REQ-id> <issue-key> [--project-dir)', 'alm phase: not JSON (Usage:\n  specgate alm sync   [--project-dir <dir>] [--dry-run]\n  specgate alm link   <REQ-id> <issue-key> [--project-dir)', 'alm move: not JSON (Usage:\n  specgate alm sync   [--project-dir <dir>] [--dry-run]\n  specgate alm link   <REQ-id> <issue-key> [--project-dir)', 'alm pr: not JSON (Usage:\n  specgate alm sync   [--project-dir <dir>] [--dry-run]\n  specgate alm link   <REQ-id> <issue-key> [--project-dir)', 'check: not JSON (\n  ✅ specgate check [dir] [--test-cmd "<command>"] [--base <branch>] [--ci] [--json]\n  ✅ specgate check --affected [dir])', 'scenarios: not JSON (Usage:\n  specgate scenarios <REQ-NNN> [--project-dir <path>] [--json]\n\nRuns each scenario of the requirement through bdd)', 'reproduce: not JSON (\n  🐞 specgate reproduce <change-id> --capability <c> --title "<what is broken>" [--ticket <KEY>]\n     specgate reproduc)', 'evidence: not JSON (\n  📸 specgate evidence before <REQ>… [--project-dir <dir>] [--json]\n     specgate evidence <change-id> [--base <ref>] [)', 'map: not JSON (\n  🗺️  specgate map [<REQ>] [--capability <c>] [--json] [--project-dir <dir>]\n\n  Where each requirement lives: its use )', 'eval: not JSON (\n  🧪 specgate eval <skill> [--runs <n>] [--agent <cmd>] [--json] [--project-dir <dir>]\n     specgate eval --list [--jso)', 'compat: not JSON (\n  🧩 specgate compat run [--tool claude,codex,opencode] [--level B,L0,L1,L2,L3,L3a,M,H] [--task <ids>] [--runs <n>]\n   )', 'learn: not JSON (\n  🧭 specgate learn [--json] [--project-dir <dir>]\n     specgate learn promote <L> --title "<rule>" [--forbid "<regex>")', 'trust: not JSON (\n  🪜 specgate trust [--json] [--project-dir <dir>]\n     specgate trust promote <capability> [--json]\n\n  How far an agen)', 'migrate: not JSON (\n  🧭 specgate migrate 1.0 [--dry-run] [--json] [--project-dir <dir>]\n\n  Moves a 0.27 project to 1.0: each open change i)', 'workspace: not JSON (\n  🧩 specgate workspace <init|status|check|draft|propose|live|harness> [options]\n\n  The repositories of one product, na)', 'drift: not JSON (\n  🧭 specgate drift [dir] [--base <branch>] [--json]\n\n  Behaviour changed without a specification (REQ-333): each commi)', 'contract: not JSON (\n  📜 specgate contract check [dir] [--json]\n\n  Each OpenAPI or AsyncAPI contract of the project against the requirement)', 'quality: not JSON (\n  🔍 specgate quality <init|list|doctor|run|baseline> [options]\n\n  The quality and security checks of harness.config.ya)', 'draft: not JSON (Same as specgate propose --from-brief: a module of your brief becomes a draft change.\n\nUsage:\n  specgate draft          )', 'verify: not JSON (Usage:\n  specgate verify [--from openspec] [--project-dir <dir>] [--run] [--test-cmd "<cmd>"]\n                  [--since)', "pet: not JSON (\n  specgate pet [--project-dir <dir>] [--json]\n\n  Gato, the cat that keeps the gate. Its state is the project's: fed by )", 'matrix: not JSON (\n  🧮 specgate matrix [--check] [--migrate] [--dry-run] [--json]\n\n  The traceability matrix, generated instead of mainta)', 'validate: not JSON (🔎 Usage:\n  specgate validate <project_dir> [--strict] [--strict-tdd] [--strict-scenarios]   [--strict-coverage] [--stri)', 'expand: not JSON (Usage:\n  specgate expand --pack-root <path> --pack <domain/type> --project-dir <path> [--var KEY=VALUE]... [--dry-run] [)', 'plan: not JSON (\n  📋 plan  — what still needs implementation\n\n  USAGE\n    specgate plan [--project-dir <path>] [--json]\n\n)', 'report: not JSON (\n  📊 report — spec-coverage dashboard\n\n  USAGE\n    specgate report [--project-dir <path>] [--format html|json]\n        )', 'done: not JSON (Same as specgate apply: deliver a requirement through the gate.\n\nUsage:\n  specgate done [<REQ-id> …] [--status <Status>])', 'new: not JSON (\n  ✨ specgate new "<what the requirement does>" [--feature <path>] [--json]\n\n  One requirement, written in the three pla)', 'add: not JSON (\n  🧩 specgate add <usecase|entity|port> <module/Name> [options]\n\n  Adds code where the architecture expects it, with it)', 'req: not JSON (\n  📝 specgate req — add, link and close requirements without hand-editing the matrix\n\n  specgate req                   )', 'req add: not JSON (\n  📝 specgate req add "<title>" [field flags]\n\n  Reserves the next REQ-NNN, adds its row to docs/specs/traceability.md\n)', 'req link: not JSON (\n  📝 specgate req link REQ-NNN <field flag>...\n\n  Sets fields on every row of REQ-NNN. At least one flag is required.\n\n)', 'req done: not JSON (Same as specgate apply: deliver a requirement through the gate.\n\nUsage:\n  specgate done [<REQ-id> …] [--status <Status>])', "req rm: not JSON (\n  📝 specgate req rm REQ-NNN [--dry-run] [--force]\n\n  Removes the requirement's rows and its spec.md section.\n\n    --dr)", 'req list: not JSON (\n  📝 specgate req — add, link and close requirements without hand-editing the matrix\n\n  specgate req                   )', 'fix: not JSON (\n  🛠  fix  — auto-repair mechanical traceability violations\n\n  USAGE\n    specgate fix [--yes] [--dry-run] [--json] [--p)', 'change: not JSON (\n  🔄 change  — propose, review and archive a change\n\n  USAGE\n    specgate change <new|list|show|status|instructions|aut)', 'change new: not JSON (  Same as specgate propose: an idea becomes a change.\n\n  🔄 change  — propose, review and archive a change\n\n  USAGE\n    )', 'change list: not JSON (\n  🔄 change  — propose, review and archive a change\n\n  USAGE\n    specgate change <new|list|show|status|instructions|aut)', 'change show: not JSON (\n  🔄 change  — propose, review and archive a change\n\n  USAGE\n    specgate change <new|list|show|status|instructions|aut)', 'change status: not JSON (\n  🔄 change  — propose, review and archive a change\n\n  USAGE\n    specgate change <new|list|show|status|instructions|aut)', 'change validate: not JSON (\n  🔄 change  — propose, review and archive a change\n\n  USAGE\n    specgate change <new|list|show|status|instructions|aut)', 'change archive: not JSON (  Same as specgate archive: close a change once its requirements are delivered.\n\n  🔄 change  — propose, review and arch)', 'change instructions: not JSON (Usage:\n  specgate change instructions <proposal|specs|design|tasks|apply|archive> [<change-id>] [--json]\n\nEverything nee)', 'change author: not JSON (\n  🔄 change  — propose, review and archive a change\n\n  USAGE\n    specgate change <new|list|show|status|instructions|aut)', 'change approve: not JSON (\n  🔄 change  — propose, review and archive a change\n\n  USAGE\n    specgate change <new|list|show|status|instructions|aut)', 'propose: not JSON (\n  💡 propose  — open a change\n\n  USAGE\n    specgate propose <change-id> [--capability <name>] [--from-value-drift <REQ:)', 'brief: not JSON (\n  ◆ specgate brief <sub-command> [options]\n\n  Sub-commands ────────────────────────────────\n    ➕  brief add           )', 'brief add: not JSON (Usage:\n  specgate brief add <module> "<text>" [--project-dir <path>] [--json]\n\nA new requirement for a module the brief )', "brief import: not JSON (Usage:\n  specgate brief import <board.json>… [--brief <file>] [--project-dir <path>] [--json]\n\nA DDD workshop's boards, )", "brief model: not JSON (Usage:\n  specgate brief model [--project-dir <path>] [--json]\n\nThe project's domain model: its bounded contexts, integra)", 'brief export: not JSON (Usage:\n  specgate brief export [--out <dir>] [--project-dir <path>] [--json]\n\nThe domain model as boards DDD Toolbox ope)', 'questions: not JSON (Usage:\n  specgate questions [--project-dir <path>] [--json]\n\nEverything waiting for an answer: the open questions of eve)', 'answer: not JSON (Usage:\n  specgate answer <Q> "<answer>" [--change <id>] [--project-dir <path>] [--json]\n  specgate answer <Q> --reviewed)', 'ask: not JSON (Usage:\n  specgate ask <REQ> "<question>" [--project-dir <path>] [--json]\n\nAsks instead of guessing: adds the question to)', 'explore: not JSON (Usage:\n  specgate explore ["<question>"] [--agent "<cmd>"] [--project-dir <path>] [--json]\n\nA project snapshot for think)', 'apply: not JSON (Deliver one requirement: its test first, then the gate marks it Implemented.\n\nUsage:\n  specgate apply [<REQ-id> …] [--st)', 'archive: not JSON (\n  📦 archive  — close a change\n\n  USAGE\n    specgate archive <change-id> [--dry-run] [--force] [--project-dir <path>] [)', 'pack: not JSON (\n  ◆ specgate pack <sub-command> [options]\n\n  Sub-commands ────────────────────────────────\n    📦  pack init           )', 'pack init: not JSON (\n  📦 pack init  — scaffold a domain-pack skeleton\n\n  USAGE\n    specgate pack init --out <dir> [--name <name>] [--type <)', 'pack lint: not JSON (Usage:\n  specgate pack lint --pack-root <path> --pack <domain/type> [--strict]\n  specgate pack lint --pack-root <path> -)', 'pack infer: not JSON (Usage:\n  specgate pack infer --from <feature-file> [--format yaml|json]\n\nReads a Gherkin .feature file and prints a prop)', 'pack bundle: not JSON (Usage:\n  specgate pack bundle --repo <url> --out <file.bundle>\n\nCreates a git bundle with every branch and tag of the pa)', 'specops: not JSON (\n  ◆ specgate specops <sub-command> [options]\n\n  Sub-commands ────────────────────────────────\n    ➕  specops add       )', 'specops add: not JSON (\n  ➕ specops add  — add a pack to this project\n\n  USAGE\n    specgate specops add --pack-repo <url> --pack-version <tag> )', 'specops remove: not JSON (\n  ➖ specops remove  — drop a pack from .specops.lock\n\n  USAGE\n    specgate specops remove <pack-id> [--project-dir <pat)', 'specops sync: not JSON (Usage:\n  specgate specops sync [--project-dir <path>] [--pack <pack-id>] [--pack-version <tag>] [--cache-dir <path>] [--)', 'specops diff: not JSON (Usage:\n  specgate specops diff [--project-dir <path>] [--pack <pack-id>] [--pack-version <tag>] [--cache-dir <path>] [--)', 'specops contribute: not JSON (\n  📤 specops contribute  — send a local change back to the pack\n\n  USAGE\n    specgate specops contribute --change <chan)', 'harness: not JSON (\n  ◆ specgate harness <sub-command> [options]\n\n  Sub-commands ────────────────────────────────\n    🤖  harness run      )', 'harness run: not JSON (Usage:\n  specgate harness run [options]\n\nRuns the plan → agent → verify → done loop for every pending requirement.\n\n  --)', 'harness prompt: not JSON (\n  specgate harness prompt <REQ-id> [--project-dir <path>]\n\n  Prints the prompt `harness run` would hand an agent for on)', 'harness init: not JSON (\n  🤖 harness init — scaffold the harness configuration\n\n  USAGE\n    specgate harness init [options]\n\n  WRITES\n    harne)', "harness events: not JSON (Usage:\n  <agent> | specgate harness events --from claude\n\nReads Claude Code's `--output-format stream-json` on standard )", 'harness report: not JSON (\n  📈 harness report  — what the harness has cost\n\n  USAGE\n    specgate harness report [--project-dir <path>] [--last <n)', 'harness sandboxes: not JSON (Usage:\n  specgate harness sandboxes [--prune] [--json] [--project-dir <path>]\n\nEach sandbox the harness made (sandbox: {)', 'harness doctor: not JSON (Usage:\n  specgate harness doctor [--json] [--no-probe] [--project-dir <path>]\n\nWhich agent each pending requirement gets)', 'harness stop: not JSON (Usage:\n  specgate harness stop --after-current [--project-dir <path>] [--json]\n  specgate harness stop --now [--project-)', 'harness continue: not JSON (Usage:\n  specgate harness continue [--stop] [--project-dir <path>] [--json]\n\nAnswers a harness run paused between attemp)', 'release-notes: not JSON (Usage:\n  specgate release-notes <from>..<to> [--out <file>] [--project-dir <path>] [--json]\n\nThe changes archived betwee)', 'acceptance: not JSON (Usage:\n  specgate acceptance <change> [--project-dir <path>] [--json]\n  specgate acceptance <change> --sign "<name>" [--)', 'guide: not JSON (Usage:\n  specgate guide [--actor <name>] [--project-dir <path>] [--json]\n\nWrites docs/guide/<actor>.md for each actor a )', 'stack: not JSON (Usage:\n  specgate stack [--project-dir <path>] [--json]\n\nWrites docs/specs/stack.md: the layers detected — migration, pe)', 'adr: not JSON (\n  ◆ specgate adr <sub-command> [options]\n\n  Sub-commands ────────────────────────────────\n    🏛️  adr new             )', 'adr new: not JSON (Usage:\n  specgate adr new "<title>" [--project-dir <path>] [--json]\n  specgate adr supersede <NNNN> "<title>" [--project)', ... 32 more items ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/help-json.test.js:89:25
+✖ REQ-868 SCN-868d: a name that is no command exits 2 with a JSON diagnostic (174.412875ms)
+  SyntaxError: Unexpected token 'ℹ', "  ℹ  Unknown"... is not valid JSON
+      at JSON.parse (<anonymous>)
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a2f444f81d4034c46/dist/tests/unit/help-json.test.js:92:22)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)

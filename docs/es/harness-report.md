@@ -1,4 +1,4 @@
-<!-- translation-of: aeb5701288dc -->
+<!-- translation-of: 70241aa9d6d3 -->
 # Lo que ha costado el harness
 
 `specgate harness report` te dice si pasar los requisitos por
@@ -91,7 +91,8 @@ profiles:
     price_per_cache_write_token: 0.00000375
 ```
 
-El informe añade una línea de *gasto medido*, y `--json` da `measuredCost`
+El informe añade una línea de *coste equivalente de API* — lo que costarían
+los tokens a precios de API, que una suscripción no paga — y `--json` da `measuredCost`
 (`total`, los pasos medidos como `covered`, los demás como `uncovered`; `null`
 cuando no se midió ninguno) y `costByProfile`, una entrada por perfil:
 

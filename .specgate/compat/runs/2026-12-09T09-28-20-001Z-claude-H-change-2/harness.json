@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "total": 1,
+  "summary": {
+    "pass": 1
+  },
+  "results": [
+    {
+      "requirement": "REQ-003",
+      "category": "NEEDS_EVERYTHING",
+      "branch": "harness/REQ-003",
+      "base": "HEAD",
+      "durationMs": 12957,
+      "result": "pass",
+      "attempts": 1,
+      "attemptLog": [
+        {
+          "attempt": 1,
+          "endedAt": "pass",
+          "agentMs": 11955,
+          "totalMs": 12910,
+          "profiles": [
+            "agent"
+          ]
+        }
+      ]
+    }
+  ],
+  "dirty": {
+    "allowed": false,
+    "leftOut": []
+  },
+  "stopped": null
+}

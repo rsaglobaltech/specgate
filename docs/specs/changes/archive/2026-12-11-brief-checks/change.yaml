@@ -1,0 +1,10 @@
+specgate_change_version: 1
+schema: layered
+created: 2026-12-10
+rigor: lite
+skip_specs: false
+retire_capabilities: false
+req_range: [REQ-908, REQ-910]
+kind: enhancement
+based_on: [REQ-601@e3848081be3e, REQ-602@a20097e21864]
+approved: 2026-12-11

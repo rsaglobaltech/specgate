@@ -15,12 +15,18 @@ export interface PromptRequirement {
   [key: string]: any;
 }
 
+/** prompt-profiles REQ-870: `guided` is the prompt as it always was; `lean` keeps the hard rules only. */
+export const PROMPT_PROFILES = ["guided", "lean"] as const;
+export type PromptProfile = (typeof PROMPT_PROFILES)[number];
+
 /** REQ-856: who the prompt is for — the implementer, or an agent that only judges the work. */
 export type PromptRole = "implement" | "review" | "adversary";
 
 export interface PromptOptions {
   /** REQ-856: the agent's job; `implement` when absent. */
   role?: PromptRole;
+  /** REQ-870: which prompt the agent is given; absent is `guided`. */
+  profile?: PromptProfile;
   /** REQ-853: the command the gate runs the tests with, named in place of the project rules' own. */
   testCmd?: string;
   /**
@@ -44,8 +50,15 @@ export interface PromptOptions {
 
   hint?: string;
   previousFailure?: string;
+  /**
+   * feedback-files REQ-863: where `previousFailure` is written whole, in the
+   * worktree, when it is too long to show whole (`feedbackFitsInline`).
+   */
+  previousFailureFile?: string;
   /** What an advisory reviewer said about the previous attempt. */
   reviewFindings?: string;
+  /** REQ-863: where `reviewFindings` is written whole, when it is too long to show. */
+  reviewFindingsFile?: string;
   attempt?: number;
   maxAttempts?: number;
   featureContent?: string | null;
@@ -82,6 +95,13 @@ export interface PromptOptions {
   /** The requirement's other scenarios, beyond the one on this row. */
   otherScenarios?: Array<{ path: string; content: string }>;
 }
+
+/** REQ-870: the Definition of done's hard rules under the lean profile. */
+const LEAN_DONE = [
+  "Do not modify `spec.md`, `AGENTS.md`, `AI_RULES.md` or an existing `features/**/*.feature`; creating a missing feature file is allowed.",
+  "The gate runs `validate . --strict` and the test command; both must pass.",
+  "Leave the change's `tasks.md` as it is.",
+];
 
 export class AgentPrompt {
   public static build(req: PromptRequirement, opts: PromptOptions = {}): string {
@@ -304,6 +324,8 @@ export class AgentPrompt {
       "The harness ticks this requirement's tasks in the change's `tasks.md` itself once it is " +
         "delivered: leave that file as it is.",
     ];
+    // REQ-870: lean states the same hard rules, one line each, without the reasons.
+    if (opts.profile === "lean") doneRules.splice(baseRules.length, Infinity, ...LEAN_DONE);
     if (!judging)
       parts.push(
         AgentPrompt.section(
@@ -332,9 +354,8 @@ export class AgentPrompt {
           `Previous attempt failed (attempt ${(opts.attempt || 2) - 1}` +
             `${opts.maxAttempts ? ` of ${opts.maxAttempts}` : ""})`,
           "The gate rejected the last attempt. Fix the specific failure below — do not " +
-            "start over.\n\n```\n" +
-            String(opts.previousFailure).trim().slice(-4000) +
-            "\n```"
+            "start over.\n\n" +
+            handedOver(opts.previousFailure, opts.previousFailureFile, "The gate's full output")
         )
       );
     }
@@ -345,9 +366,8 @@ export class AgentPrompt {
           "Reviewer findings",
           "A reviewer read the previous attempt and reported the following. These are " +
             "advice, not a verdict: the gate decides, and a finding it does not care " +
-            "about must not send you off-spec.\n\n```\n" +
-            String(opts.reviewFindings).trim().slice(-4000) +
-            "\n```"
+            "about must not send you off-spec.\n\n" +
+            handedOver(opts.reviewFindings, opts.reviewFindingsFile, "The reviewer's full findings")
         )
       );
     }
@@ -377,4 +397,52 @@ export class AgentPrompt {
   private static section(title: string, body: string): string {
     return `## ${title}\n\n${body}\n`;
   }
+}
+
+/** feedback-files REQ-863: the longest text the prompt shows whole. */
+export const FEEDBACK_INLINE_LINES = 60;
+export const FEEDBACK_INLINE_CHARS = 4000;
+/** How much of a longer text the prompt shows, from its start: where the first error is. */
+const FEEDBACK_HEAD_LINES = 40;
+
+/** True when `text` is short enough to show whole in the prompt. */
+export function feedbackFitsInline(text: string): boolean {
+  const t = String(text || "").trim();
+  return t.length <= FEEDBACK_INLINE_CHARS && t.split("\n").length <= FEEDBACK_INLINE_LINES;
+}
+
+/**
+ * The first line that points at a place in the code, `path.ext:line`: on a long
+ * output, usually the error that matters.
+ */
+export function firstLocatedLine(text: string): string | undefined {
+  const located = /(?:^|[\s("'`])[\w@./\\-]*\w\.[A-Za-z]{1,6}:\d+/;
+  const line = String(text || "")
+    .split("\n")
+    .find((l) => located.test(l));
+  return line === undefined ? undefined : line.trim().slice(0, 300);
+}
+
+/**
+ * REQ-863: a text handed to the next attempt. Short, it is shown whole. Long and
+ * written to `file`, the prompt names the file, its length and the first line
+ * that points at the code, and shows its first lines: the agent reads or greps
+ * the rest. Long with no file (the write failed), the old tail is kept, so a
+ * failed write never leaves the agent with less than before.
+ */
+function handedOver(text: string, file: string | undefined, what: string): string {
+  const t = String(text || "").trim();
+  const fence = (body: string) => "```\n" + body + "\n```";
+  if (feedbackFitsInline(t)) return fence(t);
+  if (!file) return fence(t.slice(-FEEDBACK_INLINE_CHARS));
+  const lines = t.split("\n");
+  const located = firstLocatedLine(t);
+  const head = lines.slice(0, FEEDBACK_HEAD_LINES).join("\n").slice(0, FEEDBACK_INLINE_CHARS);
+  return (
+    `${what}, ${lines.length} lines, is in \`${file}\`: read it, or search it, for what ` +
+    "you need — below are only its first lines." +
+    (located ? ` The first line that points at the code:\n\n    ${located}` : "") +
+    "\n\n" +
+    fence(head)
+  );
 }

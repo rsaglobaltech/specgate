@@ -1,4 +1,4 @@
-<!-- translation-of: ef728124c0a6 -->
+<!-- translation-of: 8beead7ba543 -->
 # El servidor MCP
 
 Al final de esta página, un cliente MCP (Claude Desktop, Cursor, Claude Code,
@@ -51,6 +51,21 @@ A mano, la entrada es:
 servidor, por stdio, llamando a la CLI que lo sirve. Nunca lo ejecutas tú.
 
 ## Las herramientas
+
+El servidor lista siete herramientas, unos 2 KB, para no gastar el contexto
+del cliente antes de tu primer mensaje: `specgate_status`,
+`specgate_change_instructions`, `specgate_check`, `mark_requirement_done`,
+`read_spec`, y dos que abren el resto:
+
+| Herramienta | Hace | Argumentos |
+|---|---|---|
+| `specgate_describe` | Sin argumento: cada herramienta, una línea cada una. Con `name`: la descripción y el esquema de entrada de esa herramienta. | `name` (opcional) |
+| `specgate_call` | Ejecuta cualquier herramienta por su nombre, con las mismas reglas que llamarla directamente. | `name`, `arguments` |
+
+Cualquier otra herramienta se sigue pudiendo llamar por su propio nombre;
+solo no aparece en la lista. Para un cliente que quiera verlas todas
+listadas, pon `SPECGATE_MCP_TOOLS=all` en el entorno del servidor (el `env`
+de su entrada en la configuración del cliente).
 
 Cada comando es una herramienta llamada `specgate_<command>` —`specgate_status`,
 `specgate_ci_init`, `specgate_change_new`, …—. Una herramienta cuyo comando

@@ -1768,3 +1768,271 @@ The system SHALL, under each scenario's sequence on the evidence page, say wheth
 - THEN under the sequence the page says "Read from the code, and the run differs: it ends in `201 Created`; `POST /api/orders` answered 422."
 
 <!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-824.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-880 — Who may approve, in the gate's policy
+
+The system SHALL accept in `.specgate/gate.yaml` an `approval:` with `via: github_review` and `approvers:`, a list of GitHub logins, written as a block or on one line; SHALL fail `validate --strict` with `gate_policy_invalid` when `via` is anything else or the list is empty, naming each problem with its fix; and SHALL, without `approval:`, check approvals as before and read no review.
+
+> Measured on 2026-12-10: `change approve` wants a terminal and the studio wants its page's `Origin`; a process can fake both (issue #574).
+
+#### Scenario: SCN-880a — Written on one line
+
+- GIVEN a project whose `.specgate/gate.yaml` says `approval: { via: github_review, approvers: [ana, luis] }`
+- WHEN `specgate validate --strict` runs
+- THEN it reports no `gate_policy_invalid`
+
+#### Scenario: SCN-880b — A policy that cannot be read
+
+- GIVEN a `.specgate/gate.yaml` whose `approval:` says `via: signature` and lists no approvers
+- WHEN `specgate validate --strict` runs
+- THEN it fails with `gate_policy_invalid` naming `signature` and the empty list of approvers
+
+#### Scenario: SCN-880c — No policy, nothing changes
+
+- GIVEN a branch that approves the change export-csv, in a project whose gate.yaml has no `approval:`, inside a pull request's CI
+- WHEN `specgate check` runs
+- THEN it reads no review and says nothing of reviews
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-880.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-881 — The changes a pull request carries
+
+The system SHALL, under `approval: { via: github_review }`, take as carried by the branch each change whose approval — its `approvals.json`, else the `approved:` line of its `change.yaml` — is not empty and differs from the same change's at the merge base with the base `check` compares with, or, without one, the pull request's base branch; SHALL count a change the branch archived in a folder the base does not have; SHALL NOT ask again for a change whose approval the base already holds; and SHALL, with no base to read, carry every open change that has an approval.
+
+#### Scenario: SCN-881a — Approved on the branch
+
+- GIVEN a branch of main that approves the open change export-csv
+- WHEN `specgate check --base main` runs with the approval policy and no pull request
+- THEN it names export-csv as a change whose approval was not checked
+
+#### Scenario: SCN-881b — Approved on the base, archived on the branch
+
+- GIVEN export-csv approved on main, and a branch that only archives it
+- WHEN `specgate check --base main` runs with the approval policy
+- THEN it names no change of the branch
+
+#### Scenario: SCN-881c — Approved and archived on the branch
+
+- GIVEN a branch of main that approves export-csv and archives it
+- WHEN `specgate check --base main` runs with the approval policy and no pull request
+- THEN it names export-csv
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-881.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-882 — An approval counts once an approver approves the pull request
+
+The system SHALL, under `approval: { via: github_review }` and inside a pull request's CI, read the pull request's reviews from GitHub and fail `specgate check` with `approval_review_missing` for each change the branch carries when no listed approver's last review that approves, requests changes or is dismissed is an approval, naming the change, the pull request and who may approve; and SHALL pass when one is.
+
+#### Scenario: SCN-882a — No review
+
+- GIVEN a branch that approves export-csv, under `approvers: [ana, luis]`, in the CI of pull request 7, which has no review
+- WHEN `specgate check` runs
+- THEN it fails with `approval_review_missing` naming export-csv, pull request 7, ana and luis
+
+#### Scenario: SCN-882b — Approved by a listed approver
+
+- GIVEN the same pull request, approved on GitHub by Ana
+- WHEN `specgate check` runs
+- THEN it says nothing of `approval_review_missing`, and the gate passes
+
+#### Scenario: SCN-882c — Approved by someone else, or taken back
+
+- GIVEN the same pull request, approved by mallory, who is not listed, and by luis, whose later review requests changes
+- WHEN `specgate check` runs
+- THEN it fails with `approval_review_missing` naming export-csv
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-882.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-883 — When the reviews cannot be read
+
+The system SHALL, under `approval: { via: github_review }` with a change the branch carries, fail `specgate check` with `approval_review_unavailable` inside a pull request's CI when it has no repository or no token to read the reviews, or GitHub fails or refuses, saying which and what token to give; and SHALL, outside a pull request, warn with `approval_review_not_checked` that the approvals were not checked against a review, naming the changes and that the pull request's CI checks them, and let the gate pass.
+
+#### Scenario: SCN-883a — No token
+
+- GIVEN a branch that approves export-csv, in the CI of pull request 7, with no `GITHUB_TOKEN`
+- WHEN `specgate check` runs
+- THEN it fails with `approval_review_unavailable`, saying no token was given
+
+#### Scenario: SCN-883b — GitHub refuses
+
+- GIVEN the same pull request, with a token that GitHub answers with 403
+- WHEN `specgate check` runs
+- THEN it fails with `approval_review_unavailable` naming 403
+
+#### Scenario: SCN-883c — No pull request
+
+- GIVEN a branch that approves export-csv, on a machine with no pull request to read
+- WHEN `specgate check` runs
+- THEN it warns with `approval_review_not_checked` naming export-csv, and the gate passes
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-883.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-885 — The gate policy reads `usage_signal`
+
+The system SHALL accept in `.specgate/gate.yaml` a `usage_signal:` mapping with `required:` (`true` or `warn`), `calls:` (a non-empty list of the calls that emit a usage event, such as `posthog.capture(`) and `paths:` (a non-empty list of globs where the code is); SHALL report any other key, a missing or empty list, or another `required:` value as a problem of the policy with the value to write; SHALL, with no `usage_signal:`, check no usage signal under every preset, `strict` included; and SHALL write in the file `specgate init` creates a commented `usage_signal:` example that says what it does.
+
+> Asked on 2026-12-01 (issue #572): a team that names its analytics events after its scenarios wants the gate to check that each delivered behaviour ships with its event; the rule stays opt-in because it needs `calls` and `paths` before a finding can be acted on.
+
+#### Scenario: SCN-885a — Off unless written
+
+- GIVEN a project with `.specgate/gate.yaml` saying `preset: strict` and no `usage_signal:`, and a delivered scenario no call names
+- WHEN `specgate validate . --strict --json` runs
+- THEN it passes, and no finding has a code starting with `usage_signal`
+
+#### Scenario: SCN-885b — A value the policy does not know
+
+- GIVEN `.specgate/gate.yaml` with `usage_signal:` whose `required:` is `maybe` and that has no `calls:`
+- WHEN the policy is read
+- THEN it has the problems "usage_signal.required `maybe` is not true or warn" and "usage_signal.calls is not a list of calls", each with its fix
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-885.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-886 — A delivered scenario's usage signal is found by its id
+
+The system SHALL, when `usage_signal:` is set and the gate judges the specification, give each delivered scenario (its row Implemented, Verified or Released, or being delivered) a usage signal when a source file under `paths:` that is not a test file — a test file as the derived matrix means it — holds one of `calls:` whose arguments name the scenario's id; SHALL, when no call names the scenario but one names its requirement's id, give the scenario that call and say it is shared by the requirement's scenarios; and SHALL report each signal found with the scenario, the file and the line of the call.
+
+#### Scenario: SCN-886a — The scenario's own call
+
+- GIVEN `usage_signal:` with `calls: ["analytics.track("]` and `paths: ["src/**"]`, delivered SCN-001a, and `src/checkout.js` whose line 3 is `analytics.track("SCN-001a", { plan });`
+- WHEN `specgate validate . --strict --json` runs
+- THEN it passes with `usage_signal_found` for SCN-001a, file `src/checkout.js`, line 3
+
+#### Scenario: SCN-886b — A call in a test file does not count
+
+- GIVEN the same policy, delivered SCN-001a, and `analytics.track("SCN-001a")` only in `src/checkout.test.js`
+- WHEN `specgate validate . --strict --json` runs
+- THEN SCN-001a has no usage signal
+
+#### Scenario: SCN-886c — The requirement's id covers its scenarios, shared
+
+- GIVEN the same policy, delivered SCN-001a and SCN-001b of REQ-001, and `src/checkout.js` with `analytics.track("checkout", { req: "REQ-001" })` on line 5
+- WHEN `specgate validate . --strict --json` runs
+- THEN both scenarios have `usage_signal_shared` at `src/checkout.js` line 5, each saying it shares REQ-001's signal
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-886.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-887 — A usage call is read as code
+
+The system SHALL match a call of `calls:` with its arguments up to the parenthesis that closes it, across line breaks; SHALL read `?.` in the code as `.`, so `posthog?.capture(` matches `posthog.capture(`; SHALL not count a call written inside a comment (`//`, `/* … */`, `#`) or inside a string, while an id inside the call's string arguments still counts; and SHALL report the line where the call starts.
+
+#### Scenario: SCN-887a — Split across lines, with optional chaining
+
+- GIVEN `calls: ["posthog.capture("]`, and `src/save.ts` whose lines 4 to 7 are `posthog?.capture(`, `  "note_saved",`, `  { scenario: "SCN-001a" },`, `);`
+- WHEN the usage signals are found
+- THEN SCN-001a's signal is `src/save.ts` line 4
+
+#### Scenario: SCN-887b — Not in a comment, not in a string
+
+- GIVEN `calls: ["analytics.track("]`, and `src/a.js` holding `// analytics.track("SCN-001a")` and `const doc = 'analytics.track("SCN-001a")';` and nothing else
+- WHEN the usage signals are found
+- THEN SCN-001a has no usage signal
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-887.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-888 — A delivered scenario with no usage signal fails or warns
+
+The system SHALL, for a delivered scenario with no usage signal and no `@no-usage-signal` tag, report `usage_signal_missing` naming the scenario, its requirement, the calls and the paths searched, with a fix that says to emit one of the calls naming the scenario's id in its code; SHALL fail the gate with it under `required: true`, and report it as a warning and pass under `required: warn` or before the policy's `enforce_from` date; and SHALL report one `usage_signal_summary` with how many scenarios have a signal, share one, are exempt and miss one.
+
+#### Scenario: SCN-888a — Required: the gate fails
+
+- GIVEN `usage_signal:` with `required: true`, `calls: ["analytics.track("]`, `paths: ["src/**"]`, and delivered SCN-001a that no call names
+- WHEN `specgate validate . --strict --json` runs
+- THEN it exits 1 with the error `usage_signal_missing` for SCN-001a, whose message names `analytics.track(` and `src/**`
+
+#### Scenario: SCN-888b — Warn: reported, the gate passes
+
+- GIVEN the same project with `required: warn`
+- WHEN `specgate validate . --strict --json` runs
+- THEN it exits 0 with the warning `usage_signal_missing` for SCN-001a and a `usage_signal_summary` counting one missing
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-888.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-889 — `@no-usage-signal` exempts a scenario, listed with its reason
+
+The system SHALL not require a usage signal of a scenario whose feature file tags it `@no-usage-signal`; SHALL list it as `usage_signal_exempt` with the reason its description gives — the lines between the scenario's title and its first step — and its feature file; and SHALL report `usage_signal_exempt_no_reason` as a warning when it gives none.
+
+#### Scenario: SCN-889a — Exempt, with its reason
+
+- GIVEN `usage_signal:` with `required: true`, and delivered SCN-001a tagged `@no-usage-signal` whose description is `An internal rule: nothing a person does.`
+- WHEN `specgate validate . --strict --json` runs
+- THEN it passes, with `usage_signal_exempt` for SCN-001a whose message holds that reason
+
+#### Scenario: SCN-889b — Exempt without a reason
+
+- GIVEN the same project, the scenario with no description
+- WHEN `specgate validate . --strict --json` runs
+- THEN it passes, with the warning `usage_signal_exempt_no_reason` for SCN-001a
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-889.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-890 — The gate's policy can be stricter on some branches
+
+The system SHALL read, under `branches:` in `.specgate/gate.yaml`, a mapping from a branch name or pattern — `*` standing for any characters but `/`, `**` for any — to a `preset`, `rules:` and `enforce_from`, and SHALL judge the gate by the first entry, in the file's order, that matches the branch: its preset with its rules over it when it names a preset, else the file's own rules with its rules over them, and its `enforce_from` when it gives one; SHALL take as the branch, for a pull request in GitHub Actions, the branch it merges into (`GITHUB_BASE_REF`), else `GITHUB_REF_NAME`, else the branch `git` has checked out; SHALL say, in `check`'s `Policy` line and in a `gate_policy_branch` note of `validate --strict`, the branch and the entry that matched, or that none did; and SHALL report an entry that names an unknown key, preset, rule or level, or that is not a mapping, as a problem of the policy with its fix.
+
+#### Scenario: SCN-890a — A pull request into main is judged by main's policy
+
+- GIVEN a project where REQ-002 is Implemented with no test naming it, and a gate.yaml with `preset: strict`, `rules: { tdd: warning }` and `branches:` giving `main` `preset: strict`
+- WHEN the developer runs `specgate validate . --strict` with `GITHUB_BASE_REF=main` and `GITHUB_REF_NAME=7/merge`
+- THEN it exits 1 on `strict_tdd_1`, and says the policy is the one of branch `main`
+
+#### Scenario: SCN-890b — A feature branch keeps the file's policy
+
+- GIVEN the same project, with `release/*` as a second entry
+- WHEN the developer runs `specgate validate . --strict` with `GITHUB_REF_NAME=feat/cancel`, and with `GITHUB_REF_NAME=release/1.10`
+- THEN the first exits 0, reporting `strict_tdd_1` as a warning and saying no entry of `branches:` matches `feat/cancel`, and the second exits 1 under `release/*`
+
+#### Scenario: SCN-890c — A branch entry that cannot be read
+
+- GIVEN a gate.yaml whose `branches:` gives `main` `preset: lax` and `speed: fast`
+- WHEN the developer runs `specgate validate . --strict`
+- THEN it exits 1 with `gate_policy_invalid`, naming `branches.main`, `lax` and `speed`
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-890.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-891 — A finding is waived by name, with a reason, an owner and an expiry
+
+The system SHALL read, under `waivers:` in `.specgate/gate.yaml`, a list of waivers, each naming a `rule` of `validate --strict` — `tdd`, `scenarios`, `requirements`, `links`, `coverage`, `use_cases` or `state_machines` — or a finding's `code`, a `requirement` or a `file`, a `reason`, an `owner` and an `expires` date; SHALL, under `validate --strict` and `check`, report a finding of those rules that a waiver matches as `gate_finding_waived` — a warning with the finding, the reason, the owner and the expiry — and not fail on it, through the expiry date; SHALL, from the day after, fail the gate with `gate_waiver_expired` naming the waiver, its owner and its date; and SHALL report a waiver missing its reason, owner or expiry, with a date that is not one, naming neither a rule nor a code or neither a requirement nor a file, or with an unknown key or rule, as a problem of the policy with its fix.
+
+#### Scenario: SCN-891a — A waived finding does not fail the gate
+
+- GIVEN a project where REQ-002 is Implemented with no test naming it, and a waiver of rule `tdd` for REQ-002 with reason `legacy import`, owner `ana` and expiry 2027-01-31
+- WHEN the developer runs `specgate validate . --strict` on 2026-12-10
+- THEN it exits 0 and reports `gate_finding_waived` naming REQ-002, `legacy import`, `ana` and 2027-01-31
+
+#### Scenario: SCN-891b — An expired waiver fails the gate
+
+- GIVEN the same waiver
+- WHEN the developer runs `specgate validate . --strict` on 2027-02-01
+- THEN it exits 1 with `gate_waiver_expired` naming the waiver of `tdd` for REQ-002, `ana` and 2027-01-31
+
+#### Scenario: SCN-891c — A waiver with no owner
+
+- GIVEN a waiver of rule `tdd` for REQ-002 with a reason and an expiry and no owner
+- WHEN the developer runs `specgate validate . --strict`
+- THEN it exits 1 with `gate_policy_invalid`, naming the first waiver and its missing `owner`
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-891.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-892 — The gate's findings as GitHub annotations and SARIF
+
+The system SHALL, on `specgate check --sarif <file>`, write every finding of the gate's stages, pass or fail, to the file as SARIF 2.1.0 — one run of the tool `specgate` with a rule per finding code, each result with its rule, its level (`error`, `warning` or `note`), its message and a location: the finding's file and line, else the spec line of the requirement it names, else `.specgate/gate.yaml` — a waived finding carrying a suppression with its justification; and SHALL, on `specgate check --ci` with `GITHUB_ACTIONS=true` and without `--json`, print each error as an `::error` annotation and each warning as a `::warning` one, titled with its code, with the file and line when it has them.
+
+#### Scenario: SCN-892a — A failed gate written as SARIF
+
+- GIVEN a project where REQ-002 is Implemented with no test naming it, and no gate.yaml
+- WHEN the developer runs `specgate check --sarif gate.sarif`
+- THEN it exits 1, and gate.sarif is SARIF 2.1.0 with one run of `specgate`, a result of rule `strict_tdd_1` at level `error`, and every result with a message and a location
+
+#### Scenario: SCN-892b — Annotations in GitHub Actions
+
+- GIVEN the same project
+- WHEN the developer runs `specgate check --ci` with `GITHUB_ACTIONS=true`
+- THEN it exits 1 and prints `::error` annotations, one for `strict_tdd_1` with `title=strict_tdd_1`
+
+#### Scenario: SCN-892c — A waived finding is suppressed in SARIF
+
+- GIVEN the same project with a waiver of rule `tdd` for REQ-002 that has not expired
+- WHEN the developer runs `specgate check --sarif gate.sarif`
+- THEN it exits 0, and gate.sarif has a result of rule `gate_finding_waived` with a suppression whose justification names the reason
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-892.feature kind=functional status=Implemented -->

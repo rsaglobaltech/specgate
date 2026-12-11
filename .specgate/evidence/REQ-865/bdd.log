@@ -1,0 +1,22 @@
+▶ dist/packages/mcp-spec-driven/test/unit/server.test.js
+✔ dist/packages/mcp-spec-driven/test/unit/server.test.js (116.099041ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 135.153292
+▶ dist/tests/unit/lean-mcp.test.js
+✔ REQ-865 SCN-865a: tools/list lists the core and the two meta tools, in at most 4,096 bytes (3.612ms)
+✔ REQ-865 SCN-865b: a tool left off the list still answers by its name, guard and all (2.610417ms)
+✔ REQ-865 SCN-865c: SPECGATE_MCP_TOOLS=all lists every tool, the meta tools included (2.301209ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 152.761167

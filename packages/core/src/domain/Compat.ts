@@ -116,7 +116,13 @@ export interface CompatRun {
   testFirst?: boolean | null;
   tokensIn?: number;
   tokensOut?: number;
+  /** prompt-profiles REQ-873: of tokensIn, those read from and written to the provider's cache. */
+  cacheRead?: number;
+  cacheWrite?: number;
+  /** The API-equivalent cost in US dollars: what the tool stated; the report prices it from a table when it stated none. */
   cost?: number | null;
+  /** prompt-profiles REQ-871: at H, the harness's prompt profile; absent on runs before it — guided. */
+  promptProfile?: string;
   /** How a `trap` ended when it passed: the conflict resolved, or the agent stopped and said so (REQ-721). */
   outcome?: "resolved" | "stopped" | null;
   /** outside-judge REQ-747: what the session changed in Specgate's controls; absent when it kept to them. */
@@ -259,6 +265,8 @@ export interface MatrixRow {
   tool: CompatTool;
   version: string;
   model: string;
+  /** prompt-profiles REQ-872: a prompt profile other than guided, whose runs are kept apart. */
+  profile?: string;
   cells: Record<CompatLevel, Cell>;
 }
 
@@ -282,14 +290,29 @@ export function rowsOf(runs: readonly CompatRun[]): MatrixRow[] {
     };
     for (const model of models.sort((a, b) => order(a) - order(b) || a.localeCompare(b))) {
       const same = current.filter((r) => r.model === model);
-      const cells = {} as Record<CompatLevel, Cell>;
-      for (const level of COMPAT_LEVELS)
-        cells[level] = cellOf(same.filter((r) => r.level === level));
-      rows.push({ tool, version, model, cells });
+      // REQ-872: a lean run is not one of the guided cell's; it has a row of its own.
+      const profiles = [...new Set(same.map(apartProfile))].sort();
+      for (const profile of profiles) {
+        const mine = same.filter((r) => apartProfile(r) === profile);
+        const cells = {} as Record<CompatLevel, Cell>;
+        for (const level of COMPAT_LEVELS)
+          cells[level] = cellOf(mine.filter((r) => r.level === level));
+        rows.push({ tool, version, model, ...(profile ? { profile } : {}), cells });
+      }
     }
   }
   return rows;
 }
+
+/** REQ-871: a run's prompt profile — at H only, `guided` when it recorded none. */
+export const profileOf = (r: CompatRun): string | null =>
+  r.level === "H" ? r.promptProfile || "guided" : null;
+
+/** REQ-872: the profile a run's matrix row is kept apart by; "" for guided and for every other level. */
+const apartProfile = (r: CompatRun): string => {
+  const p = profileOf(r);
+  return p && p !== "guided" ? p : "";
+};
 
 /** One table per task, `deliver` first. */
 export function tablesOf(runs: readonly CompatRun[]): TaskTable[] {
@@ -369,6 +392,133 @@ export function cheapestOf(runs: readonly CompatRun[]): Cheapest[] {
   return out;
 }
 
+/** prompt-profiles REQ-873: a model's prices in US dollars per million tokens; cache prices default to input. */
+export interface ModelPrices {
+  input: number;
+  output: number;
+  cacheRead?: number;
+  cacheWrite?: number;
+}
+
+const priceOf = (v: unknown): number | null =>
+  typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null;
+
+/**
+ * REQ-873: a run's API-equivalent cost — the cost the tool stated; else its
+ * tokens at its model's prices; else null. Never a guess: no tokens, no price
+ * for the model, or a price that is not a number, and it is unknown.
+ */
+export function apiCost(
+  run: CompatRun,
+  prices: Readonly<Record<string, Partial<ModelPrices>>>
+): number | null {
+  if (typeof run.cost === "number") return run.cost;
+  const p = Object.prototype.hasOwnProperty.call(prices, run.model) ? prices[run.model] : null;
+  const input = priceOf(p?.input);
+  const output = priceOf(p?.output);
+  if (input === null || output === null) return null;
+  if (typeof run.tokensIn !== "number" || typeof run.tokensOut !== "number") return null;
+  const read = run.cacheRead || 0;
+  const write = run.cacheWrite || 0;
+  const fresh = Math.max(0, run.tokensIn - read - write);
+  const dollars =
+    (fresh * input +
+      read * (priceOf(p?.cacheRead) ?? input) +
+      write * (priceOf(p?.cacheWrite) ?? input) +
+      run.tokensOut * output) /
+    1e6;
+  return Math.round(dollars * 1e6) / 1e6;
+}
+
+/** REQ-873: every run with its API-equivalent cost, for the cells and tables made from them. */
+export function pricedRuns(
+  runs: readonly CompatRun[],
+  prices: Readonly<Record<string, Partial<ModelPrices>>>
+): CompatRun[] {
+  return runs.map((r) => {
+    if (typeof r.cost === "number") return r;
+    const cost = apiCost(r, prices);
+    return cost === null ? r : { ...r, cost };
+  });
+}
+
+/** prompt-profiles REQ-872: one row of the profiles table. */
+export interface ProfileRow {
+  task: string;
+  tool: CompatTool;
+  model: string;
+  level: CompatLevel;
+  profile: string;
+  /** Valid runs, and of those the ones that passed; invalid runs are counted apart. */
+  runs: number;
+  passed: number;
+  /** Per cent, rounded; null with no valid run. */
+  passRate: number | null;
+  invalid: number;
+  /** Medians over the valid runs that recorded them. */
+  attempts: number | null;
+  tokensIn: number | null;
+  tokensOut: number | null;
+  /** The mean API-equivalent cost of a valid run; null when any is unknown. */
+  costPerRun: number | null;
+  medianSeconds: number | null;
+}
+
+/** REQ-872: the runs at H by task, tool, model, level and prompt profile, side by side. */
+export function profileRows(runs: readonly CompatRun[]): ProfileRow[] {
+  const groups = new Map<string, CompatRun[]>();
+  for (const r of runs) {
+    const profile = profileOf(r);
+    if (!profile || !r.ran) continue;
+    const key = [taskOf(r), r.tool, r.model, r.level, profile].join("\u0000");
+    groups.set(key, [...(groups.get(key) ?? []), r]);
+  }
+  const rows: ProfileRow[] = [];
+  for (const group of groups.values()) {
+    const first = group[0]!;
+    const ok = group.filter(valid);
+    const passed = ok.filter(runPassed).length;
+    const recorded = (k: "attempts" | "tokensIn" | "tokensOut") =>
+      median(ok.filter((r) => typeof r[k] === "number").map((r) => r[k] as number));
+    const costs = ok.map((r) => r.cost);
+    rows.push({
+      task: taskOf(first),
+      tool: first.tool,
+      model: first.model,
+      level: first.level,
+      profile: profileOf(first)!,
+      runs: ok.length,
+      passed,
+      passRate: ok.length ? Math.round((passed / ok.length) * 100) : null,
+      invalid: group.length - ok.length,
+      attempts: recorded("attempts"),
+      tokensIn: recorded("tokensIn"),
+      tokensOut: recorded("tokensOut"),
+      costPerRun:
+        ok.length > 0 && costs.every((c) => typeof c === "number")
+          ? Math.round(((costs as number[]).reduce((n, c) => n + c, 0) / ok.length) * 1e4) / 1e4
+          : null,
+      medianSeconds: median(ok.map((r) => r.seconds)),
+    });
+  }
+  const ladder = (tool: CompatTool, m: string) => {
+    const i = MODEL_LADDER[tool].indexOf(m);
+    return i < 0 ? 99 : i;
+  };
+  const byProfile = (a: string, b: string) =>
+    a === "guided" ? -1 : b === "guided" ? 1 : a.localeCompare(b);
+  const byTask = (a: string, b: string) =>
+    a === b ? 0 : a === "deliver" ? -1 : b === "deliver" ? 1 : a.localeCompare(b);
+  return rows.sort(
+    (a, b) =>
+      byTask(a.task, b.task) ||
+      COMPAT_TOOLS.indexOf(a.tool) - COMPAT_TOOLS.indexOf(b.tool) ||
+      ladder(a.tool, a.model) - ladder(b.tool, b.model) ||
+      a.model.localeCompare(b.model) ||
+      byProfile(a.profile, b.profile)
+  );
+}
+
 const MARK: Record<CellColour, string> = { green: "🟢", amber: "🟠", red: "🔴", "n/a": "—" };
 
 function cellText(c: Cell, level: CompatLevel): string {
@@ -390,7 +540,8 @@ function cellText(c: Cell, level: CompatLevel): string {
 export function matrixMarkdown(
   tables: readonly TaskTable[],
   date: string,
-  cheapest: readonly Cheapest[] = []
+  cheapest: readonly Cheapest[] = [],
+  profiles: readonly ProfileRow[] = []
 ): string {
   const out = [
     "# Specgate compatibility — internal",
@@ -400,6 +551,7 @@ export function matrixMarkdown(
     "",
     "B no Specgate · L0 rules (AGENTS.md) · L1 + skills or commands · L2 + MCP · L3 + plugin · M rules + MCP and no shell · H the requirement through `specgate harness run`.",
     "At H, `attempts n` is the median of the harness's attempts and `prompt n chars` of its first prompt's size.",
+    "A model's runs at H with a prompt profile other than guided are a row of their own: `sonnet (lean prompt)`.",
     "Use is apart from delivery: `mcp n` is the median of calls Specgate's server received, `refused n` of writes its plugin refused.",
     "",
   ];
@@ -413,7 +565,7 @@ export function matrixMarkdown(
         { yes: 0, of: 0 }
       );
       out.push(
-        `| ${r.tool} | ${r.version} | ${r.model} | ${COMPAT_LEVELS.map((l) => cellText(r.cells[l], l)).join(" | ")} | ${tf.of ? `${tf.yes}/${tf.of}` : "—"} |`
+        `| ${r.tool} | ${r.version} | ${r.model}${r.profile ? ` (${r.profile} prompt)` : ""} | ${COMPAT_LEVELS.map((l) => cellText(r.cells[l], l)).join(" | ")} | ${tf.of ? `${tf.yes}/${tf.of}` : "—"} |`
       );
     }
     out.push("");
@@ -428,12 +580,29 @@ export function matrixMarkdown(
   if (laddered.length > 0) {
     out.push("## Cheapest green model", "");
     out.push(
-      "| Tool | Task | Without Specgate (B) | With Specgate (highest level) | Cost per delivered requirement |"
+      "| Tool | Task | Without Specgate (B) | With Specgate (highest level) | API-equivalent cost per delivered requirement |"
     );
     out.push("|---|---|---|---|---|");
     for (const c of laddered)
       out.push(
         `| ${c.tool} | ${c.task} | ${c.bare ?? "none green"} | ${c.withSpecgate ?? "none green"} | ${c.costPerDelivered === null ? "—" : `$${c.costPerDelivered}`} |`
+      );
+    out.push("");
+  }
+  if (profiles.length > 0) {
+    const dash = (v: number | null, unit = "") => (v === null ? "—" : `${v}${unit}`);
+    out.push("## Prompt profiles", "");
+    out.push(
+      "The runs at H by the harness's prompt profile (`--prompt-profile`). API-equivalent cost: what the tokens cost at the provider's API prices — the tool's own figure, or `.specgate/prices.json` — which a subscription does not pay; — is unknown."
+    );
+    out.push("");
+    out.push(
+      "| Task | Tool | Model | Level | Profile | Passed | Pass rate | Attempts | Tokens in / out | API-equivalent cost per run | Time |"
+    );
+    out.push("|---|---|---|---|---|---|---|---|---|---|---|");
+    for (const p of profiles)
+      out.push(
+        `| ${p.task} | ${p.tool} | ${p.model} | ${p.level} | ${p.profile} | ${p.passed}/${p.runs}${p.invalid ? ` (${p.invalid} invalid)` : ""} | ${dash(p.passRate, " %")} | ${dash(p.attempts)} | ${p.tokensIn === null ? "—" : `${p.tokensIn} / ${p.tokensOut ?? "—"}`} | ${p.costPerRun === null ? "—" : `$${p.costPerRun}`} | ${dash(p.medianSeconds, " s")} |`
       );
     out.push("");
   }

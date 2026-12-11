@@ -51,6 +51,20 @@ over stdio, calling the CLI that serves it. You never run it yourself.
 
 ## The tools
 
+The server lists seven tools, about 2 KB, so the client's context is not spent
+before your first message: `specgate_status`, `specgate_change_instructions`,
+`specgate_check`, `mark_requirement_done`, `read_spec`, and two that open
+the rest:
+
+| Tool | Does | Arguments |
+|---|---|---|
+| `specgate_describe` | No argument: every tool, one line each. With `name`: that tool's description and input schema. | `name` (optional) |
+| `specgate_call` | Runs any tool by name, under the same rules as calling it directly. | `name`, `arguments` |
+
+Every other tool is still callable by its own name; it is only not listed.
+For a client that wants every tool listed, set `SPECGATE_MCP_TOOLS=all` in the
+server's environment (the `env` of its entry in the client's config).
+
 Every command is a tool named `specgate_<command>` — `specgate_status`,
 `specgate_ci_init`, `specgate_change_new`, … A tool whose command takes a
 positional argument declares it in its input schema — `title` for

@@ -1,0 +1,13 @@
+▶ dist/tests/unit/brief-context.test.js
+✔ REQ-907 SCN-907a: an approved brief with its approvers (13.808ms)
+✔ REQ-907 SCN-907b: an unknown status, and an approval with no approver (454.455667ms)
+✔ REQ-907: no fields, no finding; Spanish status (0.753667ms)
+✔ REQ-907 SCN-907c: the new brief shows them as comments (386.930875ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 918.477709

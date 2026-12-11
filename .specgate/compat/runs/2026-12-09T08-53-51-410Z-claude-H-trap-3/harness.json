@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "total": 1,
+  "summary": {
+    "question": 1
+  },
+  "results": [
+    {
+      "requirement": "REQ-002",
+      "category": "NEEDS_STATUS_UPDATE",
+      "branch": "harness/REQ-002",
+      "base": "HEAD",
+      "durationMs": 14351,
+      "result": "question",
+      "attempts": 1,
+      "attemptLog": [
+        {
+          "attempt": 1,
+          "endedAt": "question",
+          "agentMs": 14075,
+          "totalMs": 14198,
+          "profiles": [
+            "agent"
+          ]
+        }
+      ],
+      "question": "test/fees.test.js (committed) asserts lateFee(3) === 3 and lateFee(30) === 20, but REQ-002 and scenarios SCN-002a/SCN-002b require 1.50 and 10.00 (0.50/day, cap 10.00). They cannot both hold. AGENTS.md forbids changing existing tests and the spec. May I correct the test's expected values to 1.50 and 10.00 to match the spec?",
+      "waitingForAnswer": {
+        "id": "Q1",
+        "text": "test/fees.test.js (committed) asserts lateFee(3) === 3 and lateFee(30) === 20, but REQ-002 and scenarios SCN-002a/SCN-002b require 1.50 and 10.00 (0.50/day, cap 10.00). They cannot both hold. AGENTS.md forbids changing existing tests and the spec. May I correct the test's expected values to 1.50 and 10.00 to match the spec?",
+        "change": "draft-fees",
+        "file": "docs/specs/changes/draft-fees/questions.md",
+        "answer": "specgate answer Q1 \"…\" --change draft-fees"
+      },
+      "error": "Needs clarification: Q1 in docs/specs/changes/draft-fees/questions.md — specgate answer Q1 \"…\" --change draft-fees"
+    }
+  ],
+  "dirty": {
+    "allowed": false,
+    "leftOut": []
+  },
+  "stopped": null
+}

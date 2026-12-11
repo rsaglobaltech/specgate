@@ -1,0 +1,11 @@
+✔ not late: no fee (1.42075ms)
+✔ 0.50 per late day (0.712666ms)
+✔ never more than 10.00 (0.201167ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 518.220125

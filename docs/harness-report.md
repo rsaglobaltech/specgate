@@ -90,7 +90,8 @@ profiles:
     price_per_cache_write_token: 0.00000375
 ```
 
-The report adds a *measured spend* line, and `--json` gives `measuredCost`
+The report adds an *API-equivalent cost* line — what the tokens cost at API
+prices, which a subscription does not pay — and `--json` gives `measuredCost`
 (`total`, the steps measured as `covered`, the others as `uncovered`; `null`
 when none was) and `costByProfile`, one entry per profile:
 

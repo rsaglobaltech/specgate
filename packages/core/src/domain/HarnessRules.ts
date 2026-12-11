@@ -42,6 +42,33 @@ export function rulesForHarness(agentsMd: string, testCmd?: string): string {
   return agentsMd.slice(0, from) + withOneNewline(kept) + agentsMd.slice(endAt);
 }
 
+/** prompt-profiles REQ-870: the block's sections the lean profile quotes; the rest is Specgate explaining itself. */
+const LEAN_KEPT = [/^## Never\s*$/, /^## Project rules\s*$/];
+
+/**
+ * REQ-870: AGENTS.md as the lean profile quotes it — the team's text untouched;
+ * from Specgate's block only its `## Never` and `## Project rules`. With no
+ * block, the file.
+ */
+export function leanRules(agentsMd: string): string {
+  const begin = agentsMd.indexOf(BEGIN);
+  const close = begin < 0 ? -1 : agentsMd.indexOf(CLOSE, begin + BEGIN.length);
+  const endAt = close < 0 ? -1 : agentsMd.indexOf(END, close);
+  if (begin < 0 || close < 0 || endAt < 0) return agentsMd;
+  const from = close + CLOSE.length;
+  const sections = agentsMd.slice(from, endAt).split(/\n(?=## )/);
+  const kept = sections
+    .filter((s) => LEAN_KEPT.some((h) => h.test(s.split("\n")[0]!)))
+    // The header the Never list points "above" to is not quoted: the pointer goes with it.
+    .map((s) =>
+      withOneNewline(
+        s.replace("If Stack or Testing above is TBD", "If the stack or testing is TBD")
+      )
+    )
+    .join("\n");
+  return `${agentsMd.slice(0, from)}\n${kept}${agentsMd.slice(endAt)}`;
+}
+
 /** `text` ending in exactly one newline. */
 function withOneNewline(text: string): string {
   let end = text.length;

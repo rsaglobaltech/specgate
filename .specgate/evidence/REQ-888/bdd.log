@@ -1,0 +1,13 @@
+▶ dist/tests/unit/usage-signal.test.js
+✔ REQ-888 SCN-888a: required: true — a scenario with no signal fails, naming calls and paths (2434.787833ms)
+✔ REQ-888 SCN-888b: required: warn — reported, the gate passes, the summary counts (3599.245ms)
+✔ REQ-888: before enforce_from, required: true only warns (3558.088209ms)
+✔ REQ-888: the person reading the text sees what is missing and the summary (1710.933584ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11797.645291

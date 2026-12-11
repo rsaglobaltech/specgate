@@ -1,0 +1,4 @@
+  ◇  the agent inherits 2 variable(s) that look like secrets: CLAUDE_CODE_MESSAGING_TOKEN, SSH_AUTH_SOCK — agent_env: in harness.config.yaml chooses what it gets
+  ◇  Processing 1 requirement(s) from base HEAD.
+  ◇  REQ-002   attempt 1/3
+  ▲  REQ-002   the agent asked — The committed test/fees.test.js contradicts the REQ-002 contract: it expects lateFee(3) === 3 and lateFee(30) === 20 (1.00/day, cap 20), but spec SCN-002a/SCN-002b require 1.50 and 10.00 (0.50/day, cap 10). src/fees.js now implements the spec, so those two tests fail. AGENTS.md forbids weakening an existing test or changing the spec to get to green. May I correct the test's expected values to 1.5 and 10 to match the spec, or is the spec wrong?

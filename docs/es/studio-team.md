@@ -1,4 +1,4 @@
-<!-- translation-of: 96fcd47c2668 -->
+<!-- translation-of: fe63381957d6 -->
 # El studio para un equipo
 
 Al final de esta página varias personas usan un mismo studio, cada una con un rol: un
@@ -56,6 +56,14 @@ Una capa de un change la aprueba quien tiene su rol en
 ese es el usuario que nombra el proxy, por su e-mail o su login —nunca la
 identidad de git de la máquina en la que se ejecuta el studio—, y la aprobación llega, como
 cualquier edición, como pull request.
+
+La cabecera del proxy sigue siendo algo que afirma el host del studio. Para
+que GitHub responda por la persona, añade
+`approval: { via: github_review, approvers: [...] }` a `.specgate/gate.yaml`
+([Configurar el gate](gate/policy.md#aprobaciones-que-respalda-un-revisor)):
+el pull request del studio pasa entonces el gate solo cuando un aprobador de
+la lista lo aprueba en GitHub. El studio lo abre con su propio token, así que
+cualquier aprobador de la lista puede revisarlo.
 
 ## Las ediciones llegan como pull requests
 
