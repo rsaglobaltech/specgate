@@ -138,6 +138,7 @@ you pick one per project: see [From a Jira ticket](from-a-ticket.md) and
 | `specgate harness init`                 | Writes `harness.config.yaml` and the prompt prefix. Leaves the agent unset. | [The harness](harness.md#set-it-up)            |
 | `specgate harness run`                  | Delivers pending requirements with an agent; `--profile` picks which one.   | [The harness](harness.md)                      |
 | `specgate harness prompt <REQ>`         | Prints the prompt an agent would get. Runs nothing.                         | [Choosing your agent](agent-setup.md)          |
+| `specgate harness gate <REQ>`           | The harness gate for one requirement, run in its worktree by the agent. Changes nothing. | [The harness](harness.md#the-worktree) |
 | `specgate harness report`               | First-attempt rate, time and cost per delivered requirement; `--capability`. | [What the harness has cost](harness-report.md) |
 | `specgate harness doctor`              | Which agent each requirement gets, and whether each one is installed and answers. | [The harness](harness.md#agents-per-module-checked-first-a-swarm-in-sandboxes) |
 | `specgate harness sandboxes [--prune]`  | Each sandbox the harness made and the hosts it may reach; `--prune` the leftovers. | [The harness](harness.md#agents-per-module-checked-first-a-swarm-in-sandboxes) |

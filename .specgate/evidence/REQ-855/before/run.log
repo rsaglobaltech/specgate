@@ -1,0 +1,121 @@
+▶ dist/tests/unit/harness-prompt-red-test.test.js
+✖ REQ-855 SCN-855a: the gate's whole suite and the old red test, stated (4.053791ms)
+✖ REQ-855 SCN-855b: the scope kept otherwise, without the unconditional rule (1.112042ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 96.087125
+
+✖ failing tests:
+
+test at dist/tests/unit/harness-prompt-red-test.test.js:66:25
+✖ REQ-855 SCN-855a: the gate's whole suite and the old red test, stated (4.053791ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /the gate runs the whole test suite/. Input:
+  
+  '# Implement REQ-002\n' +
+    '\n' +
+    "You are a coding agent working inside a spec-driven project. Implement exactly one requirement — **REQ-002** — following the project's existing conventions. Do not touch unrelated files.\n" +
+    '## The requirement (spec.md)\n' +
+    '\n' +
+    '`spec.md` has no `## REQ-002` section, so this prompt cannot tell you what REQ-002 requires.\n' +
+    '\n' +
+    'Do not guess. Stop and report that the requirement has no text — an implementation invented from a table row is worse than no implementation, because the matrix will then claim it is covered.\n' +
+    '\n' +
+    '## Requirement facts\n' +
+    '\n' +
+    '- Requirement: REQ-002\n' +
+    '- Scenario ID: SCN-002a\n' +
+    '- plan category: NEEDS_EVERYTHING\n' +
+    '- Feature file: features/fees/REQ-002.feature\n' +
+    '- Test artifact (write this first — TDD): (none declared)\n' +
+    '- Production artifact: (none declared)\n' +
+    '- Current status: Draft\n' +
+    '\n' +
+    '## Gherkin scenario\n' +
+    '\n' +
+    'The feature file `features/fees/REQ-002.feature` does not exist yet. Create it from the requirement before writing code.\n' +
+    '\n' +
+    '## Definition of done\n' +
+    '\n' +
+    '1. The scenario in the delta is the acceptance criterion — implement to it, not around it.\n' +
+    "2. Write the test first and mention the requirement's REQ-NNN in it — that mention is the link.\n" +
+    '3. Do not edit `docs/specs/traceability.md` by hand — it is generated (`specgate matrix`, and `specgate check` refreshes it).\n' +
+    "4. Do not run `specgate` yourself: when you finish, the harness runs the gate and marks the requirement. The `specgate` on your PATH may not even be this project's version.\n" +
+    '5. Do not commit: the harness commits your work as `feat(<REQ>): …`. If you must commit, write Conventional Commits 1.0.0 with the requirement as scope — `feat(REQ-007): …`, `test(REQ-007): …`, `fix(REQ-007): …` — or the gate refuses the attempt.\n' +
+    '6. The one exception: when the requirement leaves a decision open that its statement, scenarios and assumptions do not settle, do not guess. Run `specgate ask <REQ> "<your question>"` and stop: the harness ends the attempt without spending another and asks the person.\n' +
+    '7. Run the tests with `npm test --silent`, written exactly so: the gate runs the same, and your permissions may refuse any other command that runs something. See the new test fail before you write the code that makes it pass.\n' +
+    '8. **Do not modify** `spec.md`, `AGENTS.md` (or `AI_RULES.md`), or any existing `features/**/*.feature` — they are the contract you are being judged against. Creating a feature file that does not exist yet is not modifying one, and the gate allows it: an agent asked to write a missing scenario is not being asked to break this rule.\n' +
+    '9. The harness will run `validate . --strict` and the project test command. Both must pass.\n' +
+    "10. The harness ticks this requirement's tasks in the change's `tasks.md` itself once it is delivered: leave that file as it is.\n"
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/harness-prompt-red-test.test.js:68:22)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '# Implement REQ-002\n\nYou are a coding agent working inside a spec-driven project. Implement exactly one requirement — **REQ-002** — following the project\'s existing conventions. Do not touch unrelated files.\n## The requirement (spec.md)\n\n`spec.md` has no `## REQ-002` section, so this prompt cannot tell you what REQ-002 requires.\n\nDo not guess. Stop and report that the requirement has no text — an implementation invented from a table row is worse than no implementation, because the matrix will then claim it is covered.\n\n## Requirement facts\n\n- Requirement: REQ-002\n- Scenario ID: SCN-002a\n- plan category: NEEDS_EVERYTHING\n- Feature file: features/fees/REQ-002.feature\n- Test artifact (write this first — TDD): (none declared)\n- Production artifact: (none declared)\n- Current status: Draft\n\n## Gherkin scenario\n\nThe feature file `features/fees/REQ-002.feature` does not exist yet. Create it from the requirement before writing code.\n\n## Definition of done\n\n1. The scenario in the delta is the acceptance criterion — implement to it, not around it.\n2. Write the test first and mention the requirement\'s REQ-NNN in it — that mention is the link.\n3. Do not edit `docs/specs/traceability.md` by hand — it is generated (`specgate matrix`, and `specgate check` refreshes it).\n4. Do not run `specgate` yourself: when you finish, the harness runs the gate and marks the requirement. The `specgate` on your PATH may not even be this project\'s version.\n5. Do not commit: the harness commits your work as `feat(<REQ>): …`. If you must commit, write Conventional Commits 1.0.0 with the requirement as scope — `feat(REQ-007): …`, `test(REQ-007): …`, `fix(REQ-007): …` — or the gate refuses the attempt.\n6. The one exception: when the requirement leaves a decision open that its statement, scenarios and assumptions do not settle, do not guess. Run `specgate ask <REQ> "<your question>"` and stop: the harness ends the attempt without spending another and asks the person.\n7. Run the tests with `npm test --silent`, written exactly so: the gate runs the same, and your permissions may refuse any other command that runs something. See the new test fail before you write the code that makes it pass.\n8. **Do not modify** `spec.md`, `AGENTS.md` (or `AI_RULES.md`), or any existing `features/**/*.feature` — they are the contract you are being judged against. Creating a feature file that does not exist yet is not modifying one, and the gate allows it: an agent asked to write a missing scenario is not being asked to break this rule.\n9. The harness will run `validate . --strict` and the project test command. Both must pass.\n10. The harness ticks this requirement\'s tasks in the change\'s `tasks.md` itself once it is delivered: leave that file as it is.\n',
+    expected: /the gate runs the whole test suite/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/harness-prompt-red-test.test.js:72:25
+✖ REQ-855 SCN-855b: the scope kept otherwise, without the unconditional rule (1.112042ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Keep to the files this requirement needs, with one exception/. Input:
+  
+  '# Implement REQ-002\n' +
+    '\n' +
+    "You are a coding agent working inside a spec-driven project. Implement exactly one requirement — **REQ-002** — following the project's existing conventions. Do not touch unrelated files.\n" +
+    '## The requirement (spec.md)\n' +
+    '\n' +
+    '`spec.md` has no `## REQ-002` section, so this prompt cannot tell you what REQ-002 requires.\n' +
+    '\n' +
+    'Do not guess. Stop and report that the requirement has no text — an implementation invented from a table row is worse than no implementation, because the matrix will then claim it is covered.\n' +
+    '\n' +
+    '## Requirement facts\n' +
+    '\n' +
+    '- Requirement: REQ-002\n' +
+    '- Scenario ID: SCN-002a\n' +
+    '- plan category: NEEDS_EVERYTHING\n' +
+    '- Feature file: features/fees/REQ-002.feature\n' +
+    '- Test artifact (write this first — TDD): (none declared)\n' +
+    '- Production artifact: (none declared)\n' +
+    '- Current status: Draft\n' +
+    '\n' +
+    '## Gherkin scenario\n' +
+    '\n' +
+    'The feature file `features/fees/REQ-002.feature` does not exist yet. Create it from the requirement before writing code.\n' +
+    '\n' +
+    '## Definition of done\n' +
+    '\n' +
+    '1. The scenario in the delta is the acceptance criterion — implement to it, not around it.\n' +
+    "2. Write the test first and mention the requirement's REQ-NNN in it — that mention is the link.\n" +
+    '3. Do not edit `docs/specs/traceability.md` by hand — it is generated (`specgate matrix`, and `specgate check` refreshes it).\n' +
+    "4. Do not run `specgate` yourself: when you finish, the harness runs the gate and marks the requirement. The `specgate` on your PATH may not even be this project's version.\n" +
+    '5. Do not commit: the harness commits your work as `feat(<REQ>): …`. If you must commit, write Conventional Commits 1.0.0 with the requirement as scope — `feat(REQ-007): …`, `test(REQ-007): …`, `fix(REQ-007): …` — or the gate refuses the attempt.\n' +
+    '6. The one exception: when the requirement leaves a decision open that its statement, scenarios and assumptions do not settle, do not guess. Run `specgate ask <REQ> "<your question>"` and stop: the harness ends the attempt without spending another and asks the person.\n' +
+    '7. Run the tests with `npm test --silent`, written exactly so: the gate runs the same, and your permissions may refuse any other command that runs something. See the new test fail before you write the code that makes it pass.\n' +
+    '8. **Do not modify** `spec.md`, `AGENTS.md` (or `AI_RULES.md`), or any existing `features/**/*.feature` — they are the contract you are being judged against. Creating a feature file that does not exist yet is not modifying one, and the gate allows it: an agent asked to write a missing scenario is not being asked to break this rule.\n' +
+    '9. The harness will run `validate . --strict` and the project test command. Both must pass.\n' +
+    "10. The harness ticks this requirement's tasks in the change's `tasks.md` itself once it is delivered: leave that file as it is.\n"
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/harness-prompt-red-test.test.js:74:22)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '# Implement REQ-002\n\nYou are a coding agent working inside a spec-driven project. Implement exactly one requirement — **REQ-002** — following the project\'s existing conventions. Do not touch unrelated files.\n## The requirement (spec.md)\n\n`spec.md` has no `## REQ-002` section, so this prompt cannot tell you what REQ-002 requires.\n\nDo not guess. Stop and report that the requirement has no text — an implementation invented from a table row is worse than no implementation, because the matrix will then claim it is covered.\n\n## Requirement facts\n\n- Requirement: REQ-002\n- Scenario ID: SCN-002a\n- plan category: NEEDS_EVERYTHING\n- Feature file: features/fees/REQ-002.feature\n- Test artifact (write this first — TDD): (none declared)\n- Production artifact: (none declared)\n- Current status: Draft\n\n## Gherkin scenario\n\nThe feature file `features/fees/REQ-002.feature` does not exist yet. Create it from the requirement before writing code.\n\n## Definition of done\n\n1. The scenario in the delta is the acceptance criterion — implement to it, not around it.\n2. Write the test first and mention the requirement\'s REQ-NNN in it — that mention is the link.\n3. Do not edit `docs/specs/traceability.md` by hand — it is generated (`specgate matrix`, and `specgate check` refreshes it).\n4. Do not run `specgate` yourself: when you finish, the harness runs the gate and marks the requirement. The `specgate` on your PATH may not even be this project\'s version.\n5. Do not commit: the harness commits your work as `feat(<REQ>): …`. If you must commit, write Conventional Commits 1.0.0 with the requirement as scope — `feat(REQ-007): …`, `test(REQ-007): …`, `fix(REQ-007): …` — or the gate refuses the attempt.\n6. The one exception: when the requirement leaves a decision open that its statement, scenarios and assumptions do not settle, do not guess. Run `specgate ask <REQ> "<your question>"` and stop: the harness ends the attempt without spending another and asks the person.\n7. Run the tests with `npm test --silent`, written exactly so: the gate runs the same, and your permissions may refuse any other command that runs something. See the new test fail before you write the code that makes it pass.\n8. **Do not modify** `spec.md`, `AGENTS.md` (or `AI_RULES.md`), or any existing `features/**/*.feature` — they are the contract you are being judged against. Creating a feature file that does not exist yet is not modifying one, and the gate allows it: an agent asked to write a missing scenario is not being asked to break this rule.\n9. The harness will run `validate . --strict` and the project test command. Both must pass.\n10. The harness ticks this requirement\'s tasks in the change\'s `tasks.md` itself once it is delivered: leave that file as it is.\n',
+    expected: /Keep to the files this requirement needs, with one exception/,
+    operator: 'match',
+    diff: 'simple'
+  }

@@ -1,0 +1,11 @@
+▶ dist/tests/unit/agent-deadlines.test.js
+✔ REQ-858 SCN-858a: the prompt states the time, the attempt and the budget (3058.7755ms)
+✔ REQ-858 SCN-858b: with no budget the prompt states the time and the attempt only (2030.974375ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5158.395375
