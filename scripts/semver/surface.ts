@@ -22,6 +22,8 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { spawnSync } from "node:child_process";
 import { SURFACE, mcpTools } from "../lib/surface";
+import { flagsOf } from "../lib/help-json";
+import { META_TOOLS } from "../../packages/mcp-spec-driven/src/catalog";
 import { EXIT } from "../lib/agent";
 import { KNOWN_KEYS } from "../../packages/core/src/infrastructure/HarnessConfigFile";
 import { KEYS as SETTING_KEYS } from "../cli/commands/config/ConfigSetCommand";
@@ -52,13 +54,8 @@ export function commandItems(): string[][] {
   return out;
 }
 
-/** The flags a command's `--help` lists. */
-export function flagsOf(help: string): string[] {
-  const flags = new Set<string>();
-  for (const m of help.matchAll(/(?:^|[\s[(|,`])(--[a-z][a-z0-9-]*)/g)) flags.add(m[1]);
-  flags.delete("--help");
-  return [...flags];
-}
+/** The flags a command's `--help` lists; `--help --json` reads them the same way (REQ-868). */
+export { flagsOf };
 
 /** `api:<name>` for each export of types/api.d.ts and `api:<Interface>.<member>` for each member. */
 export function apiItems(dts: string): string[] {
@@ -191,6 +188,8 @@ export function snapshotSurface(): string[] {
   for (const code of diagnosticCodes()) items.add(`code:${code}`);
   for (const [name, code] of Object.entries(EXIT)) items.add(`exit:${name} ${code}`);
   for (const tool of Object.keys(mcpTools())) items.add(`mcp:${tool}`);
+  // lean-mcp-help REQ-866, REQ-867: the server's own two, which open every other tool.
+  for (const tool of META_TOOLS) items.add(`mcp:${tool}`);
   for (const item of apiItems(fs.readFileSync(path.join(ROOT, "types", "api.d.ts"), "utf8"))) {
     items.add(item);
   }

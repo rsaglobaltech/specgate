@@ -73,19 +73,35 @@ test("handleMessage responds to initialize with protocolVersion and serverInfo",
 
 // ── handleMessage: tools/list ────────────────────────────────────────────────────────
 
-test("handleMessage responds to tools/list with all registered tools", () => {
+test("handleMessage responds to tools/list with the daily few and the two that open the rest", () => {
+  // lean-mcp-help REQ-865: every tool stays callable; only the list is short.
   const output = captureStdout(() =>
     handleMessage({ jsonrpc: "2.0", id: 2, method: "tools/list" })
   );
   const response = parseFramed(output);
   assert.equal(response.id, 2);
   assert.ok(Array.isArray(response.result.tools));
-  assert.ok(response.result.tools.length >= 5, "expected at least 5 tools");
   const names = response.result.tools.map((t: { name: string }) => t.name);
   assert.ok(names.includes("read_spec"));
-  assert.ok(names.includes("validate_project"));
-  assert.ok(names.includes("plan"));
   assert.ok(names.includes("mark_requirement_done"));
+  assert.ok(names.includes("specgate_describe"));
+  assert.ok(names.includes("specgate_call"));
+  assert.ok(!names.includes("validate_project"));
+});
+
+test("handleMessage lists every registered tool when SPECGATE_MCP_TOOLS=all", () => {
+  process.env.SPECGATE_MCP_TOOLS = "all";
+  try {
+    const output = captureStdout(() =>
+      handleMessage({ jsonrpc: "2.0", id: 2, method: "tools/list" })
+    );
+    const names = parseFramed(output).result.tools.map((t: { name: string }) => t.name);
+    for (const n of ["read_spec", "validate_project", "plan", "mark_requirement_done"]) {
+      assert.ok(names.includes(n), n);
+    }
+  } finally {
+    delete process.env.SPECGATE_MCP_TOOLS;
+  }
 });
 
 // ── handleMessage: tools/call ────────────────────────────────────────────────────────

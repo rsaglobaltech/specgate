@@ -1,0 +1,23 @@
+▶ dist/tests/unit/help-json.test.js
+✖ REQ-869 SCN-869a: `--help --json` lists every command, with the version (249.176334ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 978.444042
+
+✖ failing tests:
+
+test at dist/tests/unit/help-json.test.js:95:25
+✖ REQ-869 SCN-869a: `--help --json` lists every command, with the version (249.176334ms)
+  SyntaxError: Unexpected token '◆', "
+    ◆ specgate"... is not valid JSON
+      at JSON.parse (<anonymous>)
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a2f444f81d4034c46/dist/tests/unit/help-json.test.js:98:22)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
