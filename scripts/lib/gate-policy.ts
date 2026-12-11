@@ -18,6 +18,8 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { parseYamlLite } from "../../packages/core/src/domain/YamlLite";
+import { branchMatches, gateBranch, type GateBranch } from "./gate-branch";
+import { parseWaivers, type Waiver } from "./gate-waivers";
 
 export const GATE_POLICY_FILE = ".specgate/gate.yaml";
 
@@ -123,23 +125,184 @@ export interface GatePolicy {
   readonly link?: "strict";
   /** `required`: archive refuses a requirement delivered with no before (REQ-813); absent: it names it. */
   readonly evidence?: "required";
+  /**
+   * REQ-890: the branch judged and the `branches:` entry that matched it
+   * (`pattern` absent: none did); absent when the file has no `branches:`.
+   */
+  readonly branch?: GateBranch & { readonly pattern?: string };
+  /** REQ-891: the findings accepted by name, each until its date. */
+  readonly waivers?: readonly Waiver[];
   /** What is wrong with the file, each with its fix; empty when it reads. */
   readonly problems: ReadonlyArray<{ readonly message: string; readonly fix: string }>;
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** `.specgate/gate.yaml`, read; the strict default when it is not there. */
+/** The keys gate.yaml may hold; any other is a problem of the policy (REQ-604). */
+export const POLICY_KEYS = [
+  "preset",
+  "rules",
+  "enforce_from",
+  "bdd",
+  "link",
+  "evidence",
+  "trust",
+  "branches",
+  "waivers",
+];
+
+type Problems = Array<{ message: string; fix: string }>;
+
+/**
+ * `.specgate/gate.yaml`, read; the strict default when it is not there. The
+ * branch is asked of CI or git only when the file has `branches:` (REQ-890).
+ */
 export function readGatePolicy(projectDir: string): GatePolicy {
   const file = path.join(projectDir, GATE_POLICY_FILE);
   if (!fs.existsSync(file)) {
     return { source: "default", preset: "strict", rules: { ...STRICT }, problems: [] };
   }
-  return parseGatePolicy(fs.readFileSync(file, "utf8"));
+  return parseGatePolicy(fs.readFileSync(file, "utf8"), () => gateBranch(projectDir));
 }
 
-/** The policy a file's text says, and what in it cannot be read. */
-export function parseGatePolicy(text: string): GatePolicy {
+/** A preset, then `rules:` over it: what the file and each `branches:` entry say. */
+function readLevels(
+  raw: Record<string, unknown>,
+  base: { preset: Preset; rules: Record<Rule, Level> },
+  problems: Problems,
+  at = ""
+): { preset: Preset; rules: Record<Rule, Level> } {
+  let preset = base.preset;
+  let presetGiven = false;
+  if (raw.preset !== undefined) {
+    const p = String(raw.preset);
+    if ((PRESETS as readonly string[]).includes(p)) {
+      preset = p as Preset;
+      presetGiven = true;
+    } else {
+      problems.push({
+        message: `${at}preset \`${p}\` is not one of ${PRESETS.join(", ")}`,
+        fix: "Use preset: minimal, standard or strict.",
+      });
+    }
+  }
+  // A preset starts over: `main: { preset: strict }` is the strict gate, not the file's relaxations.
+  const rules: Record<Rule, Level> = presetGiven ? { ...PRESET_RULES[preset] } : { ...base.rules };
+  if (raw.rules !== undefined) {
+    if (!raw.rules || typeof raw.rules !== "object" || Array.isArray(raw.rules)) {
+      problems.push({
+        message: `${at}\`rules:\` is not a mapping`,
+        fix: "Write one rule per line under it, e.g. `  coverage: warning`.",
+      });
+    } else {
+      for (const [name, value] of Object.entries(raw.rules as Record<string, unknown>)) {
+        if (!(RULES as readonly string[]).includes(name)) {
+          problems.push({
+            message: `${at}\`${name}\` is not a rule of the gate`,
+            fix: `The rules are ${RULES.join(", ")}.`,
+          });
+          continue;
+        }
+        const level = String(value);
+        if (!(LEVELS as readonly string[]).includes(level)) {
+          problems.push({
+            message: `${at}rule ${name} is \`${level}\`, not error, warning or off`,
+            fix: `Write \`${name}: error\`, \`${name}: warning\` or \`${name}: off\`.`,
+          });
+          continue;
+        }
+        rules[name as Rule] = level as Level;
+      }
+    }
+  }
+  return { preset, rules };
+}
+
+/** `enforce_from`, when it is a date; a problem when it is not. */
+function readDate(raw: unknown, problems: Problems, at = ""): string | undefined {
+  if (raw === undefined) return undefined;
+  const d = String(raw);
+  if (DATE.test(d) && !Number.isNaN(Date.parse(`${d}T00:00:00Z`))) return d;
+  problems.push({
+    message: `${at}enforce_from \`${d}\` is not a date`,
+    fix: "Write it as YYYY-MM-DD, e.g. enforce_from: 2026-12-15.",
+  });
+  return undefined;
+}
+
+interface Levels {
+  preset: Preset;
+  rules: Record<Rule, Level>;
+  enforceFrom?: string;
+  branch?: GatePolicy["branch"];
+}
+
+/**
+ * REQ-890: `branches:` — every entry checked, the first that matches the
+ * branch applied over the file's policy. `branchOf` is called only when the
+ * file has entries.
+ */
+function applyBranches(
+  raw: unknown,
+  file: Levels,
+  branchOf: () => GateBranch | null,
+  problems: Problems
+): Levels {
+  if (raw === undefined) return file;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    problems.push({
+      message: "`branches:` is not a mapping",
+      fix: "Write one branch or pattern per line under it, e.g. `  main:` with `    preset: strict` indented under it.",
+    });
+    return file;
+  }
+  const entries: Array<Levels & { pattern: string }> = [];
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    const pattern = key.replace(/^(["'])(.*)\1$/, "$2");
+    const at = `branches.${pattern}: `;
+    if (!value || typeof value !== "object" || Array.isArray(value)) {
+      problems.push({
+        message: `branches.${pattern} is not a mapping`,
+        fix: `Write its preset, rules or enforce_from indented under \`${key}:\`, one per line — not \`{ … }\`.`,
+      });
+      continue;
+    }
+    const entry = value as Record<string, unknown>;
+    for (const k of Object.keys(entry)) {
+      if (!["preset", "rules", "enforce_from"].includes(k)) {
+        problems.push({
+          message: `${at}\`${k}\` is not a key of a branch's policy`,
+          fix: "A branch takes preset, rules and enforce_from.",
+        });
+      }
+    }
+    entries.push({
+      pattern,
+      ...readLevels(entry, file, problems, at),
+      enforceFrom: readDate(entry.enforce_from, problems, at) ?? file.enforceFrom,
+    });
+  }
+  if (entries.length === 0) return file;
+  const branch = branchOf();
+  if (!branch) return file;
+  const hit = entries.find((e) => branchMatches(e.pattern, branch.name));
+  if (!hit) return { ...file, branch: { ...branch } };
+  return {
+    preset: hit.preset,
+    rules: hit.rules,
+    enforceFrom: hit.enforceFrom,
+    branch: { ...branch, pattern: hit.pattern },
+  };
+}
+
+/**
+ * The policy a file's text says, and what in it cannot be read. `branchOf`
+ * names the branch judged, for `branches:` (REQ-890).
+ */
+export function parseGatePolicy(
+  text: string,
+  branchOf: () => GateBranch | null = () => null
+): GatePolicy {
   const problems: Array<{ message: string; fix: string }> = [];
   let doc: Record<string, unknown> = {};
   try {
@@ -155,66 +318,24 @@ export function parseGatePolicy(text: string): GatePolicy {
   }
 
   for (const key of Object.keys(doc)) {
-    if (!["preset", "rules", "enforce_from", "bdd", "link", "evidence", "trust"].includes(key)) {
+    if (!POLICY_KEYS.includes(key)) {
       problems.push({
         message: `\`${key}\` is not a key of the gate policy`,
-        fix: "The keys are preset, rules, enforce_from, bdd, link, evidence and trust.",
+        fix: `The keys are ${POLICY_KEYS.join(", ")}.`,
       });
     }
   }
 
-  let preset: Preset = "strict";
-  if (doc.preset !== undefined) {
-    const p = String(doc.preset);
-    if ((PRESETS as readonly string[]).includes(p)) preset = p as Preset;
-    else {
-      problems.push({
-        message: `preset \`${p}\` is not one of ${PRESETS.join(", ")}`,
-        fix: "Use preset: minimal, standard or strict.",
-      });
-    }
-  }
-
-  const rules: Record<Rule, Level> = { ...PRESET_RULES[preset] };
-  if (doc.rules !== undefined) {
-    if (!doc.rules || typeof doc.rules !== "object" || Array.isArray(doc.rules)) {
-      problems.push({
-        message: "`rules:` is not a mapping",
-        fix: "Write one rule per line under it, e.g. `  coverage: warning`.",
-      });
-    } else {
-      for (const [name, value] of Object.entries(doc.rules as Record<string, unknown>)) {
-        if (!(RULES as readonly string[]).includes(name)) {
-          problems.push({
-            message: `\`${name}\` is not a rule of the gate`,
-            fix: `The rules are ${RULES.join(", ")}.`,
-          });
-          continue;
-        }
-        const level = String(value);
-        if (!(LEVELS as readonly string[]).includes(level)) {
-          problems.push({
-            message: `rule ${name} is \`${level}\`, not error, warning or off`,
-            fix: `Write \`${name}: error\`, \`${name}: warning\` or \`${name}: off\`.`,
-          });
-          continue;
-        }
-        rules[name as Rule] = level as Level;
-      }
-    }
-  }
-
-  let enforceFrom: string | undefined;
-  if (doc.enforce_from !== undefined) {
-    const d = String(doc.enforce_from);
-    if (DATE.test(d) && !Number.isNaN(Date.parse(`${d}T00:00:00Z`))) enforceFrom = d;
-    else {
-      problems.push({
-        message: `enforce_from \`${d}\` is not a date`,
-        fix: "Write it as YYYY-MM-DD, e.g. enforce_from: 2026-12-15.",
-      });
-    }
-  }
+  const own = readLevels(doc, { preset: "strict", rules: { ...STRICT } }, problems);
+  // REQ-890: a branch's entry over the file's own policy.
+  const { preset, rules, enforceFrom, branch } = applyBranches(
+    doc.branches,
+    { ...own, enforceFrom: readDate(doc.enforce_from, problems) },
+    branchOf,
+    problems
+  );
+  // REQ-891: the findings accepted by name, each until its date.
+  const waivers = parseWaivers(doc.waivers, problems);
 
   const bdd = String(doc.bdd ?? "").trim() === "required" ? ("required" as const) : undefined;
   // REQ-801: how a test links a requirement — any mention, or outside its comments.
@@ -249,6 +370,8 @@ export function parseGatePolicy(text: string): GatePolicy {
     ...(bdd ? { bdd } : {}),
     ...(link ? { link } : {}),
     ...(evidence ? { evidence } : {}),
+    ...(branch ? { branch } : {}),
+    ...(waivers.length ? { waivers } : {}),
     problems,
   };
 }
@@ -275,8 +398,16 @@ export function describePolicy(policy: GatePolicy, on = today()): string {
   const relaxed = RULES.filter((r) => levelOf(policy, r, on) !== "error").map(
     (r) => `${r} ${levelOf(policy, r, on)}`
   );
+  // REQ-890: which branch, and the entry of `branches:` that applied.
+  const branch = !policy.branch
+    ? ""
+    : policy.branch.pattern
+      ? `, branch ${policy.branch.name} → ${policy.branch.pattern}`
+      : `, branch ${policy.branch.name}, no entry of branches: matches`;
   const where =
-    policy.source === "file" ? `${GATE_POLICY_FILE} (${policy.preset})` : "strict — no gate.yaml";
+    policy.source === "file"
+      ? `${GATE_POLICY_FILE} (${policy.preset}${branch})`
+      : "strict — no gate.yaml";
   const until = notEnforcedYet(policy, on)
     ? `, errors reported as warnings until ${policy.enforceFrom}`
     : "";

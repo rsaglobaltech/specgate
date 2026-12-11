@@ -1,4 +1,4 @@
-<!-- translation-of: 26ec05c9f2c1 -->
+<!-- translation-of: 516ac06b0f1b -->
 # El gate en CI
 
 Un gate que solo se ejecuta en portátiles es una sugerencia. Al final de esta
@@ -77,6 +77,27 @@ ni deriva de packs ni plan):
 ```bash
 specgate ci init --provider github --minimal --force
 ```
+
+### Anotaciones y SARIF
+
+Con `--ci` en GitHub Actions (`GITHUB_ACTIONS=true`), `check` además imprime
+cada error y cada warning como una anotación del workflow
+—`::error file=…,line=…,title=<código>::…`—, así el pull request lo muestra
+en la línea de la que trata. `--sarif <archivo>` escribe todos los hallazgos,
+pase o falle, como SARIF 2.1.0 para code scanning; un hallazgo sin archivo se
+sitúa en la línea de su requisito en la spec, si no en `.specgate/gate.yaml`,
+y uno dispensado (waiver) va marcado como suprimido:
+
+```yaml
+      - run: npx specgate check --ci --base origin/${{ github.base_ref }} --sarif specgate.sarif
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: specgate.sarif
+```
+
+La subida necesita `permissions: security-events: write`. Con `--json` no se
+imprime nada más que el JSON.
 
 ## GitLab, Azure y Jenkins
 
