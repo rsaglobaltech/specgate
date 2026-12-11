@@ -3,7 +3,7 @@ import { AgentPrompt, PromptRequirement, PromptOptions } from "../domain/AgentPr
 import { featureFilePath } from "../domain/HarnessRun";
 import { choosePrecedent, excerpt, PrecedentRow } from "../domain/Precedents";
 import { extractRequirementSection } from "../domain/SpecSections";
-import { rulesForHarness } from "../domain/HarnessRules";
+import { leanRules, rulesForHarness } from "../domain/HarnessRules";
 import {
   detectTraceabilityMode,
   parseMatrixContexts,
@@ -28,8 +28,11 @@ export class GenerateAgentPromptUseCase {
     // REQ-853: without the interactive workflow the harness runs in the agent's place.
     const agentsFile = this.configRepo.readProjectFile(projectDir, "AGENTS.md");
     const agentsMd = agentsFile ? rulesForHarness(agentsFile, opts.testCmd) : agentsFile;
+    // prompt-profiles REQ-870: lean quotes the block's Never and project rules only.
+    const lean = opts.profile === "lean";
+    const quoted = agentsMd && lean ? leanRules(agentsMd) : agentsMd;
     const legacyRules = this.configRepo.readProjectFile(projectDir, "AI_RULES.md");
-    const aiRulesContent = [agentsMd, legacyRules].filter(Boolean).join("\n\n") || null;
+    const aiRulesContent = [quoted, legacyRules].filter(Boolean).join("\n\n") || null;
     const rulesFile = [agentsMd && "AGENTS.md", legacyRules && "AI_RULES.md"]
       .filter(Boolean)
       .join(" + ");
@@ -68,7 +71,7 @@ export class GenerateAgentPromptUseCase {
       decisionRights: this.configRepo.readProjectFile(projectDir, "docs/specs/decision-rights.md"),
       // Opt-in: the caller decides, because a precedent costs prompt budget and
       // is only worth it once a project has accepted work to point at.
-      precedent: opts.withPrecedents ? this.findPrecedent(req, projectDir) : null,
+      precedent: opts.withPrecedents && !lean ? this.findPrecedent(req, projectDir) : null,
     });
   }
 

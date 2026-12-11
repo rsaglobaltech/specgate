@@ -309,6 +309,8 @@ function sessionPrompt(
       // sibling requirement this same run happens to be writing.
       withPrecedents: settings.promptPrecedents === true,
       testCmd: settings.testCmd,
+      // prompt-profiles REQ-870: guided or lean, from harness.config.yaml.
+      profile: settings.promptProfile,
       e2eDir:
         settings.e2eDir && onScreen(worktreeDir, req.requirement) ? settings.e2eDir : undefined,
       // agent-runs-gate REQ-862: the gate it may run itself, by this specgate's path.

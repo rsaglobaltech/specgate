@@ -151,6 +151,32 @@ gate still decides. Claude Code is allowed that command beside the tests. An
 agent in a [sandbox](harness.md#agents-per-module-checked-first-a-swarm-in-sandboxes)
 cannot reach that path, so its prompt does not name the command.
 
+## Prompt profiles
+
+`prompt_profile` in `harness.config.yaml` chooses how the harness speaks to its
+agent (REQ-870). What must hold does not change; only how much is said:
+
+| Profile | The prompt |
+| --- | --- |
+| `guided` (default) | As always: AGENTS.md quoted with its header, the Definition of done with its reasons, a precedent when `prompt_precedents: true` |
+| `lean` | Of Specgate's block in AGENTS.md only `## Never` and `## Project rules` (your own text outside the block stays), the Definition of done as its hard rules one line each, no precedent |
+
+`specgate harness prompt REQ-007` names the profile above the prompt. A frontier
+model may do better with `lean`, a smaller one worse; measure it on your models
+before you switch. Specgate's maintainers compare them with the compatibility
+exam: `specgate compat run --level H --prompt-profile lean`, and `compat report`
+gives pass rate, attempts, tokens, cost and time per model, level and profile.
+
+Money computed from tokens is an *API-equivalent cost*: what the tokens cost at
+the provider's API prices. A subscription does not pay it. The exam takes the
+tool's own figure, or prices the tokens from `.specgate/prices.json` (dollars
+per million tokens; cache prices default to the input price); with no price for
+the model the cost is unknown, never guessed (REQ-873):
+
+```json
+{ "gpt-5.6-terra": { "input": 1.25, "output": 10, "cacheRead": 0.125 } }
+```
+
 ## What the next attempt is told
 
 The next attempt is told what the gate said: whole when it is short, and when

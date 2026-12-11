@@ -317,8 +317,9 @@ function render(summary: HarnessReportSummary): void {
   if (summary.measuredCost) {
     const { total, covered, uncovered } = summary.measuredCost;
     process.stdout.write(
-      `    ${label("measured spend")}${total.toFixed(4)}` +
-        `  ${c.dim}tokens the agents reported × the profiles' prices` +
+      // prompt-profiles REQ-873: what the tokens cost at API prices; a subscription does not pay it.
+      `    ${label("API-equivalent cost")}${total.toFixed(4)}` +
+        `  ${c.dim}tokens the agents reported × the profiles' prices, not a bill` +
         (uncovered > 0 ? ` — ${uncovered} of ${covered + uncovered} steps not measured` : "") +
         `${c.reset}\n`
     );

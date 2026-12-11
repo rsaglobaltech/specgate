@@ -1,0 +1,74 @@
+▶ dist/tests/unit/prompt-profiles.test.js
+✖ REQ-871 SCN-871a: --prompt-profile lean — the copy's harness config says so, and the run records it (25297.915084ms)
+✖ REQ-871 SCN-871b: no profile chosen — guided recorded, nothing written to the copy (28012.656208ms)
+✖ REQ-871 SCN-871c: a profile the exam cannot apply is refused before any agent starts (11710.744917ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 65555.076958
+
+✖ failing tests:
+
+test at dist/tests/helpers/posix.js:14:35
+✖ REQ-871 SCN-871a: --prompt-profile lean — the copy's harness config says so, and the run records it (25297.915084ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^prompt_profile: lean$/m. Input:
+  
+  'test_cmd: "npm test --silent"\n'
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a64bb3f5ba6e8e17d/dist/tests/unit/prompt-profiles.test.js:227:26)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'test_cmd: "npm test --silent"\n',
+    expected: /^prompt_profile: lean$/m,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at dist/tests/helpers/posix.js:14:35
+✖ REQ-871 SCN-871b: no profile chosen — guided recorded, nothing written to the copy (28012.656208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'guided'
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a64bb3f5ba6e8e17d/dist/tests/unit/prompt-profiles.test.js:246:26)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'guided',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/helpers/posix.js:14:35
+✖ REQ-871 SCN-871c: a profile the exam cannot apply is refused before any agent starts (11710.744917ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to: 0
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a64bb3f5ba6e8e17d/dist/tests/unit/prompt-profiles.test.js:260:30)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 0,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
