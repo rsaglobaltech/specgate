@@ -1,0 +1,61 @@
+▶ dist/tests/unit/approval-github-review.test.js
+✖ REQ-880 SCN-880a: written on one line, or as a block, the policy reads (5.351ms)
+✖ REQ-880 SCN-880b: a policy that cannot be read fails validate --strict (0.723084ms)
+✔ REQ-880 SCN-880c: without the policy, no review is read and none is spoken of (8837.481542ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9108.232959
+
+✖ failing tests:
+
+test at dist/tests/unit/approval-github-review.test.js:142:25
+✖ REQ-880 SCN-880a: written on one line, or as a block, the policy reads (5.351ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   {
+  +     fix: 'The keys are preset, rules, enforce_from, bdd, link, evidence and trust.',
+  +     message: '`approval` is not a key of the gate policy'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a880737dafb6de9bb/dist/tests/unit/approval-github-review.test.js:144:22)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { message: '`approval` is not a key of the gate policy', fix: 'The keys are preset, rules, enforce_from, bdd, link, evidence and trust.' } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/approval-github-review.test.js:158:25
+✖ REQ-880 SCN-880b: a policy that cannot be read fails validate --strict (0.723084ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /signature/. Input:
+  
+  '`approval` is not a key of the gate policy'
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a880737dafb6de9bb/dist/tests/unit/approval-github-review.test.js:161:22)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '`approval` is not a key of the gate policy',
+    expected: /signature/,
+    operator: 'match',
+    diff: 'simple'
+  }

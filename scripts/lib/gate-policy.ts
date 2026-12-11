@@ -135,11 +135,99 @@ export interface GatePolicy {
   readonly waivers?: readonly Waiver[];
   /** usage-signal REQ-885: each delivered scenario ships with its usage event; absent: not checked. */
   readonly usageSignal?: UsageSignalPolicy;
+  /** Who may approve a change, checked in a pull request's CI (REQ-880); absent: as before. */
+  readonly approval?: ApprovalPolicy;
   /** What is wrong with the file, each with its fix; empty when it reads. */
   readonly problems: ReadonlyArray<{ readonly message: string; readonly fix: string }>;
 }
 
+/** `approval: { via: github_review, approvers: [ana, luis] }` (REQ-880). */
+export interface ApprovalPolicy {
+  readonly via: "github_review";
+  /** GitHub logins, as written. */
+  readonly approvers: readonly string[];
+}
+
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** `{ via: github_review, approvers: [ana, luis] }`, the flow map YamlLite keeps as a string. */
+function flowApproval(text: string): Record<string, unknown> | null {
+  const t = text.trim();
+  if (!t.startsWith("{") || !t.endsWith("}")) return null;
+  const inner = t.slice(1, -1);
+  const out: Record<string, unknown> = {};
+  for (const m of inner.matchAll(/(?:^|,)\s*([\w-]+)\s*:\s*(\[[^\]]*\]|[^,]*)/g)) {
+    const value = m[2].trim();
+    out[m[1]] = value.startsWith("[")
+      ? value
+          .slice(1, -1)
+          .split(",")
+          .map((s) => s.trim().replace(/^["']|["']$/g, ""))
+          .filter(Boolean)
+      : value;
+  }
+  return out;
+}
+
+/** REQ-880: the `approval:` of the policy, and what in it cannot be read. */
+function readApproval(
+  raw: unknown,
+  problems: Array<{ message: string; fix: string }>
+): ApprovalPolicy | undefined {
+  const fix =
+    "Write `approval: { via: github_review, approvers: [<github-login>, …] }`: the logins whose approving review on GitHub counts.";
+  const doc =
+    typeof raw === "string"
+      ? flowApproval(raw)
+      : raw && typeof raw === "object" && !Array.isArray(raw)
+        ? (raw as Record<string, unknown>)
+        : null;
+  if (!doc) {
+    problems.push({ message: "`approval:` is not a mapping", fix });
+    return undefined;
+  }
+  const before = problems.length;
+  for (const key of Object.keys(doc)) {
+    if (key !== "via" && key !== "approvers") {
+      problems.push({
+        message: `\`approval.${key}\` is not a key of approval (via, approvers)`,
+        fix: "approval takes via and approvers.",
+      });
+    }
+  }
+  const via = String(doc.via ?? "").trim();
+  if (via !== "github_review") {
+    problems.push({
+      message: via ? `approval via \`${via}\` is not github_review` : "approval names no `via`",
+      fix: "Write `via: github_review`: the approval is a review of the pull request on GitHub.",
+    });
+  }
+  const list = doc.approvers;
+  const approvers = (
+    Array.isArray(list)
+      ? list
+      : list === undefined || list === null || list === "" || list === "[]"
+        ? []
+        : String(list).split(",")
+  )
+    .map((a) => String(a).trim().replace(/^@/, ""))
+    .filter(Boolean);
+  if (approvers.length === 0) {
+    problems.push({
+      message: "approval lists no approvers",
+      fix: "List the GitHub logins whose approving review counts: `approvers: [ana, luis]`.",
+    });
+  }
+  for (const a of approvers) {
+    if (!/^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/.test(a)) {
+      problems.push({
+        message: `approver \`${a}\` is not a GitHub login`,
+        fix: "Write the login as GitHub shows it: letters, digits and hyphens.",
+      });
+    }
+  }
+  return problems.length === before ? { via: "github_review", approvers } : undefined;
+}
 
 /** The keys gate.yaml may hold; any other is a problem of the policy (REQ-604). */
 export const POLICY_KEYS = [
@@ -153,6 +241,7 @@ export const POLICY_KEYS = [
   "branches",
   "waivers",
   "usage_signal",
+  "approval",
 ];
 
 type Problems = Array<{ message: string; fix: string }>;
@@ -368,6 +457,7 @@ export function parseGatePolicy(
   }
   const usageSignal =
     doc.usage_signal === undefined ? undefined : readUsageSignal(doc.usage_signal, problems);
+  const approval = doc.approval !== undefined ? readApproval(doc.approval, problems) : undefined;
   return {
     source: "file",
     preset,
@@ -379,6 +469,7 @@ export function parseGatePolicy(
     ...(branch ? { branch } : {}),
     ...(waivers.length ? { waivers } : {}),
     ...(usageSignal ? { usageSignal } : {}),
+    ...(approval ? { approval } : {}),
     problems,
   };
 }
@@ -511,6 +602,7 @@ export function gatePolicyTemplate(opts: { bdd?: boolean } = {}): string {
     "#   required: warn   # or true: a delivered scenario with no signal fails the gate",
     '#   calls: ["analytics.track(", "posthog.capture("]   # the calls that emit a usage event',
     '#   paths: ["src/**"]   # where the code is; test files never count',
+    "# approval: { via: github_review, approvers: [<github-login>] }   # in a pull request's CI, a change approved on the branch needs their approving review",
     "",
   ];
   return lines.join("\n");

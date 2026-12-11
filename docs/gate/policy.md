@@ -116,9 +116,40 @@ preset to decide, or set each rule to the level you want.
 | `branches` | A stricter policy per branch or pattern (below) |
 | `waivers` | Findings accepted by name, with a reason, an owner and an expiry (below) |
 
+| `approval` | Who may approve a change, checked in a pull request's CI: `approval: { via: github_review, approvers: [ana, luis] }` (below). A project with no `approval:` is untouched |
+
 Any other key fails the gate: on the terminal `check` names the key
 (`` `foo` is not a key of the gate policy ``) and fails with
 `check_validate_failed`; with `--json`, the finding is `gate_policy_invalid`.
+
+## Approvals a reviewer backs
+
+`change approve` wants a terminal, and the studio its own page; a process that
+lies on purpose can fake both. With `approval:`, an approval counts in CI only
+when a listed approver approved, on GitHub, the pull request that carries it:
+the agent can write `approvals.json`, it cannot review with your account.
+
+```yaml
+approval:
+  via: github_review
+  approvers: [ana, luis]   # GitHub logins
+```
+
+`check` takes as carried each change whose approval the branch adds or
+changes against the merge base, one archived on the branch included; an
+approval already on the base is not asked again. In the pull request's CI
+(`on: pull_request`, with `GITHUB_TOKEN` and `permissions: pull-requests: read`)
+it reads the reviews; each approver's last review that approves, requests
+changes or is dismissed decides.
+
+| Finding | When | The gate |
+| --- | --- | --- |
+| `approval_review_missing` | No listed approver approved the pull request; names the change and who may | fails |
+| `approval_review_unavailable` | In a pull request, no token, or GitHub refused | fails |
+| `approval_review_not_checked` | No pull request: a laptop, or the push to main after the merge | warns, passes |
+
+Make it a required check, and turn on "Dismiss stale pull request approvals"
+in the branch protection if a review must cover the last commit.
 
 ## Tighten it on a date
 

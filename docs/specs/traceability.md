@@ -667,6 +667,10 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-887 | SCN-887a | `features/trusted-gate/REQ-887.feature` | - | - | - | - | `packages/core/src/domain/CodeComments.ts` | tests/unit/usage-signal.test.ts | Implemented |
 | REQ-888 | SCN-888a | `features/trusted-gate/REQ-888.feature` | - | - | - | - | `scripts/cli/commands/quality/CheckCommand.ts` | tests/unit/usage-signal.test.ts | Implemented |
 | REQ-889 | SCN-889a | `features/trusted-gate/REQ-889.feature` | - | - | - | - | `packages/core/src/domain/UsageSignal.ts, scripts/cli/commands/quality/ValidateSpecsCommand.ts` | tests/unit/usage-signal.test.ts | Implemented |
+| REQ-880 | SCN-880a | `features/trusted-gate/REQ-880.feature` | - | - | - | - | `scripts/lib/gate-policy.ts` | tests/unit/approval-github-review.test.ts | Implemented |
+| REQ-881 | SCN-881a | `features/trusted-gate/REQ-881.feature` | - | - | - | - | `scripts/cli/commands/quality/CheckCommand.ts, scripts/lib/approval-review.ts` | tests/unit/approval-github-review.test.ts | Implemented |
+| REQ-882 | SCN-882a | `features/trusted-gate/REQ-882.feature` | - | - | - | - | `scripts/lib/approval-review.ts` | tests/unit/approval-github-review.test.ts | Implemented |
+| REQ-883 | SCN-883a | `features/trusted-gate/REQ-883.feature` | - | - | - | - | `scripts/lib/approval-review.ts` | tests/unit/approval-github-review.test.ts | Implemented |
 | REQ-290 | SCN-290a | `features/workspace/REQ-290.feature` | - | - | - | - | `scripts/cli/commands/workspace/WorkspaceCommand.ts` | tests/unit/workspace.test.ts | Implemented |
 | REQ-291 | SCN-291a | `features/workspace/REQ-291.feature` | - | - | - | - | - | tests/unit/workspace.test.ts | Implemented |
 | REQ-292 | SCN-292a | `features/workspace/REQ-292.feature` | - | - | - | - | - | tests/unit/workspace.test.ts | Implemented |

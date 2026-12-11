@@ -1,4 +1,4 @@
-<!-- translation-of: f74cf923acd7 -->
+<!-- translation-of: 0042d000ec31 -->
 
 # Configurar el gate
 
@@ -117,12 +117,44 @@ quieras que decida el preset, o pon cada regla en el nivel que quieras.
 | `evidence: required` | `specgate archive` rechaza un change con un requisito entregado sin antes (`archive_no_before`); `--force` lo archiva tal cual. Sin ella, o con `evidence: optional`, el archive nombra ese requisito y sigue. En ambos casos, cuando los escenarios se ejecutan, `archive` escribe el `EVIDENCE.md` del change ([Evidencia antes y después](../evidence.md)) |
 | `usage_signal` | Cada escenario entregado sale con un evento de uso que lleva su nombre: `required: true` o `warn`, las `calls:` que lo emiten, los `paths:` del código. Apagada en todos los presets hasta que se escribe ([Señales de uso](usage-signal.md)) |
 | `trust` | El nivel de confianza de cada módulo, de 1 a 5, para el harness: `trust: { pagos: 2, catalogo: 4 }`. Cada clave debe ser una capability de `docs/specs/capabilities/`; cualquier otra hace fallar el gate (`pagos is not a capability of this project`). `specgate trust` muestra lo que se ha ganado cada módulo. Un proyecto sin `trust:` no cambia |
+| `approval` | Quién puede aprobar un change, comprobado en el CI de un pull request: `approval: { via: github_review, approvers: [ana, luis] }` (más abajo). Un proyecto sin `approval:` no cambia |
+
 | `branches` | Una política más estricta por rama o patrón (abajo) |
 | `waivers` | Hallazgos aceptados por nombre, con un motivo, un responsable y una caducidad (abajo) |
 
 Cualquier otra clave hace fallar el gate: en la terminal `check` nombra la
 clave (`` `foo` is not a key of the gate policy ``) y falla con
 `check_validate_failed`; con `--json`, el hallazgo es `gate_policy_invalid`.
+
+## Aprobaciones que respalda un revisor
+
+`change approve` pide una terminal, y el studio su propia página; un proceso
+que miente a propósito puede falsificar ambas. Con `approval:`, una aprobación
+cuenta en CI solo cuando un aprobador de la lista ha aprobado, en GitHub, el
+pull request que la lleva: el agente puede escribir `approvals.json`, no puede
+revisar con tu cuenta.
+
+```yaml
+approval:
+  via: github_review
+  approvers: [ana, luis]   # logins de GitHub
+```
+
+`check` toma como llevado cada change cuya aprobación la rama añade o cambia
+respecto al merge base, incluido uno archivado en la rama; una aprobación que
+ya está en la base no se vuelve a pedir. En el CI del pull request
+(`on: pull_request`, con `GITHUB_TOKEN` y `permissions: pull-requests: read`)
+lee las revisiones; decide la última revisión de cada aprobador que aprueba,
+pide cambios o se descarta.
+
+| Hallazgo | Cuándo | El gate |
+| --- | --- | --- |
+| `approval_review_missing` | Ningún aprobador de la lista aprobó el pull request; nombra el change y quién puede | falla |
+| `approval_review_unavailable` | En un pull request, sin token, o GitHub lo rechazó | falla |
+| `approval_review_not_checked` | Sin pull request: un portátil, o el push a main tras el merge | avisa, pasa |
+
+Hazlo un check obligatorio, y activa "Dismiss stale pull request approvals"
+en la protección de la rama si una revisión debe cubrir el último commit.
 
 ## Endurécelo en una fecha
 

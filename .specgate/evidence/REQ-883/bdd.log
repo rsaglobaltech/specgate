@@ -1,0 +1,12 @@
+▶ dist/tests/unit/approval-github-review.test.js
+✔ REQ-883 SCN-883a: inside a pull request with no token, the gate fails saying so (3504.891167ms)
+✔ REQ-883 SCN-883b: GitHub refuses, and the gate fails naming the answer (3716.818209ms)
+✔ REQ-883 SCN-883c: with no pull request, a warning, and the gate passes (3298.868416ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11016.047166

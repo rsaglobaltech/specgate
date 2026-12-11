@@ -1,0 +1,12 @@
+▶ dist/tests/unit/approval-github-review.test.js
+✔ REQ-881 SCN-881a: a change approved on the branch is carried (5749.659667ms)
+✔ REQ-881 SCN-881b: approved on the base and only archived on the branch, nothing is asked (7023.359083ms)
+✔ REQ-881 SCN-881c: approved and archived on the branch, it is carried (5781.351083ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19057.132417
