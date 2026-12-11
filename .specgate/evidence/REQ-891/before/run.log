@@ -1,0 +1,138 @@
+▶ dist/tests/unit/gate-policy-waivers.test.js
+✖ REQ-891: a waiver matches by rule or code, requirement or file glob (6.373792ms)
+✖ REQ-891 SCN-891a: a waived finding does not fail the gate (5346.3165ms)
+✖ REQ-891 SCN-891b: an expired waiver fails the gate (5703.918583ms)
+✖ REQ-891 SCN-891c: a waiver with no owner (5747.626708ms)
+✖ REQ-891: every way a waiver cannot be read is a problem (0.777ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17074.795083
+
+✖ failing tests:
+
+test at dist/tests/unit/gate-policy-waivers.test.js:263:1
+✖ REQ-891: a waiver matches by rule or code, requirement or file glob (6.373792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   {
+  +     fix: 'The keys are preset, rules, enforce_from, bdd, link, evidence and trust.',
+  +     message: '`waivers` is not a key of the gate policy'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-af3d6c64a6d5c8088/dist/tests/unit/gate-policy-waivers.test.js:278:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { message: '`waivers` is not a key of the gate policy', fix: 'The keys are preset, rules, enforce_from, bdd, link, evidence and trust.' } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/gate-policy-waivers.test.js:297:1
+✖ REQ-891 SCN-891a: a waived finding does not fail the gate (5346.3165ms)
+  AssertionError [ERR_ASSERTION]: {
+    "validation": null,
+    "status": [
+      {
+        "severity": "error",
+        "code": "gate_policy_invalid",
+        "message": ".specgate/gate.yaml cannot be read: `waivers` is not a key of the gate policy.",
+        "fix": "The keys are preset, rules, enforce_from, bdd, link, evidence and trust."
+      }
+    ]
+  }
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-af3d6c64a6d5c8088/dist/tests/unit/gate-policy-waivers.test.js:301:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/gate-policy-waivers.test.js:318:1
+✖ REQ-891 SCN-891b: an expired waiver fails the gate (5703.918583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-af3d6c64a6d5c8088/dist/tests/unit/gate-policy-waivers.test.js:322:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/gate-policy-waivers.test.js:332:1
+✖ REQ-891 SCN-891c: a waiver with no owner (5747.626708ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /waivers\[1\]/. Input:
+  
+  '  ✖  .specgate/gate.yaml cannot be read: `waivers` is not a key of the gate policy.\n' +
+    '     The keys are preset, rules, enforce_from, bdd, link, evidence and trust.\n'
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-af3d6c64a6d5c8088/dist/tests/unit/gate-policy-waivers.test.js:339:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '  ✖  .specgate/gate.yaml cannot be read: `waivers` is not a key of the gate policy.\n     The keys are preset, rules, enforce_from, bdd, link, evidence and trust.\n',
+    expected: /waivers\[1\]/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/gate-policy-waivers.test.js:342:1
+✖ REQ-891: every way a waiver cannot be read is a problem (0.777ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /waivers\[1\].*ids/. Input:
+  
+  '`waivers` is not a key of the gate policy'
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-af3d6c64a6d5c8088/dist/tests/unit/gate-policy-waivers.test.js:357:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '`waivers` is not a key of the gate policy',
+    expected: /waivers\[1\].*ids/,
+    operator: 'match',
+    diff: 'simple'
+  }

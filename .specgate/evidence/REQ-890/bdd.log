@@ -1,0 +1,16 @@
+▶ dist/tests/unit/gate-policy-waivers.test.js
+✔ REQ-890: a pattern's * stays in one segment, ** crosses them (1.62625ms)
+✔ REQ-890: a pull request's base branch wins over the run's, which wins over git (195.286834ms)
+✔ REQ-890: the first matching entry applies; a preset starts over, no preset adds to the file's rules (2.951958ms)
+✔ REQ-890 SCN-890a: a pull request into main is judged by main's policy (4186.534458ms)
+✔ REQ-890 SCN-890b: a feature branch keeps the file's policy (4087.190667ms)
+✔ REQ-890 SCN-890c: a branch entry that cannot be read (2395.065292ms)
+✔ REQ-890: no branches: and no CI — the policy as before, no note (3523.965875ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14549.304125

@@ -1,0 +1,8 @@
+{
+  "requirement": "REQ-892",
+  "at": "2026-12-10T20:12:27.256Z",
+  "command": "node scripts/scenarios.mjs @REQ-892",
+  "exitCode": 1,
+  "ms": 23906,
+  "artifacts": []
+}

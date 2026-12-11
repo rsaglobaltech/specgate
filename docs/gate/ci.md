@@ -76,6 +76,26 @@ pack drift and no plan:
 specgate ci init --provider github --minimal --force
 ```
 
+### Annotations and SARIF
+
+With `--ci` in GitHub Actions (`GITHUB_ACTIONS=true`), `check` also prints
+each error and warning as a workflow annotation — `::error file=…,line=…,title=<code>::…`
+— so the pull request shows it on the line it is about. `--sarif <file>`
+writes every finding, pass or fail, as SARIF 2.1.0 for code scanning; a
+finding with no file is placed on its requirement's line in the spec, else on
+`.specgate/gate.yaml`, and a waived one is marked suppressed:
+
+```yaml
+      - run: npx specgate check --ci --base origin/${{ github.base_ref }} --sarif specgate.sarif
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: specgate.sarif
+```
+
+The upload needs `permissions: security-events: write`. Under `--json`
+nothing but the JSON is printed.
+
 ## GitLab, Azure and Jenkins
 
 Their jobs run the gate, the pack drift and the plan, on one Linux image.

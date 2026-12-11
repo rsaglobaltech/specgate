@@ -1,0 +1,142 @@
+▶ dist/tests/unit/gate-policy-waivers.test.js
+✖ REQ-892: SARIF levels, locations and suppressions from findings (6.848708ms)
+✖ REQ-892: annotations are escaped as GitHub reads them; info is not annotated (1.752083ms)
+✖ REQ-892 SCN-892a: a failed gate written as SARIF (4970.197208ms)
+✖ REQ-892 SCN-892b: annotations in GitHub Actions (9605.062875ms)
+✖ REQ-892 SCN-892c: a waived finding is suppressed in SARIF (8332.690792ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23179.725958
+
+✖ failing tests:
+
+test at dist/tests/unit/gate-policy-waivers.test.js:391:1
+✖ REQ-892: SARIF levels, locations and suppressions from findings (6.848708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - '2.1.0'
+  
+      at assertSarif (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-af3d6c64a6d5c8088/dist/tests/unit/gate-policy-waivers.test.js:367:12)
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-af3d6c64a6d5c8088/dist/tests/unit/gate-policy-waivers.test.js:407:25)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '2.1.0',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/gate-policy-waivers.test.js:426:1
+✖ REQ-892: annotations are escaped as GitHub reads them; info is not annotated (1.752083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   '::error file=a%2Cb%3Ac.ts,line=2,title=x::50%25 done%0Anext',
+  -   '::warning title=y::w'
+  - ]
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-af3d6c64a6d5c8088/dist/tests/unit/gate-policy-waivers.test.js:433:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ '::error file=a%2Cb%3Ac.ts,line=2,title=x::50%25 done%0Anext', '::warning title=y::w' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/gate-policy-waivers.test.js:438:1
+✖ REQ-892 SCN-892a: a failed gate written as SARIF (4970.197208ms)
+  AssertionError [ERR_ASSERTION]:   ✖  Unknown flag for check: --sarif  [unknown_flag]
+       fix: specgate check --help
+  
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-af3d6c64a6d5c8088/dist/tests/unit/gate-policy-waivers.test.js:441:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/gate-policy-waivers.test.js:450:1
+✖ REQ-892 SCN-892b: annotations in GitHub Actions (9605.062875ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^::error .*title=strict_tdd_1::/m. Input:
+  
+  '\n' +
+    '  ◆ specgate · check   specgate-waivers-icGqwV\n' +
+    '\n' +
+    '  ·  Ids            not compared with a base — no base branch (pass --base <branch>)\n' +
+    '  ✖  Specification   validate --strict\n' +
+    '\n' +
+    '     ◆ specgate · validate   specgate-waivers-icGqwV\n' +
+    '     \n' +
+    '       ✖  --strict-tdd violations detected:\n' +
+    "       [TDD-1] Test artifact is TBD but status is 'Implemented' (scenario: SCN-002)\n" +
+    '          TDD-1: Write a test that mentions the requirement (REQ-NNN) — that is the link; once a test names one of its scenarios (SCN-NNN), each scenario needs a test that names it — or move it back to Draft in spec.md.\n' +
+    '\n'
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-af3d6c64a6d5c8088/dist/tests/unit/gate-policy-waivers.test.js:454:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "\n  ◆ specgate · check   specgate-waivers-icGqwV\n\n  ·  Ids            not compared with a base — no base branch (pass --base <branch>)\n  ✖  Specification   validate --strict\n\n     ◆ specgate · validate   specgate-waivers-icGqwV\n     \n       ✖  --strict-tdd violations detected:\n       [TDD-1] Test artifact is TBD but status is 'Implemented' (scenario: SCN-002)\n          TDD-1: Write a test that mentions the requirement (REQ-NNN) — that is the link; once a test names one of its scenarios (SCN-NNN), each scenario needs a test that names it — or move it back to Draft in spec.md.\n\n",
+    expected: /^::error .*title=strict_tdd_1::/m,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/gate-policy-waivers.test.js:460:1
+✖ REQ-892 SCN-892c: a waived finding is suppressed in SARIF (8332.690792ms)
+  AssertionError [ERR_ASSERTION]:   ✖  Unknown flag for check: --sarif  [unknown_flag]
+       fix: specgate check --help
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-af3d6c64a6d5c8088/dist/tests/unit/gate-policy-waivers.test.js:464:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

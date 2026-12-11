@@ -33,11 +33,20 @@ import { findUnresolvedPlaceholders, PLACEHOLDER_RE } from "../../../lib/placeho
 import { BaseCommand } from "../../../lib/command";
 import {
   GATE_POLICY_FILE,
+  describePolicy,
   levelOf,
   notEnforcedYet,
   readGatePolicy,
+  today,
 } from "../../../lib/gate-policy";
 import type { Rule } from "../../../lib/gate-policy";
+import {
+  describeWaiver,
+  expiredWaivers,
+  waivedFinding,
+  waiverFor,
+  type Waiver,
+} from "../../../lib/gate-waivers";
 import {
   applyBaseline,
   baselineOf,
@@ -123,9 +132,11 @@ export class ValidateSpecsCommand extends BaseCommand {
     );
     const findings = stateMachineFindings(targetDir, requirements);
     this.notes.push(...findings.filter((f) => f.severity === "warning"));
-    const errors = findings.filter((f) => f.severity === "error");
+    const errors = this.judge(
+      "state_machines",
+      findings.filter((f) => f.severity === "error")
+    );
     if (errors.length === 0) return;
-    if (this.reportOnly("state_machines", errors)) return;
     if (this.agent.json) {
       this.agent.fail({ validation: null }, [...this.notes, ...errors]);
       return;
@@ -323,7 +334,7 @@ export class ValidateSpecsCommand extends BaseCommand {
    */
   private checkUseCases(targetDir: string, traceContent: string) {
     const catalog = path.join(targetDir, "docs", "specs", "use-cases.md");
-    const findings = useCaseCoverage(
+    const found = useCaseCoverage(
       parseTraceabilityRows(traceContent).rows.map((r) => ({
         requirement: r.requirement ?? "",
         useCase: r.useCase ?? "",
@@ -345,8 +356,8 @@ export class ValidateSpecsCommand extends BaseCommand {
         fix: f.fix,
       })
     );
+    const findings = this.judge("use_cases", found);
     if (findings.length === 0) return;
-    if (this.reportOnly("use_cases", findings)) return;
     if (this.agent.json) {
       this.agent.fail({ validation: null }, findings);
       return;
@@ -359,6 +370,30 @@ export class ValidateSpecsCommand extends BaseCommand {
       "while the catalog is being written.",
     ]);
     process.exit(1);
+  }
+
+  /** REQ-891: the waivers of `.specgate/gate.yaml`, set by `execute()` under `--strict`. */
+  private waivers: readonly Waiver[] = [];
+
+  /**
+   * A family's findings, judged by the policy: each one a waiver accepts is
+   * reported as `gate_finding_waived` (REQ-891), the rest reported when the
+   * rule is a warning. What is left fails; empty, the caller goes on.
+   */
+  private judge(rule: Rule, findings: readonly Diagnostic[]): Diagnostic[] {
+    const left: Diagnostic[] = [];
+    for (const f of findings) {
+      const w = waiverFor(this.waivers, rule, f);
+      if (!w) {
+        left.push(f);
+        continue;
+      }
+      const d = waivedFinding(f, w);
+      this.notes.push(d);
+      if (!this.agent.json) this.logWarn(d.message);
+    }
+    if (left.length === 0) return [];
+    return this.reportOnly(rule, left) ? [] : left;
   }
 
   /**
@@ -575,16 +610,16 @@ export class ValidateSpecsCommand extends BaseCommand {
    */
   private checkScenarioQuality(targetDir: string, featureFiles: string[], delivering = "") {
     const owed = this.featureFilesOwed(targetDir, delivering);
-    const findings = [];
+    const all = [];
     for (const file of featureFiles.slice().sort()) {
       const rel = path.relative(targetDir, file).split(path.sep).join("/");
       const found = analyseGherkinSource(fs.readFileSync(file, "utf8"), rel);
       // A scenario Cucumber reports as passing without running anything lies
       // whatever the row's status (H14). The rest is owed on delivery.
-      findings.push(...(owed(rel) ? found : found.filter((d) => SUITE_LIES.has(d.code))));
+      all.push(...(owed(rel) ? found : found.filter((d) => SUITE_LIES.has(d.code))));
     }
+    const findings = this.judge("scenarios", all);
     if (findings.length === 0) return;
-    if (this.reportOnly("scenarios", findings)) return;
 
     // `apply` on a requirement fresh from `new` owes two rewrites: the
     // scenario's placeholders and the obligation's sentence. Said one at a
@@ -772,8 +807,10 @@ export class ValidateSpecsCommand extends BaseCommand {
         }
       }
     }
-    if (findings.length === 0) return;
-    if (this.reportOnly("links", findings)) return;
+    // REQ-891: what a waiver accepts, or the policy reports, does not fail.
+    const failing = this.judge("links", findings);
+    if (failing.length === 0) return;
+    findings.splice(0, findings.length, ...failing);
 
     if (this.agent.json) {
       this.agent.fail({ validation: null }, findings);
@@ -972,8 +1009,10 @@ export class ValidateSpecsCommand extends BaseCommand {
       process.stderr.write(`  ${formatDiagnostic(a)}\n`);
     }
 
-    if (findings.length === 0) return;
-    if (this.reportOnly("coverage", findings)) return;
+    // REQ-891: what a waiver accepts, or the policy reports, does not fail.
+    const failing = this.judge("coverage", findings);
+    if (failing.length === 0) return;
+    findings.splice(0, findings.length, ...failing);
 
     if (this.agent.json) {
       this.agent.fail({ validation: null }, [...findings, ...advisories]);
@@ -1059,8 +1098,10 @@ export class ValidateSpecsCommand extends BaseCommand {
         );
       }
     }
-    if (findings.length === 0) return;
-    if (this.reportOnly("requirements", findings)) return;
+    // REQ-891: what a waiver accepts, or the policy reports, does not fail.
+    const failing = this.judge("requirements", findings);
+    if (failing.length === 0) return;
+    findings.splice(0, findings.length, ...failing);
 
     if (this.agent.json) {
       this.agent.fail({ validation: null }, findings);
@@ -1084,8 +1125,10 @@ export class ValidateSpecsCommand extends BaseCommand {
    */
   private checkTemplateObligations(targetDir: string, delivering: string) {
     const findings = this.templateObligations(targetDir, delivering);
-    if (findings.length === 0) return;
-    if (this.reportOnly("requirements", findings)) return;
+    // REQ-891: what a waiver accepts, or the policy reports, does not fail.
+    const failing = this.judge("requirements", findings);
+    if (failing.length === 0) return;
+    findings.splice(0, findings.length, ...failing);
 
     if (this.agent.json) {
       this.agent.fail({ validation: null }, findings);
@@ -1401,6 +1444,39 @@ export class ValidateSpecsCommand extends BaseCommand {
         policy.problems.map((p) => p.fix)
       );
     }
+    if (policy) {
+      // REQ-891: a waiver past its date fails the gate, whether a finding matches it or not.
+      this.waivers = policy.waivers ?? [];
+      const expired = expiredWaivers(this.waivers, today());
+      if (expired.length > 0) {
+        const diags = expired.map((w) =>
+          error(
+            "gate_waiver_expired",
+            `The waiver of ${describeWaiver(w)} expired on ${w.expires} (owner ${w.owner}: ${w.reason}).`,
+            {
+              file: GATE_POLICY_FILE,
+              ...(w.requirement ? { target: w.requirement } : {}),
+              fix: `Fix the finding and remove the waiver, or renew it with ${w.owner}: a new expires and the reason it still holds.`,
+            }
+          )
+        );
+        if (this.agent.json) this.agent.fail({ validation: null }, diags);
+        this.logError(`${GATE_POLICY_FILE} holds ${expired.length} expired waiver(s):`);
+        for (const d of diags) process.stderr.write(`  ${formatDiagnostic(d)}\n`);
+        this.logFix([diags[0].fix || ""]);
+        process.exit(1);
+      }
+      // REQ-890: which branch's policy this is, said when the file has branches:.
+      if (policy.branch) {
+        const note = info("gate_policy_branch", `Policy ${describePolicy(policy)}`, {
+          target: policy.branch.name,
+        });
+        this.notes.push(note);
+        if (!this.agent.json && process.env.SPECGATE_NESTED !== "1") {
+          process.stdout.write(`  ${ui.muted(`·  ${note.message}`)}\n`);
+        }
+      }
+    }
 
     if (!this.agent.json && process.env.SPECGATE_NESTED !== "1") {
       process.stdout.write(ui.header("validate", path.basename(path.resolve(targetDir))));
@@ -1603,9 +1679,7 @@ export class ValidateSpecsCommand extends BaseCommand {
       argv.includes("--write-baseline")
     );
 
-    const strictTddViolations = judgedFindings
-      .filter((f) => f.code === "strict_tdd_violation")
-      .map((f) => f.message);
+    const strictTddViolations = judgedFindings.filter((f) => f.code === "strict_tdd_violation");
 
     for (const finding of judgedFindings) {
       if (finding.code === "strict_tdd_violation") continue; // reported together, below
@@ -1637,36 +1711,29 @@ export class ValidateSpecsCommand extends BaseCommand {
         : "Add a traceability row for the requirement — run `specgate status` to list what each REQ still needs.",
     };
 
-    if (
-      strictTddViolations.length > 0 &&
-      this.reportOnly(
-        "tdd",
-        strictTddViolations.map((v) => {
-          const tdd = v.slice(1, 6);
-          return error(`strict_tdd_${tdd.split("-")[1]}`, v, { fix: TDD_FIXES[tdd] });
-        })
-      )
-    ) {
-      // Reported with the verdict: the policy sets tdd to warning.
-    } else if (strictTddViolations.length > 0) {
+    // Waived (REQ-891) or reported with the verdict when the policy sets tdd
+    // to warning; what is left fails. Each names its requirement as its target.
+    const tddFailing = this.judge(
+      "tdd",
+      strictTddViolations.map((f) => {
+        const tdd = f.message.slice(1, 6);
+        return error(`strict_tdd_${tdd.split("-")[1]}`, f.message, {
+          fix: TDD_FIXES[tdd],
+          ...(f.requirement ? { target: f.requirement } : {}),
+        });
+      })
+    );
+    if (tddFailing.length > 0) {
       if (this.agent.json) {
-        this.agent.fail({ validation: null }, [
-          ...this.notes,
-          ...strictTddViolations.map((v) => {
-            const tdd = v.slice(1, 6);
-            return error(`strict_tdd_${tdd.split("-")[1]}`, v, {
-              fix: TDD_FIXES[tdd],
-            });
-          }),
-        ]);
+        this.agent.fail({ validation: null }, [...this.notes, ...tddFailing]);
         return;
       }
       for (const n of this.notes) this.logInfo(n.message);
       this.logError("--strict-tdd violations detected:");
-      for (const v of strictTddViolations) {
-        process.stderr.write(`  ${v}\n`);
+      for (const d of tddFailing) {
+        process.stderr.write(`  ${d.message}\n`);
       }
-      const codes = new Set(strictTddViolations.map((v) => v.slice(1, 6)));
+      const codes = new Set(tddFailing.map((d) => d.message.slice(1, 6)));
       this.logFix([...codes].sort().map((c) => `${c}: ${TDD_FIXES[c]}`));
       process.exit(1);
     }

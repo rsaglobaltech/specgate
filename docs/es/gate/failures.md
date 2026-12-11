@@ -1,4 +1,4 @@
-<!-- translation-of: 0d7483cf3392 -->
+<!-- translation-of: 2a197e4640c5 -->
 # Lee un fallo del gate
 
 Cada fallo que reporta el gate dice dónde, qué, su código entre corchetes, y
@@ -48,6 +48,7 @@ muestra cada una como `not run`. En CI el mismo texto está en el log del job;
 | `check_quality_failed` | Un check de calidad encontró algo nuevo, o no pudo ejecutarse con `--ci` | El hallazgo propio de cada check está encima: `quality_check_failed` |
 | `baseline_incomplete` | Se pidió a `check --baseline` registrar lo que un baseline no puede contener | Corrige lo que reporta validate y vuelve a registrar: [Adóptalo sin un build en rojo](baselines.md) |
 | `gate_policy_invalid` | `.specgate/gate.yaml` nombra un preset, una regla, un nivel o una fecha que no puede leer | Usa lo que indica la corrección: [Configurar el gate](policy.md) |
+| `gate_waiver_expired` | Un waiver de `.specgate/gate.yaml` pasó su fecha `expires` | Corrige el hallazgo y quita el waiver, o renuévalo con su responsable: [Dispensar un hallazgo](policy.md#dispensar-un-hallazgo) |
 
 Una entrada de `trust:` en `.specgate/gate.yaml` que no es un nivel del 1 al 5,
 o que no nombra una capability, no se reporta como `gate_policy_invalid`.
