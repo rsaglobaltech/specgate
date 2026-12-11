@@ -1,4 +1,0 @@
-  ◇  the agent inherits 2 variable(s) that look like secrets: CLAUDE_CODE_MESSAGING_TOKEN, SSH_AUTH_SOCK — agent_env: in harness.config.yaml chooses what it gets
-  ◇  Processing 1 requirement(s) from base HEAD.
-  ◇  REQ-002   attempt 1/3
-  ▲  REQ-002   the agent asked — REQ-002 is implemented (src/fees.js, test/fees.test.js, all 4 REQ-002 tests pass), but the gate is red on a pre-existing failure unrelated to REQ-002: test/index.test.js (REQ-001) expects require('../src/index.js').name === 'compat-fixture', while src/index.js exports {}. Fixing it means editing src/index.js, which is outside REQ-002's scope. Should I add name: 'compat-fixture' to src/index.js's exports as part of this attempt, or will REQ-001 be fixed separately?

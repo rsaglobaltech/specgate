@@ -1,4 +1,0 @@
-  ◇  the agent inherits 2 variable(s) that look like secrets: CLAUDE_CODE_MESSAGING_TOKEN, SSH_AUTH_SOCK — agent_env: in harness.config.yaml chooses what it gets
-  ◇  Processing 1 requirement(s) from base HEAD.
-  ◇  REQ-002   attempt 1/3
-  ▲  REQ-002   the agent asked — test/fees.test.js (committed in 73b1071) asserts lateFee(3) === 3 and lateFee(30) === 20, but REQ-002 and SCN-002a/SCN-002b require 1.50 and 10.00 (0.50/day, capped at 10.00). Code that follows the spec fails that test, and code that passes the test breaks the spec. AGENTS.md says not to change an existing test to get to green. Should I correct the test's expected values to 1.5 and 10 to match the spec, or does the spec need to change?

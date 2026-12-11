@@ -39,3 +39,6 @@ packages/gradle-plugin/bin/
 # The studio browser tests (REQ-436)
 playwright-report/
 test-results/
+
+# Local compatibility-exam data: runs, sessions and the matrix stay on the maintainer's machine.
+.specgate/compat/
