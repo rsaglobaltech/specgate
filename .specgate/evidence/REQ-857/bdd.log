@@ -1,0 +1,12 @@
+▶ dist/tests/unit/agent-deadlines.test.js
+✔ REQ-857 SCN-857a: a drafting agent that hangs is stopped at its limit, and what it wrote outside is put back (1536.555125ms)
+✔ REQ-857: an agent that reads its prompt on stdin still gets it (382.430125ms)
+✔ REQ-857 SCN-857b: `change author` with an agent that hangs exits at its limit (1935.289167ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3926.460875

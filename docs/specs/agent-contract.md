@@ -111,6 +111,7 @@ not run reports an `error` about itself.
 | `specgate harness report --json` | `report` | no |
 | `specgate harness sandboxes --json` | `sandboxes` | no |
 | `specgate harness doctor --json` | `doctor` | no |
+| `specgate harness gate <REQ-id> --json` | `gate` | yes |
 | `specgate harness stop --after-current --json` | `stop` | no |
 | `specgate harness continue --json` | `pause` | no |
 | `specgate release-notes <from>..<to> --json` | `releaseNotes` | no |
@@ -157,6 +158,7 @@ computed — `strict_tdd_*` covers `strict_tdd_1` through `strict_tdd_3`.
 | `archive_requirements_pending` | `scripts/cli/commands/change/ChangeCommand.ts` |
 | `archive_spec_update_failed` | `scripts/cli/commands/change/ChangeCommand.ts` |
 | `author_agent_failed` | `scripts/cli/commands/change/ChangeCommand.ts` |
+| `author_agent_timed_out` | `scripts/cli/commands/change/ChangeCommand.ts` |
 | `author_agent_unset` | `scripts/cli/commands/change/ChangeCommand.ts` |
 | `author_contracts_first` | `scripts/cli/commands/change/ChangeCommand.ts` |
 | `author_needs_git` | `scripts/cli/commands/change/ChangeCommand.ts` |

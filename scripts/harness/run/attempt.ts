@@ -4,6 +4,7 @@
  * attempt is spent.
  */
 
+import { ownCommands } from "../../lib/own-command";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -247,6 +248,17 @@ function runSessions(
   return PROCEED;
 }
 
+/** REQ-856: what the advisory reviewer is asked for, before the implementer's next attempt. */
+function advisoryInstruction(requirement: string): string {
+  return (
+    `Read the work in this worktree — the previous attempt at ${requirement} — against the ` +
+    "requirement, every scenario and the project's rules, and the gate's reasons below. List " +
+    "what the implementer should change, each as `- path:line — what is wrong and why`. Change " +
+    "no file: what you write is discarded, and what you say is handed to the implementer as " +
+    "advice for the next attempt."
+  );
+}
+
 /**
  * What one step's agent is told. Built per step, not per attempt: the reviewer
  * runs first and the implementing step that follows must see what it said.
@@ -265,10 +277,22 @@ function sessionPrompt(
   const prompt = judged(worktreeDir, (dir) => {
     packages = packagesFor(dir, req.requirement).map((p) => p.id);
     return buildPrompt(req, dir, {
+      // REQ-856: the advisory reviewer is told to review, not handed the implementer's prompt.
+      ...(step.advisory ? { role: "review" as const } : {}),
       promptPrefix: settings.promptPrefix,
-      hint: step.role
-        ? [roleInstruction(step.role, req.requirement), hint].filter(Boolean).join("\n\n")
-        : hint,
+      // REQ-858: what this session may use.
+      limits: {
+        seconds: Math.round(limitFor(settings, "agent", ctx.timeoutMs) / 1000),
+        setting: "timeouts.agent",
+        attempt,
+        maxAttempts: settings.maxAttempts,
+        ...state.budget.snapshot(),
+      },
+      hint: step.advisory
+        ? advisoryInstruction(req.requirement)
+        : step.role
+          ? [roleInstruction(step.role, req.requirement), hint].filter(Boolean).join("\n\n")
+          : hint,
       previousFailure: state.previousFailure || undefined,
       reviewFindings: step.advisory ? undefined : state.reviewFindings || undefined,
       attempt,
@@ -282,6 +306,8 @@ function sessionPrompt(
       profile: settings.promptProfile,
       e2eDir:
         settings.e2eDir && onScreen(worktreeDir, req.requirement) ? settings.e2eDir : undefined,
+      // agent-runs-gate REQ-862: the gate it may run itself, by this specgate's path.
+      own: ownCommands(req.requirement, Boolean(settings.sandbox)),
     });
   });
   if (packages.length > 0) runStateOf(ctx).notePackagesUsed(req.requirement, packages);
@@ -790,6 +816,7 @@ function probeAfterCommit(env: AttemptEnv, before: ProbeOutcome): ProbeOutcome {
   info(`${req.requirement}: probing with '${settings.adversaryProfile}'`);
   const probe = runAdversarialProbe(worktreeDir, req, settings, timeoutMs, (instruction) =>
     promptInFlight(req, worktreeDir, {
+      role: "adversary",
       promptPrefix: settings.promptPrefix,
       hint: instruction,
       withPrecedents: settings.promptPrecedents === true,

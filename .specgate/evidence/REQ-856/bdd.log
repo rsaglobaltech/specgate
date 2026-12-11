@@ -1,0 +1,12 @@
+▶ dist/tests/unit/review-prompts.test.js
+✔ REQ-856 SCN-856a: the reviewer is told to review, with the verdict to give and the diff (2348.891834ms)
+✔ REQ-856 SCN-856b: the adversary is told to break it with one test (2375.563792ms)
+✔ REQ-856 SCN-856c: the advisory reviewer is told to review the previous attempt, as advice (2535.289875ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7330.034875

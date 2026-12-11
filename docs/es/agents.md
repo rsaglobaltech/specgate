@@ -147,6 +147,21 @@ specgate validate . --json 2>/dev/null | jq .
 cada código de diagnóstico. Se genera a partir del código fuente, y CI falla
 cuando se desvía.
 
+## Límites de tiempo
+
+Todo agente que specgate lanza fuera del harness — para redactar un change, un
+ticket o una especificación por ingeniería inversa, o para `change author` —
+se detiene a los 20 minutos, con todo lo que haya lanzado, y el comando falla
+diciéndolo (REQ-857). Lo que escribió fuera de su alcance se deshace, como con
+cualquier agente que falla. Otro límite, en segundos, con
+`SPECGATE_AGENT_TIMEOUT`:
+
+```bash
+SPECGATE_AGENT_TIMEOUT=3600 specgate draft ...
+```
+
+El harness tiene el suyo, por sesión: `timeouts.agent` en `harness.config.yaml`.
+
 ## Los guards
 
 Los archivos de instrucciones son palabras que un agente puede pasar por alto.

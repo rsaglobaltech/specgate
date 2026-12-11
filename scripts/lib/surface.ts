@@ -1003,6 +1003,18 @@ export const SURFACE: Command[] = [
         json: { key: "doctor", gate: false },
       },
       {
+        // agent-runs-gate REQ-861: the agent checks its own work, read-only.
+        name: "gate",
+        mcp: false,
+        script: ["harness", "gate.js"],
+        help: {
+          group: "harness",
+          icon: "🚦",
+          summary: "Run a requirement's harness gate in this worktree, read-only: for the agent.",
+        },
+        json: { key: "gate", gate: true, args: "<REQ-id>" },
+      },
+      {
         // REQ-491: what the studio's Stop button and a person at a terminal both use.
         name: "stop",
         mcp: false,
