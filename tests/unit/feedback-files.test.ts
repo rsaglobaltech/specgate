@@ -133,7 +133,8 @@ test("REQ-863 SCN-863a SCN-863c: a long gate output reaches the next attempt who
       "console.log('running 497 cases');",
       "console.log('Error: src/sum.ts:12 expected 3, got 2');",
       "for (let i = 1; i <= 497; i++) console.log('ok ' + i + ' - a case that passed, with a line long enough to fill the tail');",
-      "process.exit(1);",
+      // process.exit would drop the piped stdout not yet flushed (Linux): 177 of 500 lines.
+      "process.exitCode = 1;",
     ].join(NL);
     const implementer = agent(
       parent,
