@@ -1,4 +1,4 @@
-<!-- translation-of: 9c446b2f8f64 -->
+<!-- translation-of: 9c689d93153d -->
 
 # Lee un fallo del gate
 
