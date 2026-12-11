@@ -20,6 +20,7 @@ import {
   actorName,
   actorSurfaces,
   briefModules,
+  withoutStakeholders,
 } from "../../packages/core/src/domain/DraftChecklist";
 
 /** The places D3 knows how to check: an HTTP call, or a screen. */
@@ -152,7 +153,6 @@ const kebab = (s: string) =>
 export function checkFrontMatter(brief: string): BriefProblem[] {
   const fm = frontMatter(brief);
   if (fm === null) return [];
-  const text = uncomment(fm);
   const out: BriefProblem[] = [];
   const known = (s: string) => (SURFACES as readonly string[]).includes(s);
   const surfaceList = SURFACES.join(", ");
@@ -196,8 +196,11 @@ export function checkFrontMatter(brief: string): BriefProblem[] {
   }
 
   // Every `name:` is an actor; the checklist only reads `{ name: X, surfaces: [..] }`.
+  // REQ-900: a stakeholder has a name and no surfaces, and is not an actor.
   const named = [
-    ...text.matchAll(new RegExp(String.raw`\bname:\s*("[^"\n]*"|'[^'\n]*'|[^,}\n]+)`, "g")),
+    ...uncomment(withoutStakeholders(fm)).matchAll(
+      new RegExp(String.raw`\bname:\s*("[^"\n]*"|'[^'\n]*'|[^,}\n]+)`, "g")
+    ),
   ].map((m) => actorName(m[1]));
   const actors = actorSurfaces(brief);
   if (named.length === 0 && !misshapen.has("actors")) {
@@ -379,6 +382,16 @@ actors:
 modules: [<first-module>, <second-module>]
 # Optional: what the product will not do, at least for now.
 # non_goals: [payments, video calls]
+# Optional: who asks for the product and does not use it: the sponsor, a
+# regulator, operations, legal. They are not actors; a rule's "from:" names
+# one of them, or an actor.
+# stakeholders:
+#   - { name: Finance, role: sponsor, interest: invoices match the courses sold }
+# Optional: the brief's own version, its status (draft, reviewed, approved)
+# and who approved it.
+# version: 0.1
+# status: draft
+# approved_by: [Finance]
 ---
 
 # <your product>
@@ -414,6 +427,9 @@ modules: [<first-module>, <second-module>]
      Rules
      - A course holds at most 12 students.
      - When a course is full, joining it is refused with "This course is full".
+     A rule may open with an id and a MoSCoW priority (must, should, could,
+     won't) and end with why it exists and who asked for it:
+     - R1 [must] A course holds at most 12 students. — why: the rooms seat 12 — from: Finance
      Examples
      - The one where Ana joins "Spanish A2", which has 11 students.
      - The one where Ana tries to join "Spanish A2", which has 12.
@@ -428,6 +444,34 @@ Examples
 
 Questions
 - <what you do not know yet>
+
+<!-- Optional sections. Copy the ones the project needs out of this comment,
+     each heading at the start of its line.
+
+     ## Constraints
+
+     - GDPR applies to every student's data.
+     - The first release is live before June.
+
+     ## Assumptions
+
+     - Every student has an email address.
+
+     ## Dependencies
+
+     - The school's payment provider is live before billing starts.
+
+     ## Integrations
+
+     - Stripe — direction: out — protocol: REST — owner: Finance
+
+     ## Data and privacy
+
+     - A student's email — class: personal — retention: 2 years after the last lesson
+
+     ## Risks
+
+     - Teachers keep using paper — likelihood: medium — impact: high — mitigation: a 1-hour training per teacher -->
 
 ## Notes
 

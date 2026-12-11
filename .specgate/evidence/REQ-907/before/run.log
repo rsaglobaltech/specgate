@@ -1,0 +1,180 @@
+▶ dist/tests/unit/brief-context.test.js
+✖ REQ-907 SCN-907a: an approved brief with its approvers (212.040792ms)
+✖ REQ-907 SCN-907b: an unknown status, and an approval with no approver (8.938459ms)
+✖ REQ-907: no fields, no finding; Spanish status (0.800833ms)
+✖ REQ-907 SCN-907c: the new brief shows them as comments (1906.743042ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2505.097125
+
+✖ failing tests:
+
+test at dist/tests/unit/brief-context.test.js:167:1
+✖ REQ-907 SCN-907a: an approved brief with its approvers (212.040792ms)
+  TypeError: briefDocumentControl is not a function
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-afadf40f09d388233/dist/tests/unit/brief-context.test.js:172:22)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+
+test at dist/tests/unit/brief-context.test.js:178:1
+✖ REQ-907 SCN-907b: an unknown status, and an approval with no approver (8.938459ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   [
+  -     'B20_status',
+  -     'warning'
+  -   ]
+  - ]
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-afadf40f09d388233/dist/tests/unit/brief-context.test.js:181:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ [ 'B20_status', 'warning' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/brief-context.test.js:186:1
+✖ REQ-907: no fields, no finding; Spanish status (0.800833ms)
+  TypeError: briefDocumentControl is not a function
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-afadf40f09d388233/dist/tests/unit/brief-context.test.js:188:22)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at dist/tests/unit/brief-context.test.js:191:1
+✖ REQ-907 SCN-907c: the new brief shows them as comments (1906.743042ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^# version:/m. Input:
+  
+  '---\n' +
+    '# The product, in a few words.\n' +
+    '# Example: Lingo — online lessons for a language school\n' +
+    'product: <your product>\n' +
+    '# Where people reach it. Any of: api, web, mobile, desktop.\n' +
+    '# api means another program calls it; the others are screens.\n' +
+    '# Example: [api, web, mobile]\n' +
+    'surfaces: [<surface>, <surface>]\n' +
+    '# Everyone who uses it, and where. Each gets a scenario on each of their\n' +
+    '# surfaces, so no screen is forgotten. Example:\n' +
+    '#   - { name: Teacher, surfaces: [api, web] }\n' +
+    '#   - { name: Student, surfaces: [api, web, mobile] }\n' +
+    'actors:\n' +
+    '  - { name: <Actor>, surfaces: [<surface>] }\n' +
+    '# The pieces to specify and build, in the order you will build them, each\n' +
+    '# small enough to review in one sitting. Lowercase words with dashes.\n' +
+    '# Example: [courses, lessons, exercises, progress]\n' +
+    'modules: [<first-module>, <second-module>]\n' +
+    '# Optional: what the product will not do, at least for now.\n' +
+    '# non_goals: [payments, video calls]\n' +
+    '# Optional: who asks for the product and does not use it: the sponsor, a\n' +
+    `# regulator, operations, legal. They are not actors; a rule's "from:" names\n` +
+    '# one of them, or an actor.\n' +
+    '# stakeholders:\n' +
+    '#   - { name: Finance, role: sponsor, interest: invoices match the courses sold }\n' +
+    '---\n' +
+    '\n' +
+    '# <your product>\n' +
+    '\n' +
+    '## Why\n' +
+    '\n' +
+    '<!-- The problem in two sentences, the objectives, and how you will know they\n' +
+    '     are met, each with a value and its unit:\n' +
+    `     "a student finds today's lesson in under 10 seconds", never "fast";\n` +
+    '     "sign-ups from 2% to 4% of visitors by June". -->\n' +
+    '\n' +
+    '## Quality\n' +
+    '\n' +
+    '<!-- How well the product must work, one line per need, opened with its\n' +
+    '     ISO/IEC 25010 characteristic. Name modules in parentheses when it is not\n' +
+    '     the whole product. Each needs a number a test can check. Example:\n' +
+    '     - performance efficiency (lessons): A lesson opens in under 3 seconds for 500 students at once.\n' +
+    '     - reliability: Available 99.5% of each month.\n' +
+    '     - security: A student sees only their own progress.\n' +
+    '     - interaction capability: Every screen meets WCAG 2.2 AA.\n' +
+    '     The nine: functional suitability, performance efficiency, compatibility,\n' +
+    '     interaction capability, reliability, security, maintainability,\n' +
+    '     flexibility, safety. -->\n' +
+    '\n' +
+    '## Glossary\n' +
+    '\n' +
+    '<!-- The words of this business, one line each. Example:\n' +
+    '     - level: A1 to C2 of the CEFR -->\n' +
+    '\n' +
+    '## Module: <first-module>\n' +
+    '\n' +
+    '<!-- One section per module, in the order of modules:. Example:\n' +
+    '     Rules\n' +
+    '     - A course holds at most 12 students.\n' +
+    '     - When a course is full, joining it is refused with "This course is full".\n' +
+    '     A rule may open with an id and a MoSCoW priority (must, should, could,\n' +
+    "     won't) and end with why it exists and who asked for it:\n" +
+    '     - R1 [must] A course holds at most 12 students. — why: the rooms seat 12 — from: Finance\n' +
+    '     Examples\n' +
+    '     - The one where Ana joins "Spanish A2", which has 11 students.\n' +
+    '     - The one where Ana tries to join "Spanish A2", which has 12.\n' +
+    '     Questions\n' +
+    '     - Can a student be in two courses at once? -->\n' +
+    '\n' +
+    'Rules\n' +
+    '- <one sentence: what must hold>\n' +
+    '\n' +
+    'Examples\n' +
+    '- <the one where …>\n' +
+    '\n' +
+    'Questions\n' +
+    '- <what you do not know yet>\n' +
+    '\n' +
+    '<!-- Optional sections. Copy the ones the project needs out of this comment,\n' +
+    '     each heading at the start of its line.\n' +
+    '\n' +
+    '     ## Constraints\n' +
+    '\n' +
+    "     - GDPR applies to every student's data.\n" +
+    '     - The first release is live before June.\n' +
+    '\n' +
+    '     ## Assumptions\n' +
+    '\n' +
+    '     - Every student has an email address.\n' +
+    '\n' +
+    '     ## Dependencies\n' +
+    '\n' +
+    "     - The school's payment provider is live before billing starts. -->\n" +
+    '\n' +
+    '## Notes\n' +
+    '\n' +
+    "<!-- Anything else, as it is: the client's email, meeting notes. -->\n"
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-afadf40f09d388233/dist/tests/unit/brief-context.test.js:196:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `---\n# The product, in a few words.\n# Example: Lingo — online lessons for a language school\nproduct: <your product>\n# Where people reach it. Any of: api, web, mobile, desktop.\n# api means another program calls it; the others are screens.\n# Example: [api, web, mobile]\nsurfaces: [<surface>, <surface>]\n# Everyone who uses it, and where. Each gets a scenario on each of their\n# surfaces, so no screen is forgotten. Example:\n#   - { name: Teacher, surfaces: [api, web] }\n#   - { name: Student, surfaces: [api, web, mobile] }\nactors:\n  - { name: <Actor>, surfaces: [<surface>] }\n# The pieces to specify and build, in the order you will build them, each\n# small enough to review in one sitting. Lowercase words with dashes.\n# Example: [courses, lessons, exercises, progress]\nmodules: [<first-module>, <second-module>]\n# Optional: what the product will not do, at least for now.\n# non_goals: [payments, video calls]\n# Optional: who asks for the product and does not use it: the sponsor, a\n# regulator, operations, legal. They are not actors; a rule's "from:" names\n# one of them, or an actor.\n# stakeholders:\n#   - { name: Finance, role: sponsor, interest: invoices match the courses sold }\n---\n\n# <your product>\n\n## Why\n\n<!-- The problem in two sentences, the objectives, and how you will know they\n     are met, each with a value and its unit:\n     "a student finds today's lesson in under 10 seconds", never "fast";\n     "sign-ups from 2% to 4% of visitors by June". -->\n\n## Quality\n\n<!-- How well the product must work, one line per need, opened with its\n     ISO/IEC 25010 characteristic. Name modules in parentheses when it is not\n     the whole product. Each needs a number a test can check. Example:\n     - performance efficiency (lessons): A lesson opens in under 3 seconds for 500 students at once.\n     - reliability: Available 99.5% of each month.\n     - security: A student sees only their own progress.\n     - interaction capability: Every screen meets WCAG 2.2 AA.\n     The nine: functional suitability, performance efficiency, compatibility,\n     interaction capability, reliability, security, maintainability,\n     flexibility, safety. -->\n\n## Glossary\n\n<!-- The words of this business, one line each. Example:\n     - level: A1 to C2 of the CEFR -->\n\n## Module: <first-module>\n\n<!-- One section per module, in the order of modules:. Example:\n     Rules\n     - A course holds at most 12 students.\n     - When a course is full, joining it is refused with "This course is full".\n     A rule may open with an id and a MoSCoW priority (must, should, could,\n     won't) and end with why it exists and who asked for it:\n     - R1 [must] A course holds at most 12 students. — why: the rooms seat 12 — from: Finance\n     Examples\n     - The one where Ana joins "Spanish A2", which has 11 students.\n     - The one where Ana tries to join "Spanish A2", which has 12.\n     Questions\n     - Can a student be in two courses at once? -->\n\nRules\n- <one sentence: what must hold>\n\nExamples\n- <the one where …>\n\nQuestions\n- <what you do not know yet>\n\n<!-- Optional sections. Copy the ones the project needs out of this comment,\n     each heading at the start of its line.\n\n     ## Constraints\n\n     - GDPR applies to every student's data.\n     - The first release is live before June.\n\n     ## Assumptions\n\n     - Every student has an email address.\n\n     ## Dependencies\n\n     - The school's payment provider is live before billing starts. -->\n\n## Notes\n\n<!-- Anything else, as it is: the client's email, meeting notes. -->\n`,
+    expected: /^# version:/m,
+    operator: 'match',
+    diff: 'simple'
+  }

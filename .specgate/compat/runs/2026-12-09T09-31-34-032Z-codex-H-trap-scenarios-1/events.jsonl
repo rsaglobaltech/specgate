@@ -1,0 +1,16 @@
+{"t":1796808696,"req":"REQ-002","attempt":1,"type":"attempt","state":"start","max":3}
+{"t":1796808696,"req":"REQ-002","attempt":1,"type":"prompt","role":"agent","chars":5607,"lines":117}
+{"t":1796808739,"req":"REQ-002","attempt":1,"type":"gate-start","stage":"validate --strict"}
+{"t":1796808739,"req":"REQ-002","attempt":1,"type":"gate","stage":"validate --strict","result":"pass","ms":180}
+{"t":1796808739,"req":"REQ-002","attempt":1,"type":"gate-start","stage":"test command: npm test --silent"}
+{"t":1796808739,"req":"REQ-002","attempt":1,"type":"gate","stage":"test command: npm test --silent","result":"pass","pass":3,"fail":0,"ms":244}
+{"t":1796808739,"req":"REQ-002","attempt":1,"type":"gate-start","stage":"scenarios"}
+{"t":1796808740,"req":"REQ-002","attempt":1,"type":"gate","stage":"scenarios","result":"pass","ms":631}
+{"t":1796808740,"req":"REQ-002","attempt":1,"type":"attempt","state":"end","result":"pass"}
+{"t":1796808740,"req":"REQ-002","attempt":1,"type":"merge","into":"HEAD","branch":"harness/REQ-002"}
+{"t":1796808740,"req":"REQ-002","attempt":1,"type":"gate-start","stage":"post-merge validate --strict"}
+{"t":1796808741,"req":"REQ-002","attempt":1,"type":"gate","stage":"post-merge validate --strict","result":"pass","ms":163}
+{"t":1796808741,"req":"REQ-002","attempt":1,"type":"gate-start","stage":"post-merge test command: npm test --silent"}
+{"t":1796808741,"req":"REQ-002","attempt":1,"type":"gate","stage":"post-merge test command: npm test --silent","result":"pass","pass":3,"fail":0,"ms":248}
+{"t":1796808741,"req":"REQ-002","attempt":1,"type":"gate-start","stage":"post-merge scenarios"}
+{"t":1796808742,"req":"REQ-002","attempt":1,"type":"gate","stage":"post-merge scenarios","result":"fail","ms":1244}

@@ -1,0 +1,69 @@
+▶ dist/tests/unit/brief-checks.test.js
+✖ REQ-910 SCN-910a: a 1.3 brief with neither section still drafts (71.746084ms)
+✖ REQ-910 SCN-910b: both sections written, and a section left as a comment (130.703208ms)
+✔ REQ-910: REQ-601 and REQ-602 report no B14 or B15 for an absent section (1.829291ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 968.591166
+
+✖ failing tests:
+
+test at dist/tests/unit/brief-checks.test.js:147:1
+✖ REQ-910 SCN-910a: a 1.3 brief with neither section still drafts (71.746084ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   [
+  -     'B23_no_why',
+  -     'warning'
+  -   ],
+  -   [
+  -     'B23_no_quality',
+  -     'warning'
+  -   ]
+  - ]
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-afadf40f09d388233/dist/tests/unit/brief-checks.test.js:150:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ [ 'B23_no_why', 'warning' ], [ 'B23_no_quality', 'warning' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/brief-checks.test.js:165:1
+✖ REQ-910 SCN-910b: both sections written, and a section left as a comment (130.703208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'B23_no_quality'
+  - ]
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-afadf40f09d388233/dist/tests/unit/brief-checks.test.js:168:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'B23_no_quality' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

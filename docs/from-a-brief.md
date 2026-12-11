@@ -43,7 +43,21 @@ work, one line per need opened with its ISO/IEC 25010 characteristic —
 — and each line becomes a non-functional requirement in the draft of the
 module it names, or of the first module when it names none. A line no test
 can check stops the draft (`B14_quality_unmeasured`). Step by step:
-[Quality](start/write-the-brief.md#step-8-quality-3-minutes).
+[Quality](start/write-the-brief.md#step-8-quality-3-minutes). Both are the
+required tier: a brief without them gets `B23_no_why` or `B23_no_quality`, a
+warning in 1.10 and an error that stops the draft from 1.11.
+
+Everything else is optional, ISO/IEC/IEEE 29148 style, and `--new-brief`
+writes it as comments. `stakeholders:` in the front matter (`{ name, role,
+interest }`) names who asks and never uses the product; they are not actors.
+A rule may carry `R1 [must] <rule> — why: <reason> — from: <stakeholder>`, and
+its draft carries them into the requirement's trace. `## Constraints`,
+`## Assumptions`, `## Dependencies`, `## Integrations` (`— direction: —
+protocol: — owner:`) and `## Data and privacy` (`— class: — retention:`) reach
+every draft; `## Risks` (`— likelihood: — impact: — mitigation:`) and
+`version:`, `status:`, `approved_by:` stay in the brief. Missing parts are
+warnings (B16 to B20), as are a rule with two conditions (B21) and a question
+with no `— owner:` or `— due:` (B22).
 
 A tool that edits the brief as a form — specgate-studio — reads it with
 `specgate propose --from-brief --form --json`, each field with its line, and

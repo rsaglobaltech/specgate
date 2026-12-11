@@ -1,0 +1,46 @@
+▶ dist/tests/unit/brief-checks.test.js
+✔ REQ-909 SCN-909a: a question with its owner and its date (161.638042ms)
+✖ REQ-909 SCN-909b: questions missing their owner or their date (18.156917ms)
+✔ REQ-909: Spanish keys (1.112ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 921.436541
+
+✖ failing tests:
+
+test at dist/tests/unit/brief-checks.test.js:121:1
+✖ REQ-909 SCN-909b: questions missing their owner or their date (18.156917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   [
+  -     'B22_question_unowned',
+  -     'warning'
+  -   ],
+  -   [
+  -     'B22_question_unowned',
+  -     'warning'
+  -   ]
+  - ]
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-afadf40f09d388233/dist/tests/unit/brief-checks.test.js:129:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ [ 'B22_question_unowned', 'warning' ], [ 'B22_question_unowned', 'warning' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

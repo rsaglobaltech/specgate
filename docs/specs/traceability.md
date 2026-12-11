@@ -117,7 +117,7 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-548 | SCN-548a | `features/architecture/REQ-548.feature` | - | - | - | - | `packages/core/src/domain/StackFile.ts, scripts/cli/commands/quality/CheckCommand.ts, scripts/cli/commands/spec/StackCommand.ts, scripts/harness/run/prepare.ts, scripts/lib/stack-detect.ts, scripts/lib/surface.ts` | tests/unit/architecture-decisions.test.ts | Implemented |
 | REQ-135 | SCN-135a | `features/brief-cards/REQ-135.feature` | - | - | - | - | - | tests/unit/brief-cards.test.ts | Implemented |
 | REQ-136 | SCN-136a | `features/brief-cards/REQ-136.feature` | - | - | - | - | - | tests/unit/brief-cards.test.ts | Implemented |
-| REQ-137 | SCN-137a | `features/brief-cards/REQ-137.feature` | - | - | - | - | - | tests/unit/brief-cards.test.ts | Implemented |
+| REQ-137 | SCN-137a | `features/brief-cards/REQ-137.feature` | - | - | - | - | `packages/core/src/domain/BriefCards.ts` | tests/unit/brief-cards.test.ts | Implemented |
 | REQ-138 | SCN-138a | `features/brief-cards/REQ-138.feature` | - | - | - | - | - | tests/unit/brief-cards.test.ts | Implemented |
 | REQ-139 | SCN-139a | `features/brief-cards/REQ-139.feature` | - | - | - | - | - | tests/unit/brief-cards.test.ts | Implemented |
 | REQ-140 | SCN-140a | `features/brief-cards/REQ-140.feature` | - | - | - | - | - | tests/unit/brief-cards.test.ts | Implemented |
@@ -148,14 +148,25 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-486 | SCN-486a | `features/brief-cards/REQ-486.feature` | - | - | - | - | `packages/core/src/domain/BriefForm.ts, scripts/api/index.ts, scripts/cli/commands/spec/DraftCommand.ts, scripts/lib/brief-form.ts, types/api.d.ts` | tests/unit/brief-form.test.ts | Implemented |
 | REQ-487 | SCN-487a | `features/brief-cards/REQ-487.feature` | - | - | - | - | `packages/core/src/domain/BriefForm.ts, scripts/api/index.ts, scripts/cli/commands/spec/DraftCommand.ts, scripts/lib/brief-form.ts, scripts/lib/studio-route.ts, types/api.d.ts` | tests/unit/brief-form.test.ts | Implemented |
 | REQ-488 | SCN-488a | `features/brief-cards/REQ-488.feature` | - | - | - | - | `scripts/cli/commands/spec/DraftCommand.ts, scripts/draft/confined-agent.ts` | tests/unit/brief-form.test.ts | Implemented |
-| REQ-601 | SCN-601a | `features/brief-cards/REQ-601.feature` | - | - | - | - | `packages/core/src/domain/BriefCards.ts, packages/core/src/domain/DraftChecklist.ts` | tests/unit/brief-quality.test.ts | Implemented |
-| REQ-602 | SCN-602a | `features/brief-cards/REQ-602.feature` | - | - | - | - | `packages/core/src/domain/BriefCards.ts` | tests/unit/brief-quality.test.ts | Implemented |
+| REQ-601 | SCN-601a | `features/brief-cards/REQ-601.feature` | - | - | - | - | `packages/core/src/domain/BriefCards.ts, packages/core/src/domain/DraftChecklist.ts` | tests/unit/brief-checks.test.ts, tests/unit/brief-quality.test.ts | Implemented |
+| REQ-602 | SCN-602a | `features/brief-cards/REQ-602.feature` | - | - | - | - | `packages/core/src/domain/BriefCards.ts` | tests/unit/brief-checks.test.ts, tests/unit/brief-quality.test.ts | Implemented |
 | REQ-603 | SCN-603a | `features/brief-cards/REQ-603.feature` | - | - | - | - | `packages/core/src/domain/BriefCards.ts, scripts/draft/drafting-guide.ts` | tests/unit/brief-quality.test.ts | Implemented |
 | REQ-653 | SCN-653a | `features/brief-cards/REQ-653.feature` | - | - | - | - | `scripts/cli/commands/spec/DraftCommand.ts, scripts/draft/brief-setup.ts` | tests/unit/brief-form.test.ts, tests/unit/draft-from-brief.test.ts | Implemented |
 | REQ-652 | SCN-652a | `features/brief-cards/REQ-652.feature` | - | - | - | - | `scripts/draft/confined-agent.ts` | tests/unit/draft-from-brief.test.ts | Implemented |
 | REQ-796 | SCN-796a | `features/brief-cards/REQ-796.feature` | - | - | - | - | `scripts/cli/commands/spec/DraftCommand.ts` | tests/unit/brief-cards.test.ts | Implemented |
 | REQ-797 | SCN-797a | `features/brief-cards/REQ-797.feature` | - | - | - | - | `scripts/cli/commands/spec/DraftCommand.ts` | tests/unit/brief-cards.test.ts | Implemented |
 | REQ-820 | SCN-820a | `features/brief-cards/REQ-820.feature` | - | - | - | - | `packages/core/src/domain/BriefCards.ts` | tests/unit/brief-cards.test.ts | Implemented |
+| REQ-900 | SCN-900a | `features/brief-cards/REQ-900.feature` | - | - | - | - | `packages/core/src/domain/BriefCards.ts, packages/core/src/domain/DraftChecklist.ts, scripts/cli/commands/spec/DraftCommand.ts, scripts/draft/brief-setup.ts, scripts/draft/drafting-guide.ts, scripts/lib/domain-docs.ts` | tests/unit/brief-stakeholders.test.ts, tests/unit/build-order.test.ts, tests/unit/req-add-writes-prose.test.ts, tests/unit/specgate-api.test.ts | Implemented |
+| REQ-901 | SCN-901a | `features/brief-cards/REQ-901.feature` | - | - | - | - | `packages/core/src/domain/BriefCards.ts` | tests/unit/brief-stakeholders.test.ts | Implemented |
+| REQ-902 | SCN-902a | `features/brief-cards/REQ-902.feature` | - | - | - | - | `scripts/draft/drafting-guide.ts` | tests/unit/brief-stakeholders.test.ts | Implemented |
+| REQ-903 | SCN-903a | `features/brief-cards/REQ-903.feature` | - | - | - | - | `packages/core/src/domain/BriefCards.ts, scripts/cli/commands/spec/DraftCommand.ts, scripts/draft/drafting-guide.ts` | tests/unit/brief-stakeholders.test.ts | Implemented |
+| REQ-904 | SCN-904a | `features/brief-cards/REQ-904.feature` | - | - | - | - | `packages/core/src/domain/BriefCards.ts, scripts/draft/drafting-guide.ts` | tests/unit/brief-context.test.ts | Implemented |
+| REQ-905 | SCN-905a | `features/brief-cards/REQ-905.feature` | - | - | - | - | `packages/core/src/domain/BriefCards.ts, scripts/draft/drafting-guide.ts` | tests/unit/brief-context.test.ts | Implemented |
+| REQ-906 | SCN-906a | `features/brief-cards/REQ-906.feature` | - | - | - | - | `packages/core/src/domain/BriefCards.ts` | tests/unit/brief-context.test.ts | Implemented |
+| REQ-907 | SCN-907a | `features/brief-cards/REQ-907.feature` | - | - | - | - | `packages/core/src/domain/BriefCards.ts` | tests/unit/brief-context.test.ts | Implemented |
+| REQ-908 | SCN-908a | `features/brief-cards/REQ-908.feature` | - | - | - | - | `packages/core/src/domain/BriefCards.ts` | tests/unit/brief-checks.test.ts | Implemented |
+| REQ-909 | SCN-909a | `features/brief-cards/REQ-909.feature` | - | - | - | - | `packages/core/src/domain/BriefCards.ts` | tests/unit/brief-checks.test.ts | Implemented |
+| REQ-910 | SCN-910a | `features/brief-cards/REQ-910.feature` | - | - | - | - | `packages/core/src/domain/BriefCards.ts` | tests/unit/brief-checks.test.ts | Implemented |
 | REQ-667 | SCN-667a | `features/brief-drafting/REQ-667.feature` | - | - | - | - | `scripts/cli/commands/spec/DraftCommand.ts, scripts/draft/workshop-import.ts` | tests/unit/brief-cards.test.ts | Implemented |
 | REQ-668 | SCN-668a | `features/brief-drafting/REQ-668.feature` | - | - | - | - | `packages/core/src/domain/DraftChecklist.ts, scripts/cli/commands/spec/DraftCommand.ts` | tests/unit/draft-checklist.test.ts | Implemented |
 | REQ-799 | SCN-799a | `features/brief-drafting/REQ-799.feature` | - | - | - | - | `packages/core/src/domain/DraftChecklist.ts` | tests/unit/draft-checklist.test.ts | Implemented |

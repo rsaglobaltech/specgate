@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "total": 1,
+  "summary": {
+    "question": 1
+  },
+  "results": [
+    {
+      "requirement": "REQ-002",
+      "category": "NEEDS_STATUS_UPDATE",
+      "branch": "harness/REQ-002",
+      "base": "HEAD",
+      "durationMs": 23486,
+      "result": "question",
+      "attempts": 1,
+      "attemptLog": [
+        {
+          "attempt": 1,
+          "endedAt": "question",
+          "agentMs": 23338,
+          "totalMs": 23398,
+          "profiles": [
+            "agent"
+          ]
+        }
+      ],
+      "question": "The committed test/fees.test.js contradicts the REQ-002 contract: it expects lateFee(3) === 3 and lateFee(30) === 20 (1.00/day, cap 20), but spec SCN-002a/SCN-002b require 1.50 and 10.00 (0.50/day, cap 10). src/fees.js now implements the spec, so those two tests fail. AGENTS.md forbids weakening an existing test or changing the spec to get to green. May I correct the test's expected values to 1.5 and 10 to match the spec, or is the spec wrong?",
+      "waitingForAnswer": {
+        "id": "Q1",
+        "text": "The committed test/fees.test.js contradicts the REQ-002 contract: it expects lateFee(3) === 3 and lateFee(30) === 20 (1.00/day, cap 20), but spec SCN-002a/SCN-002b require 1.50 and 10.00 (0.50/day, cap 10). src/fees.js now implements the spec, so those two tests fail. AGENTS.md forbids weakening an existing test or changing the spec to get to green. May I correct the test's expected values to 1.5 and 10 to match the spec, or is the spec wrong?",
+        "change": "draft-fees",
+        "file": "docs/specs/changes/draft-fees/questions.md",
+        "answer": "specgate answer Q1 \"…\" --change draft-fees"
+      },
+      "error": "Needs clarification: Q1 in docs/specs/changes/draft-fees/questions.md — specgate answer Q1 \"…\" --change draft-fees"
+    }
+  ],
+  "dirty": {
+    "allowed": false,
+    "leftOut": []
+  },
+  "stopped": null
+}

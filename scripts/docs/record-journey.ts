@@ -117,8 +117,8 @@ Examples
 - The one where Ana follows "Spanish A2".
 
 Questions
-- Can a student follow two courses at once?
-- Do students pay per course or per month?
+- Can a student follow two courses at once? — owner: the school's director — due: 2027-01-15
+- Do students pay per course or per month? — owner: the school's director — due: 2027-01-15
 
 ## Module: lessons
 
@@ -141,7 +141,7 @@ Examples
 - The one where the teacher corrects Ana's written answer.
 
 Questions
-- Are the other exercises corrected automatically?
+- Are the other exercises corrected automatically? — owner: the school's director — due: 2027-01-15
 
 ## Module: progress
 
@@ -152,6 +152,17 @@ Rules
 Examples
 - The one where Ana has done 2 of the 3 exercises of "Greetings" and sees 2 of 3.
 - The one where the teacher sees Ana at 2 of 3.
+`;
+
+/** Why Lingo exists, measured (REQ-602): Step 1's, under the title, before the modules. */
+const LINGO_WHY = `
+## Why
+
+Students lose track of their lessons between classes, and the teacher cannot
+see who is falling behind.
+
+- A student finds today's lesson in under 10 seconds.
+- The teacher sees each student's progress in under 2 seconds.
 `;
 
 /** How well Lingo must work, under ISO/IEC 25010 (REQ-601): the example's last section. */
@@ -166,6 +177,7 @@ const LINGO_QUALITY = `
 export const LINGO_EXAMPLE =
   LINGO_REVIEWED +
   LINGO_BRIEF +
+  LINGO_WHY +
   lingoCards("A student's progress opens in under 2 seconds.") +
   LINGO_QUALITY;
 
@@ -220,6 +232,17 @@ const BRIEF_HOOKS: Record<string, Hook> = {
       `cat "${cardsFile}" >> docs/brief.md`,
       'echo "Added 4 module sections from your notes; 3 questions the notes leave open."',
     ]);
+  },
+  // You: the Why (Step 1) and the Quality (Step 8) written around the cards.
+  "brief-check": (project) => {
+    write(
+      path.join(path.dirname(project), "lingo", "docs", "brief.md"),
+      LINGO_REVIEWED +
+        LINGO_BRIEF +
+        LINGO_WHY +
+        lingoCards("A student sees their progress quickly.") +
+        LINGO_QUALITY
+    );
   },
   // You: the vague rule made testable — the brief as the page shows it.
   "brief-ready": (project) => {

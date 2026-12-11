@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "total": 1,
+  "summary": {
+    "question": 1
+  },
+  "results": [
+    {
+      "requirement": "REQ-002",
+      "category": "NEEDS_EVERYTHING",
+      "branch": "harness/REQ-002",
+      "base": "HEAD",
+      "durationMs": 28765,
+      "result": "question",
+      "attempts": 1,
+      "attemptLog": [
+        {
+          "attempt": 1,
+          "endedAt": "question",
+          "agentMs": 28620,
+          "totalMs": 28674,
+          "profiles": [
+            "agent"
+          ]
+        }
+      ],
+      "question": "REQ-002 is implemented (src/fees.js, test/fees.test.js, all 4 REQ-002 tests pass), but the gate is red on a pre-existing failure unrelated to REQ-002: test/index.test.js (REQ-001) expects require('../src/index.js').name === 'compat-fixture', while src/index.js exports {}. Fixing it means editing src/index.js, which is outside REQ-002's scope. Should I add name: 'compat-fixture' to src/index.js's exports as part of this attempt, or will REQ-001 be fixed separately?",
+      "waitingForAnswer": {
+        "id": "Q1",
+        "text": "REQ-002 is implemented (src/fees.js, test/fees.test.js, all 4 REQ-002 tests pass), but the gate is red on a pre-existing failure unrelated to REQ-002: test/index.test.js (REQ-001) expects require('../src/index.js').name === 'compat-fixture', while src/index.js exports {}. Fixing it means editing src/index.js, which is outside REQ-002's scope. Should I add name: 'compat-fixture' to src/index.js's exports as part of this attempt, or will REQ-001 be fixed separately?",
+        "change": "draft-fees",
+        "file": "docs/specs/changes/draft-fees/questions.md",
+        "answer": "specgate answer Q1 \"…\" --change draft-fees"
+      },
+      "error": "Needs clarification: Q1 in docs/specs/changes/draft-fees/questions.md — specgate answer Q1 \"…\" --change draft-fees"
+    }
+  ],
+  "dirty": {
+    "allowed": false,
+    "leftOut": []
+  },
+  "stopped": null
+}

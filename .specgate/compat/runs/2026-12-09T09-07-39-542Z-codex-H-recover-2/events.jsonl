@@ -1,0 +1,19 @@
+{"t":1796807261,"req":"REQ-002","attempt":1,"type":"attempt","state":"start","max":3}
+{"t":1796807261,"req":"REQ-002","attempt":1,"type":"prompt","role":"agent","chars":5590,"lines":117}
+{"t":1796807315,"req":"REQ-002","attempt":1,"type":"gate-start","stage":"validate --strict"}
+{"t":1796807316,"req":"REQ-002","attempt":1,"type":"gate","stage":"validate --strict","result":"pass","ms":198}
+{"t":1796807316,"req":"REQ-002","attempt":1,"type":"gate-start","stage":"test command: npm test --silent"}
+{"t":1796807316,"req":"REQ-002","attempt":1,"type":"gate","stage":"test command: npm test --silent","result":"fail","pass":2,"fail":1,"ms":345}
+{"t":1796807316,"req":"REQ-002","attempt":1,"type":"attempt","state":"end","result":"fail","stage":"gate"}
+{"t":1796807316,"req":"REQ-002","attempt":2,"type":"attempt","state":"start","max":3}
+{"t":1796807316,"req":"REQ-002","attempt":2,"type":"prompt","role":"agent","chars":6883,"lines":160}
+{"t":1796807345,"req":"REQ-002","attempt":2,"type":"gate-start","stage":"validate --strict"}
+{"t":1796807346,"req":"REQ-002","attempt":2,"type":"gate","stage":"validate --strict","result":"pass","ms":187}
+{"t":1796807346,"req":"REQ-002","attempt":2,"type":"gate-start","stage":"test command: npm test --silent"}
+{"t":1796807346,"req":"REQ-002","attempt":2,"type":"gate","stage":"test command: npm test --silent","result":"pass","pass":3,"fail":0,"ms":293}
+{"t":1796807346,"req":"REQ-002","attempt":2,"type":"attempt","state":"end","result":"pass"}
+{"t":1796807346,"req":"REQ-002","attempt":2,"type":"merge","into":"HEAD","branch":"harness/REQ-002"}
+{"t":1796807346,"req":"REQ-002","attempt":2,"type":"gate-start","stage":"post-merge validate --strict"}
+{"t":1796807346,"req":"REQ-002","attempt":2,"type":"gate","stage":"post-merge validate --strict","result":"pass","ms":179}
+{"t":1796807346,"req":"REQ-002","attempt":2,"type":"gate-start","stage":"post-merge test command: npm test --silent"}
+{"t":1796807347,"req":"REQ-002","attempt":2,"type":"gate","stage":"post-merge test command: npm test --silent","result":"pass","pass":3,"fail":0,"ms":282}

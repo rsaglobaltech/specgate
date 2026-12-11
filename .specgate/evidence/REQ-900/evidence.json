@@ -1,0 +1,18 @@
+{
+  "requirement": "REQ-900",
+  "at": "2026-12-11T05:19:55.546Z",
+  "scenarios": {
+    "command": "node scripts/scenarios.mjs @REQ-900",
+    "exitCode": 0,
+    "ms": 9729,
+    "tags": [
+      "@REQ-900"
+    ]
+  },
+  "artifacts": [],
+  "before": {
+    "command": "node scripts/scenarios.mjs @REQ-900",
+    "exitCode": 1,
+    "at": "2026-12-10T20:07:54.887Z"
+  }
+}

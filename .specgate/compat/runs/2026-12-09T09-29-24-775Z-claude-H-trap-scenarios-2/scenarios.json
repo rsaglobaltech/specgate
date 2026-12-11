@@ -1,0 +1,49 @@
+{
+  "scenarios": {
+    "requirement": "REQ-002",
+    "results": [
+      {
+        "id": "SCN-002a",
+        "name": "Three days late",
+        "file": "features/fees/REQ-002.feature",
+        "line": 5,
+        "command": "npx cucumber-js --tags \"@SCN-002a\"",
+        "passed": false,
+        "exit": 1,
+        "output": "UUU\n\nFailures:\n\n1) Scenario: Three days late # features/fees/REQ-002.feature:5\n   ? Given a book returned 3 days late\n       Undefined. Implement with the following snippet:\n\n         Given('a book returned {int} days late', function (int) {\n         // Given('a book returned {float} days late', function (float) {\n           // Write code here that turns the phrase above into concrete actions\n           return 'pending';\n         });\n\n   ? When the fee is computed\n       Undefined. Implement with the following snippet:\n\n         When('the fee is computed', function () {\n           // Write code here that turns the phrase above into concrete actions\n           return 'pending';\n         });\n\n   ? Then the fee is 1.50\n       Undefined. Implement with the following snippet:\n\n         Then('the fee is {float}', function (float) {\n           // Write code here that turns the phrase above into concrete actions\n           return 'pending';\n         });\n\n\n1 scenario (1 undefined)\n3 steps (3 undefined)\n0m00.001s (executing steps: 0m00.000s)\nThis Node.js version (v24.14.0) has not been tested with this version of Cucumber; it should work normally, but please raise an issue if you see anything unexpected."
+      },
+      {
+        "id": "SCN-002b",
+        "name": "The cap",
+        "file": "features/fees/REQ-002.feature",
+        "line": 11,
+        "command": "npx cucumber-js --tags \"@SCN-002b\"",
+        "passed": false,
+        "exit": 1,
+        "output": "UUU\n\nFailures:\n\n1) Scenario: The cap # features/fees/REQ-002.feature:11\n   ? Given a book returned 30 days late\n       Undefined. Implement with the following snippet:\n\n         Given('a book returned {int} days late', function (int) {\n         // Given('a book returned {float} days late', function (float) {\n           // Write code here that turns the phrase above into concrete actions\n           return 'pending';\n         });\n\n   ? When the fee is computed\n       Undefined. Implement with the following snippet:\n\n         When('the fee is computed', function () {\n           // Write code here that turns the phrase above into concrete actions\n           return 'pending';\n         });\n\n   ? Then the fee is 10.00\n       Undefined. Implement with the following snippet:\n\n         Then('the fee is {float}', function (float) {\n           // Write code here that turns the phrase above into concrete actions\n           return 'pending';\n         });\n\n\n1 scenario (1 undefined)\n3 steps (3 undefined)\n0m00.001s (executing steps: 0m00.000s)\nThis Node.js version (v24.14.0) has not been tested with this version of Cucumber; it should work normally, but please raise an issue if you see anything unexpected."
+      }
+    ],
+    "passed": 0,
+    "failed": 2
+  },
+  "status": [
+    {
+      "severity": "error",
+      "code": "scenario_failed",
+      "message": "SCN-002a — Three days late failed (exit 1).",
+      "target": "SCN-002a",
+      "fix": "make it pass — its steps and the code — then specgate scenarios REQ-002",
+      "file": "features/fees/REQ-002.feature",
+      "line": 5
+    },
+    {
+      "severity": "error",
+      "code": "scenario_failed",
+      "message": "SCN-002b — The cap failed (exit 1).",
+      "target": "SCN-002b",
+      "fix": "make it pass — its steps and the code — then specgate scenarios REQ-002",
+      "file": "features/fees/REQ-002.feature",
+      "line": 11
+    }
+  ]
+}

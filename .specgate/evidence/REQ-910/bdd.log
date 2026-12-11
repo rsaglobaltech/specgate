@@ -1,0 +1,13 @@
+▶ dist/tests/unit/brief-checks.test.js
+✔ REQ-910 SCN-910a: a 1.3 brief with neither section still drafts (1244.832417ms)
+✔ REQ-910 SCN-910b: both sections written, and a section left as a comment (5.422791ms)
+✔ REQ-910: REQ-601 and REQ-602 report no B14 or B15 for an absent section (1.901083ms)
+✔ REQ-910: pasted notes with no module section get no B23 (REQ-137 keeps working) (0.775542ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1363.892042

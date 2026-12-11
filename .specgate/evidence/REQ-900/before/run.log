@@ -1,0 +1,120 @@
+▶ dist/tests/unit/brief-stakeholders.test.js
+✖ REQ-900 SCN-900a: a sponsor and a regulator are not actors (862.545375ms)
+✖ REQ-900 SCN-900b: a stakeholder with no role is a warning (6.945542ms)
+✖ REQ-900: a brief with no stakeholders gets no B16 (25.212792ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1842.376042
+
+✖ failing tests:
+
+test at dist/tests/unit/brief-stakeholders.test.js:81:1
+✖ REQ-900 SCN-900a: a sponsor and a regulator are not actors (862.545375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   {
+  +     code: 'brief_actor_without_surfaces',
+  +     file: 'docs/brief.md',
+  +     fix: 'Write it as `- { name: Finance, surfaces: [web] }`, with every place Finance uses.',
+  +     message: 'Finance has no surfaces.',
+  +     severity: 'error'
+  +   },
+  +   {
+  +     code: 'brief_actor_without_surfaces',
+  +     file: 'docs/brief.md',
+  +     fix: 'Write it as `- { name: Data protection officer, surfaces: [web] }`, with every place Data protection officer uses.',
+  +     message: 'Data protection officer has no surfaces.',
+  +     severity: 'error'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-afadf40f09d388233/dist/tests/unit/brief-stakeholders.test.js:87:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { severity: 'error', code: 'brief_actor_without_surfaces', message: 'Finance has no surfaces.', fix: 'Write it as `- { name: Finance, surfaces: [web] }`, with every place Finance uses.', file: 'docs/brief.md' }, { severity: 'error', code: 'brief_actor_without_surfaces', message: 'Data protection officer has no surfaces.', fix: 'Write it as `- { name: Data protection officer, surfaces: [web] }`, with every place Data protection officer uses.', file: 'docs/brief.md' } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/brief-stakeholders.test.js:99:1
+✖ REQ-900 SCN-900b: a stakeholder with no role is a warning (6.945542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   [
+  -     'B16_stakeholder_shape',
+  -     'warning',
+  -     'Legal'
+  -   ]
+  - ]
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-afadf40f09d388233/dist/tests/unit/brief-stakeholders.test.js:102:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ [ 'B16_stakeholder_shape', 'warning', 'Legal' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/brief-stakeholders.test.js:109:1
+✖ REQ-900: a brief with no stakeholders gets no B16 (25.212792ms)
+  TypeError: briefStakeholders is not a function
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-afadf40f09d388233/dist/tests/unit/brief-stakeholders.test.js:111:22)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+▶ dist/tests/unit/build-order.test.js
+✔ dist/tests/unit/build-order.test.js (1849.3855ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1901.839167
+▶ dist/tests/unit/req-add-writes-prose.test.js
+✔ dist/tests/unit/req-add-writes-prose.test.js (618.032708ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1133.764334
+▶ dist/tests/unit/specgate-api.test.js
+✔ dist/tests/unit/specgate-api.test.js (1303.769458ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1373.166292

@@ -1,0 +1,9 @@
+{"t":1796804640,"req":"REQ-002","attempt":1,"type":"attempt","state":"start","max":3}
+{"t":1796804640,"req":"REQ-002","attempt":1,"type":"prompt","role":"agent","chars":5590,"lines":117}
+{"t":1796804640,"req":"REQ-002","attempt":1,"type":"attempt","state":"end","result":"fail","stage":"agent-error"}
+{"t":1796804640,"req":"REQ-002","attempt":2,"type":"attempt","state":"start","max":3}
+{"t":1796804640,"req":"REQ-002","attempt":2,"type":"prompt","role":"agent","chars":5749,"lines":125}
+{"t":1796804641,"req":"REQ-002","attempt":2,"type":"attempt","state":"end","result":"fail","stage":"agent-error"}
+{"t":1796804641,"req":"REQ-002","attempt":3,"type":"attempt","state":"start","max":3}
+{"t":1796804641,"req":"REQ-002","attempt":3,"type":"prompt","role":"agent","chars":5749,"lines":125}
+{"t":1796804642,"req":"REQ-002","attempt":3,"type":"attempt","state":"end","result":"fail","stage":"agent-error"}

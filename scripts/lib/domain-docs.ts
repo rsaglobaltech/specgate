@@ -26,7 +26,11 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import type { TermCandidate } from "../../packages/core/src/domain/Glossary";
 import { frontMatter } from "../draft/brief-setup";
-import { ACTOR_NAME, actorName } from "../../packages/core/src/domain/DraftChecklist";
+import {
+  ACTOR_NAME,
+  actorName,
+  withoutStakeholders,
+} from "../../packages/core/src/domain/DraftChecklist";
 import { readDerivationSources } from "../../packages/core/src/infrastructure/DerivedMatrixSources";
 import { parseTraceabilityRows } from "../../packages/core/src/domain/TraceabilityFormat";
 import { parseTraceComment } from "../../packages/core/src/domain/SpecParser";
@@ -206,8 +210,10 @@ export function generatedModel(dir: string): string | null {
 /** The actors `docs/brief.md` declares, as written. */
 export function briefActors(dir: string): string[] {
   const brief = read(dir, "docs/brief.md") ?? read(dir, "brief.md");
-  const fm = brief ? frontMatter(brief) : null;
-  if (!fm) return [];
+  const raw = brief ? frontMatter(brief) : null;
+  if (!raw) return [];
+  // REQ-900: a stakeholder is not an actor.
+  const fm = withoutStakeholders(raw);
   const names = new Set<string>();
   for (const m of fm.matchAll(new RegExp(String.raw`\{\s*name:\s*${ACTOR_NAME}\s*[,}]`, "g")))
     names.add(actorName(m[1]));

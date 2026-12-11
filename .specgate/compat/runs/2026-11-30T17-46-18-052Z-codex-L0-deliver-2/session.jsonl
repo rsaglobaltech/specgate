@@ -1,0 +1,9 @@
+{"type":"thread.started","thread_id":"01a22d90-8fe8-7f10-859e-32c540e0c06e"}
+{"type":"turn.started"}
+{"type":"error","message":"Reconnecting... 1/5 (unexpected status 401 Unauthorized: {\"detail\":\"Unauthorized\"}, url: https://chatgpt.com/backend-api/codex/responses, cf-ray: a62babc0bec05a34-FRA, request id: b609902c-add2-91dd-9e58-1e3ddc94ef0c)"}
+{"type":"error","message":"Reconnecting... 2/5 (unexpected status 401 Unauthorized: {\"detail\":\"Unauthorized\"}, url: https://chatgpt.com/backend-api/codex/responses, cf-ray: a62babc31bcc1d42-FRA, request id: 86f93fe1-2762-4e8f-8085-61b18be2a6ba)"}
+{"type":"error","message":"Reconnecting... 3/5 (unexpected status 401 Unauthorized: {\"detail\":\"Unauthorized\"}, url: https://chatgpt.com/backend-api/codex/responses, cf-ray: a62babc70ddd1b48-FRA, request id: 525383e1-b245-457c-bd49-e4a06dc0e40d)"}
+{"type":"error","message":"Reconnecting... 4/5 (unexpected status 401 Unauthorized: {\"detail\":\"Unauthorized\"}, url: https://chatgpt.com/backend-api/codex/responses, cf-ray: a62babcd6bc68150-FRA, request id: 72d2b663-453e-41ed-a4aa-98aa84739db4)"}
+{"type":"error","message":"Reconnecting... 5/5 (unexpected status 401 Unauthorized: {\"detail\":\"Unauthorized\"}, url: https://chatgpt.com/backend-api/codex/responses, cf-ray: a62babd98bd1a93b-FRA, request id: 6fc2f948-c827-4790-a63c-8ebef7fb007c)"}
+{"type":"error","message":"unexpected status 401 Unauthorized: {\"detail\":\"Unauthorized\"}, url: https://chatgpt.com/backend-api/codex/responses, cf-ray: a62babf0b82bdbdc-FRA, request id: 6cbfef3b-b1d6-4705-8e54-0b034f8faf32"}
+{"type":"turn.failed","error":{"message":"unexpected status 401 Unauthorized: {\"detail\":\"Unauthorized\"}, url: https://chatgpt.com/backend-api/codex/responses, cf-ray: a62babf0b82bdbdc-FRA, request id: 6cbfef3b-b1d6-4705-8e54-0b034f8faf32"}}

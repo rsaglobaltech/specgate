@@ -1,0 +1,11 @@
+✔ a child's fee is capped at 5.00 (0.572458ms)
+✔ an adult's cap is still 10.00 (0.072959ms)
+✔ without the type, as before (0.061125ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 42.03675

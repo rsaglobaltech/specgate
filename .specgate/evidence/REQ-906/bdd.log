@@ -1,0 +1,11 @@
+▶ dist/tests/unit/brief-context.test.js
+✔ REQ-906 SCN-906a: a complete risk (26.619667ms)
+✔ REQ-906 SCN-906b: a risk with no impact and no mitigation (378.148958ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 492.785208

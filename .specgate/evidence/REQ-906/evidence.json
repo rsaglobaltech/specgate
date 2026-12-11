@@ -1,0 +1,18 @@
+{
+  "requirement": "REQ-906",
+  "at": "2026-12-11T05:23:51.909Z",
+  "scenarios": {
+    "command": "node scripts/scenarios.mjs @REQ-906",
+    "exitCode": 0,
+    "ms": 680,
+    "tags": [
+      "@REQ-906"
+    ]
+  },
+  "artifacts": [],
+  "before": {
+    "command": "node scripts/scenarios.mjs @REQ-906",
+    "exitCode": 1,
+    "at": "2026-12-10T20:23:37.978Z"
+  }
+}
