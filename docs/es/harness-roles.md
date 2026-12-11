@@ -1,4 +1,4 @@
-<!-- translation-of: a6ffd0c2be49 -->
+<!-- translation-of: 3a5a3cc8c602 -->
 # Carriles, roles y límites
 
 Lo que puede hacer el agente del harness, y quién decide: divide el trabajo en carriles para
@@ -151,6 +151,15 @@ no hace commit y deja el worktree como estaba. El gate del propio harness
 sigue decidiendo. Claude Code tiene permiso para ese comando junto a los
 tests. Un agente en un sandbox no llega a esa ruta, así que su prompt no
 nombra el comando.
+
+## Lo que recibe el siguiente intento
+
+El siguiente intento recibe lo que dijo el gate: entero cuando es corto, y
+cuando es largo, su comienzo, la primera línea que apunta al código y el archivo
+del worktree que lo guarda entero, `.specops/harness-feedback/REQ-NNN-gate.txt`.
+Los hallazgos de un revisor van igual, y un check `builtin:review` lee el cambio
+de `REQ-NNN-review.diff` en esa carpeta. Git ignora esa carpeta: ningún commit
+la lleva y ningún check de carriles o de alcance de escritura la cuenta.
 
 ## Siguiente
 
