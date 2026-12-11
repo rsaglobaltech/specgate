@@ -1,0 +1,11 @@
+▶ dist/tests/unit/agent-runs-gate.test.js
+✔ REQ-861 SCN-861a: a red gate is said, and the worktree is left as it was (1021.604208ms)
+✔ REQ-861 SCN-861b: a green gate, the agent checks skipped and no agent started (1111.741167ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2205.132459

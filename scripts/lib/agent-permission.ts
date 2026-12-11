@@ -44,7 +44,9 @@ export function withTestPermission(
   command: string,
   testCmd: string,
   /** REQ-650: the architecture check, which the gate runs too. */
-  archCmd = ""
+  archCmd = "",
+  /** agent-runs-gate REQ-862: `<node> <bin> harness gate`, the agent's own gate. */
+  gatePrefix = ""
 ): { command: string; allowed: string[] } {
   const none = { command, allowed: [] as string[] };
   const claude = /^(\s*)claude(?=\s)/.test(command);
@@ -52,7 +54,13 @@ export function withTestPermission(
   const mode = /--permission-mode\s+acceptEdits(?=\s|$)/.exec(command);
   const hasOwn = /--allowedTools|--allowed-tools|--dangerously-skip-permissions/.test(command);
   if (!claude || !isPrint || !mode || hasOwn) return none;
-  const allowed = [...new Set([...testCommandParts(testCmd), ...testCommandParts(archCmd)])];
+  const allowed = [
+    ...new Set([
+      ...testCommandParts(testCmd),
+      ...testCommandParts(archCmd),
+      ...(gatePrefix ? [gatePrefix] : []),
+    ]),
+  ];
   if (allowed.length === 0) return none;
   const at = mode.index + mode[0].length;
   const rules = allowed.map((part) => `"Bash(${part}:*)"`).join(" ");

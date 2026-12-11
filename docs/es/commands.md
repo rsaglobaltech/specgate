@@ -139,6 +139,7 @@ consulta [Desde un ticket de Jira](from-a-ticket.md) y
 | `specgate harness init` | Escribe `harness.config.yaml` y el prefijo del prompt. Deja el agente sin fijar. | [El harness](harness.md) |
 | `specgate harness run` | Entrega requisitos pendientes con un agente; `--profile` elige cuál. | [El harness](harness.md) |
 | `specgate harness prompt <REQ>` | Imprime el prompt que recibiría un agente. No ejecuta nada. | [Elegir tu agente](agent-setup.md) |
+| `specgate harness gate <REQ>` | El gate del harness para un requisito, que el agente corre en su worktree. No cambia nada. | [El harness](harness.md) |
 | `specgate harness report` | Tasa de primer intento, tiempo y coste por requisito entregado; `--capability`. | [Lo que ha costado el harness](harness-report.md) |
 | `specgate harness doctor` | Qué agente recibe cada requisito, y si cada uno está instalado y responde. | [El harness](harness.md) |
 | `specgate harness sandboxes [--prune]` | Cada sandbox que creó el harness y los hosts a los que puede llegar; `--prune` los restos. | [El harness](harness.md) |
