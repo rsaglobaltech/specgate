@@ -1,1 +1,0 @@
-opencode run --standalone --auto -m 'opencode/big-pickle' --format json -f '/private/var/folders/8n/8ycpz37n4yz1qzpmq6p7kyc40000gn/T/specgate-compat-box-Wuyuop/specgate-compat-opencode-L0-MVTZIi/prompt.md'  "Follow the attached instructions exactly."
