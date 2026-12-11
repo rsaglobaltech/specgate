@@ -1,5 +1,6 @@
 import type { QualityConfig } from "./QualityChecks";
 import type { SandboxConfig } from "./Sandbox";
+import type { PromptProfile } from "./AgentPrompt";
 
 /** What a time limit applies to (REQ-584). */
 export type TimeoutKind = "agent" | "setup" | "tests" | "review";
@@ -100,6 +101,8 @@ export interface HarnessSettings {
    * appear rather than appearing empty.
    */
   promptPrecedents: boolean;
+  /** prompt-profiles REQ-870: which prompt the agent is given; absent is `guided`. */
+  promptProfile?: PromptProfile;
   /** Profile name to the shell command it resolves to. */
   profileAgents: Record<string, string>;
   /**
@@ -201,6 +204,7 @@ export class HarnessConfig {
         file.promptPrecedents === undefined
           ? HarnessConfig.DEFAULT_SETTINGS.promptPrecedents
           : file.promptPrecedents === true,
+      ...(file.promptProfile ? { promptProfile: file.promptProfile } : {}),
       profileAgents: file.profileAgents || HarnessConfig.DEFAULT_SETTINGS.profileAgents,
       // Write scope is a repository decision, like the role ladder: it comes
       // from the file only. A flag that relaxes what the agent may edit is a

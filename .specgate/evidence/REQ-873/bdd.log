@@ -1,0 +1,13 @@
+▶ dist/tests/unit/prompt-profiles.test.js
+✔ REQ-873 SCN-873a: a codex run with no stated cost is priced from the table (2.649584ms)
+✔ REQ-873 SCN-873b: no price for the model, no cost — unknown, never invented (1166.481167ms)
+✔ REQ-873 SCN-873c: the cost the tool stated wins over the table (0.61225ms)
+✔ REQ-873 SCN-873d: harness report and the exam's matrix name it an API-equivalent cost (1024.8405ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2449.337125

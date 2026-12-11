@@ -1,0 +1,13 @@
+▶ dist/tests/unit/prompt-profiles.test.js
+✔ REQ-870 SCN-870a: no profile chosen — the prompt is the guided one, character for character (558.735834ms)
+✔ REQ-870 SCN-870b: the lean prompt — Never and project rules only, the hard rules, no precedent (650.455709ms)
+✔ REQ-870 SCN-870c: a profile that does not exist is refused, naming both (67.693375ms)
+✔ REQ-870 SCN-870d: `harness prompt` names the profile before the prompt (3563.835291ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5234.965042

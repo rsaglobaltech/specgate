@@ -211,6 +211,17 @@ const YAML: KeySpec[] = [
     file: HARNESS_FILE,
     kind: "string",
   },
+  // prompt-profiles REQ-870: the prompt the harness gives its agent.
+  {
+    key: "prompt_profile",
+    description:
+      "The prompt the harness gives its agent: guided (the full prompt, the default) or lean (the hard rules only, no precedent) (REQ-870).",
+    values: ["guided", "lean"],
+    pattern: null,
+    default: "guided",
+    file: HARNESS_FILE,
+    kind: "string",
+  },
   // config-agents REQ-706: where the agents work (sandbox-swarm REQ-698).
   {
     key: "sandbox.engine",

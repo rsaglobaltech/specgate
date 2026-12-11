@@ -1,0 +1,90 @@
+▶ dist/tests/unit/prompt-profiles.test.js
+✖ REQ-873 SCN-873a: a codex run with no stated cost is priced from the table (11.678666ms)
+✖ REQ-873 SCN-873b: no price for the model, no cost — unknown, never invented (1.154167ms)
+✖ REQ-873 SCN-873c: the cost the tool stated wins over the table (0.315ms)
+✖ REQ-873 SCN-873d: harness report and the exam's matrix name it an API-equivalent cost (1685.28425ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2403.411792
+
+✖ failing tests:
+
+test at dist/tests/unit/prompt-profiles.test.js:338:25
+✖ REQ-873 SCN-873a: a codex run with no stated cost is priced from the table (11.678666ms)
+  TypeError: (0 , Compat_1.apiCost) is not a function
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a64bb3f5ba6e8e17d/dist/tests/unit/prompt-profiles.test.js:339:49)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+
+test at dist/tests/unit/prompt-profiles.test.js:351:25
+✖ REQ-873 SCN-873b: no price for the model, no cost — unknown, never invented (1.154167ms)
+  TypeError: (0 , Compat_1.apiCost) is not a function
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a64bb3f5ba6e8e17d/dist/tests/unit/prompt-profiles.test.js:352:49)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at dist/tests/unit/prompt-profiles.test.js:371:25
+✖ REQ-873 SCN-873c: the cost the tool stated wins over the table (0.315ms)
+  TypeError: (0 , Compat_1.apiCost) is not a function
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a64bb3f5ba6e8e17d/dist/tests/unit/prompt-profiles.test.js:373:49)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at dist/tests/unit/prompt-profiles.test.js:375:25
+✖ REQ-873 SCN-873d: harness report and the exam's matrix name it an API-equivalent cost (1685.28425ms)
+  AssertionError [ERR_ASSERTION]: 
+    ◆ specgate · harness report   1 run(s)
+  
+    ████████████████████  1 of 1 requirements passed
+  
+      requirements attempted    1
+      passed                    1
+      failed                    0
+      blocked                   0
+  
+      first attempt worked      100%  (1 of 1 passes)
+      cost per delivered REQ    1.0s  wall-clock, failed attempts included
+      measured spend            0.0020  tokens the agents reported × the profiles' prices
+        fast                    0.0020  measured, 1 step(s)
+  
+    Where attempts ended ───────────────────────────────────
+         1  passed [pass]
+  
+    Where the gap was ──────────────────────────────────────
+      spec → implementation       0  0% of 1
+      intent → spec               0  0% of 1
+      0 classified by a person, 0 suggested — specgate harness report --classify REQ-NNN --gap spec-impl|intent-spec --reason "..."
+  
+    Slowest ────────────────────────────────────────────────
+      REQ-000        1.0s  1 attempt(s), pass
+  
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a64bb3f5ba6e8e17d/dist/tests/unit/prompt-profiles.test.js:408:26)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: `\n  ◆ specgate · harness report   1 run(s)\n\n  ████████████████████  1 of 1 requirements passed\n\n    requirements attempted    1\n    passed                    1\n    failed                    0\n    blocked                   0\n\n    first attempt worked      100%  (1 of 1 passes)\n    cost per delivered REQ    1.0s  wall-clock, failed attempts included\n    measured spend            0.0020  tokens the agents reported × the profiles' prices\n      fast                    0.0020  measured, 1 step(s)\n\n  Where attempts ended ───────────────────────────────────\n       1  passed [pass]\n\n  Where the gap was ──────────────────────────────────────\n    spec → implementation       0  0% of 1\n    intent → spec               0  0% of 1\n    0 classified by a person, 0 suggested — specgate harness report --classify REQ-NNN --gap spec-impl|intent-spec --reason "..."\n\n  Slowest ────────────────────────────────────────────────\n    REQ-000        1.0s  1 attempt(s), pass\n\n`,
+    expected: /API-equivalent cost/,
+    operator: 'match',
+    diff: 'simple'
+  }

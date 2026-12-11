@@ -20,6 +20,9 @@ export interface Session {
   mcpCalls: number;
   tokensIn: number;
   tokensOut: number;
+  /** prompt-profiles REQ-873: of tokensIn, those read from and written to the provider's cache. */
+  cacheRead: number;
+  cacheWrite: number;
   /** In US dollars, when the tool states it. */
   cost: number | null;
   /** What the tool's provider refused it with, in its own words (compat-honest REQ-730); null when it did not. */
@@ -52,6 +55,8 @@ const empty = (): Session => ({
   mcpCalls: 0,
   tokensIn: 0,
   tokensOut: 0,
+  cacheRead: 0,
+  cacheWrite: 0,
   cost: null,
   providerError: null,
 });
@@ -77,6 +82,8 @@ function claude(events: Json[]): Session {
       s.tokensIn =
         num(u.input_tokens) + num(u.cache_creation_input_tokens) + num(u.cache_read_input_tokens);
       s.tokensOut = num(u.output_tokens);
+      s.cacheRead = num(u.cache_read_input_tokens);
+      s.cacheWrite = num(u.cache_creation_input_tokens);
       if (typeof e.total_cost_usd === "number") s.cost = e.total_cost_usd;
       if (e.is_error === true)
         s.providerError = words(e.result) || str(e.subtype) || "the tool ended in an error";
@@ -106,6 +113,8 @@ function codex(events: Json[]): Session {
     } else if (e.type === "turn.completed") {
       const u = obj(e.usage);
       s.tokensIn += num(u.input_tokens);
+      // Codex counts its cached input inside input_tokens.
+      s.cacheRead += num(u.cached_input_tokens);
       s.tokensOut += num(u.output_tokens);
     } else if (e.type === "error" || e.type === "turn.failed") {
       s.providerError = words(e.message) || words(e.error) || "the tool ended in an error";
@@ -143,6 +152,8 @@ function opencode(events: Json[]): Session {
       const t = obj(part.tokens);
       s.tokensIn += num(t.input) + num(obj(t.cache).read) + num(obj(t.cache).write);
       s.tokensOut += num(t.output);
+      s.cacheRead += num(obj(t.cache).read);
+      s.cacheWrite += num(obj(t.cache).write);
       if (typeof part.cost === "number") {
         cost += part.cost;
         stated = true;

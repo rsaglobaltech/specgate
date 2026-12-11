@@ -1,0 +1,12 @@
+▶ dist/tests/unit/prompt-profiles.test.js
+✔ REQ-871 SCN-871a: --prompt-profile lean — the copy's harness config says so, and the run records it (11903.827292ms)
+✔ REQ-871 SCN-871b: no profile chosen — guided recorded, nothing written to the copy (22215.603542ms)
+✔ REQ-871 SCN-871c: a profile the exam cannot apply is refused before any agent starts (1374.559667ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35756.49525
