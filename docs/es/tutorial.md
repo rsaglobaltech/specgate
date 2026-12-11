@@ -1,4 +1,4 @@
-<!-- translation-of: e060546e7bcc -->
+<!-- translation-of: 9a07ec760e88 -->
 <!-- specgate:allow-placeholders — this file documents the {{VAR}} template syntax. -->
 # 🚗 Tutorial de principio a fin — construyendo **Smart Parking**
 
@@ -103,7 +103,7 @@ Si quieres, instala la CLI de forma global para que `specgate` funcione en todas
 
 ```bash
 npm install -g @rsaglobaltech/specgate@latest
-specgate --version          # 1.9.0
+specgate --version          # 1.10.0
 specgate --help             # the six you start with: init; propose, apply, status, archive; check
 specgate --help --all       # the whole surface
 ```

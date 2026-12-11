@@ -123,18 +123,19 @@ specgate harness prompt REQ-003
 <!-- specgate:out-scratch-harness-prompt:begin — generated; edit the source, not this block -->
 ```text
 $ specgate harness prompt REQ-003
-  ◇  Claude Code may run the test command and no other: `node --test`.
+  ◇  Claude Code may run the test command and the gate, and no other: `node --test`, `node ./bin/specgate.js harness gate`.
 
   ◆ specgate · harness run   dry run · 1 requirement(s) would be processed
 
-  Agent         claude --strict-mcp-config --output-format stream-json --verbose --permission-mode acceptEdits --allowedTools "Bash(node --test:*)" -p < {prompt_file} | specgate harness events --from claude
+  Agent         claude --strict-mcp-config --output-format stream-json --verbose --permission-mode acceptEdits --allowedTools "Bash(node --test:*)" "Bash(node ./bin/specgate.js harness gate:*)" -p < {prompt_file} | specgate harness events --from claude
   Setup         none
+  Prompt        guided
 
   REQ-003 · NEEDS_EVERYTHING → branch harness/REQ-003 ────
 
 # Implement REQ-003
 
-You are a coding agent working inside a spec-driven project. Implement exactly one requirement — **REQ-003** — following the project's existing conventions. Do not touch unrelated files.
+You are a coding agent working inside a spec-driven project. Implement exactly one requirement — **REQ-003** — following the project's existing conventions. Keep to the files this requirement needs, with one exception: the gate runs the whole test suite, so a test of a requirement delivered before that is red is repaired in that requirement's code, within this attempt — never by changing that test or the specification.
 ## The requirement
 
 ### Requirement: REQ-003 — A court is never booked twice for the same hour
@@ -142,8 +143,7 @@ You are a coding agent working inside a spec-driven project. Implement exactly o
 The system SHALL refuse a booking for a court and hour that is already booked.
 
 > Brief: "A court cannot be booked twice for the same hour."
-
-… 95 more lines
+… 74 more lines
 ```
 <!-- specgate:out-scratch-harness-prompt:end -->
 

@@ -9,6 +9,8 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 
 ## [Unreleased]
 
+## [1.10.0] — 2026-12-11
+
 ### Added
 
 - `specgate <command> [<sub-command>] --help --json`: one JSON document per command — flags with their argument and description, its JSON contract and the answer fields `contract/surface.json` records, the MCP tool that fronts it, the diagnostic codes it can report; `specgate --help --json` lists every command (REQ-868, REQ-869, #589).
@@ -19,14 +21,30 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
   - `## Constraints`, `## Assumptions`, `## Dependencies`, `## Integrations` and `## Data and privacy` reach every draft's `DRAFTING.md` (REQ-903, REQ-904, REQ-905, `B17_*`, `B18_*`).
   - `## Risks` with likelihood, impact and mitigation, and `version`, `status`, `approved_by` in the front matter (REQ-906, REQ-907, `B19_risk_incomplete`, `B20_*`).
 - New brief warnings: `B21_rule_not_singular` for a rule with two conditions or obligations, `B22_question_unowned` for a question with no `— owner:` or `— due:` (REQ-908, REQ-909).
+- **Gate policy per branch, waivers, SARIF** (#546). `branches:` in `.specgate/gate.yaml` gives a branch or pattern its own preset, rules and `enforce_from` (REQ-890). `waivers:` accepts a finding by rule or code, with a reason, an owner and an expiry date; an expired waiver fails the gate (REQ-891, `gate_finding_waived`, `gate_waiver_expired`). `check --sarif <file>` writes SARIF 2.1.0, and `check --ci` in GitHub Actions prints annotations (REQ-892).
+- **Usage signal** (#572, opt-in, off under every preset). `usage_signal:` in `gate.yaml` asks that each delivered scenario ship with a usage event naming its SCN id; `required: warn` or `true`, the `calls` that emit an event and the `paths` they live in. Scenarios tagged `@no-usage-signal` are exempt with a reason (REQ-885–REQ-889, `usage_signal_missing`). Guide: `docs/gate/usage-signal.md`.
+- **Approval through a GitHub review** (#574, opt-in). `approval: { via: github_review, approvers: [...] }` in `gate.yaml`: in a pull request's CI, a change approved on the branch needs an approving review from a listed login. A process can fake a terminal; it cannot fake that review (REQ-880–REQ-883, `approval_review_missing`, `approval_review_unavailable`).
+- **Harness prompt profiles** (#591). `prompt_profile: guided | lean` in `harness.config.yaml`; `guided` stays the default. `compat run --level H --prompt-profile lean` and a "Prompt profiles" table in `compat report` compare the two (REQ-870–REQ-872). Measured on the model ladder: no gain on `deliver` — see `docs/specs/compat-results/2026-12-11-prompt-profiles.md`.
+- The harness agent may run its own requirement's gate, read-only, with the specgate path pinned in the prompt (REQ-861, REQ-862, #585).
+- Every agent specgate starts has a deadline, and the harness prompt states the agent's limits (REQ-857, REQ-858, #588).
 
 ### Changed
 
 - **The MCP server lists 7 tools instead of 67** — `tools/list` went from 17,236 to about 2,100 bytes. Every tool is still callable by its name; `specgate_describe` lists them and `SPECGATE_MCP_TOOLS=all` lists them all as before. A client that only offers listed tools to its model reaches the rest through `specgate_call` (REQ-865, #589).
+- **The harness prompt speaks with one voice** (#584): AGENTS.md is no longer inlined twice nor contradicts the Definition of done (REQ-853).
+- **An old red test is repaired, not left** (#594): the implementer may fix a previously delivered requirement's code when the full suite shows its test red, never the test or the spec (REQ-855).
+- **Review and adversary agents get their own prompt** (#587), with their role and the verdict to give, not the implementer's instructions (REQ-856).
+- **Long feedback is handed over as files** (#586): a gate output, review findings or diff too long to inline is written under `.specops/harness-feedback/` and the prompt names the file and its first located line, instead of a 4,000-character tail or a 60,000-character inline diff (REQ-863, REQ-864).
+- Money from tokens is called "API-equivalent cost" in `compat` and `harness report`; runs record cache tokens, and an optional `.specgate/prices.json` prices tools that state no cost (REQ-873).
+- The studio runs on Preact 11 (#578).
 
 ### Deprecated
 
 - **A brief written in module sections without `## Why` or `## Quality`**: `propose --from-brief --check` reports `B23_no_why` and `B23_no_quality` as warnings in 1.10. **From 1.11 they are errors that stop the draft** (REQ-910).
+
+### Fixed
+
+- No silent agent failures (#590): when `agent ask`'s answer file is missing or unreadable, the agent is asked once more and then warned about (REQ-859); the Stop hook still blocks once per message, but a gate still red on the second stop is said, not let through in silence (REQ-860).
 
 ## [1.9.0] — 2026-12-04
 
