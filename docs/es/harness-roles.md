@@ -1,6 +1,4 @@
 <!-- translation-of: 3a5a3cc8c602 -->
-
-<!-- translation-of: b6db67cfb8fe -->
 # Carriles, roles y límites
 
 Lo que puede hacer el agente del harness, y quién decide: divide el trabajo en carriles para
