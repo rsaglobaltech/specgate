@@ -56,6 +56,13 @@ studio that is the user the proxy names, by their e-mail or login — never the
 git identity of the machine the studio runs on — and the approval arrives, like
 any edit, as a pull request.
 
+The proxy's header is still a claim the studio's host makes. To have GitHub
+vouch for the person, add `approval: { via: github_review, approvers: [...] }`
+to `.specgate/gate.yaml` ([Configure the gate](gate/policy.md#approvals-a-reviewer-backs)):
+the studio's pull request then passes the gate only once a listed approver
+approves it on GitHub. The studio opens it with its own token, so any listed
+approver can review it.
+
 ## Edits arrive as pull requests
 
 When an editor answers a question in the change `pdf-invoices`, the studio:

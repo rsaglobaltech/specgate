@@ -65,9 +65,11 @@ import {
   GATE_POLICY_FILE,
   describePolicy,
   levelOf,
+  notEnforcedYet,
   readGatePolicy,
   RULES,
 } from "../../../lib/gate-policy";
+import { approvalReviewFindings } from "../../../lib/approval-review";
 
 const NULL_SHAPE = { check: null };
 
@@ -605,6 +607,36 @@ export class CheckCommand extends BaseCommand {
               }
             ),
       ]);
+    }
+    // approval-github-review REQ-881..883: a change the branch approves counts
+    // once a listed approver approved the pull request on GitHub.
+    if (policy.approval && policy.problems.length === 0) {
+      const found = await approvalReviewFindings(
+        projectDir,
+        policy.approval,
+        ids.state === "checked" ? ids.base : null
+      );
+      // enforce_from: until its date, every error of the policy is a warning.
+      const relaxedNow = notEnforcedYet(policy);
+      const errors = relaxedNow ? [] : found.filter((d) => d.severity === "error");
+      if (errors.length > 0) {
+        gate.set("changes", "failed", errors, { ms: since(changesStarted) });
+        fail(NULL_SHAPE, [
+          ...ticketKeys,
+          ...errors,
+          error(
+            "check_approval_not_reviewed",
+            `The gate failed: the approval of ${[...new Set(errors.map((d) => `'${d.target}'`))].join(", ")} is not backed by a review of the pull request.`,
+            { fix: errors[0].fix || "specgate check --help" }
+          ),
+        ]);
+      }
+      for (const d of found) {
+        const w =
+          d.severity === "error" ? warning(d.code, d.message, { target: d.target, fix: d.fix }) : d;
+        unwritten.push(w);
+        if (!json) process.stdout.write(ui.warn(`${w.message}  [${w.code}]`) + ui.fix(w.fix ?? ""));
+      }
     }
     gate.set("changes", view ? "passed" : "skipped", unwritten, { ms: since(changesStarted) });
 

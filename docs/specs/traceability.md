@@ -643,6 +643,10 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-822 | SCN-822a | `features/trusted-gate/REQ-822.feature` | - | - | - | - | `scripts/cli/commands/project/MigrateCommand.ts, scripts/cli/commands/project/gate.ts, scripts/lib/bdd.ts` | tests/unit/bdd-gate.test.ts | Implemented |
 | REQ-823 | SCN-823a | `features/trusted-gate/REQ-823.feature` | - | - | - | - | `scripts/cli/commands/spec/DoneCommand.ts` | tests/unit/bdd-gate.test.ts | Implemented |
 | REQ-824 | SCN-824a | `features/trusted-gate/REQ-824.feature` | - | - | - | - | `scripts/lib/evidence-page.ts, scripts/lib/evidence.ts, scripts/lib/sequence-check.ts, scripts/lib/trace-zip.ts` | tests/unit/sequence-check.test.ts | Implemented |
+| REQ-880 | SCN-880a | `features/trusted-gate/REQ-880.feature` | - | - | - | - | `scripts/lib/gate-policy.ts` | tests/unit/approval-github-review.test.ts | Implemented |
+| REQ-881 | SCN-881a | `features/trusted-gate/REQ-881.feature` | - | - | - | - | `scripts/cli/commands/quality/CheckCommand.ts, scripts/lib/approval-review.ts` | tests/unit/approval-github-review.test.ts | Implemented |
+| REQ-882 | SCN-882a | `features/trusted-gate/REQ-882.feature` | - | - | - | - | `scripts/lib/approval-review.ts` | tests/unit/approval-github-review.test.ts | Implemented |
+| REQ-883 | SCN-883a | `features/trusted-gate/REQ-883.feature` | - | - | - | - | `scripts/lib/approval-review.ts` | tests/unit/approval-github-review.test.ts | Implemented |
 | REQ-290 | SCN-290a | `features/workspace/REQ-290.feature` | - | - | - | - | `scripts/cli/commands/workspace/WorkspaceCommand.ts` | tests/unit/workspace.test.ts | Implemented |
 | REQ-291 | SCN-291a | `features/workspace/REQ-291.feature` | - | - | - | - | - | tests/unit/workspace.test.ts | Implemented |
 | REQ-292 | SCN-292a | `features/workspace/REQ-292.feature` | - | - | - | - | - | tests/unit/workspace.test.ts | Implemented |

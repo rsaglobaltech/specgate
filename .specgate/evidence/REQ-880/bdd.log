@@ -1,0 +1,12 @@
+▶ dist/tests/unit/approval-github-review.test.js
+✔ REQ-880 SCN-880a: written on one line, or as a block, the policy reads (2122.789416ms)
+✔ REQ-880 SCN-880b: a policy that cannot be read fails validate --strict (1523.672125ms)
+✔ REQ-880 SCN-880c: without the policy, no review is read and none is spoken of (4454.018375ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8348.515875
