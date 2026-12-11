@@ -152,7 +152,8 @@ test("REQ-856 SCN-856a: the reviewer is told to review, with the verdict to give
     assert.match(p, /^## Your task$/m);
     assert.match(p, /change no file/i);
     assert.match(p, /VERDICT: PASS/);
-    assert.match(p, /```diff/);
+    // feedback-files REQ-864: the change is named by its file, not inlined.
+    assert.match(p, /\.specops\/harness-feedback\/REQ-000-review\.diff/);
     assert.match(p, /^## Requirement facts$/m);
     notTheImplementers(p);
   } finally {
