@@ -18,6 +18,14 @@ export interface AttemptLimits {
   maxTokens?: number;
 }
 
+/** REQ-858: a requirement's ceilings and what its sessions spent; a field only when its ceiling is set. */
+export interface BudgetSnapshot {
+  maxCostUsd?: number;
+  spentUsd?: number;
+  maxTokens?: number;
+  tokens?: number;
+}
+
 export class AttemptBudget {
   private readonly maxCost: number;
   private readonly maxTokens: number;
@@ -42,6 +50,14 @@ export class AttemptBudget {
     if (!used) return;
     this.tokens += used.input + used.output + used.cacheRead + used.cacheWrite;
     if (typeof used.cost === "number") this.spent += used.cost;
+  }
+
+  /** REQ-858: the ceilings that are set, and what is spent against them, for the prompt. */
+  snapshot(): BudgetSnapshot {
+    return {
+      ...(this.maxCost > 0 ? { maxCostUsd: this.maxCost, spentUsd: this.spent } : {}),
+      ...(this.maxTokens > 0 ? { maxTokens: this.maxTokens, tokens: this.tokens } : {}),
+    };
   }
 
   /** Has either limit been reached? */
