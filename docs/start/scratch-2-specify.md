@@ -67,6 +67,8 @@ $ specgate propose --from-brief
   Modules ────────────────────────────────────────────────
     ○ bookings  not started
 
+  ℹ  No `## Module:` sections yet — the guide to add them: specgate propose --from-brief --guide cards
+
   Next ───────────────────────────────────────────────────
   ➜  specgate propose --from-brief bookings
 ```

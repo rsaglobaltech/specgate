@@ -9,24 +9,33 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 
 ## [Unreleased]
 
+## [1.10.0] — 2026-12-11
+
 ### Added
 
-- `specgate <command> [<sub-command>] --help --json`: one JSON document per command — flags with their argument and description, its JSON contract and the answer fields `contract/surface.json` records, the MCP tool that fronts it, the diagnostic codes it can report; `specgate --help --json` lists every command (REQ-868, REQ-869, #589).
-- MCP tools `specgate_describe` (every tool in one line, or one tool's schema) and `specgate_call` (run any tool by name, under the same guards) (REQ-866, REQ-867).
-- **The brief, ISO/IEC/IEEE 29148 style** (#493, all optional; a 1.3 brief drafts as before, and `--new-brief` writes each part as a comment):
-  - `stakeholders: [{ name, role, interest }]` in the front matter: who asks and never uses the product, apart from the actors (REQ-900, `B16_stakeholder_shape`).
-  - Rule attributes `R1 [must] <rule> — why: … — from: …`; the statement alone is checked, the source must be a stakeholder or an actor, and the draft carries them into the requirement's trace (REQ-901, REQ-902, `B16_rule_source`, `B16_rule_priority`, `B16_rule_id`).
-  - `## Constraints`, `## Assumptions`, `## Dependencies`, `## Integrations` and `## Data and privacy` reach every draft's `DRAFTING.md` (REQ-903, REQ-904, REQ-905, `B17_*`, `B18_*`).
-  - `## Risks` with likelihood, impact and mitigation, and `version`, `status`, `approved_by` in the front matter (REQ-906, REQ-907, `B19_risk_incomplete`, `B20_*`).
-- New brief warnings: `B21_rule_not_singular` for a rule with two conditions or obligations, `B22_question_unowned` for a question with no `— owner:` or `— due:` (REQ-908, REQ-909).
+- **Gate policy per branch, waivers with expiry, SARIF** and GitHub annotations (REQ-890–892, #546).
+- **Usage signal**, opt-in: each delivered scenario ships with a usage event naming it (REQ-885–889, #572).
+- **Approval through a GitHub review**, opt-in: a listed approver's review is required in the PR's CI (REQ-880–883, #574).
+- **Harness prompt profiles** `guided` (default) and `lean`, with a compat exam to compare them (REQ-870–873, #591).
+- **Brief, ISO/IEC/IEEE 29148 style**: stakeholders, rule attributes, constraints, assumptions, integrations, data, risks (REQ-900–909, #493).
+- `--help --json` for every command; MCP tools `specgate_describe` and `specgate_call` (REQ-866–869, #589).
+- The harness agent may run its own gate, read-only (REQ-861, REQ-862, #585).
+- Every spawned agent has a deadline, stated in its prompt (REQ-857, REQ-858, #588).
 
 ### Changed
 
-- **The MCP server lists 7 tools instead of 67** — `tools/list` went from 17,236 to about 2,100 bytes. Every tool is still callable by its name; `specgate_describe` lists them and `SPECGATE_MCP_TOOLS=all` lists them all as before. A client that only offers listed tools to its model reaches the rest through `specgate_call` (REQ-865, #589).
+- **The MCP server lists 7 tools instead of 67**; all stay callable, `SPECGATE_MCP_TOOLS=all` lists them (REQ-865, #589).
+- Harness prompt: one voice, no AGENTS.md twice (REQ-853, #584); an old red test is repaired, not left (REQ-855, #594); reviewers get their own prompt (REQ-856, #587).
+- Long gate output, findings and diffs reach the agent as files, not truncated inline (REQ-863, REQ-864, #586).
+- Studio on Preact 11 (#578).
 
 ### Deprecated
 
-- **A brief written in module sections without `## Why` or `## Quality`**: `propose --from-brief --check` reports `B23_no_why` and `B23_no_quality` as warnings in 1.10. **From 1.11 they are errors that stop the draft** (REQ-910).
+- A brief without `## Why` or `## Quality` warns (`B23_*`); from 1.11 it fails (REQ-910).
+
+### Fixed
+
+- No silent agent failures: an unreadable `agent ask` answer is re-asked, and a gate still red at the second stop is said (REQ-859, REQ-860, #590).
 
 ## [1.9.0] — 2026-12-04
 
