@@ -1,0 +1,48 @@
+▶ dist/tests/unit/agent-deadlines.test.js
+✖ REQ-857 SCN-857a: a drafting agent that hangs is stopped at its limit, and what it wrote outside is put back (30188.820333ms)
+✔ REQ-857: an agent that reads its prompt on stdin still gets it (329.808584ms)
+✖ REQ-857 SCN-857b: `change author` with an agent that hangs exits at its limit (60713.11475ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91312.61125
+
+✖ failing tests:
+
+test at dist/tests/unit/agent-deadlines.test.js:70:25
+✖ REQ-857 SCN-857a: a drafting agent that hangs is stopped at its limit, and what it wrote outside is put back (30188.820333ms)
+  AssertionError [ERR_ASSERTION]: it ended: Error: spawnSync /usr/local/bin/node ETIMEDOUT
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/agent-deadlines.test.js:94:26)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/agent-deadlines.test.js:134:25
+✖ REQ-857 SCN-857b: `change author` with an agent that hangs exits at its limit (60713.11475ms)
+  AssertionError [ERR_ASSERTION]: it ended at the limit: 
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/agent-deadlines.test.js:167:26)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

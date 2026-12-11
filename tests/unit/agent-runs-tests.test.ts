@@ -70,7 +70,8 @@ test("REQ-614 SCN-614a: the documented command and a two-part test command", () 
   assert.equal(dry.status, 0, dry.out);
   assert.match(
     dry.out,
-    /Claude Code may run the test command and no other: `npm test`, `npm run build`\./
+    // agent-runs-gate REQ-862: and the gate it checks its own work with.
+    /Claude Code may run the test command and the gate, and no other: `npm test`, `npm run build`, `[^`]+ harness gate`\./
   );
   assert.match(dry.out, /--allowedTools "Bash\(npm test:\*\)" "Bash\(npm run build:\*\)"/);
 });

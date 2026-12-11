@@ -1,0 +1,31 @@
+▶ dist/tests/unit/agent-runs-gate.test.js
+✔ REQ-862 SCN-862a: on the machine, the prompt names the gate with this specgate's path, and Claude Code may run it (1925.6755ms)
+✔ REQ-862 SCN-862b: in a sandbox, the prompt is as before (777.908166ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2772.948625
+▶ dist/tests/unit/agent-runs-tests.test.js
+✔ dist/tests/unit/agent-runs-tests.test.js (60.037708ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68.512875
+▶ dist/tests/unit/clarification-cli.test.js
+✔ dist/tests/unit/clarification-cli.test.js (60.468458ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68.916959

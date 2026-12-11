@@ -1213,3 +1213,129 @@ The system SHALL, in the prompt the harness gives an agent, quote from AGENTS.md
 - THEN the whole file is quoted, after the statement of which voice wins
 
 <!-- specgate:trace actor=Developer feature=features/harness/REQ-853.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-855 — An old red test is repaired, not left
+
+The system SHALL, in the prompt the harness gives an agent, say that the gate runs the project's whole test suite, that a test of a requirement delivered before that is red is repaired in that requirement's code within this attempt, without changing that test or the specification, and that the agent otherwise keeps to the files the requirement needs.
+
+> Measured on 2026-12-09 with the compatibility exam at level H, task `recover`: all seven models took two attempts on every run, the first spent leaving an older red test alone because the prompt said "do not touch unrelated files"; Claude opus asked instead in two runs of three.
+
+#### Scenario: SCN-855a — The exception stated
+
+- GIVEN any requirement the harness hands to an agent
+- WHEN the harness builds the prompt
+- THEN the prompt says that the gate runs the whole test suite and that an older red test is repaired in its code within this attempt, not by changing that test or the specification
+
+#### Scenario: SCN-855b — The scope kept otherwise
+
+- GIVEN any requirement the harness hands to an agent
+- WHEN the harness builds the prompt
+- THEN the prompt asks the agent to keep to the files the requirement, and such a repair, need, and no longer says "Do not touch unrelated files" with no exception
+
+<!-- specgate:trace actor=Developer feature=features/harness/REQ-855.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-856 — An agent that judges is told its own job
+
+The system SHALL give an agent the harness starts to judge a requirement's work — the reviewer of `builtin:review`, the adversary of `builtin:adversary` and of the probe after a green gate, and the advisory reviewer of `review_profile` — a prompt of its role: titled with its job and the requirement, opening with what it is to do and to return, keeping the requirement, its scenarios and the project's rules, and carrying no implementer's title, Definition of done or reviewer findings; and SHALL tell the advisory reviewer to change no file, that what it says is handed to the implementer as advice, and why the gate rejected the previous attempt.
+
+> Measured on 2026-12-09: every judging agent was handed "Implement REQ-NNN" with the implementer's Definition of done; the advisory reviewer was given no word of reviewing at all.
+
+#### Scenario: SCN-856a — The reviewer
+
+- GIVEN a harness gate with a `builtin:review` check
+- WHEN its reviewer is started
+- THEN its prompt is titled `Review REQ-NNN`, says to change no file and to answer `VERDICT: PASS` or `VERDICT: FAIL` with its reasons, carries the diff and the requirement, and has no `Implement` title and no Definition of done
+
+#### Scenario: SCN-856b — The adversary
+
+- GIVEN a harness gate with a `builtin:adversary` check
+- WHEN its adversary is started
+- THEN its prompt is titled `Try to break REQ-NNN`, asks for one test and nothing else, carries the requirement, and has no `Implement` title and no Definition of done
+
+#### Scenario: SCN-856c — The advisory reviewer
+
+- GIVEN a run with a `review_profile` whose first attempt failed the gate
+- WHEN the advisory reviewer is started before the second attempt
+- THEN its prompt is titled `Review REQ-NNN`, says to change no file and that what it says goes to the implementer as advice, carries why the gate rejected the previous attempt, and has no `Implement` title and no Definition of done
+
+<!-- specgate:trace actor=Developer feature=features/harness/REQ-856.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-857 — Every agent specgate starts has a time limit
+
+The system SHALL end an agent it starts outside the harness — to draft a change, a ticket, a reverse-engineered spec, or for `change author` — together with every process it started, once it has run for `SPECGATE_AGENT_TIMEOUT` seconds, 1200 when unset; and SHALL then fail the command saying the agent was stopped at that limit and that `SPECGATE_AGENT_TIMEOUT` raises it, having undone what the agent wrote outside its scope as for any agent that failed.
+
+> Measured on 2026-12-09: these agents ran under `spawnSync` with no `timeout`; one that never returned held specgate with it.
+
+#### Scenario: SCN-857a — A drafting agent hangs
+
+- GIVEN `SPECGATE_AGENT_TIMEOUT=1` and a drafting agent that writes outside its change and then never returns
+- WHEN specgate runs it
+- THEN it ends within seconds as failed, says the agent was stopped at its 1 s limit and names `SPECGATE_AGENT_TIMEOUT`, and the file outside the change is put back
+
+#### Scenario: SCN-857b — `change author` with an agent that hangs
+
+- GIVEN `SPECGATE_AGENT_TIMEOUT=1` and an agent that never returns
+- WHEN the person runs `specgate change author <id> --artifact discover --agent …`
+- THEN it exits 1 within seconds, saying the agent was stopped at its 1 s limit and naming `SPECGATE_AGENT_TIMEOUT`
+
+<!-- specgate:trace actor=Developer feature=features/harness/REQ-857.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-858 — The harness agent is told its limits
+
+The system SHALL state in the prompt of an agent the harness starts, under `## Your limits`: the time its session may take, in seconds, and the setting that sets it; which attempt this is out of the maximum; and, when `max_cost_usd` or `max_tokens` is set, that ceiling and what the requirement's earlier sessions already spent against it.
+
+> Measured on 2026-12-09: the prompt named the attempt only on a retry, and the time limit and budget nowhere.
+
+#### Scenario: SCN-858a — A first attempt with a budget
+
+- GIVEN a harness run with `max_attempts: 2`, `timeouts: { agent: 300 }` and `max_cost_usd: 5`
+- WHEN the agent of the first attempt is started
+- THEN its prompt has `## Your limits` saying 300 seconds, attempt 1 of 2, and $5.00 with $0.00 spent
+
+#### Scenario: SCN-858b — No budget set
+
+- GIVEN a harness run with no `max_cost_usd` and no `max_tokens`
+- WHEN the agent is started
+- THEN its prompt states the time and the attempt, and no budget
+
+<!-- specgate:trace actor=Developer feature=features/harness/REQ-858.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-861 — The agent's own gate, read-only
+
+The system SHALL offer `specgate harness gate <REQ>`, run in a worktree, which runs the gate `harness run` runs after an attempt on that requirement, with the same settings, and reports each stage, the stage that failed, its output and its hint; SHALL skip, and say it skipped, the quality checks that start another agent (`builtin:review`, `builtin:adversary`); SHALL leave the worktree as it found it, marking no requirement and committing nothing; and SHALL exit 0 when the gate is green and 1 when it is red.
+
+> Measured on 2026-12-09: the agent learnt that the gate refused it only once its attempt was spent; on a red test left from before (#594) it spent a whole attempt to learn it.
+
+#### Scenario: SCN-861a — A red gate, said and left as it was
+
+- GIVEN a worktree whose test for REQ-001 fails, and a derived traceability matrix the gate would refresh
+- WHEN `specgate harness gate REQ-001 --json` runs in it
+- THEN it exits 1 with the failing stage `test command`, its output, and `git status` and the matrix show the same as before it ran
+
+#### Scenario: SCN-861b — A green gate, the agent checks skipped
+
+- GIVEN a worktree whose tests for REQ-001 pass and a quality check `builtin:review`
+- WHEN `specgate harness gate REQ-001 --json` runs in it
+- THEN it exits 0, no agent is started, and the review check is reported skipped, with the reason that the harness runs it after the attempt
+
+<!-- specgate:trace actor=Developer feature=features/harness/REQ-861.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-862 — The prompt names the gate, with this specgate's path
+
+The system SHALL, when the agent runs on the machine the harness runs on, tell it in its prompt to check its work before it stops with `harness gate <REQ>` called through the specgate running the harness — `specgate` when the one on the PATH is that one, otherwise `node` and the absolute path of its `bin/specgate.js` — and to stop, not look for another way, when its permissions refuse it; SHALL call `ask` the same way; SHALL let Claude Code run that command where the harness already grants it the test command; and SHALL, when the agent runs in a sandbox that cannot reach that path, keep the prompt's rule not to run `specgate`.
+
+> Measured on 2026-12-10: called as `/usr/local/bin/node <bin> …`, the command was refused on every Claude run by the permission list the person gave (`Bash(node *)`, `Bash(specgate *)`), and `ask` with it.
+
+#### Scenario: SCN-862a — On the machine, the command with its path
+
+- GIVEN a harness run with no `sandbox:` and the agent `claude -p --permission-mode acceptEdits < {prompt_file}`
+- WHEN the prompt for REQ-001 is built and the agent command is prepared
+- THEN the prompt holds the gate command for REQ-001 through this specgate — `specgate` or `node` with the absolute path of its `bin/specgate.js` — no longer says not to run `specgate`, and the agent's permissions allow that command
+
+#### Scenario: SCN-862b — In a sandbox, as before
+
+- GIVEN a harness run whose `sandbox:` names a container image
+- WHEN the prompt for REQ-001 is built
+- THEN it does not name the gate command, and still says not to run `specgate` yourself
+
+<!-- specgate:trace actor=Developer feature=features/harness/REQ-862.feature kind=functional status=Implemented -->

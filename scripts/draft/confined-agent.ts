@@ -23,11 +23,13 @@ import * as os from "node:os";
 import { spawnSync } from "node:child_process";
 import { isInScope } from "../../packages/core/src/domain/AuthoringScope";
 import { removeTempFile } from "../lib/temp-file";
+import { runWithDeadline } from "../lib/run-with-deadline";
+import { agentTimeoutSeconds, timedOutMessage } from "../lib/agent-timeout";
 
 export interface ConfinedRun {
   ok: boolean;
   /** Why it did not run, or how the agent failed. */
-  problem?: "no_git" | "agent_failed";
+  problem?: "no_git" | "agent_failed" | "agent_timed_out";
   detail?: string;
   wrote: string[];
   reverted: string[];
@@ -220,15 +222,16 @@ export function runConfinedAgent(o: {
   let agent;
   try {
     const call = agentInvocation(o.command, promptFile);
-    agent = spawnSync(call.command, {
-      shell: true,
+    // REQ-857: under a deadline that ends the agent and everything it started.
+    agent = runWithDeadline(call.command, {
       cwd: o.projectDir,
-      encoding: "utf8",
-      input: call.stdin ? o.prompt : "",
+      timeoutMs: agentTimeoutSeconds() * 1000,
+      maxBuffer: 64 * 1024 * 1024,
+      ...(call.stdin ? { stdinFile: promptFile } : {}),
       // Shown, the agent talks in the same stream as the command around it, so
       // its lines land in order. In --json mode it is captured: stdout is one
       // document and nothing else.
-      stdio: ["pipe", o.showOutput ? 1 : "pipe", o.showOutput ? 2 : "pipe"],
+      show: o.showOutput,
     });
   } finally {
     removeTempFile(promptFile);
@@ -293,6 +296,16 @@ export function runConfinedAgent(o: {
   }
 
   const kept = keptAny ? runDir : undefined;
+  if ((agent.error as NodeJS.ErrnoException | undefined)?.code === "ETIMEDOUT") {
+    return {
+      ok: false,
+      problem: "agent_timed_out",
+      detail: timedOutMessage(agentTimeoutSeconds()),
+      wrote,
+      reverted,
+      kept,
+    };
+  }
   if (agent.status !== 0) {
     const tail = `${agent.stdout || ""}${agent.stderr || ""}`.trim().slice(-500);
     return {

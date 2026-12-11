@@ -81,6 +81,31 @@ export default [
     },
   },
   {
+    // agent-runs-gate REQ-861: the agent's own gate says red, and changes nothing.
+    name: "harness gate checks a requirement read-only, and says it is red",
+    covers: ["harness gate"],
+    run(dir, t) {
+      t.nodeRepo(dir);
+      t.ok(t.sg(dir, "init"), "init");
+      const req = t.json(t.sg(dir, "new", "Totals are rounded to the cent", "--json")).requirement;
+      t.gitInit(dir);
+      const before = t.git(dir, "status", "--porcelain", "--untracked-files=all").stdout;
+      const r = t.sg(dir, "harness", "gate", req.id, "--json");
+      t.fails(r, "harness gate on a requirement with no test");
+      const answer = t.json(r);
+      t.expect(
+        answer.gate && answer.gate.ok === false && answer.gate.stage,
+        "the gate names the stage",
+        r
+      );
+      t.expect(
+        t.git(dir, "status", "--porcelain", "--untracked-files=all").stdout === before,
+        "the worktree is left as it was"
+      );
+      t.usage(t.sg(dir, "harness", "gate", "--json"), "harness gate without a requirement");
+    },
+  },
+  {
     // REQ-591: answering a paused run; with none paused, it says so.
     name: "harness continue answers a paused run, and says when there is none",
     covers: ["harness continue"],

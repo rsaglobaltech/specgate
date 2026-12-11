@@ -140,6 +140,20 @@ specgate validate . --json 2>/dev/null | jq .
 [The agent contract](specs/agent-contract.md) has the full rules and every
 diagnostic code. It is generated from the source, and CI fails when it drifts.
 
+## Time limits
+
+Every agent specgate starts outside the harness — to draft a change, a ticket
+or a reverse-engineered spec, or for `change author` — is stopped after 20
+minutes, with everything it started, and the command fails saying so
+(REQ-857). What it wrote outside its scope is put back, as for any agent that
+fails. Set another limit, in seconds, with `SPECGATE_AGENT_TIMEOUT`:
+
+```bash
+SPECGATE_AGENT_TIMEOUT=3600 specgate draft ...
+```
+
+The harness has its own, per session: `timeouts.agent` in `harness.config.yaml`.
+
 ## The guards
 
 Instruction files are words an agent may walk past. The Claude Code plugin

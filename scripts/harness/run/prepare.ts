@@ -51,6 +51,7 @@ import { stackFileCommand } from "../../lib/stack-detect";
 import { streamEvent } from "../../lib/harness-stream";
 import { waitingFor } from "./attempt";
 import { withAgentPermission, withTestPermission, withoutMcp } from "../../lib/agent-permission";
+import { ownCommands, ownGatePrefix } from "../../lib/own-command";
 import { withRework } from "../../../packages/core/src/domain/RequirementPlan";
 import { writeQueue } from "../../lib/harness-events";
 export type RunArgs = ReturnType<typeof parseArgs>;
@@ -208,7 +209,13 @@ export function runSettings(
     const p = withAgentPermission(command);
     permitted = permitted || p.added;
     // REQ-650: the tests and the architecture check the gate runs; no MCP server.
-    const t = withTestPermission(withoutMcp(p.command), settings.testCmd, settings.archCmd || "");
+    // agent-runs-gate REQ-862: and the gate it checks its work with, on this machine.
+    const t = withTestPermission(
+      withoutMcp(p.command),
+      settings.testCmd,
+      settings.archCmd || "",
+      settings.sandbox ? "" : ownGatePrefix()
+    );
     if (t.allowed.length > 0) testsAllowed = t.allowed;
     return t.command;
   };
@@ -224,7 +231,7 @@ export function runSettings(
   }
   if (testsAllowed.length > 0) {
     info(
-      `Claude Code may run the test command and no other: ${testsAllowed
+      `Claude Code may run the test command and the gate, and no other: ${testsAllowed
         .map((part) => `\`${part}\``)
         .join(", ")}.`
     );
@@ -306,6 +313,7 @@ export function printDryRun(
         hint: hintByReq.get(req.requirement) as string | undefined,
         withPrecedents: settings.promptPrecedents === true,
         testCmd: settings.testCmd,
+        own: ownCommands(req.requirement, Boolean(settings.sandbox)),
       })
     );
     process.stdout.write(
