@@ -1,0 +1,12 @@
+▶ dist/tests/unit/brief-checks.test.js
+✔ REQ-909 SCN-909a: a question with its owner and its date (28.078584ms)
+✔ REQ-909 SCN-909b: questions missing their owner or their date (683.226416ms)
+✔ REQ-909: Spanish keys (1.002792ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 822.44675

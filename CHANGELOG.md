@@ -9,6 +9,19 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 
 ## [Unreleased]
 
+### Added
+
+- **The brief, ISO/IEC/IEEE 29148 style** (#493, all optional; a 1.3 brief drafts as before, and `--new-brief` writes each part as a comment):
+  - `stakeholders: [{ name, role, interest }]` in the front matter: who asks and never uses the product, apart from the actors (REQ-900, `B16_stakeholder_shape`).
+  - Rule attributes `R1 [must] <rule> — why: … — from: …`; the statement alone is checked, the source must be a stakeholder or an actor, and the draft carries them into the requirement's trace (REQ-901, REQ-902, `B16_rule_source`, `B16_rule_priority`, `B16_rule_id`).
+  - `## Constraints`, `## Assumptions`, `## Dependencies`, `## Integrations` and `## Data and privacy` reach every draft's `DRAFTING.md` (REQ-903, REQ-904, REQ-905, `B17_*`, `B18_*`).
+  - `## Risks` with likelihood, impact and mitigation, and `version`, `status`, `approved_by` in the front matter (REQ-906, REQ-907, `B19_risk_incomplete`, `B20_*`).
+- New brief warnings: `B21_rule_not_singular` for a rule with two conditions or obligations, `B22_question_unowned` for a question with no `— owner:` or `— due:` (REQ-908, REQ-909).
+
+### Deprecated
+
+- **A brief written in module sections without `## Why` or `## Quality`**: `propose --from-brief --check` reports `B23_no_why` and `B23_no_quality` as warnings in 1.10. **From 1.11 they are errors that stop the draft** (REQ-910).
+
 ## [1.9.0] — 2026-12-04
 
 ### Added

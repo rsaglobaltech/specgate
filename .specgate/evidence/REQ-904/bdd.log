@@ -1,0 +1,12 @@
+▶ dist/tests/unit/brief-context.test.js
+✔ REQ-904 SCN-904a: a complete integration reaches every draft (1918.40125ms)
+✔ REQ-904 SCN-904b: an incomplete integration and an unknown direction (570.807625ms)
+✔ REQ-904: Spanish keys and heading (0.937916ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2765.994708

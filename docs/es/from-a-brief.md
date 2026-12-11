@@ -1,4 +1,4 @@
-<!-- translation-of: a813278746c0 -->
+<!-- translation-of: ca9f2b317e37 -->
 # Del brief de un cliente a una especificación
 
 Un proyecto suele empezar como un brief: una página, un documento, unas
@@ -47,6 +47,20 @@ ISO/IEC 25010 —
 módulo que nombra, o del primer módulo cuando no nombra ninguno. Una línea que
 ningún test puede comprobar detiene el borrador (`B14_quality_unmeasured`).
 Paso a paso: [Calidad](start/write-the-brief.md#paso-8-calidad-3-minutos).
+Las dos forman el nivel obligatorio: un brief sin ellas recibe `B23_no_why` o
+`B23_no_quality`, un aviso en 1.10 y un error que detiene el borrador desde 1.11.
+
+Todo lo demás es opcional, al estilo de ISO/IEC/IEEE 29148, y `--new-brief`
+lo escribe como comentarios. `stakeholders:` en el front matter (`{ name, role,
+interest }`) nombra a quien pide y nunca usa el producto; no son actores. Una
+regla puede llevar `R1 [debe] <regla> — por qué: <razón> — fuente: <interesado>`,
+y su borrador lo lleva a la traza del requisito. `## Restricciones`,
+`## Supuestos`, `## Dependencias`, `## Integraciones` (`— dirección: —
+protocolo: — responsable:`) y `## Datos y privacidad` (`— clase: — retención:`)
+llegan a cada borrador; `## Riesgos` (`— probabilidad: — impacto: — mitigación:`)
+y `version:`, `status:`, `approved_by:` se quedan en el brief. Lo que falta son
+avisos (B16 a B20), igual que una regla con dos condiciones (B21) y una pregunta
+sin `— responsable:` o `— fecha:` (B22).
 
 Una herramienta que edita el brief como un formulario —specgate-studio— lo lee
 con `specgate propose --from-brief --form --json`, cada campo con su línea, y

@@ -15,7 +15,7 @@
  *   Questions
  *   - Can a student be in two courses at once?
  *
- * B2 to B15 are decidable, like the D-rules over a draft: they say what the
+ * B2 to B23 are decidable, like the D-rules over a draft: they say what the
  * brief does not say, never whether a rule is right. B1 — the front matter's
  * shapes — lives with the rest of the front matter's checks
  * (`scripts/draft/brief-setup.ts`). Pure: the caller hands the text in.
@@ -23,7 +23,14 @@
 
 import type { Diagnostic } from "./Diagnostic";
 import { error, info, warning } from "./Diagnostic";
-import { ACTOR_NAME, actorName, actorSurfaces, briefModules, unmeasured } from "./DraftChecklist";
+import {
+  ACTOR_NAME,
+  actorName,
+  actorSurfaces,
+  briefModules,
+  stakeholderRange,
+  unmeasured,
+} from "./DraftChecklist";
 import { withoutComments, withoutQuoted } from "./QuotedText";
 
 export { withoutComments };
@@ -450,6 +457,432 @@ export function briefWhy(brief: string): { text: string; line: number } | undefi
   return { text: section.lines.join("\n").trim(), line: section.first - 1 };
 }
 
+// ── Stakeholders, rule attributes, constraints (REQ-900 to REQ-903) ──────────
+
+export interface Stakeholder {
+  readonly name: string;
+  /** Empty when the item gives none. */
+  readonly role: string;
+  readonly interest: string;
+  /** 1-based, in the whole brief. */
+  readonly line: number;
+}
+
+/**
+ * `stakeholders:` in the front matter: who asks for the product and never
+ * uses it — the sponsor, a regulator, operations, legal (ISO/IEC/IEEE 29148).
+ * `{ name, role, interest }` items, inline or one per line, comments out.
+ */
+export function briefStakeholders(brief: string): Stakeholder[] {
+  const src = String(brief || "").replace(/\r\n/g, "\n");
+  const fm = FRONT.exec(src);
+  if (!fm) return [];
+  // The front matter's own lines, from its opening `---` (line 1 of the brief).
+  const lines = fm[0].split("\n");
+  const inner = lines.slice(1).join("\n");
+  const range = stakeholderRange(inner);
+  if (!range) return [];
+  const out: Stakeholder[] = [];
+  for (let i = range[0]; i < range[1]; i += 1) {
+    const line = lines[i + 1];
+    if (/^\s*#/.test(line)) continue;
+    for (const item of line.matchAll(/\{([^{}]*)\}/g)) {
+      const fields = new Map<string, string>();
+      const keys = [...item[1].matchAll(/(?:^|,)\s*(name|role|interest)\s*:/g)];
+      keys.forEach((k, n) => {
+        const from = (k.index ?? 0) + k[0].length;
+        const to = n + 1 < keys.length ? keys[n + 1].index : item[1].length;
+        fields.set(k[1], actorName(item[1].slice(from, to).trim()));
+      });
+      const name = fields.get("name") || "";
+      if (!name || isPlaceholder(name)) continue;
+      out.push({
+        name,
+        role: fields.get("role") || "",
+        interest: fields.get("interest") || "",
+        line: i + 2,
+      });
+    }
+  }
+  return out;
+}
+
+/** A rule card's parts (REQ-901): `R1 [must] <statement> — why: … — from: …`. */
+export interface RuleAttributes {
+  readonly id?: string;
+  /** As written in the brackets: `must`, `debe`. */
+  readonly priority?: string;
+  /** The rule itself: what B5, B6, B7 and B11 read. */
+  readonly statement: string;
+  readonly why?: string;
+  readonly from?: string;
+}
+
+const WHY_KEY = /^(?:why|rationale|por\s+qu[eé]|porque)$/iu;
+const FROM_KEY = /^(?:from|source|fuente|origen)$/iu;
+/** ` — why: ` and ` — from: `: a dash, then a key the rule's own text would not open with. */
+const ATTRIBUTE =
+  /\s+(?:—|–|--)\s+(why|rationale|por\s+qu[eé]|porque|from|source|fuente|origen)\s*:\s*/giu;
+
+/** MoSCoW, in English and Spanish. */
+export const PRIORITIES = [
+  "must",
+  "should",
+  "could",
+  "won't",
+  "wont",
+  "debe",
+  "debería",
+  "deberia",
+  "podría",
+  "podria",
+  "no",
+] as const;
+
+/** A rule card read into its parts. A card with none has its whole text as statement. */
+export function ruleAttributes(text: string): RuleAttributes {
+  const marks = [...text.matchAll(ATTRIBUTE)];
+  let head = marks.length ? text.slice(0, marks[0].index) : text;
+  let why: string | undefined;
+  let from: string | undefined;
+  marks.forEach((m, n) => {
+    const end = n + 1 < marks.length ? marks[n + 1].index : text.length;
+    const value = text.slice((m.index ?? 0) + m[0].length, end).trim();
+    if (WHY_KEY.test(m[1].replace(/\s+/g, " "))) why = value;
+    else if (FROM_KEY.test(m[1])) from = value.replace(/[.;]$/, "");
+  });
+  const id = /^(R\d+)[.:]?\s+/.exec(head);
+  if (id) head = head.slice(id[0].length);
+  const priority = /^\[([^\][]+)\]\s*/.exec(head);
+  if (priority) head = head.slice(priority[0].length);
+  return {
+    ...(id ? { id: id[1] } : {}),
+    ...(priority ? { priority: priority[1].trim() } : {}),
+    statement: head.trim(),
+    ...(why ? { why } : {}),
+    ...(from ? { from } : {}),
+  };
+}
+
+/** Whether a card says more than its statement: an id, a priority, a rationale or a source. */
+export function hasAttributes(a: RuleAttributes): boolean {
+  return Boolean(a.id || a.priority || a.why || a.from);
+}
+
+export const CONSTRAINTS_HEADING = /^##\s+(?:constraints|restricciones)\s*#*\s*$/i;
+export const ASSUMPTIONS_HEADING = /^##\s+(?:assumptions|supuestos)\s*#*\s*$/i;
+export const DEPENDENCIES_HEADING = /^##\s+(?:dependencies|dependencias)\s*#*\s*$/i;
+
+/** A section's list items, a wrapped line joined to its item; empty when there is no section. */
+export function sectionItems(brief: string, heading: RegExp): Card[] {
+  const section = sectionLines(brief, heading);
+  if (!section) return [];
+  const out: Card[] = [];
+  section.lines.forEach((line, i) => {
+    const item = /^\s*[-*]\s+(.*)$/.exec(line);
+    if (item) {
+      const text = item[1].trim();
+      if (text && !isPlaceholder(text)) out.push({ text, line: section.first + i });
+    } else if (out.length && /^\s{2,}\S/.test(line)) {
+      const last = out[out.length - 1];
+      out[out.length - 1] = { ...last, text: `${last.text} ${line.trim()}` };
+    }
+  });
+  return out;
+}
+
+/** The brief's constraints, assumptions and dependencies (REQ-903), as written. */
+export function briefConstraints(brief: string): {
+  constraints: Card[];
+  assumptions: Card[];
+  dependencies: Card[];
+} {
+  return {
+    constraints: sectionItems(brief, CONSTRAINTS_HEADING),
+    assumptions: sectionItems(brief, ASSUMPTIONS_HEADING),
+    dependencies: sectionItems(brief, DEPENDENCIES_HEADING),
+  };
+}
+
+// ── Integrations, data, risks, document control (REQ-904 to REQ-907) ─────────
+
+/** Each key as people write it, English and Spanish → its canonical name. */
+const ENTRY_KEYS: Record<string, string> = {
+  direction: "direction",
+  dirección: "direction",
+  direccion: "direction",
+  protocol: "protocol",
+  protocolo: "protocol",
+  owner: "owner",
+  responsable: "owner",
+  dueño: "owner",
+  class: "class",
+  classification: "class",
+  clase: "class",
+  clasificación: "class",
+  clasificacion: "class",
+  retention: "retention",
+  retención: "retention",
+  retencion: "retention",
+  conservación: "retention",
+  conservacion: "retention",
+  likelihood: "likelihood",
+  probability: "likelihood",
+  probabilidad: "likelihood",
+  impact: "impact",
+  impacto: "impact",
+  mitigation: "mitigation",
+  mitigación: "mitigation",
+  mitigacion: "mitigation",
+  due: "due",
+  fecha: "due",
+  plazo: "due",
+  vence: "due",
+};
+
+/** `Stripe — direction: out — protocol: REST`: the head, and each known key's value. */
+export function entryAttributes(text: string): { head: string; keys: Map<string, string> } {
+  const marks = [...text.matchAll(/\s+(?:—|–|--)\s+([\p{L}]+)\s*:\s*/gu)].filter(
+    (m) => ENTRY_KEYS[m[1].toLowerCase()]
+  );
+  const keys = new Map<string, string>();
+  marks.forEach((m, n) => {
+    const end = n + 1 < marks.length ? marks[n + 1].index : text.length;
+    keys.set(
+      ENTRY_KEYS[m[1].toLowerCase()],
+      text
+        .slice((m.index ?? 0) + m[0].length, end)
+        .trim()
+        .replace(/[.;]$/, "")
+    );
+  });
+  return { head: (marks.length ? text.slice(0, marks[0].index) : text).trim(), keys };
+}
+
+export interface Integration {
+  readonly system: string;
+  readonly direction?: string;
+  readonly protocol?: string;
+  readonly owner?: string;
+  readonly text: string;
+  readonly line: number;
+}
+
+export interface DataEntry {
+  readonly data: string;
+  readonly classification?: string;
+  readonly retention?: string;
+  readonly text: string;
+  readonly line: number;
+}
+
+export interface Risk {
+  readonly risk: string;
+  readonly likelihood?: string;
+  readonly impact?: string;
+  readonly mitigation?: string;
+  readonly text: string;
+  readonly line: number;
+}
+
+export const INTEGRATIONS_HEADING =
+  /^##\s+(?:integrations|integraciones|external\s+interfaces|interfaces\s+externas)\s*#*\s*$/i;
+export const DATA_HEADING =
+  /^##\s+(?:data(?:\s+and\s+privacy)?|privacy|datos(?:\s+y\s+privacidad)?|privacidad)\s*#*\s*$/i;
+export const RISKS_HEADING = /^##\s+(?:risks|riesgos)\s*#*\s*$/i;
+
+const optional = (keys: Map<string, string>, k: string) => (keys.has(k) ? keys.get(k) : undefined);
+
+/** `## Integrations` (REQ-904): each external system, as written. */
+export function briefIntegrations(brief: string): Integration[] {
+  return sectionItems(brief, INTEGRATIONS_HEADING).map((c) => {
+    const { head, keys } = entryAttributes(c.text);
+    return {
+      system: head,
+      direction: optional(keys, "direction"),
+      protocol: optional(keys, "protocol"),
+      owner: optional(keys, "owner"),
+      text: c.text,
+      line: c.line,
+    };
+  });
+}
+
+/** `## Data and privacy` (REQ-905): each piece of data the product keeps. */
+export function briefData(brief: string): DataEntry[] {
+  return sectionItems(brief, DATA_HEADING).map((c) => {
+    const { head, keys } = entryAttributes(c.text);
+    return {
+      data: head,
+      classification: optional(keys, "class"),
+      retention: optional(keys, "retention"),
+      text: c.text,
+      line: c.line,
+    };
+  });
+}
+
+/** `## Risks` (REQ-906): the register. */
+export function briefRisks(brief: string): Risk[] {
+  return sectionItems(brief, RISKS_HEADING).map((c) => {
+    const { head, keys } = entryAttributes(c.text);
+    return {
+      risk: head,
+      likelihood: optional(keys, "likelihood"),
+      impact: optional(keys, "impact"),
+      mitigation: optional(keys, "mitigation"),
+      text: c.text,
+      line: c.line,
+    };
+  });
+}
+
+/** `version:`, `status:` and `approved_by:` (REQ-907); an absent field is absent. */
+export function briefDocumentControl(brief: string): {
+  version?: string;
+  status?: string;
+  approvedBy: string[];
+} {
+  const fm = FRONT.exec(String(brief || "").replace(/\r\n/g, "\n"));
+  const fields = fm
+    ? fm[0]
+        .split("\n")
+        .filter((l) => !/^\s*#/.test(l))
+        .join("\n")
+    : "";
+  const field = (name: string) => {
+    const m = new RegExp(`^${name}:[ \\t]*(.*)$`, "m").exec(fields);
+    return m ? m[1].replace(/\s+#\s.*$/, "").trim() : undefined;
+  };
+  const unquote = (s: string) => s.trim().replace(/^["']|["']$/g, "");
+  const version = field("version");
+  const status = field("status");
+  const approved = field("approved_by") ?? "";
+  const list = /^\[([^\]]*)\]/.exec(approved);
+  const approvedBy = (list ? list[1].split(",") : approved ? [approved] : [])
+    .map(unquote)
+    .filter((s) => s && !isPlaceholder(s));
+  return {
+    ...(version ? { version: unquote(version) } : {}),
+    ...(status ? { status: unquote(status) } : {}),
+    approvedBy,
+  };
+}
+
+const DIRECTIONS = [
+  "in",
+  "out",
+  "both",
+  "inbound",
+  "outbound",
+  "entrada",
+  "salida",
+  "ambas",
+  "ambos",
+];
+const DATA_CLASSES = [
+  "public",
+  "internal",
+  "confidential",
+  "personal",
+  "sensitive",
+  "público",
+  "publico",
+  "interno",
+  "confidencial",
+  "sensible",
+];
+const PROTECTED = ["personal", "sensitive", "sensible"];
+const STATUSES = ["draft", "reviewed", "approved", "borrador", "revisado", "aprobado"];
+const APPROVED = ["approved", "aprobado"];
+
+const missing = (names: string[]) =>
+  names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+
+/** B17 to B20 — the parts around the modules (REQ-904 to REQ-907). Warnings only. */
+function checkContext(brief: string): Diagnostic[] {
+  const out: Diagnostic[] = [];
+  for (const i of briefIntegrations(brief)) {
+    const at = { target: i.system, line: i.line };
+    if (i.direction && !DIRECTIONS.includes(i.direction.toLowerCase())) {
+      out.push(
+        warning("B17_integration_direction", `${i.system} goes "${i.direction}".`, {
+          ...at,
+          target: i.direction,
+          fix: "Say in (it calls the product), out (the product calls it) or both.",
+        })
+      );
+    }
+    const lacks = (["direction", "protocol", "owner"] as const).filter((k) => !i[k]);
+    if (lacks.length) {
+      out.push(
+        warning("B17_integration_incomplete", `${i.system} gives no ${missing(lacks)}.`, {
+          ...at,
+          fix: `Write it as - ${i.system} — direction: out — protocol: REST — owner: <who answers for it>`,
+        })
+      );
+    }
+  }
+  for (const d of briefData(brief)) {
+    const cls = d.classification?.toLowerCase();
+    if (!cls || !DATA_CLASSES.includes(cls)) {
+      out.push(
+        warning(
+          "B18_data_class",
+          cls ? `${d.data} is classed "${d.classification}".` : `${d.data} has no class.`,
+          {
+            target: d.classification || d.data,
+            line: d.line,
+            fix: "Class it as public, internal, confidential, personal or sensitive: — class: personal",
+          }
+        )
+      );
+    }
+    if (cls && PROTECTED.includes(cls) && !/\d/.test(d.retention || "")) {
+      out.push(
+        warning(
+          "B18_data_retention",
+          `${d.data} is ${cls} data and the brief says ${d.retention ? `"${d.retention}", with no period` : "not how long it is kept"}.`,
+          {
+            target: d.data,
+            line: d.line,
+            fix: 'Say how long it is kept, with a number: "— retention: 2 years after the last lesson".',
+          }
+        )
+      );
+    }
+  }
+  for (const r of briefRisks(brief)) {
+    const lacks = (["likelihood", "impact", "mitigation"] as const).filter((k) => !r[k]);
+    if (lacks.length) {
+      out.push(
+        warning("B19_risk_incomplete", `The risk "${r.risk}" gives no ${missing(lacks)}.`, {
+          target: r.risk,
+          line: r.line,
+          fix: `Write it as - ${r.risk} — likelihood: medium — impact: high — mitigation: <what you will do>`,
+        })
+      );
+    }
+  }
+  const doc = briefDocumentControl(brief);
+  if (doc.status && !STATUSES.includes(doc.status.toLowerCase())) {
+    out.push(
+      warning("B20_status", `The brief's status is "${doc.status}".`, {
+        target: doc.status,
+        fix: "Use draft, reviewed or approved.",
+      })
+    );
+  } else if (doc.status && APPROVED.includes(doc.status.toLowerCase()) && !doc.approvedBy.length) {
+    out.push(
+      warning("B20_approved_by", "The brief is approved and names nobody who approved it.", {
+        target: "approved_by",
+        fix: "Add approved_by: [<who approved it>] to the front matter.",
+      })
+    );
+  }
+  return out;
+}
+
 // ── The rules ─────────────────────────────────────────────────────────────────
 
 /**
@@ -499,7 +932,7 @@ const nameRe = (name: string) =>
   new RegExp(`(?<![\\p{L}])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "iu");
 
 /**
- * Rules B2 to B15 over a brief. Errors stop a draft: what it would get wrong.
+ * Rules B2 to B23 over a brief. Errors stop a draft: what it would get wrong.
  * Warnings are for the person: wording a test cannot check.
  */
 export function checkBriefBody(brief: string, project: ProjectSurfaces = {}): Diagnostic[] {
@@ -596,6 +1029,20 @@ export function checkBriefBody(brief: string, project: ProjectSurfaces = {}): Di
 
   const actors = [...actorSurfaces(brief).keys()];
   const nonGoals = briefNonGoals(brief);
+  const stakeholders = briefStakeholders(brief);
+
+  // B16 — a stakeholder says what role they play (REQ-900).
+  for (const k of stakeholders.filter((x) => !x.role)) {
+    out.push(
+      warning("B16_stakeholder_shape", `The stakeholder ${k.name} has no role.`, {
+        target: k.name,
+        line: k.line,
+        fix: `Write it as - { name: ${k.name}, role: sponsor, interest: <what they need> } — sponsor, regulator, operations, legal…`,
+      })
+    );
+  }
+  const sources = new Set([...actors, ...stakeholders.map((k) => k.name.toLowerCase())]);
+  const ruleIds = new Set<string>();
 
   for (const s of body.modules) {
     const target = moduleKey(s.name) || s.name;
@@ -646,7 +1093,10 @@ export function checkBriefBody(brief: string, project: ProjectSurfaces = {}): Di
 
     for (const r of s.rules) {
       const where = { target, line: r.line };
-      const bare = withoutQuoted(r.text);
+      // REQ-901: the rules below read the statement, not its id, rationale or source.
+      const parts = ruleAttributes(r.text);
+      out.push(...checkRuleAttributes(parts, r, sources, ruleIds));
+      const bare = withoutQuoted(parts.statement);
       const vague = VAGUE.exec(bare);
       if (vague) {
         out.push(
@@ -673,6 +1123,18 @@ export function checkBriefBody(brief: string, project: ProjectSurfaces = {}): Di
           })
         );
       }
+      if (notSingular(parts.statement)) {
+        out.push(
+          warning(
+            "B21_rule_not_singular",
+            `"${r.text}" holds more than one condition or obligation.`,
+            {
+              ...where,
+              fix: 'One rule each: "When a course is full, joining is refused." and "When the term has started, joining is refused."',
+            }
+          )
+        );
+      }
       if (
         !OPENS_WITH_CONDITION.test(bare.trim()) &&
         LATE_CONDITION.test(` ${withoutWhether(bare)} `)
@@ -685,6 +1147,8 @@ export function checkBriefBody(brief: string, project: ProjectSurfaces = {}): Di
         );
       }
     }
+
+    for (const q of s.questions) out.push(...checkQuestion(q, target));
 
     // B10 — what the product will not do stays out.
     for (const c of [...s.rules, ...s.examples]) {
@@ -724,7 +1188,128 @@ export function checkBriefBody(brief: string, project: ProjectSurfaces = {}): Di
     }
   }
 
-  out.push(...checkQuality(brief, listed), ...checkWhy(brief));
+  out.push(
+    ...checkQuality(brief, listed),
+    ...checkWhy(brief),
+    ...checkContext(brief),
+    ...checkRequired(brief)
+  );
+  return out;
+}
+
+/** A verb, for B21 to tell two clauses from two names joined by "and". */
+const CLAUSE_VERB =
+  /(?<![\p{L}])(?:is|are|was|were|has|have|had|can|cannot|does|do|did|está|están|esta|estan|es|son|tiene|tienen|ha|han|hay|era|fue|puede|pueden)(?![\p{L}])/iu;
+const OBLIGATION = String.raw`(?:must|shall|should|cannot|will|debe|deben|puede|pueden|tiene que|tienen que)`;
+const TWO_OBLIGATIONS = new RegExp(
+  String.raw`(?<![\p{L}])${OBLIGATION}(?![\p{L}])[^.;]*?(?<![\p{L}])(?:and|y)(?![\p{L}])[^.;]*?(?<![\p{L}])${OBLIGATION}(?![\p{L}])`,
+  "iu"
+);
+
+/**
+ * B21 — whether a rule's statement holds more than one condition or
+ * obligation (REQ-908): a leading condition that joins two clauses, each with
+ * a verb, or two obligations joined by "and". Two names joined by "and" are
+ * one condition.
+ */
+export function notSingular(statement: string): boolean {
+  const bare = withoutQuoted(statement).trim();
+  if (OPENS_WITH_CONDITION.test(bare)) {
+    const condition = bare.split(",")[0];
+    const clauses = condition.split(/(?<![\p{L}])(?:and|or|y|o)(?![\p{L}])/iu);
+    if (clauses.filter((c) => CLAUSE_VERB.test(c)).length >= 2) return true;
+  }
+  return TWO_OBLIGATIONS.test(bare);
+}
+
+/** B22 — an open question has an owner and a date (REQ-909). */
+function checkQuestion(q: Card, target: string): Diagnostic[] {
+  const { keys } = entryAttributes(q.text);
+  const lacks = [...(keys.get("owner") ? [] : ["owner"]), ...(keys.get("due") ? [] : ["due date"])];
+  if (!lacks.length) return [];
+  return [
+    warning("B22_question_unowned", `"${q.text}" has no ${missing(lacks)}.`, {
+      target,
+      line: q.line,
+      fix: `Say who answers it and by when: "${entryAttributes(q.text).head} — owner: <who> — due: 2026-12-20".`,
+    }),
+  ];
+}
+
+/** B23 — the required tier (REQ-910): a Why and a Quality section. Warnings this minor release. */
+function checkRequired(brief: string): Diagnostic[] {
+  const out: Diagnostic[] = [];
+  // Pasted notes with no module section are a brief still to write (REQ-137):
+  // the tier applies once the brief is written as one.
+  if (readBriefBody(brief).modules.length === 0) return out;
+  const why = briefWhy(brief);
+  const NEXT = "From the next minor release a brief without it stops the draft.";
+  if (!why || !why.text.split("\n").some(says)) {
+    out.push(
+      warning("B23_no_why", "The brief has no `## Why` that says something.", {
+        target: "why",
+        fix: `Add \`## Why\`: the problem, the objectives, and a success with a value and its unit. ${NEXT}`,
+      })
+    );
+  }
+  if (readBriefQuality(brief).length === 0) {
+    out.push(
+      warning("B23_no_quality", "The brief has no `## Quality` entry.", {
+        target: "quality",
+        fix: `Add \`## Quality\`, one line per need opened with its ISO/IEC 25010 characteristic: "- reliability: Available 99.5% of each month." ${NEXT}`,
+      })
+    );
+  }
+  return out;
+}
+
+/** B16 — a rule's priority, source and id (REQ-901). Optional parts: warnings only. */
+function checkRuleAttributes(
+  a: RuleAttributes,
+  rule: Card,
+  sources: ReadonlySet<string>,
+  seen: Set<string>
+): Diagnostic[] {
+  const out: Diagnostic[] = [];
+  const line = rule.line;
+  if (a.priority && !(PRIORITIES as readonly string[]).includes(a.priority.toLowerCase())) {
+    out.push(
+      warning(
+        "B16_rule_priority",
+        `"${rule.text}" has the priority "${a.priority}", which is not MoSCoW.`,
+        {
+          target: a.priority,
+          line,
+          fix: "Use [must], [should], [could] or [won't] — in Spanish [debe], [debería], [podría] or [no].",
+        }
+      )
+    );
+  }
+  if (a.from && !sources.has(a.from.toLowerCase())) {
+    out.push(
+      warning(
+        "B16_rule_source",
+        `"${rule.text}" comes from ${a.from}, whom the front matter does not declare.`,
+        {
+          target: a.from,
+          line,
+          fix: `Add ${a.from} to \`stakeholders:\` — { name: ${a.from}, role: …, interest: … } — or name a stakeholder or actor the brief declares.`,
+        }
+      )
+    );
+  }
+  if (a.id) {
+    if (seen.has(a.id)) {
+      out.push(
+        warning("B16_rule_id", `Two rules are ${a.id}.`, {
+          target: a.id,
+          line,
+          fix: "Give each rule its own id: a requirement traces back to one rule.",
+        })
+      );
+    }
+    seen.add(a.id);
+  }
   return out;
 }
 

@@ -132,6 +132,29 @@ function frontMatterFields(brief: string): string | null {
     .join("\n");
 }
 
+/**
+ * Where `stakeholders:` is in a front matter (REQ-900): the indexes of its own
+ * line and of the indented lines under it. Stakeholders are not actors, and a
+ * reader that takes every `name:` for an actor must not see them.
+ */
+export function stakeholderRange(fm: string): [number, number] | null {
+  const lines = fm.replace(/\r\n/g, "\n").split("\n");
+  const start = lines.findIndex((l) => /^stakeholders:/.test(l));
+  if (start < 0) return null;
+  let end = start + 1;
+  while (end < lines.length && (/^\s+\S/.test(lines[end]) || lines[end].trim() === "")) end += 1;
+  return [start, end];
+}
+
+/** The front matter with `stakeholders:` blanked out, every other line where it was. */
+export function withoutStakeholders(fm: string): string {
+  const range = stakeholderRange(fm);
+  if (!range) return fm;
+  const lines = fm.replace(/\r\n/g, "\n").split("\n");
+  for (let i = range[0]; i < range[1]; i += 1) lines[i] = "";
+  return lines.join("\n");
+}
+
 /** `actors: [{ name: Worker, surfaces: [mobile] }]` → Worker → [mobile]. */
 /**
  * An actor's name in \`{ name: … }\` (#541): in double or single quotes — where a

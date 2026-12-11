@@ -293,8 +293,8 @@ stand-in for Claude that writes the text shown below.)
 
 ## The whole example
 
-Lingo's brief, reviewed. Its `## Why` is the one in Step 1, under the
-`# Lingo` title; the block below leaves it out:
+Lingo's brief, reviewed, with the `## Why` of Step 1 after the notes and an
+owner and a date on each question:
 
 <!-- specgate:example-brief -->
 ```markdown
@@ -320,6 +320,14 @@ each student's progress and corrects written exercises.
 
 We don't know yet whether students pay per course or per month.
 
+## Why
+
+Students lose track of their lessons between classes, and the teacher cannot
+see who is falling behind.
+
+- A student finds today's lesson in under 10 seconds.
+- The teacher sees each student's progress in under 2 seconds.
+
 ## Module: courses
 
 Rules
@@ -331,8 +339,8 @@ Examples
 - The one where Ana follows "Spanish A2".
 
 Questions
-- Can a student follow two courses at once?
-- Do students pay per course or per month?
+- Can a student follow two courses at once? — owner: the school's director — due: 2027-01-15
+- Do students pay per course or per month? — owner: the school's director — due: 2027-01-15
 
 ## Module: lessons
 
@@ -355,7 +363,7 @@ Examples
 - The one where the teacher corrects Ana's written answer.
 
 Questions
-- Are the other exercises corrected automatically?
+- Are the other exercises corrected automatically? — owner: the school's director — due: 2027-01-15
 
 ## Module: progress
 
@@ -437,8 +445,8 @@ Examples
 - The one where Ana follows "Spanish A2".
 
 Questions
-- Can a student follow two courses at once?
-- Do students pay per course or per month?
+- Can a student follow two courses at once? — owner: the school's director — due: 2027-01-15
+- Do students pay per course or per month? — owner: the school's director — due: 2027-01-15
 ````
 
 **The values you may use** — write them exactly so; any other value goes
@@ -449,8 +457,8 @@ in `assumptions.md` or becomes a question:
 **Questions to copy into `questions.md`**, each with the requirements it
 blocks:
 
-- Can a student follow two courses at once?
-- Do students pay per course or per month?
+- Can a student follow two courses at once? — owner: the school's director — due: 2027-01-15
+- Do students pay per course or per month? — owner: the school's director — due: 2027-01-15
 
 **Quality requirements to write** — from the brief's `## Quality` section
 (ISO/IEC 25010). Each becomes one requirement of kind `non-functional`,

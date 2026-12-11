@@ -37,6 +37,29 @@ export interface DraftingGuideInput {
   modelFlows?: number;
   /** The project's language for its prose (`language`), when set. */
   language?: string | null;
+  /** What the whole brief says around the modules (REQ-900, REQ-903). */
+  context?: BriefContext;
+}
+
+/** The brief's parts every module's draft is handed, as the brief writes them. */
+export interface BriefContext {
+  stakeholders: Array<{ name: string; role: string; interest: string }>;
+  constraints: string[];
+  assumptions: string[];
+  dependencies: string[];
+  /** `## Integrations`, as written (REQ-904). */
+  integrations?: string[];
+  /** `## Data and privacy`, as written (REQ-905). */
+  data?: string[];
+}
+
+/** A rule of the module with its id, priority, rationale or source (REQ-902). */
+export interface RuleWithAttributes {
+  id?: string;
+  priority?: string;
+  statement: string;
+  why?: string;
+  from?: string;
 }
 
 /** A module's section of the brief, as `DRAFTING.md` hands it over. */
@@ -52,6 +75,74 @@ export interface ModuleCards {
    * the first module's draft.
    */
   quality?: string[];
+  /** The module's rules that carry attributes (REQ-902). */
+  attributes?: RuleWithAttributes[];
+}
+
+/** `rule=R1 priority=must source="Finance"`: what the requirement's trace carries. */
+function traceKeys(r: RuleWithAttributes): string {
+  return [
+    r.id ? `rule=${r.id}` : "",
+    r.priority ? `priority=${r.priority}` : "",
+    r.from ? `source="${r.from}"` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+/** The brief's stakeholders, constraints, assumptions and dependencies — or nothing. */
+function contextPart(i: DraftingGuideInput): string[] {
+  const c = i.context;
+  if (!c) return [];
+  const list = (title: string[], items: string[]) =>
+    items.length ? [...title, "", ...items.map((x) => `- ${x}`), ""] : [];
+  return [
+    ...list(
+      [
+        "**Stakeholders** — who asks for the product and does not use it. They are",
+        "not actors: no scenario is theirs. A rule's `from:` names one of them:",
+      ],
+      c.stakeholders.map(
+        (k) => `${k.name} — ${k.role || "no role given"}${k.interest ? `: ${k.interest}` : ""}`
+      )
+    ),
+    ...list(
+      [
+        "**Constraints** — the brief's limits; every requirement respects them, and",
+        "none becomes a requirement of its own unless a rule asks for it:",
+      ],
+      c.constraints
+    ),
+    ...list(
+      [
+        "**The brief's assumptions** — when a requirement relies on one, copy it into",
+        "`assumptions.md` with the requirements it is used in:",
+      ],
+      c.assumptions
+    ),
+    ...list(
+      [
+        "**Dependencies** — what the product waits on; a requirement that needs one",
+        "says so, and a scenario never assumes it is ready unless the brief does:",
+      ],
+      c.dependencies
+    ),
+    ...list(
+      [
+        "**External systems** — name each as the brief does; a requirement that calls",
+        "one, or is called by it, follows its direction and protocol:",
+      ],
+      c.integrations || []
+    ),
+    ...list(
+      [
+        "**Data the product keeps** — a requirement that stores or shows one respects",
+        "its class and its retention, and a scenario checks the retention when the",
+        "requirement deletes or keeps it:",
+      ],
+      c.data || []
+    ),
+  ];
 }
 
 /** The module's cards: the scope, the values, the questions — or nothing. */
@@ -95,6 +186,21 @@ function cardsPart(i: DraftingGuideInput): string[] {
           "number:",
           "",
           ...cards.quality.map((q) => `- ${q}`),
+          "",
+        ]
+      : []),
+    ...(cards.attributes && cards.attributes.length
+      ? [
+          "**Rule attributes to carry** — the requirement a rule becomes carries its id,",
+          "priority and source in its `specgate:trace`, and its rationale as a `> Why:`",
+          "line under the `> Brief:` quote, so it traces back to who asked:",
+          "",
+          ...cards.attributes.map(
+            (r) =>
+              `- ${r.id || "(no id)"}: \`${traceKeys(r) || "—"}\`` +
+              (r.why ? ` · \`> Why: ${r.why}\`` : "") +
+              ` — ${r.statement}`
+          ),
           "",
         ]
       : []),
@@ -201,6 +307,7 @@ export function draftingGuide(i: DraftingGuideInput): string {
     "developer's: leave them as they are — they are written after the review.",
     "",
     ...cardsPart(i),
+    ...contextPart(i),
     "## 1. The requirements — `specs/" + i.module + "/spec.md`",
     "",
     "Replace the placeholder with one block per requirement:",

@@ -1,0 +1,42 @@
+▶ dist/tests/unit/brief-stakeholders.test.js
+✔ REQ-900 SCN-900a: a sponsor and a regulator are not actors (3751.570416ms)
+✔ REQ-900 SCN-900b: a stakeholder with no role is a warning (2091.611875ms)
+✔ REQ-900: a brief with no stakeholders gets no B16 (1.271666ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6070.208417
+▶ dist/tests/unit/build-order.test.js
+✔ dist/tests/unit/build-order.test.js (396.754791ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 475.271167
+▶ dist/tests/unit/req-add-writes-prose.test.js
+✔ dist/tests/unit/req-add-writes-prose.test.js (347.006125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 434.794459
+▶ dist/tests/unit/specgate-api.test.js
+✔ dist/tests/unit/specgate-api.test.js (1286.461417ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1304.509875

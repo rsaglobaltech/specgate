@@ -66,7 +66,7 @@ import {
   modelsText,
   projectLanguage,
 } from "../../../draft/workshop-import";
-import type { ModuleCards } from "../../../draft/drafting-guide";
+import type { BriefContext, ModuleCards } from "../../../draft/drafting-guide";
 import {
   NO_WRITE_HINT,
   runConfinedAgent,
@@ -95,10 +95,16 @@ import {
 } from "../../../draft/brief-setup";
 import { checkBrief, briefReady, projectSurfaces } from "../../../draft/brief-check";
 import {
+  briefConstraints,
+  briefData,
+  briefIntegrations,
+  briefStakeholders,
   cardValues,
+  hasAttributes,
   moduleSection,
   qualityFor,
   readBriefBody,
+  ruleAttributes,
 } from "../../../../packages/core/src/domain/BriefCards";
 import { specgateTagsByScenario } from "../../../../packages/core/src/domain/GherkinTags";
 import { readDerivationSources } from "../../../../packages/core/src/infrastructure/DerivedMatrixSources";
@@ -784,6 +790,25 @@ function moduleCards(briefText: string, module: string): ModuleCards | undefined
     values: cardValues(section),
     questions: section.questions.map((q) => q.text),
     quality: qualityFor(briefText, module).map((q) => q.text),
+    attributes: section.rules.map((r) => ruleAttributes(r.text)).filter(hasAttributes),
+  };
+}
+
+/** What every module's draft is handed from around the modules (REQ-900, REQ-903). */
+function briefContext(briefText: string): BriefContext {
+  const c = briefConstraints(briefText);
+  const texts = (cards: Array<{ text: string }>) => cards.map((x) => x.text);
+  return {
+    stakeholders: briefStakeholders(briefText).map(({ name, role, interest }) => ({
+      name,
+      role,
+      interest,
+    })),
+    constraints: texts(c.constraints),
+    assumptions: texts(c.assumptions),
+    dependencies: texts(c.dependencies),
+    integrations: briefIntegrations(briefText).map((i) => i.text),
+    data: briefData(briefText).map((d) => d.text),
   };
 }
 
@@ -825,6 +850,7 @@ function openDraft(projectDir: string, module: string, brief: string, o: DraftOp
       maxRequirements: o.maxRequirements,
       actors: actorSurfaces(briefText),
       cards: moduleCards(briefText, module),
+      context: briefContext(briefText),
       // REQ-656: a module from a DDD workshop is drafted from its model too.
       model: modelOf(projectDir, module),
       modelFlows: modelFlows(projectDir, module),

@@ -1,0 +1,37 @@
+▶ dist/tests/unit/brief-stakeholders.test.js
+✖ REQ-902 SCN-902a: the attributes are handed to the draft (1697.490875ms)
+✔ REQ-902 SCN-902b: a brief without attributes drafts as before (3148.18225ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5629.954167
+
+✖ failing tests:
+
+test at dist/tests/unit/brief-stakeholders.test.js:160:1
+✖ REQ-902 SCN-902a: the attributes are handed to the draft (1697.490875ms)
+  AssertionError [ERR_ASSERTION]:   ✖  docs/brief.md is not ready to draft courses from.  [brief_not_ready]
+       fix: Fix what `specgate propose --from-brief --check` reports, then run this again.
+    ✖  docs/brief.md  Finance has no surfaces.  [brief_actor_without_surfaces]
+       fix: Write it as `- { name: Finance, surfaces: [web] }`, with every place Finance uses.
+  
+  
+  1 !== 0
+  
+      at Object.guide (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-afadf40f09d388233/dist/tests/unit/brief-stakeholders.test.js:75:16)
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-afadf40f09d388233/dist/tests/unit/brief-stakeholders.test.js:165:32)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

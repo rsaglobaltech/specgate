@@ -1,4 +1,4 @@
-<!-- translation-of: cb0d202103c0 -->
+<!-- translation-of: eefb00f1db03 -->
 # Escribe el brief
 
 > **La versión corta** de ambos caminos, en seis comandos: [Empezar](../start.md). Esta página es el mismo paso en detalle, con la salida grabada.
@@ -301,8 +301,8 @@ abajo.)
 
 ## El ejemplo completo
 
-El brief de Lingo, revisado. Su `## Why` es el del paso 1, bajo el título
-`# Lingo`; el bloque de abajo lo omite:
+El brief de Lingo, revisado, con el `## Why` del paso 1 tras las notas y un
+responsable y una fecha en cada pregunta:
 
 <!-- specgate:example-brief -->
 ```markdown
@@ -328,6 +328,14 @@ each student's progress and corrects written exercises.
 
 We don't know yet whether students pay per course or per month.
 
+## Why
+
+Students lose track of their lessons between classes, and the teacher cannot
+see who is falling behind.
+
+- A student finds today's lesson in under 10 seconds.
+- The teacher sees each student's progress in under 2 seconds.
+
 ## Module: courses
 
 Rules
@@ -339,8 +347,8 @@ Examples
 - The one where Ana follows "Spanish A2".
 
 Questions
-- Can a student follow two courses at once?
-- Do students pay per course or per month?
+- Can a student follow two courses at once? — owner: the school's director — due: 2027-01-15
+- Do students pay per course or per month? — owner: the school's director — due: 2027-01-15
 
 ## Module: lessons
 
@@ -363,7 +371,7 @@ Examples
 - The one where the teacher corrects Ana's written answer.
 
 Questions
-- Are the other exercises corrected automatically?
+- Are the other exercises corrected automatically? — owner: the school's director — due: 2027-01-15
 
 ## Module: progress
 
