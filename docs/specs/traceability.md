@@ -367,7 +367,7 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-861 | SCN-861a | `features/harness/REQ-861.feature` | - | - | - | - | `scripts/harness/gate.ts, scripts/harness/run/gate.ts, scripts/lib/surface.ts` | e2e/journeys/harness.mjs, tests/unit/agent-runs-gate.test.ts | Implemented |
 | REQ-862 | SCN-862a | `features/harness/REQ-862.feature` | - | - | - | - | `scripts/harness/prompt.ts, scripts/harness/run/attempt.ts, scripts/harness/run/prepare.ts, scripts/lib/agent-permission.ts, scripts/lib/own-command.ts` | tests/unit/agent-runs-gate.test.ts, tests/unit/agent-runs-tests.test.ts, tests/unit/clarification-cli.test.ts | Implemented |
 | REQ-863 | SCN-863a | `features/harness/REQ-863.feature` | - | - | - | - | `packages/core/src/domain/AgentPrompt.ts, scripts/harness/run/attempt.ts, scripts/harness/run/feedback.ts, scripts/harness/run/requirement.ts` | tests/unit/feedback-files.test.ts | Implemented |
-| REQ-864 | SCN-864a | `features/harness/REQ-864.feature` | - | - | - | - | `scripts/harness/run/feedback.ts, scripts/harness/run/gate.ts` | tests/unit/feedback-files.test.ts | Implemented |
+| REQ-864 | SCN-864a | `features/harness/REQ-864.feature` | - | - | - | - | `scripts/harness/run/feedback.ts, scripts/harness/run/gate.ts` | tests/unit/feedback-files.test.ts, tests/unit/review-prompts.test.ts | Implemented |
 | REQ-128 | SCN-128a | `features/live-harness/REQ-128.feature` | - | - | - | - | - | tests/unit/live-view.test.ts | Implemented |
 | REQ-129 | SCN-129a | `features/live-harness/REQ-129.feature` | - | - | - | - | - | tests/unit/live-view.test.ts | Implemented |
 | REQ-130 | SCN-130a | `features/live-harness/REQ-130.feature` | - | - | - | - | - | tests/unit/live-view.test.ts | Implemented |
