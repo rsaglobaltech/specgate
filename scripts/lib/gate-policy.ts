@@ -20,6 +20,7 @@ import * as path from "node:path";
 import { parseYamlLite } from "../../packages/core/src/domain/YamlLite";
 import { branchMatches, gateBranch, type GateBranch } from "./gate-branch";
 import { parseWaivers, type Waiver } from "./gate-waivers";
+import type { UsageSignalPolicy } from "../../packages/core/src/domain/UsageSignal";
 
 export const GATE_POLICY_FILE = ".specgate/gate.yaml";
 
@@ -132,6 +133,8 @@ export interface GatePolicy {
   readonly branch?: GateBranch & { readonly pattern?: string };
   /** REQ-891: the findings accepted by name, each until its date. */
   readonly waivers?: readonly Waiver[];
+  /** usage-signal REQ-885: each delivered scenario ships with its usage event; absent: not checked. */
+  readonly usageSignal?: UsageSignalPolicy;
   /** What is wrong with the file, each with its fix; empty when it reads. */
   readonly problems: ReadonlyArray<{ readonly message: string; readonly fix: string }>;
 }
@@ -149,6 +152,7 @@ export const POLICY_KEYS = [
   "trust",
   "branches",
   "waivers",
+  "usage_signal",
 ];
 
 type Problems = Array<{ message: string; fix: string }>;
@@ -362,6 +366,8 @@ export function parseGatePolicy(
       });
     }
   }
+  const usageSignal =
+    doc.usage_signal === undefined ? undefined : readUsageSignal(doc.usage_signal, problems);
   return {
     source: "file",
     preset,
@@ -372,8 +378,70 @@ export function parseGatePolicy(
     ...(evidence ? { evidence } : {}),
     ...(branch ? { branch } : {}),
     ...(waivers.length ? { waivers } : {}),
+    ...(usageSignal ? { usageSignal } : {}),
     problems,
   };
+}
+
+const USAGE_SIGNAL_KEYS = ["required", "calls", "paths"];
+
+/**
+ * usage-signal REQ-885: `usage_signal:` — `required: true | warn`, the
+ * `calls:` that emit a usage event, the `paths:` where the code is. Not a
+ * rule of `rules:`: without its calls and paths a finding cannot be acted on,
+ * so no preset turns it on. Undefined when any part of it cannot be read.
+ */
+function readUsageSignal(
+  value: unknown,
+  problems: Array<{ message: string; fix: string }>
+): UsageSignalPolicy | undefined {
+  const example =
+    'usage_signal:\n  required: warn\n  calls: ["analytics.track("]\n  paths: ["src/**"]';
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    problems.push({
+      message: "usage_signal is not a mapping",
+      fix: `Write it as a mapping: ${example}`,
+    });
+    return undefined;
+  }
+  const map = value as Record<string, unknown>;
+  const before = problems.length;
+  for (const key of Object.keys(map)) {
+    if (!USAGE_SIGNAL_KEYS.includes(key)) {
+      problems.push({
+        message: `\`${key}\` is not a key of usage_signal`,
+        fix: "Its keys are required, calls and paths.",
+      });
+    }
+  }
+  const required = String(map.required ?? "").trim();
+  if (required !== "true" && required !== "warn") {
+    problems.push({
+      message: `usage_signal.required \`${required}\` is not true or warn`,
+      fix: "Write `required: warn` (a missing signal is reported) or `required: true` (it fails the gate).",
+    });
+  }
+  const list = (name: "calls" | "paths") => {
+    const v = map[name];
+    const items = Array.isArray(v) ? v.map((x) => String(x ?? "").trim()) : [];
+    if (items.length === 0 || items.some((x) => !x)) {
+      problems.push({
+        message:
+          name === "calls"
+            ? "usage_signal.calls is not a list of calls"
+            : "usage_signal.paths is not a list of paths",
+        fix:
+          name === "calls"
+            ? 'List the calls that emit a usage event in your code, e.g. `calls: ["posthog.capture(", "analytics.track("]`.'
+            : 'List where your code is, not its tests, e.g. `paths: ["src/**"]`.',
+      });
+    }
+    return items;
+  };
+  const calls = list("calls");
+  const paths = list("paths");
+  if (problems.length > before) return undefined;
+  return { required: required as "true" | "warn", calls, paths };
 }
 
 /** Today, as `YYYY-MM-DD`; `SPECGATE_TODAY` stands in for the clock in tests. */
@@ -438,6 +506,11 @@ export function gatePolicyTemplate(opts: { bdd?: boolean } = {}): string {
       : "# bdd: required   # once a runner runs them: specgate migrate bdd",
     "# link: strict   # a test links a requirement by its code, its name or a tag — not a comment",
     "# evidence: required   # archive refuses a requirement delivered with no before (specgate evidence before)",
+    "# Each delivered scenario ships with a usage event naming its SCN id (or REQ id); off unless written.",
+    "# usage_signal:",
+    "#   required: warn   # or true: a delivered scenario with no signal fails the gate",
+    '#   calls: ["analytics.track(", "posthog.capture("]   # the calls that emit a usage event',
+    '#   paths: ["src/**"]   # where the code is; test files never count',
     "",
   ];
   return lines.join("\n");

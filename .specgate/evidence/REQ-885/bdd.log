@@ -1,0 +1,12 @@
+▶ dist/tests/unit/usage-signal.test.js
+✔ REQ-885 SCN-885a: with no usage_signal the gate checks none, under preset strict (634.498584ms)
+✔ REQ-885 SCN-885b: a value the policy does not know is a problem with its fix (1.927292ms)
+✔ REQ-885: a gate.yaml with a bad usage_signal fails validate with gate_policy_invalid (532.015667ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1339.532166

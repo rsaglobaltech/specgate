@@ -1,0 +1,42 @@
+▶ dist/tests/unit/usage-signal.test.js
+✔ REQ-885 SCN-885a: with no usage_signal the gate checks none, under preset strict (1903.866916ms)
+✖ REQ-885 SCN-885b: a value the policy does not know is a problem with its fix (2.7275ms)
+✔ REQ-885: a gate.yaml with a bad usage_signal fails validate with gate_policy_invalid (1352.955417ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3662.409542
+
+✖ failing tests:
+
+test at dist/tests/unit/usage-signal.test.js:76:1
+✖ REQ-885 SCN-885b: a value the policy does not know is a problem with its fix (2.7275ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   {
+  +     fix: 'The keys are preset, rules, enforce_from, bdd, link, evidence and trust.',
+  +     message: '`usage_signal` is not a key of the gate policy'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a0a2110cebc8c8636/dist/tests/unit/usage-signal.test.js:78:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { message: '`usage_signal` is not a key of the gate policy', fix: 'The keys are preset, rules, enforce_from, bdd, link, evidence and trust.' } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

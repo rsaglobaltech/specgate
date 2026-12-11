@@ -39,7 +39,15 @@ import {
   readGatePolicy,
   today,
 } from "../../../lib/gate-policy";
-import type { Rule } from "../../../lib/gate-policy";
+import type { GatePolicy, Rule } from "../../../lib/gate-policy";
+import {
+  judgeUsageSignals,
+  NO_USAGE_SIGNAL_TAG,
+} from "../../../../packages/core/src/domain/UsageSignal";
+import type { UsageScenario } from "../../../../packages/core/src/domain/UsageSignal";
+import { readSourceFiles } from "../../../../packages/core/src/infrastructure/DerivedMatrixSources";
+import { parseGherkin } from "../../../../packages/core/src/domain/Gherkin";
+import { RequirementPlan } from "../../../../packages/core/src/domain/RequirementPlan";
 import {
   describeWaiver,
   expiredWaivers,
@@ -394,6 +402,102 @@ export class ValidateSpecsCommand extends BaseCommand {
     }
     if (left.length === 0) return [];
     return this.reportOnly(rule, left) ? [] : left;
+  }
+
+  /**
+   * usage-signal REQ-886 … REQ-889: with `usage_signal:` in the policy, each
+   * delivered scenario has a call of `calls:` naming it in the code under
+   * `paths:`, or its requirement's, or is tagged `@no-usage-signal` with a
+   * reason. Missing fails under `required: true`, is reported under `warn`.
+   */
+  private checkUsageSignal(
+    targetDir: string,
+    traceContent: string,
+    delivering: string,
+    policy: GatePolicy
+  ) {
+    const usage = policy.usageSignal;
+    if (!usage) return;
+    const scenarios: UsageScenario[] = [];
+    const features = new Map<
+      string,
+      { text: string; doc: ReturnType<typeof parseGherkin> } | null
+    >();
+    const featureOf = (rel: string) => {
+      if (!features.has(rel)) {
+        try {
+          const text = fs.readFileSync(path.join(targetDir, rel), "utf8").replace(/\r\n/g, "\n");
+          features.set(rel, { text, doc: parseGherkin(text) });
+        } catch {
+          features.set(rel, null);
+        }
+      }
+      return features.get(rel) || null;
+    };
+    const cell = (v: string | undefined) =>
+      String(v || "")
+        .split(",")
+        .map((x) => x.replace(/`/g, "").trim())
+        .filter((x) => RequirementPlan.isMeaningful(x));
+    for (const row of parseTraceabilityRows(traceContent).rows || []) {
+      const requirement = String(row.requirement || "").trim();
+      if (!/^REQ-/.test(requirement)) continue;
+      const status = String(row.status || "").trim();
+      if (!RequirementPlan.DONE_STATUSES.has(status) && requirement !== delivering) continue;
+      const feature = cell(row.featureFile)[0];
+      const code = cell(row.technicalArtifact);
+      const ids = cell(row.scenarioId);
+      for (const scenario of ids.length > 0 ? ids : [null]) {
+        const read = feature && scenario ? featureOf(feature) : null;
+        const found = read?.doc.scenarios.find((x) => x.tags.includes(`@${scenario}`));
+        let exempt: { reason: string } | undefined;
+        if (read && found && found.tags.includes(NO_USAGE_SIGNAL_TAG)) {
+          // The description: the lines between the scenario's title and its first step.
+          const lines = read.text.split("\n");
+          const end = found.steps.length > 0 ? found.steps[0].line - 1 : lines.length;
+          const reason = lines
+            .slice(found.line, end)
+            .map((l) => l.trim())
+            .filter((l) => l && !l.startsWith("#"))
+            .join(" ");
+          exempt = { reason };
+        }
+        scenarios.push({
+          requirement,
+          scenario,
+          ...(feature ? { feature } : {}),
+          ...(found ? { line: found.line } : {}),
+          ...(exempt ? { exempt } : {}),
+          code,
+        });
+      }
+    }
+    const { diagnostics } = judgeUsageSignals(
+      scenarios,
+      readSourceFiles(targetDir).code,
+      usage,
+      !notEnforcedYet(policy)
+    );
+    const errors = diagnostics.filter((d) => d.severity === "error");
+    if (errors.length > 0) {
+      if (this.agent.json) {
+        this.agent.fail({ validation: null }, [...this.notes, ...diagnostics]);
+        return;
+      }
+      this.logError(`Delivered scenarios with no usage signal: ${errors.length}`);
+      for (const d of errors) {
+        process.stderr.write(`  ${formatDiagnostic(d)}\n`);
+        if (d.fix) process.stderr.write(`    fix: ${d.fix}\n`);
+      }
+      process.exit(1);
+    }
+    this.notes.push(...diagnostics);
+    if (!this.agent.json) {
+      for (const d of diagnostics.filter((x) => x.severity === "warning")) {
+        this.logWarn(formatDiagnostic(d));
+        if (d.fix) this.logFix(d.fix);
+      }
+    }
   }
 
   /**
@@ -1756,6 +1860,7 @@ export class ValidateSpecsCommand extends BaseCommand {
     if (strictRequirements) {
       this.checkTemplateObligations(targetDir, delivering);
     }
+    if (policy) this.checkUsageSignal(targetDir, traceContent, delivering, policy);
 
     for (const ff of featureFiles.sort()) {
       const rel = path.relative(targetDir, ff).split(path.sep).join("/");
@@ -2023,7 +2128,9 @@ export class ValidateSpecsCommand extends BaseCommand {
         ]);
       }
     }
-    for (const n of this.notes.filter((x) => x.severity === "info")) {
+    // usage-signal REQ-886: each signal found is in the JSON; the text says the summary.
+    const quiet = new Set(["usage_signal_found", "usage_signal_shared"]);
+    for (const n of this.notes.filter((x) => x.severity === "info" && !quiet.has(x.code))) {
       this.logInfo(`- ${n.message}`);
       if (n.fix) this.logFix(n.fix);
     }

@@ -16,6 +16,7 @@ git.
 | [In CI](ci.md) | The job `ci init` writes, for GitHub, GitLab, Azure or Jenkins, made a required check |
 | [Adopt it without a red build](baselines.md) | Today's findings recorded as debt, so only new ones fail |
 | [Read a failure](failures.md) | Every code the gate fails with, what it means and what to do |
+| [Usage signals](usage-signal.md) | Each delivered scenario ships with a usage event named after it, checked by the gate |
 
 ## What it runs
 

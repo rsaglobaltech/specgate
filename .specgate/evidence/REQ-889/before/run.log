@@ -1,0 +1,75 @@
+▶ dist/tests/unit/usage-signal.test.js
+✖ REQ-889 SCN-889a: @no-usage-signal exempts the scenario, listed with its reason (2018.430958ms)
+✖ REQ-889 SCN-889b: exempt with no reason is a warning (1360.398958ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3584.609167
+
+✖ failing tests:
+
+test at dist/tests/unit/usage-signal.test.js:256:1
+✖ REQ-889 SCN-889a: @no-usage-signal exempts the scenario, listed with its reason (2018.430958ms)
+  AssertionError [ERR_ASSERTION]: {
+    "validation": null,
+    "status": [
+      {
+        "severity": "error",
+        "code": "gate_policy_invalid",
+        "message": ".specgate/gate.yaml cannot be read: `usage_signal` is not a key of the gate policy.",
+        "fix": "The keys are preset, rules, enforce_from, bdd, link, evidence and trust."
+      }
+    ]
+  }
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a0a2110cebc8c8636/dist/tests/unit/usage-signal.test.js:261:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/usage-signal.test.js:269:1
+✖ REQ-889 SCN-889b: exempt with no reason is a warning (1360.398958ms)
+  AssertionError [ERR_ASSERTION]: {
+    "validation": null,
+    "status": [
+      {
+        "severity": "error",
+        "code": "gate_policy_invalid",
+        "message": ".specgate/gate.yaml cannot be read: `usage_signal` is not a key of the gate policy.",
+        "fix": "The keys are preset, rules, enforce_from, bdd, link, evidence and trust."
+      }
+    ]
+  }
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/.claude/worktrees/agent-a0a2110cebc8c8636/dist/tests/unit/usage-signal.test.js:274:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

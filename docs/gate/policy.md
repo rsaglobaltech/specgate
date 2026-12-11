@@ -31,6 +31,7 @@ rules:
 # bdd: required
 # link: strict
 # evidence: required
+# usage_signal: ...   # off unless written: usage-signal.md
 ```
 
 Each rule is one of three levels:
@@ -110,6 +111,7 @@ preset to decide, or set each rule to the level you want.
 | `bdd: required` | The scenarios are executable: the gate runs them with `bdd_cmd` of `harness.config.yaml` (the Scenarios stage). `specgate init` writes it when the project has a runner for its feature files; otherwise `specgate migrate bdd`, which also tags an adopted project's baseline scenario `@skip`: no step runs it, the test command keeps it (`bdd_baseline_runs` until then) |
 | `link: strict` | A test links a requirement, or a scenario, only where it names the id outside a comment: in a test's name, a tag, a string or the code. A comment saying `// REQ-007` no longer makes the file REQ-007's test, and `apply` says so when it refuses. `test=` in the trace still links. Without it, or with `link: mention`, any mention links |
 | `evidence: required` | `specgate archive` refuses a change with a requirement delivered with no before (`archive_no_before`); `--force` archives it as it is. Without it, or with `evidence: optional`, the archive names that requirement and goes on. Either way, when the scenarios run, `archive` writes the change's `EVIDENCE.md` ([Evidence before and after](../evidence.md)) |
+| `usage_signal` | Each delivered scenario ships with a usage event named after it: `required: true` or `warn`, the `calls:` that emit one, the `paths:` of the code. Off under every preset until written ([Usage signals](usage-signal.md)) |
 | `trust` | Each module's trust level, 1 to 5, for the harness: `trust: { payments: 2, catalog: 4 }`. Each key must be a capability under `docs/specs/capabilities/`; any other fails the gate (`payments is not a capability of this project`). `specgate trust` shows what each module has earned. A project with no `trust:` is untouched |
 | `branches` | A stricter policy per branch or pattern (below) |
 | `waivers` | Findings accepted by name, with a reason, an owner and an expiry (below) |
