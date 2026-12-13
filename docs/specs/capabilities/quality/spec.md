@@ -48,7 +48,7 @@ The system SHALL run, in `specgate check` after the tests, the checks of the att
 - WHEN `specgate check` runs, then `specgate check --ci`
 - THEN the first does not run it and the second does
 
-<!-- specgate:trace actor=Developer feature=features/quality/REQ-219.feature kind=functional status=Implemented test=tests/unit/quality-checks.test.ts -->
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-219.feature kind=functional status=Implemented test=tests/unit/quality-checks.test.ts,tests/unit/quality-claims.test.ts -->
 
 ### Requirement: REQ-232 — A check runs in its container
 
@@ -66,7 +66,7 @@ The system SHALL run a check with `runner: docker` in its image, the project mou
 - WHEN the check runs in a project holding marker.txt
 - THEN it passes, and it fails in a project without it
 
-<!-- specgate:trace actor=Developer feature=features/quality/REQ-232.feature kind=functional status=Implemented test=tests/unit/quality-checks.test.ts -->
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-232.feature kind=functional status=Implemented test=tests/unit/quality-checks.test.ts,tests/unit/quality-claims.test.ts -->
 
 ### Requirement: REQ-222 — Only the findings a change adds fail the gate
 
@@ -84,7 +84,7 @@ The system SHALL read the SARIF a check writes and judge the check by its findin
 - WHEN the check runs
 - THEN it passes
 
-<!-- specgate:trace actor=Developer feature=features/quality/REQ-222.feature kind=functional status=Implemented test=tests/unit/quality-baseline.test.ts -->
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-222.feature kind=functional status=Implemented test=tests/unit/quality-baseline.test.ts,tests/unit/quality-claims.test.ts -->
 
 ### Requirement: REQ-223 — The tests run the lines a change touched
 
@@ -144,7 +144,7 @@ The system SHALL, with `specgate quality init [--level basic|strict] [--force]`,
 - WHEN `specgate quality init` runs, then with `--force`
 - THEN the first is refused and changes nothing; the second keeps test_cmd and replaces the checks
 
-<!-- specgate:trace actor=Developer feature=features/quality/REQ-225.feature kind=functional status=Implemented test=tests/unit/quality-presets.test.ts -->
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-225.feature kind=functional status=Implemented test=tests/unit/quality-presets.test.ts,tests/unit/quality-claims.test.ts -->
 
 ### Requirement: REQ-230 — The presets run for real
 
@@ -210,7 +210,7 @@ The system SHALL, in the harness gate of each attempt and after the tests pass, 
 - WHEN the harness runs two attempts
 - THEN the second passes
 
-<!-- specgate:trace actor=Developer feature=features/quality/REQ-220.feature kind=functional status=Implemented test=tests/unit/quality-harness.test.ts -->
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-220.feature kind=functional status=Implemented test=tests/unit/quality-harness.test.ts,tests/unit/quality-claims.test.ts -->
 
 ### Requirement: REQ-221 — The end checks run once the attempt checks pass
 
