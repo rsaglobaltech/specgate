@@ -1,0 +1,38 @@
+▶ dist/tests/unit/quality-front-door.test.js
+✖ REQ-950 SCN-950a: a coverage report left behind is not mutated (1.43625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46.785292
+
+✖ failing tests:
+
+test at dist/tests/unit/quality-front-door.test.js:55:1
+✖ REQ-950 SCN-950a: a coverage report left behind is not mutated (1.43625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'src/shipping.ts',
+  +   'coverage/lcov-report/sorter.js',
+  +   'apps/web/dist/main.js',
+  +   'reports/mutation/x.js',
+  +   '.stryker-tmp/sandbox/src/a.ts'
+    ]
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/quality-front-door.test.js:56:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'src/shipping.ts', 'coverage/lcov-report/sorter.js', 'apps/web/dist/main.js', 'reports/mutation/x.js', '.stryker-tmp/sandbox/src/a.ts' ],
+    expected: [ 'src/shipping.ts' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

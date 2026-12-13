@@ -16,7 +16,8 @@ import {
   summariseQuality,
   type QualitySummary,
 } from "../../packages/core/src/domain/QualitySummary";
-import { presetYaml, withPreset } from "./quality-presets";
+import { presetYaml, toolOutputs, withPreset } from "./quality-presets";
+import { ensureIgnored } from "./sonar-local";
 import { dockerAvailable, resolveRunner } from "./quality-run";
 import {
   listChangeIds,
@@ -420,6 +421,8 @@ export function initQuality(projectDir: string, level: string): Outcome<{ view: 
   const cfg = path.join(projectDir, HARNESS_CONFIG_FILE);
   const current = fs.existsSync(cfg) ? fs.readFileSync(cfg, "utf8") : "harness_version: 1\n";
   fs.writeFileSync(cfg, withPreset(current, presetYaml(projectDir, level)), "utf8");
+  // REQ-258: what the checks and their tools write stays out of git.
+  for (const entry of toolOutputs(projectDir)) ensureIgnored(projectDir, entry);
   return { ok: true, view: qualityView(projectDir) };
 }
 
@@ -598,6 +601,7 @@ export function createProject(dir: string, p: NewProject): Outcome<{ dir: string
     const cfg = path.join(dir, HARNESS_CONFIG_FILE);
     const current = fs.existsSync(cfg) ? fs.readFileSync(cfg, "utf8") : "harness_version: 1\n";
     fs.writeFileSync(cfg, withPreset(current, presetYaml(dir, p.quality)), "utf8");
+    for (const entry of toolOutputs(dir)) ensureIgnored(dir, entry);
   }
   // A brief with nothing to delete: the studio's form fills it, so the
   // template's examples and blanks would only be in the way.
