@@ -31,7 +31,7 @@ import {
 import { checkIdsAgainstBase } from "../../../lib/base-ids";
 import { branchControls } from "../../../lib/controls";
 import type { BaseIdCheck } from "../../../lib/base-ids";
-import { prBase, ticketKeyFindings } from "../../../lib/ticket-keys";
+import { ticketKeyFindings } from "../../../lib/ticket-keys";
 import { changeOverlaps } from "../../../lib/change-overlap";
 import { changeBaseFindings, recordBases } from "../../../lib/change-base";
 
@@ -363,7 +363,7 @@ export class CheckCommand extends BaseCommand {
       affected,
       ci,
       noCache,
-      base: baseFlag || prBase(projectDir) || undefined,
+      base: baseFlag || undefined,
       testCmd: testCmdFlag !== undefined ? testCmdFlag : harness.testCmd ? undefined : testCmd,
       harness,
     });
@@ -501,10 +501,7 @@ export class CheckCommand extends BaseCommand {
     const ids: BaseIdCheck =
       idsLevel === "off"
         ? { state: "skipped", reason: `ids is off in ${GATE_POLICY_FILE}` }
-        : checkIdsAgainstBase(
-            projectDir,
-            baseFlag || process.env.SPECGATE_BASE || prBase(projectDir) || undefined
-          );
+        : checkIdsAgainstBase(projectDir, baseFlag || undefined);
     const idWarnings: Diagnostic[] = [];
     if (ids.state === "checked" && ids.collisions.length > 0 && idsLevel === "warning") {
       // Reported, not failed: the policy sets ids to warning.
@@ -1027,7 +1024,9 @@ export class CheckCommand extends BaseCommand {
       const stages: Stage[] = ci ? ["attempt", "end", "ci"] : ["attempt", "end"];
       // REQ-911: under --ci a missing base fails as a check; here it warns.
       if (!ci && !json && ctx.baseKnown === false)
-        process.stdout.write(`  ${ui.muted(`▲  ${baseUnknownMessage()}`)}\n`);
+        process.stdout.write(
+          `  ${ui.muted(`▲  ${baseUnknownMessage(ctx.baseSaid || undefined)}`)}\n`
+        );
       outcomes.push(
         ...runStages(projectDir, quality, stages, ctx, (check, run) => {
           const label = `Quality         ${check.name} ${ui.muted(check.runner === "docker" ? check.image.split("@")[0] : check.run.split(/\s+/)[0])}`;

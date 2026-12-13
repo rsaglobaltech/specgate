@@ -19,6 +19,7 @@ import {
 } from "../../packages/core/src/domain/Sarif";
 import { readBaseline } from "../../packages/core/src/infrastructure/QualityBaselineFile";
 import { runSonar } from "./sonar-local";
+import { describeBase, resolveBaseBranch } from "./base-branch";
 import {
   DEFAULT_TYPES,
   exempt,
@@ -276,21 +277,9 @@ export function baseRefOf(
   projectDir: string,
   explicit = ""
 ): { ref: string; commit: string } | null {
-  const candidates = [
-    explicit,
-    process.env.SPECGATE_BASE || "",
-    (
-      git(projectDir, ["symbolic-ref", "-q", "--short", "refs/remotes/origin/HEAD"]).stdout || ""
-    ).trim(),
-    "main",
-    "master",
-    "develop",
-  ].filter(Boolean);
-  for (const ref of candidates) {
-    const r = git(projectDir, ["merge-base", "HEAD", ref]);
-    if (r.status === 0 && r.stdout.trim()) return { ref, commit: r.stdout.trim() };
-  }
-  return null;
+  // REQ-920: one order for every command.
+  const r = resolveBaseBranch(projectDir, explicit);
+  return r.ref ? { ref: r.ref, commit: r.commit } : null;
 }
 
 /** Files changed since the base, committed or not, untracked included; repository-relative. */
@@ -757,9 +746,12 @@ export function archRun(
 
 /** The context `check` and `done` measure from: the base branch, every file changed since. */
 export function gateContext(projectDir: string, req = "", baseRef = ""): CheckContext {
-  const base = baseOf(projectDir, baseRef);
   const inGit = git(projectDir, ["rev-parse", "--is-inside-work-tree"]).status === 0;
+  const found = inGit ? resolveBaseBranch(projectDir, baseRef) : null;
+  const base = found?.commit || "";
   return {
+    baseSaid: found ? describeBase(found) : "",
+    baseRef: found ? { ref: found.ref, source: found.source } : { ref: null, source: null },
     req,
     base: base || "HEAD",
     changedFiles: changedFiles(projectDir, base),
@@ -778,8 +770,8 @@ export const BASE_FIX =
   "Fetch the history (actions/checkout with fetch-depth: 0), or name the base with --base <ref> or SPECGATE_BASE.";
 
 /** The warning, or under --ci the failure, of a gate with no base branch (REQ-911). */
-export function baseUnknownMessage(): string {
-  return `quality_base_unknown: no base branch found, so every finding not in the baseline counts and the commits are not checked. ${BASE_FIX}`;
+export function baseUnknownMessage(why = "no base branch found"): string {
+  return `quality_base_unknown: ${why}, so every finding not in the baseline counts and the commits are not checked. ${BASE_FIX}`;
 }
 
 /** The outcome that fails a CI gate with no base branch (REQ-911). */
@@ -817,7 +809,7 @@ export function runStages(
       command: BASE_CHECK.run,
       ms: 0,
       exit: 1,
-      output: baseUnknownMessage(),
+      output: baseUnknownMessage(ctx.baseSaid || undefined),
     });
     unknownBase.push(onEach ? onEach(BASE_CHECK, run) : run());
   }

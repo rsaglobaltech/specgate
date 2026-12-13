@@ -319,7 +319,7 @@ export class QualityCommand extends BaseCommand {
     if (!json) process.stdout.write(ui.header("quality run", stages.join(" + ")));
     // REQ-911: under the ci stage a missing base fails as a check; here it warns.
     if (!json && !stages.includes("ci") && ctx.baseKnown === false)
-      process.stdout.write(ui.warn(baseUnknownMessage()) + "\n");
+      process.stdout.write(ui.warn(baseUnknownMessage(ctx.baseSaid || undefined)) + "\n");
     const outcomes = runStages(projectDir, config, stages, ctx, (check, run) =>
       json ? run() : ui.task(`${check.name}`, run, (o) => ({ ok: o.ok || !!o.skipped || !o.gate }))
     );
@@ -340,6 +340,9 @@ export class QualityCommand extends BaseCommand {
       // REQ-239: the last lines a check printed, to read a failure without rerunning it.
       quality: {
         stages,
+        // REQ-920: the base measured against, and where it came from.
+        base: ctx.baseRef,
+        changed: ctx.changedFiles,
         outcomes: outcomes.map(({ output, ...rest }) => ({
           ...rest,
           output: (output || "").split(/\r?\n/).slice(-30).join("\n"),

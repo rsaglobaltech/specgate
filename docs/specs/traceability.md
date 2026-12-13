@@ -534,7 +534,7 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-145 | SCN-145a | `features/ticket-source/REQ-145.feature` | - | - | - | - | - | tests/unit/ticket-source.test.ts | Implemented |
 | REQ-146 | SCN-146a | `features/ticket-source/REQ-146.feature` | - | - | - | - | - | tests/unit/ticket-source.test.ts | Implemented |
 | REQ-147 | SCN-147a | `features/ticket-source/REQ-147.feature` | - | - | - | - | - | tests/unit/ticket-source.test.ts | Implemented |
-| REQ-148 | SCN-148a | `features/ticket-source/REQ-148.feature` | - | - | - | - | `scripts/lib/ticket-keys.ts` | tests/unit/ticket-source.test.ts | Implemented |
+| REQ-148 | SCN-148a | `features/ticket-source/REQ-148.feature` | - | - | - | - | `scripts/lib/base-branch.ts, scripts/lib/ticket-keys.ts` | tests/unit/ticket-source.test.ts | Implemented |
 | REQ-149 | SCN-149a | `features/ticket-source/REQ-149.feature` | - | - | - | - | `scripts/cli/commands/alm/PrCommand.ts` | tests/unit/ticket-source.test.ts | Implemented |
 | REQ-150 | SCN-150a | `features/ticket-source/REQ-150.feature` | - | - | - | - | - | tests/unit/ticket-source.test.ts | Implemented |
 | REQ-153 | SCN-153a | `features/ticket-source/REQ-153.feature` | - | - | - | - | `scripts/cli/commands/project/AdoptCommand.ts` | tests/unit/ticket-source.test.ts | Implemented |
@@ -687,6 +687,9 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-890 | SCN-890a | `features/trusted-gate/REQ-890.feature` | - | - | - | - | `scripts/cli/commands/quality/ValidateSpecsCommand.ts, scripts/lib/gate-branch.ts, scripts/lib/gate-policy.ts` | tests/unit/gate-policy-waivers.test.ts | Implemented |
 | REQ-891 | SCN-891a | `features/trusted-gate/REQ-891.feature` | - | - | - | - | `scripts/cli/commands/quality/CheckCommand.ts, scripts/cli/commands/quality/ValidateSpecsCommand.ts, scripts/lib/gate-policy.ts, scripts/lib/gate-waivers.ts` | tests/unit/gate-policy-waivers.test.ts | Implemented |
 | REQ-892 | SCN-892a | `features/trusted-gate/REQ-892.feature` | - | - | - | - | `scripts/cli/commands/quality/CheckCommand.ts, scripts/lib/sarif.ts` | tests/unit/gate-policy-waivers.test.ts | Implemented |
+| REQ-920 | SCN-920a | `features/trusted-gate/REQ-920.feature` | - | - | - | - | `packages/core/src/domain/BaseBranch.ts, packages/core/src/domain/QualityChecks.ts, scripts/cli/commands/quality/QualityCommand.ts, scripts/lib/affected.ts, scripts/lib/base-branch.ts, scripts/lib/base-ids.ts, scripts/lib/quality-run.ts, scripts/lib/ticket-keys.ts, scripts/run-tests.cjs` | tests/unit/one-base-branch.test.ts | Implemented |
+| REQ-921 | SCN-921a | `features/trusted-gate/REQ-921.feature` | - | - | - | - | `packages/core/src/domain/BaseBranch.ts, scripts/lib/affected.ts, scripts/lib/base-branch.ts` | tests/unit/one-base-branch.test.ts | Implemented |
+| REQ-922 | SCN-922a | `features/trusted-gate/REQ-922.feature` | - | - | - | - | `scripts/lib/base-branch.ts` | tests/unit/one-base-branch.test.ts | Implemented |
 | REQ-290 | SCN-290a | `features/workspace/REQ-290.feature` | - | - | - | - | `scripts/cli/commands/workspace/WorkspaceCommand.ts` | tests/unit/workspace.test.ts | Implemented |
 | REQ-291 | SCN-291a | `features/workspace/REQ-291.feature` | - | - | - | - | - | tests/unit/workspace.test.ts | Implemented |
 | REQ-292 | SCN-292a | `features/workspace/REQ-292.feature` | - | - | - | - | - | tests/unit/workspace.test.ts | Implemented |
