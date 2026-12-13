@@ -37,10 +37,28 @@ Compare the requirement ids with the branch you will merge into, as CI does:
 specgate check --base origin/main
 ```
 
-Without `--base`, it uses `SPECGATE_BASE`, then `pr.base` in
-`alm.config.yaml`, then origin's default branch. Two branches that each add a
-`REQ-012` with a different title fail here, before the merge, with the next
-id free on both sides.
+Two branches that each add a `REQ-012` with a different title fail here,
+before the merge, with the next id free on both sides.
+
+### The base branch
+
+Every command that compares with a base — the id check, `check --affected`,
+the quality checks, `drift`, the evidence — takes the first of:
+
+1. `--base`, then `SPECGATE_BASE`;
+2. the branch a pull request targets in CI (`GITHUB_BASE_REF`,
+   `CI_MERGE_REQUEST_TARGET_BRANCH_NAME`, `SYSTEM_PULLREQUEST_TARGETBRANCH`,
+   `CHANGE_TARGET`);
+3. `pr: base:` in `alm.config.yaml`;
+4. gitflow: `develop` for a `feature/…` or `bugfix/…` branch, `main` (else
+   `master`) for a `release/…` or `hotfix/…` one;
+5. origin's default branch, then `main`, `master` or `develop`.
+
+Of these, it keeps the first that exists and shares history with HEAD, and
+prefers `origin/<branch>` over a local copy that is behind it. A base you name
+(steps 1 and 2) is never swapped for another: if it is not here, the gate says
+so. With no base at all, `check --ci` fails with `quality_base_unknown`:
+fetch the history (`fetch-depth: 0`) or name the base.
 
 Against the base, the gate also names what the branch changes in the
 controls — the guard, `.specgate/gate.yaml`, a change's approvals, evidence, a

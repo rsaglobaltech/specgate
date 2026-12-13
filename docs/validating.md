@@ -39,7 +39,7 @@ specgate check
 Without a test command, `check` still passes and says it checked the specification, not the code. Set one.
 
 `check` also compares requirement ids with the base branch (`--base <branch>`,
-or origin's default branch). The same id with a different title there fails
+else as [The base branch](gate/local.md#the-base-branch) says). The same id with a different title there fails
 the gate as `id_taken_on_base`, before two pull requests collide on merge.
 
 Run `check` before every pull request. `specgate apply` runs the same gate for

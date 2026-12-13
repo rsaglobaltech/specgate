@@ -129,8 +129,9 @@ export function changesSince(projectDir: string, explicitBase = ""): ChangesSinc
   if (git(projectDir, ["rev-parse", "--is-inside-work-tree"]).status !== 0) {
     return { ok: false, reason: "this project is not in a git repository" };
   }
+  // REQ-920, REQ-921: the shared base; a named one is never swapped for another.
   const base = baseRefOf(projectDir, explicitBase);
-  if (!base || (explicitBase && base.ref !== explicitBase)) {
+  if (!base) {
     return {
       ok: false,
       reason: explicitBase

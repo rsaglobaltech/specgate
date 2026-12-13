@@ -15,8 +15,9 @@ código y ejecutar el check de arquitectura junto a los tests.
 ## Ejecuta solo lo que toca el change
 
 `check --affected` ejecuta los tests de lo que cambió desde la rama base
-—`--base <ref>`, si no `SPECGATE_BASE`, si no la rama por defecto de origin,
-`main`, `master` o `develop`—, contando los archivos sin commit y sin seguimiento:
+—la que encuentra todo comando, gitflow incluido
+([La rama base](gate/local.md#la-rama-base))—, contando los archivos sin
+commit y sin seguimiento:
 
 ```bash
 specgate config set test_cmd_affected "npx vitest run {files}"
