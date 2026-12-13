@@ -1,4 +1,4 @@
-<!-- translation-of: 5b33e69318e1 -->
+<!-- translation-of: b2f54e94351b -->
 # Un gate más rápido
 
 El gate cuesta lo que cuesta tu suite de tests, y la suite crece con cada

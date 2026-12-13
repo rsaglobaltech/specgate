@@ -1,4 +1,4 @@
-<!-- translation-of: 5f9fc80397df -->
+<!-- translation-of: a6040a6b8672 -->
 # Cadena de suministro
 
 Esta página lista lo que Specgate descarga, escribe y envía, y lo que protege

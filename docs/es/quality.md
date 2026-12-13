@@ -1,4 +1,4 @@
-<!-- translation-of: ffebfda8619c -->
+<!-- translation-of: f30b91848e95 -->
 <!-- specgate:allow-placeholders -->
 
 # Checks de calidad y seguridad
