@@ -335,7 +335,7 @@ function gradle(projectDir: string, level: Level, dir = ""): PresetCheck[] {
   // REQ-943: the project's own Gradle through its wrapper; the image's otherwise.
   const wrapper = fs.existsSync(path.join(appDir, "gradlew"));
   const gw = `${wrapper ? "./gradlew" : "gradle"} --no-daemon -q`;
-  const plugin = (id: string) => new RegExp(`['"]${id.replace(/\./g, "\\.")}['"]`).test(build);
+  const plugin = (id: string) => build.includes(`'${id}'`) || build.includes(`"${id}"`);
   const pmdPlugin = /\bid\s*\(?\s*['"]pmd['"]|apply\s+plugin:\s*['"]pmd['"]|^\s*pmd\s*$/m.test(
     build
   );
