@@ -251,7 +251,7 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-415 | SCN-415a | `features/contracts/REQ-415.feature` | - | - | - | - | `scripts/lib/change-review.ts, scripts/lib/story-part.ts, scripts/lib/workspace.ts` | tests/unit/rc10-contract.test.ts | Implemented |
 | REQ-418 | SCN-418a | `features/contracts/REQ-418.feature` | - | - | - | - | `packages/core/src/domain/ApiContract.ts, scripts/harness/run/attempt.ts, scripts/harness/run/worktree-checks.ts, scripts/lib/contracts.ts, scripts/lib/workspace.ts` | tests/unit/rc10-contract.test.ts | Implemented |
 | REQ-419 | SCN-419a | `features/contracts/REQ-419.feature` | - | - | - | - | `scripts/lib/workspace.ts` | tests/unit/rc9-contract.test.ts | Implemented |
-| REQ-107 | SCN-107a | `features/daily-surface/REQ-107.feature` | - | - | - | - | `scripts/lib/surface.ts` | tests/unit/compact-use.test.ts, tests/unit/draft-checklist.test.ts | Implemented |
+| REQ-107 | SCN-107a | `features/daily-surface/REQ-107.feature` | - | - | - | - | `scripts/lib/surface.ts` | tests/unit/compact-use.test.ts, tests/unit/draft-checklist.test.ts, tests/unit/site-matches-cli.test.ts | Implemented |
 | REQ-108 | SCN-108a | `features/daily-surface/REQ-108.feature` | - | - | - | - | - | tests/unit/compact-use.test.ts | Implemented |
 | REQ-109 | SCN-109a | `features/daily-surface/REQ-109.feature` | - | - | - | - | - | tests/unit/compact-use.test.ts | Implemented |
 | REQ-110 | SCN-110a | `features/daily-surface/REQ-110.feature` | - | - | - | - | - | tests/unit/compact-use.test.ts | Implemented |
@@ -285,7 +285,7 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-500 | SCN-500a | `features/daily-surface/REQ-500.feature` | - | - | - | - | `scripts/cli/commands/spec/StatusCommand.ts, scripts/lib/capabilities.ts, types/api.d.ts` | tests/unit/capability-filter.test.ts, tests/unit/requirement-graph.test.ts | Implemented |
 | REQ-612 | SCN-612a | `features/daily-surface/REQ-612.feature` | - | - | - | - | - | tests/unit/first-green-gate.test.ts | Implemented |
 | REQ-615 | SCN-615a | `features/daily-surface/REQ-615.feature` | - | - | - | - | `scripts/cli/commands/spec/StatusCommand.ts` | tests/unit/status-counts-requirements.test.ts | Implemented |
-| REQ-400 | SCN-400a | `features/docs-site/REQ-400.feature` | - | - | - | - | `_site/assets/docs.js` | tests/unit/rc8-site.test.ts | Implemented |
+| REQ-400 | SCN-400a | `features/docs-site/REQ-400.feature` | - | - | - | - | - | tests/unit/rc8-site.test.ts | Implemented |
 | REQ-401 | SCN-401a | `features/docs-site/REQ-401.feature` | - | - | - | - | - | tests/unit/rc8-site.test.ts | Implemented |
 | REQ-402 | SCN-402a | `features/docs-site/REQ-402.feature` | - | - | - | - | - | tests/unit/rc8-site.test.ts | Implemented |
 | REQ-762 | SCN-762a | `features/docs-site/REQ-762.feature` | - | - | - | - | - | tests/unit/landing-evidence.test.ts | Implemented |
@@ -441,15 +441,15 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-707 | SCN-707a | `features/project-setup/REQ-707.feature` | - | - | - | - | `packages/core/src/domain/YamlEdit.ts, scripts/cli/commands/config/ConfigSetCommand.ts, scripts/lib/config-keys.ts` | e2e/journeys/utilities.mjs, tests/unit/config-agents.test.ts | Implemented |
 | REQ-774 | SCN-774a | `features/project-setup/REQ-774.feature` | - | - | - | - | `scripts/cli/commands/specops/SyncCommand.ts` | tests/unit/sync-keeps-local.test.ts | Implemented |
 | REQ-218 | SCN-218a | `features/quality/REQ-218.feature` | - | - | - | - | - | tests/unit/quality-checks.test.ts | Implemented |
-| REQ-219 | SCN-219a | `features/quality/REQ-219.feature` | - | - | - | - | - | tests/unit/quality-checks.test.ts | Implemented |
-| REQ-232 | SCN-232a | `features/quality/REQ-232.feature` | - | - | - | - | `scripts/lib/quality-presets.ts` | tests/unit/quality-checks.test.ts | Implemented |
-| REQ-222 | SCN-222a | `features/quality/REQ-222.feature` | - | - | - | - | `scripts/cli/commands/quality/QualityCommand.ts` | tests/unit/quality-baseline.test.ts | Implemented |
+| REQ-219 | SCN-219a | `features/quality/REQ-219.feature` | - | - | - | - | - | tests/unit/quality-checks.test.ts,tests/unit/quality-claims.test.ts | Implemented |
+| REQ-232 | SCN-232a | `features/quality/REQ-232.feature` | - | - | - | - | `scripts/lib/quality-presets.ts` | tests/unit/quality-checks.test.ts,tests/unit/quality-claims.test.ts | Implemented |
+| REQ-222 | SCN-222a | `features/quality/REQ-222.feature` | - | - | - | - | `scripts/cli/commands/quality/QualityCommand.ts` | tests/unit/quality-baseline.test.ts,tests/unit/quality-claims.test.ts | Implemented |
 | REQ-223 | SCN-223a | `features/quality/REQ-223.feature` | - | - | - | - | `scripts/lib/quality-run.ts` | tests/unit/quality-measures.test.ts | Implemented |
 | REQ-224 | SCN-224a | `features/quality/REQ-224.feature` | - | - | - | - | `scripts/lib/quality-run.ts` | tests/unit/quality-measures.test.ts | Implemented |
-| REQ-225 | SCN-225a | `features/quality/REQ-225.feature` | - | - | - | - | `scripts/cli/commands/quality/QualityCommand.ts, scripts/lib/quality-presets.ts, scripts/lib/studio-route.ts` | tests/unit/quality-presets.test.ts | Implemented |
+| REQ-225 | SCN-225a | `features/quality/REQ-225.feature` | - | - | - | - | `scripts/cli/commands/quality/QualityCommand.ts, scripts/lib/quality-presets.ts, scripts/lib/studio-route.ts` | tests/unit/quality-presets.test.ts,tests/unit/quality-claims.test.ts | Implemented |
 | REQ-230 | SCN-230a | `features/quality/REQ-230.feature` | - | - | - | - | - | tests/unit/quality-presets.test.ts | Implemented |
 | REQ-234 | SCN-234a | `features/quality/REQ-234.feature` | - | - | - | - | `packages/core/src/domain/ConventionalCommit.ts, packages/core/src/domain/QualityChecks.ts, scripts/harness/prompt.ts, scripts/harness/run/requirement.ts, scripts/lib/quality-presets.ts, scripts/lib/quality-run.ts` | tests/unit/quality-commits.test.ts | Implemented |
-| REQ-220 | SCN-220a | `features/quality/REQ-220.feature` | - | - | - | - | `scripts/harness/run/gate.ts` | tests/unit/quality-harness.test.ts | Implemented |
+| REQ-220 | SCN-220a | `features/quality/REQ-220.feature` | - | - | - | - | `scripts/harness/run/gate.ts` | tests/unit/quality-harness.test.ts,tests/unit/quality-claims.test.ts | Implemented |
 | REQ-221 | SCN-221a | `features/quality/REQ-221.feature` | - | - | - | - | `scripts/harness/run/gate.ts` | tests/unit/quality-harness.test.ts | Implemented |
 | REQ-228 | SCN-228a | `features/quality/REQ-228.feature` | - | - | - | - | `packages/core/src/domain/HarnessReport.ts, packages/core/src/domain/QualitySummary.ts, scripts/harness/run/shared.ts` | tests/unit/quality-harness.test.ts | Implemented |
 | REQ-229 | SCN-229a | `features/quality/REQ-229.feature` | - | - | - | - | `packages/core/src/domain/HarnessReport.ts, packages/core/src/domain/QualitySummary.ts, scripts/harness/report.ts, scripts/harness/run/gate.ts, scripts/lib/studio-route.ts, studio/src/sections/Settings.tsx` | tests/unit/quality-views.test.ts | Implemented |
@@ -464,7 +464,7 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-241 | SCN-241a | `features/quality/REQ-241.feature` | - | - | - | - | `scripts/lib/quality-run.ts` | tests/unit/quality-baseline.test.ts | Implemented |
 | REQ-250 | SCN-250a | `features/quality/REQ-250.feature` | - | - | - | - | `scripts/lib/quality-presets.ts` | tests/unit/quality-presets.test.ts | Implemented |
 | REQ-254 | SCN-254a | `features/quality/REQ-254.feature` | - | - | - | - | `scripts/lib/quality-run.ts` | tests/unit/quality-checks.test.ts | Implemented |
-| REQ-258 | SCN-258a | `features/quality/REQ-258.feature` | - | - | - | - | `scripts/cli/commands/quality/QualityCommand.ts` | tests/unit/quality-presets.test.ts | Implemented |
+| REQ-258 | SCN-258a | `features/quality/REQ-258.feature` | - | - | - | - | `scripts/cli/commands/quality/QualityCommand.ts, scripts/lib/quality-presets.ts, scripts/lib/studio-route.ts` | tests/unit/quality-presets.test.ts | Implemented |
 | REQ-276 | SCN-276a | `features/quality/REQ-276.feature` | - | - | - | - | `scripts/lib/quality-presets.ts` | tests/unit/quality-presets.test.ts | Implemented |
 | REQ-266 | SCN-266a | `features/quality/REQ-266.feature` | - | - | - | - | `scripts/lib/quality-run.ts` | tests/unit/quality-worktree.test.ts | Implemented |
 | REQ-267 | SCN-267a | `features/quality/REQ-267.feature` | - | - | - | - | `packages/core/src/domain/HarnessRun.ts, scripts/harness/run/attempt.ts, scripts/harness/run/gate.ts, scripts/lib/quality-run.ts` | tests/unit/quality-worktree.test.ts | Implemented |
@@ -487,6 +487,9 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-945 | SCN-945a | `features/quality/REQ-945.feature` | - | - | - | - | `packages/core/src/domain/QualityChecks.ts` | tests/unit/java-parity.test.ts | Implemented |
 | REQ-946 | SCN-946a | `features/quality/REQ-946.feature` | - | - | - | - | - | tests/unit/java-parity.test.ts | Implemented |
 | REQ-947 | SCN-947a | `features/quality/REQ-947.feature` | - | - | - | - | `packages/core/src/domain/QualityChecks.ts` | tests/unit/java-parity.test.ts | Implemented |
+| REQ-950 | SCN-950a | `features/quality/REQ-950.feature` | - | - | - | - | `packages/core/src/domain/QualityChecks.ts` | tests/unit/quality-front-door.test.ts | Implemented |
+| REQ-951 | SCN-951a | `features/quality/REQ-951.feature` | - | - | - | - | `scripts/lib/quality-presets.ts` | tests/unit/quality-front-door.test.ts | Implemented |
+| REQ-952 | SCN-952a | `features/quality/REQ-952.feature` | - | - | - | - | `scripts/lib/quality-presets.ts` | tests/unit/quality-front-door.test.ts | Implemented |
 | REQ-330 | SCN-330a | `features/steering/REQ-330.feature` | - | - | - | - | `packages/core/src/domain/Principles.ts, scripts/cli/commands/quality/CheckCommand.ts, scripts/lib/steering.ts` | tests/unit/org-steering.test.ts | Implemented |
 | REQ-331 | SCN-331a | `features/steering/REQ-331.feature` | - | - | - | - | - | tests/unit/org-steering.test.ts | Implemented |
 | REQ-332 | SCN-332a | `features/steering/REQ-332.feature` | - | - | - | - | - | tests/unit/org-steering.test.ts | Implemented |

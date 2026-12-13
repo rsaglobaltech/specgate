@@ -1,0 +1,68 @@
+▶ dist/tests/unit/quality-front-door.test.js
+✖ REQ-952 SCN-952a: the install keeps its errors (77.975375ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 126.035125
+
+✖ failing tests:
+
+test at dist/tests/unit/quality-front-door.test.js:82:1
+✖ REQ-952 SCN-952a: the install keeps its errors (77.975375ms)
+  AssertionError [ERR_ASSERTION]: package-lock.json: harness_version: 1
+  
+  # Quality and security checks (ADR-0040), written by `specgate quality init`.
+  # Every check runs in Docker, with tools that need no account. Take the
+  # baseline once (`specgate quality baseline`) so only new findings fail.
+  quality: basic
+  checks:
+    - name: commits
+      run: "builtin:commits"
+      when: attempt
+      runner: local
+    - name: secrets
+      run: "gitleaks dir . --no-banner --report-format sarif --report-path .specgate/quality/gitleaks.sarif"
+      when: attempt
+      runner: docker
+      image: ghcr.io/gitleaks/gitleaks:v8.24.3
+      network: false
+      sarif: .specgate/quality/gitleaks.sarif
+    - name: dependencies
+      run: "/osv-scanner scan source -L package-lock.json --format sarif --output .specgate/quality/osv.sarif"
+      when: end
+      runner: docker
+      image: ghcr.io/google/osv-scanner:v2.2.4
+      sarif: .specgate/quality/osv.sarif
+      scope: all
+    - name: types
+      run: "npm ci --no-audit --no-fund --silent && npx --no-install tsc --noEmit"
+      when: attempt
+      runner: docker
+      image: node:22
+      volumes: [specgate-nm-specgate-front-ptu6yf:/src/node_modules, specgate-npm:/root/.npm]
+    # Coverage needs @vitest/coverage-v8 in devDependencies; add it and uncomment:
+    # - name: coverage
+    #   run: "npm ci --no-audit --no-fund --silent && npx --no-install vitest run --coverage --coverage.reporter=lcov"
+    #   when: attempt
+    #   runner: docker
+    #   image: node:22
+    #   volumes: [specgate-nm-specgate-front-ptu6yf:/src/node_modules, specgate-npm:/root/.npm]
+    #   report: lcov:coverage/lcov.info
+    #   timeout: 1800
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/quality-front-door.test.js:88:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'harness_version: 1\n\n# Quality and security checks (ADR-0040), written by `specgate quality init`.\n# Every check runs in Docker, with tools that need no account. Take the\n# baseline once (`specgate quality baseline`) so only new findings fail.\nquality: basic\nchecks:\n  - name: commits\n    run: "builtin:commits"\n    when: attempt\n    runner: local\n  - name: secrets\n    run: "gitleaks dir . --no-banner --report-format sarif --report-path .specgate/quality/gitleaks.sarif"\n    when: attempt\n    runner: docker\n    image: ghcr.io/gitleaks/gitleaks:v8.24.3\n    network: false\n    sarif: .specgate/quality/gitleaks.sarif\n  - name: dependencies\n    run: "/osv-scanner scan source -L package-lock.json --format sarif --output .specgate/quality/osv.sarif"\n    when: end\n    runner: docker\n    image: ghcr.io/google/osv-scanner:v2.2.4\n    sarif: .specgate/quality/osv.sarif\n    scope: all\n  - name: types\n    run: "npm ci --no-audit --no-fund --silent && npx --no-install tsc --noEmit"\n    when: attempt\n    runner: docker\n    image: node:22\n    volumes: [specgate-nm-specgate-front-ptu6yf:/src/node_modules, specgate-npm:/root/.npm]\n  # Coverage needs @vitest/coverage-v8 in devDependencies; add it and uncomment:\n  # - name: coverage\n  #   run: "npm ci --no-audit --no-fund --silent && npx --no-install vitest run --coverage --coverage.reporter=lcov"\n  #   when: attempt\n  #   runner: docker\n  #   image: node:22\n  #   volumes: [specgate-nm-specgate-front-ptu6yf:/src/node_modules, specgate-npm:/root/.npm]\n  #   report: lcov:coverage/lcov.info\n  #   timeout: 1800\n',
+    expected: /--silent|--reporter=silent/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }

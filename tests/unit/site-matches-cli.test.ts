@@ -131,7 +131,8 @@ test("the short help is the daily loop and nothing else", () => {
   const help = cli("--help").stdout;
   const shown = [...help.matchAll(/^\s{4}\S+\s{2}(\w+)\s{2,}/gm)].map((m) => m[1]);
   // ADR-0035: four verbs over the gate — propose, apply, status, archive — with
-  // `init` once and `check` in CI. `draft` is `propose --from-brief`, `done` is
-  // `apply`, `new` and `add` are in `--help --all`.
-  assert.deepEqual(shown, ["init", "propose", "apply", "status", "archive", "check"], help);
+  // `init` once and `check` in CI. REQ-107 (front-door-help): `new` beside
+  // `init`, as the first requirement only. `draft` is `propose --from-brief`,
+  // `done` is `apply`, `add` is in `--help --all`.
+  assert.deepEqual(shown, ["init", "new", "propose", "apply", "status", "archive", "check"], help);
 });
