@@ -108,16 +108,16 @@ you have:
 
 ## 🆚 How it compares
 
-Specgate does each of the things below. What the closest alternatives cover:
+What the closest alternatives cover, from their own documentation (December 2026):
 
-| Capability                    | [OpenSpec](https://github.com/Fission-AI/OpenSpec) | [spec-kit](https://github.com/github/spec-kit) | [Cursor rules](https://docs.cursor.com/context/rules-for-ai) |
-| ----------------------------- | :------------------------------------------------: | :--------------------------------------------: | :----------------------------------------------------------: |
-| Change lifecycle              |                         ✅                         |                       ❌                       |                              ❌                              |
-| Traceability matrix + CI gate |                         ❌                         |                       ⚠️                       |                              ❌                              |
-| Draft checked against a brief |                         ❌                         |                       ⚠️                       |                              ❌                              |
-| Work from Jira tickets        |                         ❌                         |                       ❌                       |                              ❌                              |
-| Versioned domain packs        |                         ❌                         |                       ⚠️                       |                              ❌                              |
-| Vendor-neutral                |                         ✅                         |                       ✅                       |                              ❌                              |
+| Capability | Specgate | [OpenSpec](https://github.com/Fission-AI/OpenSpec) | [spec-kit](https://github.com/github/spec-kit) | [Kiro](https://kiro.dev/docs/specs/) |
+| --- | :-: | :-: | :-: | :-: |
+| Spec and change lifecycle in the repo | ✅ | ✅ | ⚠️ | ⚠️ |
+| Delivery refused until a test names the requirement | ✅ | ❌ | ❌ | ⚠️ own hook |
+| A test that tests nothing fails (diff mutation) | ✅ | ❌ | ❌ | ⚠️ own hook |
+| A person approves; the agent cannot | ✅ | ❌ | ❌ | ⚠️ |
+| Work from Jira tickets or a client brief | ✅ | ❌ | ❌ | ❌ |
+| Any agent, any editor | ✅ | ✅ | ✅ | ❌ |
 
 OpenSpec is the closest tool: if you want the change loop without an enforced
 gate, it fits better. → [Full comparison](docs/comparisons.md)
@@ -134,7 +134,7 @@ gate, it fits better. → [Full comparison](docs/comparisons.md)
 
 ## 🧰 Companion tools
 
-[Language server](packages/lsp-spec-driven) · [VS Code extension](packages/vscode-spec-driven) · [Maven](packages/maven-plugin) and
+[Language server](packages/lsp-spec-driven) · [Maven](packages/maven-plugin) and
 [Gradle](packages/gradle-plugin) plugins for builds without Node · Docker image `ghcr.io/rsaglobaltech/specgate`
 
 ## 🤝 Contributing
