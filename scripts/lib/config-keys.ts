@@ -17,7 +17,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { parseYamlLite } from "../../packages/core/src/domain/YamlLite";
 import { readSandbox } from "../../packages/core/src/domain/Sandbox";
-import { readQuality } from "../../packages/core/src/domain/QualityChecks";
+import { isNamedVolume, readQuality } from "../../packages/core/src/domain/QualityChecks";
 import {
   removeYamlValue,
   setYamlListItem,
@@ -453,6 +453,17 @@ const YAML: KeySpec[] = [
           v.split(",").every((n) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(n.trim()))
             ? null
             : "List variable names only, comma-separated, e.g. SONAR_TOKEN,CI — never a value.",
+      ],
+      [
+        "volumes",
+        "Named Docker volumes it mounts, name:/path, comma-separated — never a host folder.",
+        null,
+        null,
+        "names",
+        (v: string) =>
+          v.split(",").every((n) => isNamedVolume(n.trim()))
+            ? null
+            : "List named volumes only, name:/path, comma-separated, e.g. specgate-m2:/root/.m2.",
       ],
       [
         "profile",
