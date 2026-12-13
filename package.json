@@ -1,7 +1,7 @@
 {
   "name": "@rsaglobaltech/specgate",
   "version": "1.10.0",
-  "description": "Specs as executable contracts — requirements, scenarios and traceability that CI enforces.",
+  "description": "Your agent can't say done without a test that proves it — and a test that proves nothing fails.",
   "license": "MIT",
   "type": "commonjs",
   "bin": {

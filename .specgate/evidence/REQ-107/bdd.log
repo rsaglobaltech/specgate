@@ -1,0 +1,20 @@
+▶ dist/tests/unit/compact-use.test.js
+✔ REQ-107 SCN-107a: the default help shows init, new, the four verbs and check (103.918917ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 177.93225
+▶ dist/tests/unit/draft-checklist.test.js
+✔ dist/tests/unit/draft-checklist.test.js (68.69775ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76.888583
