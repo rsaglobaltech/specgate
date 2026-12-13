@@ -1,0 +1,11 @@
+▶ dist/tests/unit/honest-baseline.test.js
+✔ REQ-940 SCN-940a: a new finding is not recorded by a plain re-take (443.606833ms)
+✔ REQ-940 SCN-940b: accepting a check records it whole (318.028875ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 811.607584

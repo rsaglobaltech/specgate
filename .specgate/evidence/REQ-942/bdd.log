@@ -1,0 +1,11 @@
+▶ dist/tests/unit/honest-baseline.test.js
+✔ REQ-942 SCN-942a: two files named alike are measured apart (1.0395ms)
+✔ REQ-942 SCN-942b: an ambiguous entry is not guessed (0.425208ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49.652208

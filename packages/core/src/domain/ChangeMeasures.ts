@@ -94,15 +94,31 @@ export function readCobertura(xml: string): Map<string, LineCoverage> {
   return out;
 }
 
-/** The report's entry for a repository file: the same path, or one ending the other. */
-function entryFor<T>(map: Map<string, T>, file: string): T | undefined {
-  const f = file.replace(/\\/g, "/");
-  if (map.has(f)) return map.get(f);
-  for (const [k, v] of map) {
-    const key = k.replace(/\\/g, "/").replace(/^\.\//, "");
-    if (f.endsWith(`/${key}`) || key.endsWith(`/${f}`) || key === f) return v;
+const slash = (p: string) => p.replace(/\\/g, "/").replace(/^\.\//, "");
+const ends = (a: string, b: string) => a === b || a.endsWith(`/${b}`) || b.endsWith(`/${a}`);
+
+/**
+ * The report's entry for each repository file (REQ-942): the same path; else
+ * a path one ends with, only when that entry fits no other file and the file
+ * no other entry — two `index.ts` are never confused.
+ */
+function entriesFor<T>(map: Map<string, T>, files: string[]): Map<string, T> {
+  const keys = [...map.keys()].map((k) => [k, slash(k)] as const);
+  const out = new Map<string, T>();
+  for (const file of files) {
+    const f = slash(file);
+    const exact = keys.find(([, k]) => k === f);
+    if (exact) {
+      out.set(file, map.get(exact[0])!);
+      continue;
+    }
+    const fits = keys.filter(([, k]) => ends(f, k));
+    if (fits.length !== 1) continue;
+    const [raw, key] = fits[0];
+    const rivals = files.filter((o) => o !== file && ends(slash(o), key));
+    if (rivals.length === 0) out.set(file, map.get(raw)!);
   }
-  return undefined;
+  return out;
 }
 
 export interface Measure {
@@ -112,6 +128,8 @@ export interface Measure {
   passed: number;
   /** What lowers it: uncovered lines, or surviving mutants, as `path:line …`. */
   misses: string[];
+  /** Changed files with changed lines the report does not hold (REQ-942). */
+  unmeasured?: string[];
 }
 
 const pct = (passed: number, total: number) =>
@@ -125,9 +143,14 @@ export function diffCoverage(
   let total = 0;
   let passed = 0;
   const misses: string[] = [];
+  const unmeasured: string[] = [];
+  const entries = entriesFor(report, [...changed.keys()]);
   for (const [file, lines] of changed) {
-    const cov = entryFor(report, file);
-    if (!cov) continue;
+    const cov = entries.get(file);
+    if (!cov) {
+      if (lines.size > 0) unmeasured.push(file);
+      continue;
+    }
     for (const n of [...lines].sort((a, b) => a - b)) {
       if (!cov.executable.has(n)) continue;
       total += 1;
@@ -135,7 +158,7 @@ export function diffCoverage(
       else misses.push(`${file}:${n} not run by any test`);
     }
   }
-  return { value: pct(passed, total), total, passed, misses };
+  return { value: pct(passed, total), total, passed, misses, unmeasured: unmeasured.sort() };
 }
 
 export interface Mutant {
@@ -210,8 +233,9 @@ export function mutationScore(changed: Map<string, Set<number>>, mutants: Mutant
   const misses: string[] = [];
   const byFile = new Map<string, Mutant[]>();
   for (const m of mutants) byFile.set(m.file, [...(byFile.get(m.file) || []), m]);
+  const entries = entriesFor(byFile, [...changed.keys()]);
   for (const [file, lines] of changed) {
-    const list = entryFor(byFile, file) || [];
+    const list = entries.get(file) || [];
     for (const m of list) {
       if (m.excluded || !lines.has(m.line)) continue;
       total += 1;
