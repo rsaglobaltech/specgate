@@ -29,7 +29,7 @@ import {
   stagesPassed,
   baseUnknownMessage,
 } from "../../../lib/quality-run";
-import { acceptFindings } from "../../../../packages/core/src/domain/Sarif";
+import { acceptFindings, shrinkFindings } from "../../../../packages/core/src/domain/Sarif";
 import {
   QUALITY_BASELINE_FILE,
   readBaseline,
@@ -259,7 +259,14 @@ export class QualityCommand extends BaseCommand {
       }
       const ctx = { ...gateContext(projectDir, "", base), changedFiles: [] };
       let baseline = readBaseline(projectDir);
-      const taken: Array<{ name: string; findings: number | null; skipped: string }> = [];
+      const taken: Array<{
+        name: string;
+        findings: number | null;
+        skipped: string;
+        kept?: number;
+        fixed?: number;
+        unrecorded?: number;
+      }> = [];
       if (!json) process.stdout.write(ui.header("quality baseline"));
       // REQ-240: what a target reads is written first — Maven's bill of
       // materials before the scan of it — once, and not recorded itself.
@@ -287,11 +294,22 @@ export class QualityCommand extends BaseCommand {
               (o) => ({ ok: !o.skipped })
             );
         const findings = outcome.skipped ? null : sarifFindings(projectDir, check);
-        if (findings) baseline = acceptFindings(baseline, check.name, findings);
+        // REQ-940: a check already recorded only loses what was fixed, unless
+        // it is accepted on purpose.
+        let counts: { kept: number; fixed: number; unrecorded: number } | null = null;
+        if (findings && accept) baseline = acceptFindings(baseline, check.name, findings);
+        else if (findings && !baseline.checks[check.name]) {
+          baseline = acceptFindings(baseline, check.name, findings);
+        } else if (findings) {
+          const shrunk = shrinkFindings(baseline, check.name, findings, ctx.renamed || {});
+          baseline = shrunk.baseline;
+          counts = { kept: shrunk.kept, fixed: shrunk.fixed, unrecorded: shrunk.unrecorded };
+        }
         taken.push({
           name: check.name,
-          findings: findings ? findings.length : null,
+          findings: findings ? (counts ? counts.kept : findings.length) : null,
           skipped: outcome.skipped || (findings ? "" : `it wrote no SARIF at ${check.sarif}`),
+          ...(counts || {}),
         });
       }
       writeBaseline(projectDir, baseline);
@@ -299,11 +317,22 @@ export class QualityCommand extends BaseCommand {
         { quality: { baseline: QUALITY_BASELINE_FILE.split("\\").join("/"), checks: taken } },
         () => {
           for (const t of taken) {
-            process.stdout.write(
-              t.findings === null
-                ? ui.warn(`${t.name}: not recorded — ${t.skipped}`) + "\n"
-                : `  ${t.name.padEnd(18)} ${t.findings} finding(s) accepted as existing debt\n`
-            );
+            if (t.findings === null) {
+              process.stdout.write(ui.warn(`${t.name}: not recorded — ${t.skipped}`) + "\n");
+              continue;
+            }
+            const kept =
+              t.fixed !== undefined
+                ? `${t.findings} kept, ${t.fixed} fixed and removed`
+                : `${t.findings} finding(s) accepted as existing debt`;
+            process.stdout.write(`  ${t.name.padEnd(18)} ${kept}\n`);
+            if (t.unrecorded) {
+              process.stdout.write(
+                ui.warn(
+                  `${t.name}: ${t.unrecorded} new finding(s) not recorded — the baseline only shrinks. To record them: specgate quality baseline --accept ${t.name}`
+                ) + "\n"
+              );
+            }
           }
           process.stdout.write(
             `\n  ${ui.muted(`Written to ${QUALITY_BASELINE_FILE.split("\\").join("/")}: commit it. Only new findings fail from now on.`)}\n\n`

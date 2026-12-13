@@ -476,6 +476,9 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-912 | SCN-912a | `features/quality/REQ-912.feature` | - | - | - | - | `scripts/lib/quality-run.ts` | tests/unit/never-green-unchecked.test.ts | Implemented |
 | REQ-913 | SCN-913a | `features/quality/REQ-913.feature` | - | - | - | - | `scripts/harness/run/gate.ts, scripts/lib/quality-run.ts` | tests/unit/never-green-unchecked.test.ts | Implemented |
 | REQ-914 | SCN-914a | `features/quality/REQ-914.feature` | - | - | - | - | `packages/core/src/domain/QualityChecks.ts, scripts/lib/quality-run.ts` | tests/unit/never-green-unchecked.test.ts | Implemented |
+| REQ-940 | SCN-940a | `features/quality/REQ-940.feature` | - | - | - | - | `packages/core/src/domain/Sarif.ts, scripts/cli/commands/quality/QualityCommand.ts` | tests/unit/honest-baseline.test.ts | Implemented |
+| REQ-941 | SCN-941a | `features/quality/REQ-941.feature` | - | - | - | - | `packages/core/src/domain/QualityChecks.ts, packages/core/src/domain/Sarif.ts, scripts/lib/quality-run.ts` | tests/unit/honest-baseline.test.ts | Implemented |
+| REQ-942 | SCN-942a | `features/quality/REQ-942.feature` | - | - | - | - | `packages/core/src/domain/ChangeMeasures.ts, scripts/lib/quality-run.ts` | tests/unit/honest-baseline.test.ts | Implemented |
 | REQ-330 | SCN-330a | `features/steering/REQ-330.feature` | - | - | - | - | `packages/core/src/domain/Principles.ts, scripts/cli/commands/quality/CheckCommand.ts, scripts/lib/steering.ts` | tests/unit/org-steering.test.ts | Implemented |
 | REQ-331 | SCN-331a | `features/steering/REQ-331.feature` | - | - | - | - | - | tests/unit/org-steering.test.ts | Implemented |
 | REQ-332 | SCN-332a | `features/steering/REQ-332.feature` | - | - | - | - | - | tests/unit/org-steering.test.ts | Implemented |

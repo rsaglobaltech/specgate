@@ -1,0 +1,13 @@
+▶ dist/tests/unit/honest-baseline.test.js
+✔ REQ-941 SCN-941a: a renamed file's debt passes (801.15675ms)
+✔ REQ-941: the old path counts only for a file that was renamed (0.153083ms)
+✔ REQ-941 SCN-941b: a tool's fingerprints are read (0.743ms)
+✔ REQ-941: a baseline written before fingerprints were read still matches (0.234375ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 862.524334

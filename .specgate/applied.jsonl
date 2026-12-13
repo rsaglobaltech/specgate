@@ -275,3 +275,6 @@
 {"req":"REQ-920","capability":"trusted-gate","at":"2026-12-13T08:59:17.819Z"}
 {"req":"REQ-921","capability":"trusted-gate","at":"2026-12-13T08:59:17.995Z"}
 {"req":"REQ-922","capability":"trusted-gate","at":"2026-12-13T08:59:18.169Z"}
+{"req":"REQ-940","capability":"quality","at":"2026-12-13T11:27:14.733Z"}
+{"req":"REQ-941","capability":"quality","at":"2026-12-13T11:27:14.855Z"}
+{"req":"REQ-942","capability":"quality","at":"2026-12-13T11:27:14.969Z"}

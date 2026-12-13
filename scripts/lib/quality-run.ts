@@ -70,7 +70,10 @@ export interface CheckOutcome {
     threshold: number | null;
     total: number;
     passed: number;
+    /** Every uncovered line or surviving mutant (REQ-223). */
     misses: string[];
+    /** Changed files the coverage report does not hold (REQ-942). */
+    unmeasured?: string[];
   };
 }
 
@@ -174,7 +177,8 @@ export function measureReport(
     threshold: coverage ? thresholds.diffCoverage : thresholds.mutationScore,
     total: m.total,
     passed: m.passed,
-    misses: m.misses.slice(0, 20),
+    misses: m.misses,
+    ...(m.unmeasured && m.unmeasured.length ? { unmeasured: m.unmeasured } : {}),
   };
 }
 
@@ -280,6 +284,20 @@ export function baseRefOf(
   // REQ-920: one order for every command.
   const r = resolveBaseBranch(projectDir, explicit);
   return r.ref ? { ref: r.ref, commit: r.commit } : null;
+}
+
+/**
+ * Files renamed since the base, committed or staged: new path → old path
+ * (REQ-941), so a finding in a renamed file is matched under its old path.
+ */
+export function renamedSince(projectDir: string, base: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  const text = git(projectDir, ["diff", "--name-status", "-M", base]).stdout || "";
+  for (const line of text.split("\n")) {
+    const [status, from, to] = line.split("\t");
+    if (status && status.startsWith("R") && from && to) out[to.trim()] = from.trim();
+  }
+  return out;
 }
 
 /** Files changed since the base, committed or not, untracked included; repository-relative. */
@@ -647,6 +665,11 @@ export function runCheck(
     }
     const below = m.value !== null && m.threshold !== null && m.value < m.threshold;
     const what = m.kind === "coverage" ? "diff coverage" : "mutation score";
+    // REQ-942: a file the report does not hold is named, not failed — a file
+    // with no executable code is left out of reports on purpose.
+    const notIn = m.unmeasured?.length
+      ? [`not in the report (no executable code, or not run): ${m.unmeasured.join(", ")}`]
+      : [];
     return {
       ...ran,
       measure: m,
@@ -654,9 +677,13 @@ export function runCheck(
       output: below
         ? [
             `${what} ${m.value}% is below ${m.threshold}% (${m.passed} of ${m.total} on the changed lines):`,
-            ...m.misses,
+            ...m.misses.slice(0, 20),
+            ...(m.misses.length > 20
+              ? [`… and ${m.misses.length - 20} more (--json lists them all)`]
+              : []),
+            ...notIn,
           ].join("\n")
-        : ran.output,
+        : [ran.output, ...notIn].filter(Boolean).join("\n"),
     };
   }
   if (!check.sarif) return ran;
@@ -679,7 +706,8 @@ export function runCheck(
     findings,
     readBaseline(projectDir),
     check.name,
-    check.scope === "diff" && ctx.changedKnown !== false ? ctx.changedFiles : null
+    check.scope === "diff" && ctx.changedKnown !== false ? ctx.changedFiles : null,
+    ctx.renamed || {}
   );
   return {
     ...ran,
@@ -755,6 +783,7 @@ export function gateContext(projectDir: string, req = "", baseRef = ""): CheckCo
     req,
     base: base || "HEAD",
     changedFiles: changedFiles(projectDir, base),
+    renamed: base ? renamedSince(projectDir, base) : {},
     // REQ-911: with no base, what changed is not known; every finding counts.
     changedKnown: inGit && Boolean(base),
     baseKnown: !inGit || Boolean(base),
