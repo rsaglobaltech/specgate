@@ -476,6 +476,9 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-912 | SCN-912a | `features/quality/REQ-912.feature` | - | - | - | - | `scripts/lib/quality-run.ts` | tests/unit/never-green-unchecked.test.ts | Implemented |
 | REQ-913 | SCN-913a | `features/quality/REQ-913.feature` | - | - | - | - | `scripts/harness/run/gate.ts, scripts/lib/quality-run.ts` | tests/unit/never-green-unchecked.test.ts | Implemented |
 | REQ-914 | SCN-914a | `features/quality/REQ-914.feature` | - | - | - | - | `packages/core/src/domain/QualityChecks.ts, scripts/lib/quality-run.ts` | tests/unit/never-green-unchecked.test.ts | Implemented |
+| REQ-930 | SCN-930a | `features/quality/REQ-930.feature` | - | - | - | - | `packages/core/src/domain/QualityChecks.ts` | tests/unit/quality-trust.test.ts | Implemented |
+| REQ-931 | SCN-931a | `features/quality/REQ-931.feature` | - | - | - | - | `scripts/lib/sonar-local.ts` | tests/unit/quality-trust.test.ts | Implemented |
+| REQ-932 | SCN-932a | `features/quality/REQ-932.feature` | - | - | - | - | `scripts/lib/sonar-local.ts` | tests/unit/quality-trust.test.ts | Implemented |
 | REQ-330 | SCN-330a | `features/steering/REQ-330.feature` | - | - | - | - | `packages/core/src/domain/Principles.ts, scripts/cli/commands/quality/CheckCommand.ts, scripts/lib/steering.ts` | tests/unit/org-steering.test.ts | Implemented |
 | REQ-331 | SCN-331a | `features/steering/REQ-331.feature` | - | - | - | - | - | tests/unit/org-steering.test.ts | Implemented |
 | REQ-332 | SCN-332a | `features/steering/REQ-332.feature` | - | - | - | - | - | tests/unit/org-steering.test.ts | Implemented |

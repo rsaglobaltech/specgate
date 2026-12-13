@@ -1,0 +1,18 @@
+{
+  "requirement": "REQ-932",
+  "at": "2026-12-13T10:42:04.469Z",
+  "scenarios": {
+    "command": "node scripts/scenarios.mjs @REQ-932",
+    "exitCode": 0,
+    "ms": 153,
+    "tags": [
+      "@REQ-932"
+    ]
+  },
+  "artifacts": [],
+  "before": {
+    "command": "node scripts/scenarios.mjs @REQ-932",
+    "exitCode": 1,
+    "at": "2026-12-13T09:22:41.532Z"
+  }
+}

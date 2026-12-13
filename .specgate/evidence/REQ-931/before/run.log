@@ -1,0 +1,21 @@
+▶ dist/tests/unit/quality-trust.test.js
+✖ REQ-931 SCN-931a: the helper's arguments hold no credential (1.61075ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 67.736208
+
+✖ failing tests:
+
+test at dist/tests/unit/quality-trust.test.js:35:1
+✖ REQ-931 SCN-931a: the helper's arguments hold no credential (1.61075ms)
+  TypeError: helperCall is not a function
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/quality-trust.test.js:37:18)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)

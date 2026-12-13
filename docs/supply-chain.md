@@ -126,8 +126,8 @@ The [quality checks](quality.md) scan your dependencies (osv-scanner), your
 code (Semgrep, SpotBugs, SonarQube) and your history for secrets (gitleaks),
 each in its official image, pinned. A check takes environment variable
 **names** only: a value written into `harness.config.yaml` is refused, so a
-token never lands in the repository. SonarQube's token is kept in
-`.specgate/sonar.local`, which Specgate adds to `.gitignore`.
+token never lands in the repository. SonarQube's token is kept in your
+home folder, outside the project.
 
 ## Credentials for Jira and GitHub
 

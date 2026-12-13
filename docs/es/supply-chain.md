@@ -137,8 +137,7 @@ código (Semgrep, SpotBugs, SonarQube) y tu historia en busca de secretos
 (gitleaks), cada uno en su imagen oficial, fijada. Un check solo acepta
 **nombres** de variables de entorno: un valor escrito en `harness.config.yaml`
 se rechaza, así que un token nunca acaba en el repositorio. El token de
-SonarQube se guarda en `.specgate/sonar.local`, que Specgate añade a
-`.gitignore`.
+SonarQube se guarda en tu carpeta personal, fuera del proyecto.
 
 ## Credenciales para Jira y GitHub
 
