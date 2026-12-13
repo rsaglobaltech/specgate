@@ -1,0 +1,399 @@
+        "default": null,
+        "current": null,
+        "file": ".harness/profiles.yaml"
+      },
+      {
+        "key": "profiles.<name>.advisory",
+        "description": "true for a reviewer or adversary: its writes are discarded.",
+        "values": [
+          "true",
+          "false"
+        ],
+        "pattern": null,
+        "default": false,
+        "current": null,
+        "file": ".harness/profiles.yaml"
+      },
+      {
+        "key": "profiles.<name>.cost_per_run_hint",
+        "description": "What one run of the profile is estimated to cost; `harness report` labels it estimated.",
+        "values": null,
+        "pattern": null,
+        "default": null,
+        "current": null,
+        "file": ".harness/profiles.yaml"
+      },
+      {
+        "key": "profiles.<name>.price_per_input_token",
+        "description": "The price of one input token; with the output price, `harness report` measures the cost from the tokens.",
+        "values": null,
+        "pattern": null,
+        "default": null,
+        "current": null,
+        "file": ".harness/profiles.yaml"
+      },
+      {
+        "key": "profiles.<name>.price_per_output_token",
+        "description": "The price of one output token.",
+        "values": null,
+        "pattern": null,
+        "default": null,
+        "current": null,
+        "file": ".harness/profiles.yaml"
+      },
+      {
+        "key": "profiles.<name>.price_per_cache_read_token",
+        "description": "The price of one cache-read token; the input price when not set.",
+        "values": null,
+        "pattern": null,
+        "default": null,
+        "current": null,
+        "file": ".harness/profiles.yaml"
+      },
+      {
+        "key": "profiles.<name>.price_per_cache_write_token",
+        "description": "The price of one cache-write token; the input price when not set.",
+        "values": null,
+        "pattern": null,
+        "default": null,
+        "current": null,
+        "file": ".harness/profiles.yaml"
+      },
+      {
+        "key": "stack",
+        "description": "The project's stack, as AGENTS.md states it to the agent, which may not choose one itself.",
+        "values": null,
+        "pattern": null,
+        "default": null,
+        "current": null,
+        "file": "AGENTS.md"
+      },
+      {
+        "key": "testing",
+        "description": "The project's test toolchain, as AGENTS.md states it to the agent.",
+        "values": null,
+        "pattern": null,
+        "default": null,
+        "current": null,
+        "file": "AGENTS.md"
+      },
+      {
+        "key": "gate.preset",
+        "description": "How strict the gate starts: minimal, standard or strict; gate.rules.* override it.",
+        "values": [
+          "minimal",
+          "standard",
+          "strict"
+        ],
+        "pattern": null,
+        "default": "strict",
+        "current": null,
+        "file": ".specgate/gate.yaml"
+      },
+      {
+        "key": "gate.rules.tdd",
+        "description": "Whether the gate fails (error), reports (warning) or skips (off) its check that a delivered requirement has a test that names it (--strict-tdd).",
+        "values": [
+          "error",
+          "warning",
+          "off"
+        ],
+        "pattern": null,
+        "default": "error",
+        "current": null,
+        "file": ".specgate/gate.yaml"
+      },
+      {
+        "key": "gate.rules.scenarios",
+        "description": "Whether the gate fails (error), reports (warning) or skips (off) its check that every scenario can fail: real steps, capitalised keywords (--strict-scenarios).",
+        "values": [
+          "error",
+          "warning",
+          "off"
+        ],
+        "pattern": null,
+        "default": "error",
+        "current": null,
+        "file": ".specgate/gate.yaml"
+      },
+      {
+        "key": "gate.rules.requirements",
+        "description": "Whether the gate fails (error), reports (warning) or skips (off) its check that every requirement states an obligation, not the sentence Specgate wrote (--strict-requirements).",
+        "values": [
+          "error",
+          "warning",
+          "off"
+        ],
+        "pattern": null,
+        "default": "error",
+        "current": null,
+        "file": ".specgate/gate.yaml"
+      },
+      {
+        "key": "gate.rules.links",
+        "description": "Whether the gate fails (error), reports (warning) or skips (off) its check that every path the matrix declares exists (--strict-links).",
+        "values": [
+          "error",
+          "warning",
+          "off"
+        ],
+        "pattern": null,
+        "default": "error",
+        "current": null,
+        "file": ".specgate/gate.yaml"
+      },
+      {
+        "key": "gate.rules.coverage",
+        "description": "Whether the gate fails (error), reports (warning) or skips (off) its check that every scenario of a declared feature file is named by a test (--strict-coverage).",
+        "values": [
+          "error",
+          "warning",
+          "off"
+        ],
+        "pattern": null,
+        "default": "error",
+        "current": null,
+        "file": ".specgate/gate.yaml"
+      },
+      {
+        "key": "gate.rules.ids",
+        "description": "Whether the gate fails (error), reports (warning) or skips (off) its check that no requirement id means something else on the base branch.",
+        "values": [
+          "error",
+          "warning",
+          "off"
+        ],
+        "pattern": null,
+        "default": "error",
+        "current": null,
+        "file": ".specgate/gate.yaml"
+      },
+      {
+        "key": "gate.rules.quality",
+        "description": "Whether the gate fails (error), reports (warning) or skips (off) its check that the quality checks of harness.config.yaml pass.",
+        "values": [
+          "error",
+          "warning",
+          "off"
+        ],
+        "pattern": null,
+        "default": "error",
+        "current": null,
+        "file": ".specgate/gate.yaml"
+      },
+      {
+        "key": "gate.rules.use_cases",
+        "description": "Whether the gate fails (error), reports (warning) or skips (off) its check that every requirement names a use case of docs/specs/use-cases.md, and every use case is delivered (--strict-use-cases).",
+        "values": [
+          "error",
+          "warning",
+          "off"
+        ],
+        "pattern": null,
+        "default": "warning",
+        "current": null,
+        "file": ".specgate/gate.yaml"
+      },
+      {
+        "key": "gate.rules.state_machines",
+        "description": "Whether the gate fails (error), reports (warning) or skips (off) its check that every state machine of docs/specs/state-machines/ starts somewhere, names states and requirements that exist, and takes no forbidden transition.",
+        "values": [
+          "error",
+          "warning",
+          "off"
+        ],
+        "pattern": null,
+        "default": "error",
+        "current": null,
+        "file": ".specgate/gate.yaml"
+      },
+      {
+        "key": "gate.rules.scope",
+        "description": "Whether the gate fails (error), reports (warning) or skips (off) its check that every new source file is named by the design of an approved change, where one names files.",
+        "values": [
+          "error",
+          "warning",
+          "off"
+        ],
+        "pattern": null,
+        "default": "error",
+        "current": null,
+        "file": ".specgate/gate.yaml"
+      },
+      {
+        "key": "gate.rules.controls",
+        "description": "Whether the gate fails (error), reports (warning) or skips (off) its check that what the branch changes in the controls — the guard, the gate's policy, approvals, evidence — is named for the person who reviews it (--base).",
+        "values": [
+          "error",
+          "warning",
+          "off"
+        ],
+        "pattern": null,
+        "default": "warning",
+        "current": null,
+        "file": ".specgate/gate.yaml"
+      },
+      {
+        "key": "gate.rules.acceptance",
+        "description": "Whether the gate fails (error), reports (warning) or skips (off) its check that the acceptance tests a person approved are as they were approved, and pass with the project's acceptance_cmd.",
+        "values": [
+          "error",
+          "warning",
+          "off"
+        ],
+        "pattern": null,
+        "default": "error",
+        "current": null,
+        "file": ".specgate/gate.yaml"
+      },
+      {
+        "key": "gate.enforce_from",
+        "description": "A date, YYYY-MM-DD: until then every error of the gate is reported as a warning.",
+        "values": null,
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "default": null,
+        "current": null,
+        "file": ".specgate/gate.yaml"
+      },
+      {
+        "key": "alm.provider",
+        "description": "The ALM: jira, azure, github, or npm:<package> for a community provider.",
+        "values": null,
+        "pattern": "^(jira|azure|github|npm:\\S+)$",
+        "default": null,
+        "current": null,
+        "file": "alm.config.yaml"
+      },
+      {
+        "key": "alm.base_url",
+        "description": "The site (Jira), the organisation (Azure), or GitHub Enterprise Server's API URL.",
+        "values": null,
+        "pattern": "^https://",
+        "default": null,
+        "current": null,
+        "file": "alm.config.yaml"
+      },
+      {
+        "key": "alm.project_key",
+        "description": "The project key (Jira) or name (Azure).",
+        "values": null,
+        "pattern": null,
+        "default": null,
+        "current": null,
+        "file": "alm.config.yaml"
+      },
+      {
+        "key": "alm.cloud_id",
+        "description": "Jira: auto, or the site id, to go through Atlassian's gateway.",
+        "values": null,
+        "pattern": null,
+        "default": null,
+        "current": null,
+        "file": "alm.config.yaml"
+      },
+      {
+        "key": "alm.issue_type",
+        "description": "The type `alm sync` creates (default Task).",
+        "values": null,
+        "pattern": null,
+        "default": null,
+        "current": null,
+        "file": "alm.config.yaml"
+      },
+      {
+        "key": "alm.done_state",
+        "description": "Azure: the state `alm sync` closes to (default Done).",
+        "values": null,
+        "pattern": null,
+        "default": null,
+        "current": null,
+        "file": "alm.config.yaml"
+      },
+      {
+        "key": "alm.acceptance_field",
+        "description": "Jira: the field that holds acceptance criteria, e.g. customfield_10050.",
+        "values": null,
+        "pattern": null,
+        "default": null,
+        "current": null,
+        "file": "alm.config.yaml"
+      },
+      {
+        "key": "alm.repo",
+        "description": "GitHub: owner/name.",
+        "values": null,
+        "pattern": "^[\\w.-]+/[\\w.-]+$",
+        "default": null,
+        "current": null,
+        "file": "alm.config.yaml"
+      },
+      {
+        "key": "alm.token_env",
+        "description": "The name of the environment variable that holds the API token — never the token.",
+        "values": null,
+        "pattern": "^[A-Z_][A-Z0-9_]*$",
+        "default": null,
+        "current": null,
+        "file": "alm.config.yaml"
+      },
+      {
+        "key": "alm.user_env",
+        "description": "Jira: the name of the variable that holds the account's email (default JIRA_USER).",
+        "values": null,
+        "pattern": "^[A-Z_][A-Z0-9_]*$",
+        "default": "JIRA_USER",
+        "current": null,
+        "file": "alm.config.yaml"
+      },
+      {
+        "key": "alm.pr.repo",
+        "description": "`specgate alm pr`: the repository, owner/name.",
+        "values": null,
+        "pattern": "^[\\w.-]+/[\\w.-]+$",
+        "default": null,
+        "current": null,
+        "file": "alm.config.yaml"
+      },
+      {
+        "key": "alm.pr.base",
+        "description": "`specgate alm pr`: the branch pull requests target.",
+        "values": null,
+        "pattern": null,
+        "default": "develop",
+        "current": null,
+        "file": "alm.config.yaml"
+      },
+      {
+        "key": "alm.pr.token_env",
+        "description": "`specgate alm pr`: the name of the variable that holds the GitHub token.",
+        "values": null,
+        "pattern": "^[A-Z_][A-Z0-9_]*$",
+        "default": "GITHUB_TOKEN",
+        "current": null,
+        "file": "alm.config.yaml"
+      },
+      {
+        "key": "alm.pr.base_url",
+        "description": "`specgate alm pr`: the API URL; only for GitHub Enterprise Server.",
+        "values": null,
+        "pattern": "^https://",
+        "default": "https://api.github.com",
+        "current": null,
+        "file": "alm.config.yaml"
+      }
+    ],
+    "status": []
+  }
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/java-parity.test.js:139:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -206,6 +206,23 @@ export function gateReporter(
 }
 
 /** Run the gate (validate --strict, then the optional test command). */
+/**
+ * What the next attempt is told about a failing quality check (REQ-220): to
+ * fix what it found, never to silence it or lower the bar.
+ */
+export function qualityHint(o: {
+  name: string;
+  measure?: { kind: "coverage" | "mutation" } | null;
+}): string {
+  if (o.measure && o.measure.kind === "coverage")
+    return "Write the tests that run the lines named above; do not lower the threshold.";
+  if (o.measure && o.measure.kind === "mutation")
+    return "Strengthen the tests so each surviving mutant named above would fail one.";
+  if (o.name === "commits")
+    return "Reword the commits named above as Conventional Commits, or do not commit: the harness commits for you.";
+  return "Fix what the check found. Do not silence it: no @SuppressWarnings, eslint-disable or baseline edit.";
+}
+
 export function runGate(
   worktreeDir: string,
   testCmd: string,
@@ -489,14 +506,7 @@ export function runGate(
             ok: false,
             stage: `quality check: ${o.name}`,
             output: o.output,
-            hint:
-              o.measure && o.measure.kind === "coverage"
-                ? "Write the tests that run the lines named above; do not lower the threshold."
-                : o.measure && o.measure.kind === "mutation"
-                  ? "Strengthen the tests so each surviving mutant named above would fail one."
-                  : o.name === "commits"
-                    ? "Reword the commits named above as Conventional Commits, or do not commit: the harness commits for you."
-                    : "Fix what the check found. Do not silence it: no @SuppressWarnings, eslint-disable or baseline edit.",
+            hint: qualityHint(o),
             checks: outcomes,
           };
         }

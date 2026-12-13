@@ -441,15 +441,15 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-707 | SCN-707a | `features/project-setup/REQ-707.feature` | - | - | - | - | `packages/core/src/domain/YamlEdit.ts, scripts/cli/commands/config/ConfigSetCommand.ts, scripts/lib/config-keys.ts` | e2e/journeys/utilities.mjs, tests/unit/config-agents.test.ts | Implemented |
 | REQ-774 | SCN-774a | `features/project-setup/REQ-774.feature` | - | - | - | - | `scripts/cli/commands/specops/SyncCommand.ts` | tests/unit/sync-keeps-local.test.ts | Implemented |
 | REQ-218 | SCN-218a | `features/quality/REQ-218.feature` | - | - | - | - | - | tests/unit/quality-checks.test.ts | Implemented |
-| REQ-219 | SCN-219a | `features/quality/REQ-219.feature` | - | - | - | - | - | tests/unit/quality-checks.test.ts | Implemented |
-| REQ-232 | SCN-232a | `features/quality/REQ-232.feature` | - | - | - | - | `scripts/lib/quality-presets.ts` | tests/unit/quality-checks.test.ts | Implemented |
-| REQ-222 | SCN-222a | `features/quality/REQ-222.feature` | - | - | - | - | `scripts/cli/commands/quality/QualityCommand.ts` | tests/unit/quality-baseline.test.ts | Implemented |
+| REQ-219 | SCN-219a | `features/quality/REQ-219.feature` | - | - | - | - | - | tests/unit/quality-checks.test.ts,tests/unit/quality-claims.test.ts | Implemented |
+| REQ-232 | SCN-232a | `features/quality/REQ-232.feature` | - | - | - | - | `scripts/lib/quality-presets.ts` | tests/unit/quality-checks.test.ts,tests/unit/quality-claims.test.ts | Implemented |
+| REQ-222 | SCN-222a | `features/quality/REQ-222.feature` | - | - | - | - | `scripts/cli/commands/quality/QualityCommand.ts` | tests/unit/quality-baseline.test.ts,tests/unit/quality-claims.test.ts | Implemented |
 | REQ-223 | SCN-223a | `features/quality/REQ-223.feature` | - | - | - | - | `scripts/lib/quality-run.ts` | tests/unit/quality-measures.test.ts | Implemented |
 | REQ-224 | SCN-224a | `features/quality/REQ-224.feature` | - | - | - | - | `scripts/lib/quality-run.ts` | tests/unit/quality-measures.test.ts | Implemented |
-| REQ-225 | SCN-225a | `features/quality/REQ-225.feature` | - | - | - | - | `scripts/cli/commands/quality/QualityCommand.ts, scripts/lib/quality-presets.ts, scripts/lib/studio-route.ts` | tests/unit/quality-presets.test.ts | Implemented |
+| REQ-225 | SCN-225a | `features/quality/REQ-225.feature` | - | - | - | - | `scripts/cli/commands/quality/QualityCommand.ts, scripts/lib/quality-presets.ts, scripts/lib/studio-route.ts` | tests/unit/quality-presets.test.ts,tests/unit/quality-claims.test.ts | Implemented |
 | REQ-230 | SCN-230a | `features/quality/REQ-230.feature` | - | - | - | - | - | tests/unit/quality-presets.test.ts | Implemented |
 | REQ-234 | SCN-234a | `features/quality/REQ-234.feature` | - | - | - | - | `packages/core/src/domain/ConventionalCommit.ts, packages/core/src/domain/QualityChecks.ts, scripts/harness/prompt.ts, scripts/harness/run/requirement.ts, scripts/lib/quality-presets.ts, scripts/lib/quality-run.ts` | tests/unit/quality-commits.test.ts | Implemented |
-| REQ-220 | SCN-220a | `features/quality/REQ-220.feature` | - | - | - | - | `scripts/harness/run/gate.ts` | tests/unit/quality-harness.test.ts | Implemented |
+| REQ-220 | SCN-220a | `features/quality/REQ-220.feature` | - | - | - | - | `scripts/harness/run/gate.ts` | tests/unit/quality-harness.test.ts,tests/unit/quality-claims.test.ts | Implemented |
 | REQ-221 | SCN-221a | `features/quality/REQ-221.feature` | - | - | - | - | `scripts/harness/run/gate.ts` | tests/unit/quality-harness.test.ts | Implemented |
 | REQ-228 | SCN-228a | `features/quality/REQ-228.feature` | - | - | - | - | `packages/core/src/domain/HarnessReport.ts, packages/core/src/domain/QualitySummary.ts, scripts/harness/run/shared.ts` | tests/unit/quality-harness.test.ts | Implemented |
 | REQ-229 | SCN-229a | `features/quality/REQ-229.feature` | - | - | - | - | `packages/core/src/domain/HarnessReport.ts, packages/core/src/domain/QualitySummary.ts, scripts/harness/report.ts, scripts/harness/run/gate.ts, scripts/lib/studio-route.ts, studio/src/sections/Settings.tsx` | tests/unit/quality-views.test.ts | Implemented |
@@ -482,6 +482,11 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-940 | SCN-940a | `features/quality/REQ-940.feature` | - | - | - | - | `packages/core/src/domain/Sarif.ts, scripts/cli/commands/quality/QualityCommand.ts` | tests/unit/honest-baseline.test.ts | Implemented |
 | REQ-941 | SCN-941a | `features/quality/REQ-941.feature` | - | - | - | - | `packages/core/src/domain/QualityChecks.ts, packages/core/src/domain/Sarif.ts, scripts/lib/quality-run.ts` | tests/unit/honest-baseline.test.ts | Implemented |
 | REQ-942 | SCN-942a | `features/quality/REQ-942.feature` | - | - | - | - | `packages/core/src/domain/ChangeMeasures.ts, scripts/lib/quality-run.ts` | tests/unit/honest-baseline.test.ts | Implemented |
+| REQ-943 | SCN-943a | `features/quality/REQ-943.feature` | - | - | - | - | `scripts/lib/quality-presets.ts` | tests/unit/java-parity.test.ts | Implemented |
+| REQ-944 | SCN-944a | `features/quality/REQ-944.feature` | - | - | - | - | `scripts/lib/quality-presets.ts` | tests/unit/java-parity.test.ts | Implemented |
+| REQ-945 | SCN-945a | `features/quality/REQ-945.feature` | - | - | - | - | `packages/core/src/domain/QualityChecks.ts` | tests/unit/java-parity.test.ts | Implemented |
+| REQ-946 | SCN-946a | `features/quality/REQ-946.feature` | - | - | - | - | - | tests/unit/java-parity.test.ts | Implemented |
+| REQ-947 | SCN-947a | `features/quality/REQ-947.feature` | - | - | - | - | `packages/core/src/domain/QualityChecks.ts` | tests/unit/java-parity.test.ts | Implemented |
 | REQ-950 | SCN-950a | `features/quality/REQ-950.feature` | - | - | - | - | `packages/core/src/domain/QualityChecks.ts` | tests/unit/quality-front-door.test.ts | Implemented |
 | REQ-951 | SCN-951a | `features/quality/REQ-951.feature` | - | - | - | - | `scripts/lib/quality-presets.ts` | tests/unit/quality-front-door.test.ts | Implemented |
 | REQ-952 | SCN-952a | `features/quality/REQ-952.feature` | - | - | - | - | `scripts/lib/quality-presets.ts` | tests/unit/quality-front-door.test.ts | Implemented |
