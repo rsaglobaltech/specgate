@@ -479,6 +479,9 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-930 | SCN-930a | `features/quality/REQ-930.feature` | - | - | - | - | `packages/core/src/domain/QualityChecks.ts` | tests/unit/quality-trust.test.ts | Implemented |
 | REQ-931 | SCN-931a | `features/quality/REQ-931.feature` | - | - | - | - | `scripts/lib/sonar-local.ts` | tests/unit/quality-trust.test.ts | Implemented |
 | REQ-932 | SCN-932a | `features/quality/REQ-932.feature` | - | - | - | - | `scripts/lib/sonar-local.ts` | tests/unit/quality-trust.test.ts | Implemented |
+| REQ-940 | SCN-940a | `features/quality/REQ-940.feature` | - | - | - | - | `packages/core/src/domain/Sarif.ts, scripts/cli/commands/quality/QualityCommand.ts` | tests/unit/honest-baseline.test.ts | Implemented |
+| REQ-941 | SCN-941a | `features/quality/REQ-941.feature` | - | - | - | - | `packages/core/src/domain/QualityChecks.ts, packages/core/src/domain/Sarif.ts, scripts/lib/quality-run.ts` | tests/unit/honest-baseline.test.ts | Implemented |
+| REQ-942 | SCN-942a | `features/quality/REQ-942.feature` | - | - | - | - | `packages/core/src/domain/ChangeMeasures.ts, scripts/lib/quality-run.ts` | tests/unit/honest-baseline.test.ts | Implemented |
 | REQ-330 | SCN-330a | `features/steering/REQ-330.feature` | - | - | - | - | `packages/core/src/domain/Principles.ts, scripts/cli/commands/quality/CheckCommand.ts, scripts/lib/steering.ts` | tests/unit/org-steering.test.ts | Implemented |
 | REQ-331 | SCN-331a | `features/steering/REQ-331.feature` | - | - | - | - | - | tests/unit/org-steering.test.ts | Implemented |
 | REQ-332 | SCN-332a | `features/steering/REQ-332.feature` | - | - | - | - | - | tests/unit/org-steering.test.ts | Implemented |

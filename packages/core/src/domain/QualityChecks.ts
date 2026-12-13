@@ -273,6 +273,8 @@ export interface CheckContext {
   changedKnown?: boolean;
   /** false in a git repository where no base branch was found (REQ-911). */
   baseKnown?: boolean;
+  /** Files renamed since the base: new path → old path (REQ-941). */
+  renamed?: Record<string, string>;
   /** The base as a person reads it — `develop (gitflow)` — or why there is none (REQ-920). */
   baseSaid?: string;
   /** The ref and where it came from, for JSON (REQ-920). */

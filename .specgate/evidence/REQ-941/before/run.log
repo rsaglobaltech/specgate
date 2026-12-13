@@ -1,0 +1,122 @@
+▶ dist/tests/unit/honest-baseline.test.js
+✖ REQ-941 SCN-941a: a renamed file's debt passes (779.226125ms)
+✖ REQ-941: the old path counts only for a file that was renamed (0.17525ms)
+✖ REQ-941 SCN-941b: a tool's fingerprints are read (0.622834ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 854.442583
+
+✖ failing tests:
+
+test at dist/tests/unit/honest-baseline.test.js:110:1
+✖ REQ-941 SCN-941a: a renamed file's debt passes (779.226125ms)
+  AssertionError [ERR_ASSERTION]: {
+    "quality": {
+      "stages": [
+        "attempt",
+        "end"
+      ],
+      "base": {
+        "ref": "main",
+        "source": "env"
+      },
+      "changed": [
+        "scan.js",
+        "src/new.js"
+      ],
+      "outcomes": [
+        {
+          "name": "semgrep",
+          "when": "attempt",
+          "gate": true,
+          "ok": false,
+          "skipped": "",
+          "runner": "local",
+          "command": "node scan.js",
+          "ms": 30,
+          "exit": 1,
+          "findings": {
+            "fresh": [
+              "src/new.js:2 [no-eval] eval is dangerous",
+              "src/new.js:6 [no-eval] eval is dangerous"
+            ],
+            "freshCount": 2,
+            "baselined": 0,
+            "total": 2
+          },
+          "output": "2 new finding(s):\nsrc/new.js:2 [no-eval] eval is dangerous\nsrc/new.js:6 [no-eval] eval is dangerous"
+        }
+      ]
+    },
+    "status": [
+      {
+        "severity": "error",
+        "code": "quality_failed",
+        "message": "Failed: semgrep.",
+        "fix": "Fix what the checks report, then run `specgate quality run` again."
+      }
+    ]
+  }
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/honest-baseline.test.js:128:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/honest-baseline.test.js:131:1
+✖ REQ-941: the old path counts only for a file that was renamed (0.17525ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/honest-baseline.test.js:137:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/honest-baseline.test.js:141:1
+✖ REQ-941 SCN-941b: a tool's fingerprints are read (0.622834ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /abc123/. Input:
+  
+  'r|a.js|e6b8347d447e02ed'
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/honest-baseline.test.js:160:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'r|a.js|e6b8347d447e02ed',
+    expected: /abc123/,
+    operator: 'match',
+    diff: 'simple'
+  }
