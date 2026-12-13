@@ -1,0 +1,32 @@
+▶ dist/tests/unit/honest-baseline.test.js
+✖ REQ-940 SCN-940a: a new finding is not recorded by a plain re-take (590.336917ms)
+✔ REQ-940 SCN-940b: accepting a check records it whole (449.168583ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1322.284625
+
+✖ failing tests:
+
+test at dist/tests/unit/honest-baseline.test.js:86:1
+✖ REQ-940 SCN-940a: a new finding is not recorded by a plain re-take (590.336917ms)
+  AssertionError [ERR_ASSERTION]: ["no-eval|src/a.js|09b606fc632f9e9b","no-eval|src/a.js|730297ee9ecfb061"]
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/honest-baseline.test.js:95:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

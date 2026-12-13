@@ -91,10 +91,13 @@ por su código de salida:
 
 - Un hallazgo en `.specgate/quality-baseline.json` es deuda que el equipo ya
   conoce; nunca hace fallar el gate. `specgate quality baseline` escribe el
-  archivo; `--accept <check>` vuelve a tomar un check.
+  archivo. Si se vuelve a ejecutar, solo quita lo arreglado y dice cuántos
+  hallazgos nuevos no registró; `--accept <check>` registra entero un check.
 - Un hallazgo se reconoce por una huella que sobrevive a que el código se
   mueva: la de la propia herramienta cuando la escribe; si no, la regla, el
-  archivo y el texto de la línea señalada con sus vecinas.
+  archivo y el texto de la línea señalada con sus vecinas. Un archivo
+  renombrado desde la base conserva su deuda. Editar una línea junto a deuda
+  antigua cambia su huella: acepta el check de nuevo si esa deuda se queda.
 - Con `scope: diff` (por defecto) solo cuentan los hallazgos en archivos que
   tocó el change; `scope: all` para un check de todo el proyecto, como las
   dependencias.
@@ -119,8 +122,12 @@ de los informes que las herramientas ya escriben:
 - **Cobertura del diff** — de las líneas ejecutables añadidas o cambiadas
   desde la rama base (con commit o sin él; un archivo nuevo cuenta entero), la
   proporción que ejecutó un test. Se lee de JaCoCo XML, LCOV o Cobertura. Por
-  debajo del umbral nombra cada línea cambiada que ningún test ejecuta. Un
-  change sin ninguna línea ejecutable pasa.
+  debajo del umbral nombra cada línea cambiada que ningún test ejecuta (las
+  veinte primeras en pantalla, todas en `--json`). Un change sin ninguna línea
+  ejecutable pasa. Las entradas del informe se emparejan por ruta completa,
+  así que dos `index.ts` nunca se confunden; un archivo cambiado que el informe
+  no recoge se nombra junto a la medida, sin fallar, porque las herramientas
+  dejan fuera los archivos sin código ejecutable.
 - **Puntuación de mutación** — de los mutantes en esas líneas, la proporción
   que mató un test. Se lee del `mutations.xml` de PIT o del `mutation.json` de
   Stryker; los supervivientes se nombran como `path:line mutator`. PIT se

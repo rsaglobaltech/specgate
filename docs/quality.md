@@ -85,11 +85,14 @@ A tool run on an existing codebase reports its whole history. Specgate judges
 a check that writes SARIF by its **findings**, not its exit code:
 
 - A finding in `.specgate/quality-baseline.json` is debt the team already
-  knows; it never fails the gate. `specgate quality baseline` writes the file;
-  `--accept <check>` re-takes one check.
+  knows; it never fails the gate. `specgate quality baseline` writes the file.
+  Run again, it only removes what was fixed and says how many new findings it
+  did not record; `--accept <check>` records one check's findings whole.
 - A finding is recognised by a fingerprint that survives the code moving: the
   tool's own when it writes one, else the rule, the file and the text of the
-  flagged line with its neighbours.
+  flagged line with its neighbours. A file renamed since the base keeps its
+  debt. Editing a line next to old debt changes its fingerprint: accept the
+  check again if that debt stays.
 - With `scope: diff` (the default) only findings in files the change touched
   count; `scope: all` for a project-wide check such as dependencies.
 - Outside a git repository nothing is known to have changed, so every finding
@@ -112,7 +115,11 @@ tools already write:
 - **Diff coverage** — of the executable lines added or changed since the base
   branch (committed or not, a new file counting whole), the share a test ran.
   Read from JaCoCo XML, LCOV or Cobertura. Below the threshold it names every
-  changed line no test runs. A change with no executable line passes.
+  changed line no test runs (the first twenty on screen, all of them in
+  `--json`). A change with no executable line passes. Report entries are
+  matched by full path, so two `index.ts` are never confused; a changed file
+  the report does not hold is named beside the measure, not failed, since
+  tools leave out files with no executable code.
 - **Mutation score** — of the mutants on those lines, the share a test killed.
   Read from PIT's `mutations.xml` or Stryker's `mutation.json`; survivors are
   named as `path:line mutator`. PIT is pointed at the changed classes only, so
