@@ -1,0 +1,13 @@
+▶ dist/tests/unit/never-green-unchecked.test.js
+✔ REQ-911 SCN-911a: no base in CI fails the gate (1535.866542ms)
+✔ REQ-911 SCN-911b: no base outside CI warns and counts every new finding (638.094416ms)
+✔ REQ-911 SCN-911b: with a base, the untouched file's finding does not count (651.599834ms)
+✔ REQ-911 SCN-911c: the commits check is skipped, not passed (574.063375ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3536.621958

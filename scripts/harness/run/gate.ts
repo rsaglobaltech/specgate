@@ -694,7 +694,14 @@ export function agentChecks(
   return {
     "builtin:review": (check) => {
       const command = commandFor(check, settings.reviewProfile || "");
-      if (!command) return { ok: true, output: "no agent configured to review" };
+      // REQ-913: no reviewer means no review, not a pass.
+      if (!command)
+        return {
+          ok: false,
+          output: "",
+          skipped:
+            "no agent to review with: name one with `profile:` on the check, `review_profile:`, or the harness's agent.",
+        };
       // feedback-files REQ-864: the change whole in a file the reviewer reads,
       // with what it touches in the prompt; inlined, as before, only when the
       // file cannot be written.
@@ -751,7 +758,12 @@ ${said.slice(0, 2000)}`,
     "builtin:adversary": (check) => {
       const command = commandFor(check, settings.adversaryProfile || "");
       if (!command || !testCmd)
-        return { ok: true, output: "no agent or test command to probe with" };
+        return {
+          ok: false,
+          output: "",
+          skipped:
+            "no agent or test command to probe with: name an agent with `profile:` on the check or the harness's agent, and set test_cmd.",
+        };
       const restore = snapshotWorktree(worktreeDir);
       try {
         const before = new Set(

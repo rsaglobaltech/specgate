@@ -74,7 +74,9 @@ En el harness, un check que falla hace fallar el intento en
 que ningún test ejecutó, los mutantes que sobrevivieron— va al prompt del
 siguiente intento con la indicación de corregir, no de silenciar. Un check que
 no puede ejecutarse aquí (Docker parado, falta un token) se informa y se
-omite; con `--ci` falla, porque CI debería tenerlo todo.
+omite, nunca se da por pasado; con `--ci` falla, porque CI debería tenerlo
+todo. Un check que nombra un archivo `sarif:` y no lo escribe no se ejecutó,
+sea cual sea su código de salida.
 
 ## Solo lo que añade un change
 
@@ -93,6 +95,10 @@ por su código de salida:
   dependencias.
 - Fuera de un repositorio git no se sabe qué ha cambiado, así que cuenta todo
   hallazgo que no esté en la baseline.
+- En un repositorio sin rama base —un checkout superficial en CI, un primer
+  commit— vale lo mismo, y `commits` se omite: `check --ci` falla con
+  `quality_base_unknown`; en otro caso es un aviso. Trae el historial
+  (`fetch-depth: 0`) o nombra la base con `--base` o `SPECGATE_BASE`.
 - Un hallazgo en un archivo que git ignora —un `.env.local` de desarrollo— se
   deja fuera: nunca forma parte de un change ni del repositorio.
 
@@ -113,7 +119,9 @@ de los informes que las herramientas ya escriben:
 - **Puntuación de mutación** — de los mutantes en esas líneas, la proporción
   que mató un test. Se lee del `mutations.xml` de PIT o del `mutation.json` de
   Stryker; los supervivientes se nombran como `path:line mutator`. PIT se
-  apunta solo a las clases cambiadas, así que sigue siendo rápido.
+  apunta solo a las clases cambiadas, así que sigue siendo rápido; si no cambió
+  nada que mutar, la herramienta no se ejecuta —sin objetivo, PIT y Stryker
+  mutarían todo el proyecto.
 
 ## Referencia de `checks:`
 
@@ -212,7 +220,8 @@ escenarios y responda `VERDICT: PASS` o `FAIL` con sus razones;
 `builtin:adversary` hace que uno escriba un test que intenta romper el change.
 Ambos se ejecutan solo dentro del harness, aconsejan salvo con `gate: true`, y
 nunca tocan el trabajo de quien implementa: el worktree vuelve a quedar
-exactamente como estaba.
+exactamente como estaba. Sin un agente que los ejecute, se omiten; no se dan
+por pasados.
 
 ## También tu herramienta de arquitectura
 

@@ -44,6 +44,7 @@ import {
   gateContext,
   runStages,
   stagesPassed,
+  baseUnknownMessage,
   type CheckOutcome,
 } from "../../../lib/quality-run";
 import type { Stage } from "../../../../packages/core/src/domain/QualityChecks";
@@ -1024,6 +1025,9 @@ export class CheckCommand extends BaseCommand {
     } else if (quality && quality.checks.length > 0) {
       const ctx = gateContext(projectDir, "", baseFlag || "");
       const stages: Stage[] = ci ? ["attempt", "end", "ci"] : ["attempt", "end"];
+      // REQ-911: under --ci a missing base fails as a check; here it warns.
+      if (!ci && !json && ctx.baseKnown === false)
+        process.stdout.write(`  ${ui.muted(`▲  ${baseUnknownMessage()}`)}\n`);
       outcomes.push(
         ...runStages(projectDir, quality, stages, ctx, (check, run) => {
           const label = `Quality         ${check.name} ${ui.muted(check.runner === "docker" ? check.image.split("@")[0] : check.run.split(/\s+/)[0])}`;
