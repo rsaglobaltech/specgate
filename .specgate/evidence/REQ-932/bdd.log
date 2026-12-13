@@ -1,0 +1,10 @@
+▶ dist/tests/unit/quality-trust.test.js
+✔ REQ-932 SCN-932a: a token kept in the project moves out (6.140667ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51.663625

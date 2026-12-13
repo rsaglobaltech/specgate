@@ -205,11 +205,24 @@ ejecuta lo mismo que CI.
 `run: builtin:sonar` arranca SonarQube Community en un contenedor llamado
 `specgate-sonarqube`, solo en <http://127.0.0.1:9123>, la primera vez que se
 ejecuta. Specgate crea una vez un token de análisis con el login por defecto y
-lo guarda en `.specgate/sonar.local`, que añade a `.gitignore`; nunca cambia
-la contraseña. Entra con `admin` / `admin` y cámbiala. Cuando lo hayas hecho,
+lo guarda en tu carpeta personal (`~/.specgate/sonar/`), fuera del proyecto que
+monta cada contenedor de check; nunca cambia la contraseña ni pone el login en
+una línea de comandos. Entra con `admin` / `admin` y cámbiala. Cuando lo hayas hecho,
 da a Specgate un token que crees allí como `SONAR_TOKEN`. Las incidencias
 vuelven como SARIF, así que la baseline las juzga como las de cualquier check.
 Necesita unos 2 GB de memoria; por eso `strict` lo lista comentado.
+
+## Lo que protegen las reglas del contenedor
+
+Los nombres de `env`, los `volumes` con nombre y `network: false` mantienen los
+secretos fuera del repositorio y un escáner fuera de la red. No son un sandbox:
+
+- Solo valen cuando un check corre en Docker. Con `runner: auto` y la
+  herramienta instalada, el check corre en tu máquina, sin ellas.
+- `docker: true` da al contenedor tu socket de Docker, que es root en la
+  máquina. Dáselo solo a builds que arrancan contenedores (Testcontainers).
+- `harness.config.yaml` es código de confianza, como un script de build: una
+  línea `run` ejecuta lo que diga. Revisa sus cambios como revisarías código.
 
 ## Conventional Commits
 

@@ -192,11 +192,24 @@ machine needs Docker and nothing else, and a laptop runs what CI runs.
 `run: builtin:sonar` starts SonarQube Community in a container named
 `specgate-sonarqube`, on <http://127.0.0.1:9123> only, the first time it
 runs. Specgate creates an analysis token once with the default login and keeps
-it in `.specgate/sonar.local`, which it adds to `.gitignore`; it never changes
-the password. Log in with `admin` / `admin` and change it. Once you have, give
+it in your home folder (`~/.specgate/sonar/`), outside the project every check
+container mounts; it never changes the password, and never puts the login on a
+command line. Log in with `admin` / `admin` and change it. Once you have, give
 Specgate a token you create there as `SONAR_TOKEN`. The issues come back as
 SARIF, so the baseline judges them like any check's. It needs about 2 GB of
 memory, which is why `strict` lists it commented.
+
+## What the container rules protect
+
+`env` names, named `volumes` and `network: false` keep secrets out of the
+repository and a scanner off the network. They are not a sandbox:
+
+- They hold only when a check runs in Docker. With `runner: auto` and the tool
+  installed, the check runs on your machine, without them.
+- `docker: true` hands the container your Docker socket, which is root on the
+  host. Give it only to builds that start containers (Testcontainers).
+- `harness.config.yaml` is trusted code, like a build script: a `run` line
+  runs whatever it says. Review changes to it as you would review code.
 
 ## Conventional Commits
 

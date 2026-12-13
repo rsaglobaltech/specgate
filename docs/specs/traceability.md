@@ -476,6 +476,9 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-912 | SCN-912a | `features/quality/REQ-912.feature` | - | - | - | - | `scripts/lib/quality-run.ts` | tests/unit/never-green-unchecked.test.ts | Implemented |
 | REQ-913 | SCN-913a | `features/quality/REQ-913.feature` | - | - | - | - | `scripts/harness/run/gate.ts, scripts/lib/quality-run.ts` | tests/unit/never-green-unchecked.test.ts | Implemented |
 | REQ-914 | SCN-914a | `features/quality/REQ-914.feature` | - | - | - | - | `packages/core/src/domain/QualityChecks.ts, scripts/lib/quality-run.ts` | tests/unit/never-green-unchecked.test.ts | Implemented |
+| REQ-930 | SCN-930a | `features/quality/REQ-930.feature` | - | - | - | - | `packages/core/src/domain/QualityChecks.ts` | tests/unit/quality-trust.test.ts | Implemented |
+| REQ-931 | SCN-931a | `features/quality/REQ-931.feature` | - | - | - | - | `scripts/lib/sonar-local.ts` | tests/unit/quality-trust.test.ts | Implemented |
+| REQ-932 | SCN-932a | `features/quality/REQ-932.feature` | - | - | - | - | `scripts/lib/sonar-local.ts` | tests/unit/quality-trust.test.ts | Implemented |
 | REQ-940 | SCN-940a | `features/quality/REQ-940.feature` | - | - | - | - | `packages/core/src/domain/Sarif.ts, scripts/cli/commands/quality/QualityCommand.ts` | tests/unit/honest-baseline.test.ts | Implemented |
 | REQ-941 | SCN-941a | `features/quality/REQ-941.feature` | - | - | - | - | `packages/core/src/domain/QualityChecks.ts, packages/core/src/domain/Sarif.ts, scripts/lib/quality-run.ts` | tests/unit/honest-baseline.test.ts | Implemented |
 | REQ-942 | SCN-942a | `features/quality/REQ-942.feature` | - | - | - | - | `packages/core/src/domain/ChangeMeasures.ts, scripts/lib/quality-run.ts` | tests/unit/honest-baseline.test.ts | Implemented |
