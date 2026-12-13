@@ -48,6 +48,8 @@ test("REQ-219: a gating check that could not run passes locally and fails under 
 
 test(
   "REQ-232: quality doctor --pull pulls the images of the checks that run in Docker",
+  // The fake docker is a shell script: Windows cannot run it from PATH.
+  { skip: process.platform === "win32" },
   () => {
     const dir = tmp();
     const bin = tmp();
