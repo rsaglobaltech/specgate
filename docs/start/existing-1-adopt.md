@@ -163,7 +163,7 @@ $ specgate check
   ◆ specgate · check   invoicing
 
   ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls warning
-  ·  Ids            not compared with a base — no base branch (pass --base <branch>)
+  ·  Ids            not compared with a base — this is main, the base branch: nothing to compare with
   ✔  Specification   validate --strict
   ✔  Tests           node --test
   ·  Architecture    not checked — specgate config set arch_cmd "<command>"

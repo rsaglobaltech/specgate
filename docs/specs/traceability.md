@@ -701,6 +701,7 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-920 | SCN-920a | `features/trusted-gate/REQ-920.feature` | - | - | - | - | `packages/core/src/domain/BaseBranch.ts, packages/core/src/domain/QualityChecks.ts, scripts/cli/commands/quality/QualityCommand.ts, scripts/lib/affected.ts, scripts/lib/base-branch.ts, scripts/lib/base-ids.ts, scripts/lib/quality-run.ts, scripts/lib/ticket-keys.ts, scripts/run-tests.cjs` | tests/unit/one-base-branch.test.ts | Implemented |
 | REQ-921 | SCN-921a | `features/trusted-gate/REQ-921.feature` | - | - | - | - | `packages/core/src/domain/BaseBranch.ts, scripts/lib/affected.ts, scripts/lib/base-branch.ts` | tests/unit/one-base-branch.test.ts | Implemented |
 | REQ-922 | SCN-922a | `features/trusted-gate/REQ-922.feature` | - | - | - | - | `scripts/lib/base-branch.ts` | tests/unit/one-base-branch.test.ts | Implemented |
+| REQ-956 | SCN-956a | `features/trusted-gate/REQ-956.feature` | - | - | - | - | `packages/core/src/domain/BaseBranch.ts, scripts/lib/base-branch.ts, scripts/lib/quality-run.ts` | tests/unit/on-the-base.test.ts | Implemented |
 | REQ-290 | SCN-290a | `features/workspace/REQ-290.feature` | - | - | - | - | `scripts/cli/commands/workspace/WorkspaceCommand.ts` | tests/unit/workspace.test.ts | Implemented |
 | REQ-291 | SCN-291a | `features/workspace/REQ-291.feature` | - | - | - | - | - | tests/unit/workspace.test.ts | Implemented |
 | REQ-292 | SCN-292a | `features/workspace/REQ-292.feature` | - | - | - | - | - | tests/unit/workspace.test.ts | Implemented |

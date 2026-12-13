@@ -283,7 +283,13 @@ export function baseRefOf(
 ): { ref: string; commit: string } | null {
   // REQ-920: one order for every command.
   const r = resolveBaseBranch(projectDir, explicit);
-  return r.ref ? { ref: r.ref, commit: r.commit } : null;
+  if (r.ref) return { ref: r.ref, commit: r.commit };
+  // REQ-956: on the base branch, a diff is measured from HEAD — what is not committed yet.
+  if (r.onBase) {
+    const head = git(projectDir, ["rev-parse", "HEAD"]);
+    if (head.status === 0 && head.stdout.trim()) return { ref: "HEAD", commit: head.stdout.trim() };
+  }
+  return null;
 }
 
 /**
@@ -785,8 +791,9 @@ export function gateContext(projectDir: string, req = "", baseRef = ""): CheckCo
     changedFiles: changedFiles(projectDir, base),
     renamed: base ? renamedSince(projectDir, base) : {},
     // REQ-911: with no base, what changed is not known; every finding counts.
-    changedKnown: inGit && Boolean(base),
-    baseKnown: !inGit || Boolean(base),
+    // REQ-956: on the base branch itself, only what is not committed has changed.
+    changedKnown: inGit && (Boolean(base) || Boolean(found?.onBase)),
+    baseKnown: !inGit || Boolean(base) || Boolean(found?.onBase),
     reportDir: path
       .join(REPORTS, req || "check")
       .split(path.sep)
