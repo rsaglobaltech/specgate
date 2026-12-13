@@ -464,7 +464,7 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-241 | SCN-241a | `features/quality/REQ-241.feature` | - | - | - | - | `scripts/lib/quality-run.ts` | tests/unit/quality-baseline.test.ts | Implemented |
 | REQ-250 | SCN-250a | `features/quality/REQ-250.feature` | - | - | - | - | `scripts/lib/quality-presets.ts` | tests/unit/quality-presets.test.ts | Implemented |
 | REQ-254 | SCN-254a | `features/quality/REQ-254.feature` | - | - | - | - | `scripts/lib/quality-run.ts` | tests/unit/quality-checks.test.ts | Implemented |
-| REQ-258 | SCN-258a | `features/quality/REQ-258.feature` | - | - | - | - | `scripts/cli/commands/quality/QualityCommand.ts` | tests/unit/quality-presets.test.ts | Implemented |
+| REQ-258 | SCN-258a | `features/quality/REQ-258.feature` | - | - | - | - | `scripts/cli/commands/quality/QualityCommand.ts, scripts/lib/quality-presets.ts, scripts/lib/studio-route.ts` | tests/unit/quality-presets.test.ts | Implemented |
 | REQ-276 | SCN-276a | `features/quality/REQ-276.feature` | - | - | - | - | `scripts/lib/quality-presets.ts` | tests/unit/quality-presets.test.ts | Implemented |
 | REQ-266 | SCN-266a | `features/quality/REQ-266.feature` | - | - | - | - | `scripts/lib/quality-run.ts` | tests/unit/quality-worktree.test.ts | Implemented |
 | REQ-267 | SCN-267a | `features/quality/REQ-267.feature` | - | - | - | - | `packages/core/src/domain/HarnessRun.ts, scripts/harness/run/attempt.ts, scripts/harness/run/gate.ts, scripts/lib/quality-run.ts` | tests/unit/quality-worktree.test.ts | Implemented |
@@ -487,6 +487,9 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-945 | SCN-945a | `features/quality/REQ-945.feature` | - | - | - | - | `packages/core/src/domain/QualityChecks.ts` | tests/unit/java-parity.test.ts | Implemented |
 | REQ-946 | SCN-946a | `features/quality/REQ-946.feature` | - | - | - | - | - | tests/unit/java-parity.test.ts | Implemented |
 | REQ-947 | SCN-947a | `features/quality/REQ-947.feature` | - | - | - | - | `packages/core/src/domain/QualityChecks.ts` | tests/unit/java-parity.test.ts | Implemented |
+| REQ-950 | SCN-950a | `features/quality/REQ-950.feature` | - | - | - | - | `packages/core/src/domain/QualityChecks.ts` | tests/unit/quality-front-door.test.ts | Implemented |
+| REQ-951 | SCN-951a | `features/quality/REQ-951.feature` | - | - | - | - | `scripts/lib/quality-presets.ts` | tests/unit/quality-front-door.test.ts | Implemented |
+| REQ-952 | SCN-952a | `features/quality/REQ-952.feature` | - | - | - | - | `scripts/lib/quality-presets.ts` | tests/unit/quality-front-door.test.ts | Implemented |
 | REQ-330 | SCN-330a | `features/steering/REQ-330.feature` | - | - | - | - | `packages/core/src/domain/Principles.ts, scripts/cli/commands/quality/CheckCommand.ts, scripts/lib/steering.ts` | tests/unit/org-steering.test.ts | Implemented |
 | REQ-331 | SCN-331a | `features/steering/REQ-331.feature` | - | - | - | - | - | tests/unit/org-steering.test.ts | Implemented |
 | REQ-332 | SCN-332a | `features/steering/REQ-332.feature` | - | - | - | - | - | tests/unit/org-steering.test.ts | Implemented |

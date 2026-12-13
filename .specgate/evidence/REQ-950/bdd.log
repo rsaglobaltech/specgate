@@ -1,0 +1,10 @@
+▶ dist/tests/unit/quality-front-door.test.js
+✔ REQ-950 SCN-950a: a coverage report left behind is not mutated (1.565667ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 135.657375

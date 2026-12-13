@@ -281,9 +281,17 @@ export interface CheckContext {
 }
 
 /** Java classes of changed `src/main/java` files, for PIT's targetClasses. */
+/**
+ * Folders a tool writes (REQ-950): a file under one is output, never code to
+ * mutate — a coverage report left from an earlier run included.
+ */
+const GENERATED = /(^|\/)(coverage|reports|\.stryker-tmp|node_modules|dist|build|target)\//;
+const written = (f: string) => !GENERATED.test(f.replace(/\\/g, "/"));
+
 export function changedClasses(files: string[]): string[] {
   // REQ-947: Kotlin's classes are mutated too.
   return files
+    .filter(written)
     .map((f) =>
       /(?:^|\/)src\/main\/(?:java\/(.+)\.java|kotlin\/(.+)\.kt)$/.exec(f.replace(/\\/g, "/"))
     )
@@ -304,6 +312,7 @@ export function isNamedVolume(v: string): boolean {
 export function changedSources(files: string[]): string[] {
   return files.filter(
     (f) =>
+      written(f) &&
       /\.(ts|tsx|js|jsx|mjs|cjs)$/.test(f) &&
       !/(\.|\/)(test|spec)\.|(^|\/)(tests?|__tests__|e2e)\//.test(f)
   );
