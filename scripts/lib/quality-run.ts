@@ -801,6 +801,24 @@ export function gateContext(projectDir: string, req = "", baseRef = ""): CheckCo
   };
 }
 
+/**
+ * How a check is drawn (REQ-959): passed, failed, advised (failed, not
+ * gating) or not run. Under the ci stage a gating check that did not run
+ * failed, as `stagesPassed` says.
+ */
+export function checkMark(
+  o: CheckOutcome,
+  ci: boolean
+): { ok: boolean; mark?: "skip" | "warn"; kind: "passed" | "failed" | "advised" | "not run" } {
+  if (o.skipped) {
+    return ci && o.gate
+      ? { ok: false, kind: "failed" }
+      : { ok: true, mark: "skip", kind: "not run" };
+  }
+  if (o.ok) return { ok: true, kind: "passed" };
+  return o.gate ? { ok: false, kind: "failed" } : { ok: true, mark: "warn", kind: "advised" };
+}
+
 /** How to give the gate a base branch (REQ-911). */
 export const BASE_FIX =
   "Fetch the history (actions/checkout with fetch-depth: 0), or name the base with --base <ref> or SPECGATE_BASE.";

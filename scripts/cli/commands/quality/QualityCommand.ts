@@ -34,6 +34,7 @@ import {
   sarifFindings,
   stagesPassed,
   baseUnknownMessage,
+  checkMark,
 } from "../../../lib/quality-run";
 import { acceptFindings, shrinkFindings } from "../../../../packages/core/src/domain/Sarif";
 import {
@@ -356,7 +357,7 @@ export class QualityCommand extends BaseCommand {
     if (!json && !stages.includes("ci") && ctx.baseKnown === false)
       process.stdout.write(ui.warn(baseUnknownMessage(ctx.baseSaid || undefined)) + "\n");
     const outcomes = runStages(projectDir, config, stages, ctx, (check, run) =>
-      json ? run() : ui.task(`${check.name}`, run, (o) => ({ ok: o.ok || !!o.skipped || !o.gate }))
+      json ? run() : ui.task(`${check.name}`, run, (o) => checkMark(o, stages.includes("ci")))
     );
     if (!json) {
       for (const o of outcomes) {
@@ -396,10 +397,16 @@ export class QualityCommand extends BaseCommand {
         ),
       ]);
     }
+    // REQ-959: each kind counted apart — a check that did not run is not a pass.
+    const count = (kind: string) =>
+      outcomes.filter((o) => checkMark(o, stages.includes("ci")).kind === kind).length;
+    const said = (["passed", "advised", "did not run"] as const)
+      .map((k) => [count(k === "did not run" ? "not run" : k), k] as const)
+      .filter(([n]) => n > 0)
+      .map(([n, k]) => `${n} ${k}`)
+      .join(", ");
     io.emit(shape, () =>
-      process.stdout.write(
-        `\n  ${c.ok}${ui.sym.ok}${c.reset}  ${outcomes.length} check(s) passed or advised\n\n`
-      )
+      process.stdout.write(`\n  ${c.ok}${ui.sym.ok}${c.reset}  ${said || "no check ran"}\n\n`)
     );
   }
 }

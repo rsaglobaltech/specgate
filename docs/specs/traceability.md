@@ -490,6 +490,7 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-950 | SCN-950a | `features/quality/REQ-950.feature` | - | - | - | - | `packages/core/src/domain/QualityChecks.ts` | tests/unit/quality-front-door.test.ts | Implemented |
 | REQ-951 | SCN-951a | `features/quality/REQ-951.feature` | - | - | - | - | `scripts/lib/quality-presets.ts` | tests/unit/quality-front-door.test.ts | Implemented |
 | REQ-952 | SCN-952a | `features/quality/REQ-952.feature` | - | - | - | - | `scripts/lib/quality-presets.ts` | tests/unit/quality-front-door.test.ts | Implemented |
+| REQ-959 | SCN-959a | `features/quality/REQ-959.feature` | - | - | - | - | `scripts/cli/commands/quality/QualityCommand.ts, scripts/lib/quality-run.ts, scripts/lib/ui.ts` | tests/unit/honest-marks.test.ts | Implemented |
 | REQ-330 | SCN-330a | `features/steering/REQ-330.feature` | - | - | - | - | `packages/core/src/domain/Principles.ts, scripts/cli/commands/quality/CheckCommand.ts, scripts/lib/steering.ts` | tests/unit/org-steering.test.ts | Implemented |
 | REQ-331 | SCN-331a | `features/steering/REQ-331.feature` | - | - | - | - | - | tests/unit/org-steering.test.ts | Implemented |
 | REQ-332 | SCN-332a | `features/steering/REQ-332.feature` | - | - | - | - | - | tests/unit/org-steering.test.ts | Implemented |

@@ -46,6 +46,7 @@ import {
   stagesPassed,
   baseUnknownMessage,
   type CheckOutcome,
+  checkMark,
 } from "../../../lib/quality-run";
 import type { Stage } from "../../../../packages/core/src/domain/QualityChecks";
 import { forShell } from "../../../lib/shell-command";
@@ -1030,9 +1031,7 @@ export class CheckCommand extends BaseCommand {
       outcomes.push(
         ...runStages(projectDir, quality, stages, ctx, (check, run) => {
           const label = `Quality         ${check.name} ${ui.muted(check.runner === "docker" ? check.image.split("@")[0] : check.run.split(/\s+/)[0])}`;
-          const o = json
-            ? run()
-            : ui.task(label, run, (x) => ({ ok: x.ok || !!x.skipped || !x.gate }));
+          const o = json ? run() : ui.task(label, run, (x) => checkMark(x, ci));
           const [result, findings] = qualityStage(o);
           gate.set("quality", result, findings, {
             name: check.name,
