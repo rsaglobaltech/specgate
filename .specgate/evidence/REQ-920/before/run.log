@@ -1,0 +1,239 @@
+▶ dist/tests/unit/one-base-branch.test.js
+✖ REQ-920 SCN-920a: a feature branch of a gitflow project compares with develop (969.673167ms)
+✖ REQ-920 SCN-920b: a hotfix branch compares with main (1134.140167ms)
+✖ REQ-920 SCN-920c: a pull request in CI compares with its target (961.374ms)
+✖ REQ-920 SCN-920c: Azure's refs/heads/ prefix is dropped (973.969042ms)
+✖ REQ-920 SCN-920d: a trunk-based project is judged as before (673.48175ms)
+✖ REQ-920: the candidates, in order (0.459542ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4950.979792
+
+✖ failing tests:
+
+test at dist/tests/unit/one-base-branch.test.js:106:1
+✖ REQ-920 SCN-920a: a feature branch of a gitflow project compares with develop (969.673167ms)
+  AssertionError [ERR_ASSERTION]: {
+    "quality": {
+      "stages": [
+        "attempt"
+      ],
+      "outcomes": [
+        {
+          "name": "noop",
+          "when": "attempt",
+          "gate": true,
+          "ok": true,
+          "skipped": "",
+          "runner": "local",
+          "command": "/usr/local/bin/node -e 0",
+          "ms": 47,
+          "exit": 0,
+          "output": ""
+        }
+      ]
+    },
+    "status": []
+  }
+  
+      at baseOf (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/one-base-branch.test.js:91:12)
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/one-base-branch.test.js:108:18)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/one-base-branch.test.js:115:1
+✖ REQ-920 SCN-920b: a hotfix branch compares with main (1134.140167ms)
+  AssertionError [ERR_ASSERTION]: {
+    "quality": {
+      "stages": [
+        "attempt"
+      ],
+      "outcomes": [
+        {
+          "name": "noop",
+          "when": "attempt",
+          "gate": true,
+          "ok": true,
+          "skipped": "",
+          "runner": "local",
+          "command": "/usr/local/bin/node -e 0",
+          "ms": 44,
+          "exit": 0,
+          "output": ""
+        }
+      ]
+    },
+    "status": []
+  }
+  
+      at baseOf (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/one-base-branch.test.js:91:12)
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/one-base-branch.test.js:119:18)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/one-base-branch.test.js:123:1
+✖ REQ-920 SCN-920c: a pull request in CI compares with its target (961.374ms)
+  AssertionError [ERR_ASSERTION]: {
+    "quality": {
+      "stages": [
+        "attempt"
+      ],
+      "outcomes": [
+        {
+          "name": "noop",
+          "when": "attempt",
+          "gate": true,
+          "ok": true,
+          "skipped": "",
+          "runner": "local",
+          "command": "/usr/local/bin/node -e 0",
+          "ms": 44,
+          "exit": 0,
+          "output": ""
+        }
+      ]
+    },
+    "status": []
+  }
+  
+      at baseOf (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/one-base-branch.test.js:91:12)
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/one-base-branch.test.js:126:18)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/one-base-branch.test.js:130:1
+✖ REQ-920 SCN-920c: Azure's refs/heads/ prefix is dropped (973.969042ms)
+  AssertionError [ERR_ASSERTION]: {
+    "quality": {
+      "stages": [
+        "attempt"
+      ],
+      "outcomes": [
+        {
+          "name": "noop",
+          "when": "attempt",
+          "gate": true,
+          "ok": true,
+          "skipped": "",
+          "runner": "local",
+          "command": "/usr/local/bin/node -e 0",
+          "ms": 44,
+          "exit": 0,
+          "output": ""
+        }
+      ]
+    },
+    "status": []
+  }
+  
+      at baseOf (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/one-base-branch.test.js:91:12)
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/one-base-branch.test.js:133:18)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/one-base-branch.test.js:136:1
+✖ REQ-920 SCN-920d: a trunk-based project is judged as before (673.48175ms)
+  AssertionError [ERR_ASSERTION]: {
+    "quality": {
+      "stages": [
+        "attempt"
+      ],
+      "outcomes": [
+        {
+          "name": "noop",
+          "when": "attempt",
+          "gate": true,
+          "ok": true,
+          "skipped": "",
+          "runner": "local",
+          "command": "/usr/local/bin/node -e 0",
+          "ms": 44,
+          "exit": 0,
+          "output": ""
+        }
+      ]
+    },
+    "status": []
+  }
+  
+      at baseOf (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/one-base-branch.test.js:91:12)
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/one-base-branch.test.js:140:18)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/one-base-branch.test.js:142:1
+✖ REQ-920: the candidates, in order (0.459542ms)
+  Error: Cannot find module '../../packages/core/src/domain/BaseBranch'
+  Require stack:
+  - /Users/alejandro/WebstormProjects/specgate/dist/tests/unit/one-base-branch.test.js
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1456:15)
+      at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)
+      at Module._load (node:internal/modules/cjs/loader:1242:25)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+      at Module.require (node:internal/modules/cjs/loader:1556:12)
+      at require (node:internal/modules/helpers:152:16)
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/one-base-branch.test.js:143:32)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25) {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: [ '/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/one-base-branch.test.js' ]
+  }

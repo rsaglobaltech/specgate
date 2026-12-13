@@ -40,7 +40,7 @@ specgate check
 Sin comando de tests, `check` pasa igualmente y dice que comprobó la especificación, no el código. Configura uno.
 
 `check` también compara los ids de requisitos con la rama base (`--base <branch>`,
-o la rama por defecto de origin). El mismo id con otro título allí hace fallar
+si no, como dice [La rama base](gate/local.md#la-rama-base)). El mismo id con otro título allí hace fallar
 el gate como `id_taken_on_base`, antes de que dos pull requests choquen al hacer merge.
 
 Ejecuta `check` antes de cada pull request. `specgate apply` ejecuta el mismo

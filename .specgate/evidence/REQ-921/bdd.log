@@ -1,0 +1,10 @@
+▶ dist/tests/unit/one-base-branch.test.js
+✔ REQ-921 SCN-921a: a typo in --base is not silently replaced by main (1080.289584ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1172.322791
