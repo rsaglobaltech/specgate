@@ -1,4 +1,4 @@
-<!-- translation-of: c918be1b9244 -->
+<!-- translation-of: 4a94fa0c682c -->
 # Desde cero · 2 — Del brief a una especificación comprobada
 
 > **La versión corta** de un proyecto nuevo, en seis comandos: [Empezar](../start.md). Esta página es el mismo paso en detalle, con la salida grabada.
@@ -67,6 +67,8 @@ $ specgate propose --from-brief
 
   Modules ────────────────────────────────────────────────
     ○ bookings  not started
+
+  ℹ  No `## Module:` sections yet — the guide to add them: specgate propose --from-brief --guide cards
 
   Next ───────────────────────────────────────────────────
   ➜  specgate propose --from-brief bookings
