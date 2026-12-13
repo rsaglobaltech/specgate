@@ -138,7 +138,7 @@ export function checkIdsAgainstBase(projectDir: string, given?: string): BaseIdC
   if (!found.ref) {
     return {
       state: "skipped",
-      reason: found.source ? found.reason : "no base branch (pass --base <branch>)",
+      reason: found.source || found.onBase ? found.reason : "no base branch (pass --base <branch>)",
     };
   }
   const base = found.ref;

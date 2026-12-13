@@ -10,6 +10,7 @@ import * as path from "node:path";
 import {
   baseCandidates,
   ciBranch,
+  isBaseBranch,
   type BaseSource,
 } from "../../packages/core/src/domain/BaseBranch";
 import { assertSafeGitRef } from "../../packages/core/src/domain/GitSafety";
@@ -22,6 +23,8 @@ export interface BaseResolution {
   source: BaseSource | null;
   /** Why there is no base, for the person; "" when there is one. */
   reason: string;
+  /** REQ-956: HEAD is the base branch itself — nothing to compare with, not an unknown base. */
+  onBase?: boolean;
 }
 
 function git(dir: string, args: string[]) {
@@ -98,13 +101,14 @@ export function resolveBaseBranch(
   explicit = "",
   env: Record<string, string | undefined> = process.env
 ): BaseResolution {
-  const candidates = baseCandidates({
+  const input = {
     explicit,
     env,
     branch: currentBranch(dir, env),
     prBase: almPrBase(dir),
     originHead: originHead(dir),
-  });
+  };
+  const candidates = baseCandidates(input);
   for (const c of candidates) {
     let ref: string | null = null;
     try {
@@ -126,6 +130,15 @@ export function resolveBaseBranch(
         reason: `the base ${c.ref}, named by ${SAID[c.source]}, is not here or shares no history with HEAD: fetch it or correct it`,
       };
     }
+  }
+  if (isBaseBranch(input)) {
+    return {
+      ref: null,
+      commit: "",
+      source: null,
+      reason: `this is ${input.branch}, the base branch: nothing to compare with`,
+      onBase: true,
+    };
   }
   return { ref: null, commit: "", source: null, reason: "no base branch found" };
 }

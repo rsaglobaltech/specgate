@@ -73,11 +73,26 @@ export function gitflowBases(branch: string): string[] {
   return [];
 }
 
+/**
+ * True when the branch checked out is one an inferred base would have been
+ * (REQ-956): the base branch itself, with nothing to compare with.
+ */
+export function isBaseBranch(input: BaseInput): boolean {
+  const self = shortRef(input.branch);
+  if (!self) return false;
+  return [input.prBase, input.originHead, "main", "master", "develop"].some(
+    (r) => shortRef(r || "") === self
+  );
+}
+
 /** Every candidate, in the order REQ-920 gives, without repeats. */
 export function baseCandidates(input: BaseInput): BaseCandidate[] {
   const out: BaseCandidate[] = [];
+  const self = shortRef(input.branch);
   const add = (ref: string | null | undefined, source: BaseSource, named = false) => {
     const r = shortRef(ref || "");
+    // REQ-956: the branch checked out is never its own inferred base.
+    if (!named && r === self) return;
     if (r && !out.some((c) => c.ref === r)) out.push({ ref: r, source, named });
   };
   add(input.explicit, "flag", true);

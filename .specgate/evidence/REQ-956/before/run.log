@@ -1,0 +1,48 @@
+▶ dist/tests/unit/on-the-base.test.js
+✖ REQ-956 SCN-956a: the first check after adopting, on main (1930.708708ms)
+✔ REQ-956 SCN-956b: a CI build of main (634.030667ms)
+✔ REQ-956 SCN-956c: a branch still compares with main (757.069125ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3428.979792
+
+✖ failing tests:
+
+test at dist/tests/unit/on-the-base.test.js:91:1
+✖ REQ-956 SCN-956a: the first check after adopting, on main (1930.708708ms)
+  AssertionError [ERR_ASSERTION]: 
+    ◆ specgate · check   app
+  
+    ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls warning
+    ▲  the gate's policy (.specgate/gate.yaml) changed on this branch, against main: a person who reviews the branch reads it before it merges.  [controls_changed_on_branch]
+    ·  Ids            compared with main
+    ✔  Specification   validate --strict
+    ✔  Quality         noop /usr/local/bin/node
+    ·  Architecture    not checked — specgate config set arch_cmd "<command>"
+    ▲  Tests           not configured
+  
+    No test command configured — this checked the specification, not the code.
+    This project's test command looks like `npm test`. Configure it once:
+      specgate config set test_cmd "npm test"
+    or pass --test-cmd "npm test". Until then, nothing here runs your tests.
+  
+    ✔  Gate passed — the specification
+  
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/on-the-base.test.js:96:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '\n  ◆ specgate · check   app\n\n  ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls warning\n  ▲  the gate\'s policy (.specgate/gate.yaml) changed on this branch, against main: a person who reviews the branch reads it before it merges.  [controls_changed_on_branch]\n  ·  Ids            compared with main\n  ✔  Specification   validate --strict\n  ✔  Quality         noop /usr/local/bin/node\n  ·  Architecture    not checked — specgate config set arch_cmd "<command>"\n  ▲  Tests           not configured\n\n  No test command configured — this checked the specification, not the code.\n  This project\'s test command looks like `npm test`. Configure it once:\n    specgate config set test_cmd "npm test"\n  or pass --test-cmd "npm test". Until then, nothing here runs your tests.\n\n  ✔  Gate passed — the specification\n\n',
+    expected: /controls_changed_on_branch/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
