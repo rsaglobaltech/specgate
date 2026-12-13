@@ -167,7 +167,8 @@ export function readQuality(parsed: Record<string, unknown>): {
     if (!STAGES.includes(when)) {
       errors.push(`${where} (${name}): \`when: ${String(c.when)}\` — use attempt, end or ci.`);
     }
-    const runner = String(c.runner ?? "auto") as Runner;
+    // REQ-945: SonarQube's check needs Docker and nothing else.
+    const runner = String(c.runner ?? (run === "builtin:sonar" ? "docker" : "auto")) as Runner;
     if (!RUNNERS.includes(runner)) {
       errors.push(
         `${where} (${name}): \`runner: ${String(c.runner)}\` — use docker, local or auto.`
@@ -189,9 +190,7 @@ export function readQuality(parsed: Record<string, unknown>): {
     }
     const volumes = list(c.volumes);
     for (const v of volumes) {
-      // REQ-930: Docker volume names have two characters at least, so a drive
-      // letter (`c:/Users:/data`) is never one; a second colon is only a mode.
-      if (!/^[a-z0-9][a-z0-9_.-]+:\/[^\s:]*(:(ro|rw))?$/.test(v)) {
+      if (!isNamedVolume(v)) {
         errors.push(
           `${where} (${name}): volume "${v}" must be a named volume, name:/path — never a host folder.`
         );
@@ -281,10 +280,22 @@ export interface CheckContext {
 
 /** Java classes of changed `src/main/java` files, for PIT's targetClasses. */
 export function changedClasses(files: string[]): string[] {
+  // REQ-947: Kotlin's classes are mutated too.
   return files
-    .map((f) => /(?:^|\/)src\/main\/java\/(.+)\.java$/.exec(f.replace(/\\/g, "/")))
+    .map((f) =>
+      /(?:^|\/)src\/main\/(?:java\/(.+)\.java|kotlin\/(.+)\.kt)$/.exec(f.replace(/\\/g, "/"))
+    )
     .filter((m): m is RegExpExecArray => m !== null)
-    .map((m) => m[1].replace(/\//g, "."));
+    .map((m) => (m[1] || m[2]).replace(/\//g, "."));
+}
+
+/**
+ * A Docker named volume, `name:/path[:ro|rw]` (REQ-930): names have two
+ * characters at least, so a drive letter (`c:/Users:/data`) is never one; a
+ * second colon is only a mode.
+ */
+export function isNamedVolume(v: string): boolean {
+  return /^[a-z0-9][a-z0-9_.-]+:\/[^\s:]*(:(ro|rw))?$/.test(v);
 }
 
 /** Changed TypeScript/JavaScript sources, tests left out, for Stryker's --mutate. */

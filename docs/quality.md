@@ -28,12 +28,17 @@ git commit -m "chore: quality checks"
 
 `quality init` reads the build files — `pom.xml`, `build.gradle`,
 `package.json` — and writes the checks of the level into
-`harness.config.yaml`, every other line kept. In a monorepo it reads each
+`harness.config.yaml`, every other line kept — `diff_coverage:` and
+`mutation_score:` included. In a monorepo it reads each
 app folder too — one level down, or in `apps/`, `packages/` and `services/` —
 when the root has no build file of that stack: forja's `apps/api/pom.xml` gets
 the Maven checks, run as `cd apps/api && mvn …`. A check whose tool your build
 lacks is written commented, with what to add (PIT needs its JUnit 5 plugin in
-the pom, Vitest coverage its provider). The studio's new-project step asks for
+the pom, Vitest coverage its provider). Gradle gets the same Java checks as
+Maven through its plugins — `com.github.spotbugs`, `pmd` (Gradle 9.4 or later,
+for SARIF) and `info.solidsoft.pitest` — and runs through your `./gradlew`
+when you have one. Every image is pinned to an exact version, so your laptop
+and CI run the same tools. The studio's new-project step asks for
 the level, and its project page turns it on or up:
 
 ![The studio's Code quality card: Docker answers, the basic level with a diff coverage threshold of 70 %, and its checks — commits run locally, secrets in Docker — each with when it runs and whether it gates.](assets/img/studio-quality.webp)
@@ -127,7 +132,7 @@ checks:
     when: attempt            # attempt | end | ci
     gate: true               # false: reported, never fails
     runner: docker           # docker | local | auto
-    image: maven:3.9-eclipse-temurin-21
+    image: maven:3.9.16-eclipse-temurin-21
     volumes: [specgate-m2:/root/.m2]
     sarif: target/spotbugsSarif.json
     timeout: 900

@@ -479,6 +479,11 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-930 | SCN-930a | `features/quality/REQ-930.feature` | - | - | - | - | `packages/core/src/domain/QualityChecks.ts` | tests/unit/quality-trust.test.ts | Implemented |
 | REQ-931 | SCN-931a | `features/quality/REQ-931.feature` | - | - | - | - | `scripts/lib/sonar-local.ts` | tests/unit/quality-trust.test.ts | Implemented |
 | REQ-932 | SCN-932a | `features/quality/REQ-932.feature` | - | - | - | - | `scripts/lib/sonar-local.ts` | tests/unit/quality-trust.test.ts | Implemented |
+| REQ-943 | SCN-943a | `features/quality/REQ-943.feature` | - | - | - | - | `scripts/lib/quality-presets.ts` | tests/unit/java-parity.test.ts | Implemented |
+| REQ-944 | SCN-944a | `features/quality/REQ-944.feature` | - | - | - | - | `scripts/lib/quality-presets.ts` | tests/unit/java-parity.test.ts | Implemented |
+| REQ-945 | SCN-945a | `features/quality/REQ-945.feature` | - | - | - | - | `packages/core/src/domain/QualityChecks.ts` | tests/unit/java-parity.test.ts | Implemented |
+| REQ-946 | SCN-946a | `features/quality/REQ-946.feature` | - | - | - | - | - | tests/unit/java-parity.test.ts | Implemented |
+| REQ-947 | SCN-947a | `features/quality/REQ-947.feature` | - | - | - | - | `packages/core/src/domain/QualityChecks.ts` | tests/unit/java-parity.test.ts | Implemented |
 | REQ-330 | SCN-330a | `features/steering/REQ-330.feature` | - | - | - | - | `packages/core/src/domain/Principles.ts, scripts/cli/commands/quality/CheckCommand.ts, scripts/lib/steering.ts` | tests/unit/org-steering.test.ts | Implemented |
 | REQ-331 | SCN-331a | `features/steering/REQ-331.feature` | - | - | - | - | - | tests/unit/org-steering.test.ts | Implemented |
 | REQ-332 | SCN-332a | `features/steering/REQ-332.feature` | - | - | - | - | - | tests/unit/org-steering.test.ts | Implemented |

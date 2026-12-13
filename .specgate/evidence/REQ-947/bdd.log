@@ -1,0 +1,10 @@
+▶ dist/tests/unit/java-parity.test.js
+✔ REQ-947 SCN-947a: a Kotlin file is mutated (1.031333ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 83.88275
