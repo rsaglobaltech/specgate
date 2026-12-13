@@ -104,14 +104,15 @@ function nodeInstall(projectDir: string): { lock: string; install: string } {
   if (has("pnpm-lock.yaml"))
     return {
       lock: "pnpm-lock.yaml",
-      install: "corepack enable && pnpm install --frozen-lockfile --reporter=silent",
+      // REQ-952: errors only, never silent — a failed install says why.
+      install: "corepack enable && pnpm install --frozen-lockfile --loglevel=error",
     };
   if (has("yarn.lock"))
     return {
       lock: "yarn.lock",
-      install: "corepack enable && yarn install --frozen-lockfile --silent",
+      install: "corepack enable && yarn install --frozen-lockfile",
     };
-  return { lock: "package-lock.json", install: "npm ci --no-audit --no-fund --silent" };
+  return { lock: "package-lock.json", install: "npm ci --no-audit --no-fund --loglevel=error" };
 }
 
 interface PresetCheck {
@@ -410,22 +411,44 @@ function node(projectDir: string, level: Level, dir = ""): PresetCheck[] {
       : "Coverage needs Vitest or Jest; with one installed, uncomment:",
   });
   if (level === "strict") {
+    // REQ-951: Stryker runs the project's own test runner, not its whole test command per mutant.
+    const strykerRunner = runner === "jest" ? "jest" : "vitest";
+    const runnerPlugin = `@stryker-mutator/${strykerRunner}-runner`;
     checks.push(semgrep(SEMGREP_RULES.node), {
       name: "mutation",
       run: inNode(
-        `npx --no-install stryker run --mutate ${dir ? `{changed_src@${dir}}` : "{changed_src}"} --reporters json`
+        `npx --no-install stryker run --testRunner ${strykerRunner} --mutate ${dir ? `{changed_src@${dir}}` : "{changed_src}"} --reporters json`
       ),
       when: "end",
       image: IMAGES.node,
       volumes,
       report: `stryker:${inApp(dir, "reports/mutation/mutation.json")}`,
       timeout: 3600,
-      missing: deps["@stryker-mutator/core"]
-        ? undefined
-        : "Mutation needs @stryker-mutator/core and its runner in devDependencies; add them and uncomment:",
+      missing:
+        deps["@stryker-mutator/core"] && deps[runnerPlugin]
+          ? undefined
+          : `Mutation needs @stryker-mutator/core and ${runnerPlugin} in devDependencies; add them and uncomment:`,
     });
   }
   return checks;
+}
+
+/** The folders each stack's tools write, per application folder (REQ-258). */
+const OUTPUTS: Record<Stack, string[]> = {
+  node: ["coverage/", "reports/", ".stryker-tmp/"],
+  maven: ["target/"],
+  gradle: ["build/", ".gradle/"],
+};
+
+/** What `.gitignore` needs so a quality run leaves nothing untracked (REQ-258). */
+export function toolOutputs(projectDir: string): string[] {
+  const found = detectApps(projectDir);
+  const apps: App[] = found.length ? found : [{ stack: "node", dir: "" }];
+  const out = [".specgate/quality/"];
+  for (const { stack, dir } of apps) {
+    for (const o of OUTPUTS[stack]) out.push(dir ? `${dir.replace(/\\/g, "/")}/${o}` : o);
+  }
+  return [...new Set(out)];
 }
 
 /** The `quality:` block a level writes for a project, as YAML lines. */

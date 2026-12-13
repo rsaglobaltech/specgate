@@ -33,7 +33,11 @@ app folder too — one level down, or in `apps/`, `packages/` and `services/` �
 when the root has no build file of that stack: forja's `apps/api/pom.xml` gets
 the Maven checks, run as `cd apps/api && mvn …`. A check whose tool your build
 lacks is written commented, with what to add (PIT needs its JUnit 5 plugin in
-the pom, Vitest coverage its provider). The studio's new-project step asks for
+the pom, Vitest coverage its provider, Stryker `@stryker-mutator/core` and the
+runner for your tests — `vitest-runner` or `jest-runner` — which it then runs
+with). It also adds the tools' own output — `.specgate/quality/`, and
+`coverage/`, `reports/`, `.stryker-tmp/`, `target/` or `build/` by stack — to
+`.gitignore`, so a run leaves nothing to commit. The studio's new-project step asks for
 the level, and its project page turns it on or up:
 
 ![The studio's Code quality card: Docker answers, the basic level with a diff coverage threshold of 70 %, and its checks — commits run locally, secrets in Docker — each with when it runs and whether it gates.](assets/img/studio-quality.webp)
@@ -119,7 +123,9 @@ tools already write:
   Read from PIT's `mutations.xml` or Stryker's `mutation.json`; survivors are
   named as `path:line mutator`. PIT is pointed at the changed classes only, so
   it stays fast; when nothing changed to mutate, the tool is not run at all —
-  given no target, PIT and Stryker would mutate the whole project.
+  given no target, PIT and Stryker would mutate the whole project. A file
+  under a generated folder — `coverage/`, `reports/`, `dist/`, `build/`,
+  `target/`, `node_modules/` — is never a target, even when it changed.
 
 ## The `checks:` reference
 

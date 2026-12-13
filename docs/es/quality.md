@@ -36,7 +36,11 @@ cuando la raíz no tiene archivo de build de ese stack: el `apps/api/pom.xml`
 de forja recibe los checks de Maven, ejecutados como `cd apps/api && mvn …`.
 Un check cuya herramienta le falta a tu build se escribe comentado, con lo que
 hay que añadir (PIT necesita su plugin de JUnit 5 en el pom, la cobertura de
-Vitest su provider). El paso de proyecto nuevo del studio pregunta el nivel, y
+Vitest su provider, Stryker `@stryker-mutator/core` y el runner de tus tests
+—`vitest-runner` o `jest-runner`—, con el que luego se ejecuta). También añade
+a `.gitignore` lo que escriben las herramientas —`.specgate/quality/`, y
+`coverage/`, `reports/`, `.stryker-tmp/`, `target/` o `build/` según el
+stack—, así una ejecución no deja nada que commitear. El paso de proyecto nuevo del studio pregunta el nivel, y
 su página de proyecto los activa o los sube:
 
 ![La tarjeta Code quality del studio: Docker responde, el nivel basic con un umbral de cobertura del diff del 70 %, y sus checks —commits en local, secretos en Docker—, cada uno con cuándo se ejecuta y si bloquea el gate.](assets/img/studio-quality.webp)
@@ -128,7 +132,9 @@ de los informes que las herramientas ya escriben:
   Stryker; los supervivientes se nombran como `path:line mutator`. PIT se
   apunta solo a las clases cambiadas, así que sigue siendo rápido; si no cambió
   nada que mutar, la herramienta no se ejecuta —sin objetivo, PIT y Stryker
-  mutarían todo el proyecto.
+  mutarían todo el proyecto. Un archivo bajo una carpeta generada
+  —`coverage/`, `reports/`, `dist/`, `build/`, `target/`, `node_modules/`—
+  nunca es objetivo, aunque haya cambiado.
 
 ## Referencia de `checks:`
 
