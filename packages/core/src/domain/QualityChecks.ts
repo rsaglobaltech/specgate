@@ -189,7 +189,9 @@ export function readQuality(parsed: Record<string, unknown>): {
     }
     const volumes = list(c.volumes);
     for (const v of volumes) {
-      if (!/^[a-z0-9][a-z0-9_.-]*:\/[^\s]*$/.test(v)) {
+      // REQ-930: Docker volume names have two characters at least, so a drive
+      // letter (`c:/Users:/data`) is never one; a second colon is only a mode.
+      if (!/^[a-z0-9][a-z0-9_.-]+:\/[^\s:]*(:(ro|rw))?$/.test(v)) {
         errors.push(
           `${where} (${name}): volume "${v}" must be a named volume, name:/path — never a host folder.`
         );
