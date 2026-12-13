@@ -251,7 +251,7 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-415 | SCN-415a | `features/contracts/REQ-415.feature` | - | - | - | - | `scripts/lib/change-review.ts, scripts/lib/story-part.ts, scripts/lib/workspace.ts` | tests/unit/rc10-contract.test.ts | Implemented |
 | REQ-418 | SCN-418a | `features/contracts/REQ-418.feature` | - | - | - | - | `packages/core/src/domain/ApiContract.ts, scripts/harness/run/attempt.ts, scripts/harness/run/worktree-checks.ts, scripts/lib/contracts.ts, scripts/lib/workspace.ts` | tests/unit/rc10-contract.test.ts | Implemented |
 | REQ-419 | SCN-419a | `features/contracts/REQ-419.feature` | - | - | - | - | `scripts/lib/workspace.ts` | tests/unit/rc9-contract.test.ts | Implemented |
-| REQ-107 | SCN-107a | `features/daily-surface/REQ-107.feature` | - | - | - | - | - | tests/unit/compact-use.test.ts | Implemented |
+| REQ-107 | SCN-107a | `features/daily-surface/REQ-107.feature` | - | - | - | - | `scripts/lib/surface.ts` | tests/unit/compact-use.test.ts, tests/unit/draft-checklist.test.ts | Implemented |
 | REQ-108 | SCN-108a | `features/daily-surface/REQ-108.feature` | - | - | - | - | - | tests/unit/compact-use.test.ts | Implemented |
 | REQ-109 | SCN-109a | `features/daily-surface/REQ-109.feature` | - | - | - | - | - | tests/unit/compact-use.test.ts | Implemented |
 | REQ-110 | SCN-110a | `features/daily-surface/REQ-110.feature` | - | - | - | - | - | tests/unit/compact-use.test.ts | Implemented |
@@ -285,7 +285,7 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-500 | SCN-500a | `features/daily-surface/REQ-500.feature` | - | - | - | - | `scripts/cli/commands/spec/StatusCommand.ts, scripts/lib/capabilities.ts, types/api.d.ts` | tests/unit/capability-filter.test.ts, tests/unit/requirement-graph.test.ts | Implemented |
 | REQ-612 | SCN-612a | `features/daily-surface/REQ-612.feature` | - | - | - | - | - | tests/unit/first-green-gate.test.ts | Implemented |
 | REQ-615 | SCN-615a | `features/daily-surface/REQ-615.feature` | - | - | - | - | `scripts/cli/commands/spec/StatusCommand.ts` | tests/unit/status-counts-requirements.test.ts | Implemented |
-| REQ-400 | SCN-400a | `features/docs-site/REQ-400.feature` | - | - | - | - | - | tests/unit/rc8-site.test.ts | Implemented |
+| REQ-400 | SCN-400a | `features/docs-site/REQ-400.feature` | - | - | - | - | `_site/assets/docs.js` | tests/unit/rc8-site.test.ts | Implemented |
 | REQ-401 | SCN-401a | `features/docs-site/REQ-401.feature` | - | - | - | - | - | tests/unit/rc8-site.test.ts | Implemented |
 | REQ-402 | SCN-402a | `features/docs-site/REQ-402.feature` | - | - | - | - | - | tests/unit/rc8-site.test.ts | Implemented |
 | REQ-762 | SCN-762a | `features/docs-site/REQ-762.feature` | - | - | - | - | - | tests/unit/landing-evidence.test.ts | Implemented |
