@@ -269,6 +269,8 @@ export interface CheckContext {
   reportDir: string;
   /** false outside a git repository: what changed is unknown, so every finding counts. */
   changedKnown?: boolean;
+  /** false in a git repository where no base branch was found (REQ-911). */
+  baseKnown?: boolean;
 }
 
 /** Java classes of changed `src/main/java` files, for PIT's targetClasses. */
@@ -295,6 +297,16 @@ function under(files: string[], folder: string): string[] {
     .map((f) => f.replace(/\\/g, "/"))
     .filter((f) => f.startsWith(prefix))
     .map((f) => f.slice(prefix.length));
+}
+
+/**
+ * REQ-914: whether a command names changed-file placeholders for a mutation
+ * tool and every one of them is empty. PIT and Stryker given no target mutate
+ * the whole project, so such a command is not run.
+ */
+export function nothingToMutate(run: string, ctx: CheckContext): boolean {
+  const named = run.match(/\{changed_(classes|src)(@[^}]+)?\}/g) || [];
+  return named.length > 0 && named.every((p) => expandRun(p, ctx).trim() === "");
 }
 
 /** The command with its placeholders filled. */

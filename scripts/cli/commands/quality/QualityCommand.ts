@@ -27,6 +27,7 @@ import {
   runStages,
   sarifFindings,
   stagesPassed,
+  baseUnknownMessage,
 } from "../../../lib/quality-run";
 import { acceptFindings } from "../../../../packages/core/src/domain/Sarif";
 import {
@@ -316,6 +317,9 @@ export class QualityCommand extends BaseCommand {
     const stages: Stage[] = stage ? [stage as Stage] : ["attempt", "end"];
     const ctx = gateContext(projectDir, req, base);
     if (!json) process.stdout.write(ui.header("quality run", stages.join(" + ")));
+    // REQ-911: under the ci stage a missing base fails as a check; here it warns.
+    if (!json && !stages.includes("ci") && ctx.baseKnown === false)
+      process.stdout.write(ui.warn(baseUnknownMessage()) + "\n");
     const outcomes = runStages(projectDir, config, stages, ctx, (check, run) =>
       json ? run() : ui.task(`${check.name}`, run, (o) => ({ ok: o.ok || !!o.skipped || !o.gate }))
     );

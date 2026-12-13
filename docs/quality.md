@@ -70,8 +70,9 @@ In the harness a failing check fails the attempt at `quality check: <name>`,
 and what it found — the new findings, the lines no test ran, the mutants that
 survived — goes into the next attempt's prompt with a hint to fix, not
 silence. A check that cannot run here (Docker stopped, a token missing) is
-reported and skipped; under `--ci` it fails, because CI should have
-everything.
+reported and skipped, never passed; under `--ci` it fails, because CI should
+have everything. A check that names a `sarif:` file and does not write it did
+not run, whatever its exit code.
 
 ## Only what a change adds
 
@@ -88,6 +89,10 @@ a check that writes SARIF by its **findings**, not its exit code:
   count; `scope: all` for a project-wide check such as dependencies.
 - Outside a git repository nothing is known to have changed, so every finding
   not in the baseline counts.
+- In a repository with no base branch — a shallow CI checkout, a first commit —
+  the same holds, and `commits` is skipped: `check --ci` fails with
+  `quality_base_unknown`, elsewhere it is a warning. Fetch the history
+  (`fetch-depth: 0`) or name the base with `--base` or `SPECGATE_BASE`.
 - A finding in a file git ignores — a development `.env.local` — is left out:
   it is never part of a change or of the repository.
 
@@ -106,7 +111,8 @@ tools already write:
 - **Mutation score** — of the mutants on those lines, the share a test killed.
   Read from PIT's `mutations.xml` or Stryker's `mutation.json`; survivors are
   named as `path:line mutator`. PIT is pointed at the changed classes only, so
-  it stays fast.
+  it stays fast; when nothing changed to mutate, the tool is not run at all —
+  given no target, PIT and Stryker would mutate the whole project.
 
 ## The `checks:` reference
 
@@ -200,7 +206,8 @@ Specgate writes follow the format.
 scenarios and answer `VERDICT: PASS` or `FAIL` with its reasons;
 `builtin:adversary` has one write a test that tries to break the change. Both
 run inside the harness only, advise unless `gate: true`, and never touch the
-implementer's work: the worktree is put back exactly as it was.
+implementer's work: the worktree is put back exactly as it was. With no agent
+to run them they are skipped, not passed.
 
 ## Your architecture tool too
 

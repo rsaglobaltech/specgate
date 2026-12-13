@@ -5,6 +5,7 @@ import { spawnSync } from "node:child_process";
 import {
   checksFor,
   expandRun,
+  nothingToMutate,
   type CheckContext,
   type QualityCheck,
   type QualityConfig,
@@ -156,7 +157,8 @@ export function measureReport(
   const file = path.join(projectDir, check.report.path);
   if (!fs.existsSync(file)) return `no report at ${check.report.path}`;
   const text = fs.readFileSync(file, "utf8");
-  const changed = changedLineMap(projectDir, ctx.base === "HEAD" ? "" : ctx.base, ctx.changedFiles);
+  // With no base (REQ-911) ctx.base is HEAD: the uncommitted work is what changed.
+  const changed = changedLineMap(projectDir, ctx.base, ctx.changedFiles);
   const f = check.report.format;
   const coverage = f === "jacoco" || f === "lcov" || f === "cobertura";
   const m = coverage
@@ -518,7 +520,7 @@ const tail = (text: string, lines = 60) => text.trim().split("\n").slice(-lines)
 export type AgentChecks = Partial<
   Record<
     "builtin:review" | "builtin:adversary",
-    (check: QualityCheck) => { ok: boolean; output: string }
+    (check: QualityCheck) => { ok: boolean; output: string; skipped?: string }
   >
 >;
 
@@ -551,6 +553,8 @@ export function runCheck(
     }
     const started = Date.now();
     const done = perform(check);
+    // REQ-913: an agent check with no agent did not check; it is not a pass.
+    if (done.skipped) return { ...base, runner: "local", skipped: done.skipped };
     return {
       ...base,
       runner: "local",
@@ -561,6 +565,13 @@ export function runCheck(
     };
   }
   if (check.run === "builtin:commits") {
+    // REQ-911: with no base there are no commits to judge, which is not a pass.
+    if (ctx.baseKnown === false) {
+      return {
+        ...base,
+        skipped: `no base branch found, so the commits since it are unknown. ${BASE_FIX}`,
+      };
+    }
     const started = Date.now();
     const c = commitsOutcome(projectDir, ctx.base, thresholds);
     return {
@@ -571,6 +582,10 @@ export function runCheck(
       ok: c.ok,
       output: c.output,
     };
+  }
+  // REQ-914: given no target, PIT and Stryker mutate the whole project.
+  if (nothingToMutate(check.run, ctx)) {
+    return { ...base, ok: true, exit: 0, output: "nothing changed to mutate" };
   }
   const missing = check.env.filter((e) => !process.env[e]);
   if (missing.length) {
@@ -618,15 +633,13 @@ export function runCheck(
     ok: !timedOut && r.status === 0,
     output: timedOut ? `${output}\n(timed out after ${check.timeout} s)`.trim() : output,
   };
-  // REQ-267: a scanner that wrote no report found nothing; it did not run.
-  if (
-    check.sarif &&
-    !ran.ok &&
-    !fs.existsSync(path.join(projectDir, check.sarif)) &&
-    !(r.status === 0 && !timedOut)
-  ) {
+  // REQ-267, REQ-912: a scanner that wrote no report did not run, whatever it exited.
+  if (check.sarif && !fs.existsSync(path.join(projectDir, check.sarif))) {
     return {
       ...ran,
+      ok: false,
+      output:
+        `${ran.output}\n(${check.name} ${timedOut ? `timed out after ${check.timeout} s` : `exited ${r.status}`} without writing ${check.sarif})`.trim(),
       couldNotRun: timedOut
         ? `timed out after ${check.timeout} s without writing ${check.sarif}`
         : `exited ${r.status} without writing ${check.sarif}`,
@@ -669,7 +682,8 @@ export function runCheck(
   if (findings === null) {
     return {
       ...ran,
-      output: `${ran.output}\n(no SARIF at ${check.sarif}: judged by the exit code)`.trim(),
+      ok: false,
+      couldNotRun: `exited ${r.status} without writing ${check.sarif}`,
     };
   }
   const { fresh, baselined } = newFindings(
@@ -749,13 +763,38 @@ export function gateContext(projectDir: string, req = "", baseRef = ""): CheckCo
     req,
     base: base || "HEAD",
     changedFiles: changedFiles(projectDir, base),
-    changedKnown: inGit,
+    // REQ-911: with no base, what changed is not known; every finding counts.
+    changedKnown: inGit && Boolean(base),
+    baseKnown: !inGit || Boolean(base),
     reportDir: path
       .join(REPORTS, req || "check")
       .split(path.sep)
       .join("/"),
   };
 }
+
+/** How to give the gate a base branch (REQ-911). */
+export const BASE_FIX =
+  "Fetch the history (actions/checkout with fetch-depth: 0), or name the base with --base <ref> or SPECGATE_BASE.";
+
+/** The warning, or under --ci the failure, of a gate with no base branch (REQ-911). */
+export function baseUnknownMessage(): string {
+  return `quality_base_unknown: no base branch found, so every finding not in the baseline counts and the commits are not checked. ${BASE_FIX}`;
+}
+
+/** The outcome that fails a CI gate with no base branch (REQ-911). */
+const BASE_CHECK: QualityCheck = {
+  name: "base-branch",
+  run: "builtin:base",
+  when: "ci",
+  gate: true,
+  runner: "local",
+  image: "",
+  env: [],
+  volumes: [],
+  scope: "all",
+  timeout: 1,
+} as unknown as QualityCheck;
 
 /** Run the checks of the stages given, in the file's order. */
 export function runStages(
@@ -766,22 +805,40 @@ export function runStages(
   onEach?: (check: QualityCheck, run: () => CheckOutcome) => CheckOutcome,
   agents: AgentChecks = {}
 ): CheckOutcome[] {
-  return checksFor(config, stages).map((check) => {
-    const run = () =>
-      runCheck(
-        projectDir,
-        check,
-        ctx,
-        {
-          diffCoverage: config.diffCoverage,
-          mutationScore: config.mutationScore,
-          commitTypes: config.commitTypes,
-          ci: stages.includes("ci"),
-        },
-        agents
-      );
-    return onEach ? onEach(check, run) : run();
-  });
+  const unknownBase: CheckOutcome[] = [];
+  if (stages.includes("ci") && ctx.baseKnown === false) {
+    const run = (): CheckOutcome => ({
+      name: BASE_CHECK.name,
+      when: "ci",
+      gate: true,
+      ok: false,
+      skipped: "",
+      runner: "local",
+      command: BASE_CHECK.run,
+      ms: 0,
+      exit: 1,
+      output: baseUnknownMessage(),
+    });
+    unknownBase.push(onEach ? onEach(BASE_CHECK, run) : run());
+  }
+  return unknownBase.concat(
+    checksFor(config, stages).map((check) => {
+      const run = () =>
+        runCheck(
+          projectDir,
+          check,
+          ctx,
+          {
+            diffCoverage: config.diffCoverage,
+            mutationScore: config.mutationScore,
+            commitTypes: config.commitTypes,
+            ci: stages.includes("ci"),
+          },
+          agents
+        );
+      return onEach ? onEach(check, run) : run();
+    })
+  );
 }
 
 /**
