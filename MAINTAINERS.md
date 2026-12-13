@@ -20,7 +20,7 @@ something to name.
 | Domain packs | `packs/`, `schemas/`, `scripts/specops/`, `scripts/domain-pack/` |
 | Specs and ADRs | `docs/specs/` |
 | Build-tool plugins | `packages/maven-plugin/`, `packages/gradle-plugin/` |
-| Editor and agent surfaces | `packages/vscode-spec-driven/`, `packages/lsp-spec-driven/`, `packages/mcp-spec-driven/`, `templates/agents/` |
+| Editor and agent surfaces | `packages/lsp-spec-driven/`, `packages/mcp-spec-driven/`, `templates/agents/` |
 | Release and CI | `.github/workflows/`, `Dockerfile.cli`, `docs/release-process.md` |
 
 ## How merging works here

@@ -21,7 +21,6 @@ a `v*` tag. They were off for months to save a quota that public repositories do
 | Documentation site and pack registry | GitHub Pages | `pages.yml` | Live — see [Deployment of the site](#deployment-of-the-site) |
 | `specgate-maven-plugin` | Maven Central or an internal Nexus | none yet | C7-05 |
 | `specgate-gradle-plugin` | Gradle Plugin Portal or an internal repo | none yet | C7-06 |
-| `specgate-vscode` | VS Code Marketplace | none yet | C7-07 |
 | `@specgate/lsp-server` | npm | none yet | C7-08, blocked on C6-03 |
 
 The two `@rsaglobaltech/specgate` rows are one coordinate in two registries, on
@@ -40,7 +39,7 @@ the package installs `specgate`, `sgate` (ADR-0042) and `create-spec-driven-app`
 ## Versioning
 
 Semantic versioning. The CLI and the companion packages version independently;
-a CLI release does not force a bump of the VS Code extension.
+a CLI release does not force a bump of the Maven or Gradle plugin.
 
 **Tags are `vX.Y.Z`** (the publish workflows trigger on `v*`). From 1.0 the
 public surface is frozen at each release — `npm run contract:write` in the

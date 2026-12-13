@@ -1,4 +1,4 @@
-<!-- translation-of: 4e312407effd -->
+<!-- translation-of: c3e2f3c3863f -->
 # Versiones y despliegue
 
 Cómo se corta y se publica una versión de Specgate —en npm, en el registro de
@@ -22,7 +22,6 @@ requests; los workflows de publicación se ejecutan con un tag `v*`. Estuvieron 
 | Sitio de documentación y registro de packs | GitHub Pages | `pages.yml` | Activo — ver [Despliegue del sitio](#despliegue-del-sitio) |
 | `specgate-maven-plugin` | Maven Central o un Nexus interno | ninguno aún | C7-05 |
 | `specgate-gradle-plugin` | Gradle Plugin Portal o un repo interno | ninguno aún | C7-06 |
-| `specgate-vscode` | VS Code Marketplace | ninguno aún | C7-07 |
 | `@specgate/lsp-server` | npm | ninguno aún | C7-08, bloqueado por C6-03 |
 
 Las dos filas de `@rsaglobaltech/specgate` son una misma coordenada en dos
@@ -41,7 +40,7 @@ el paquete instala `specgate`, `sgate` (ADR-0042) y `create-spec-driven-app`.
 ## Versionado
 
 Versionado semántico. La CLI y los paquetes complementarios versionan de forma
-independiente; una versión de la CLI no obliga a subir la extensión de VS Code.
+independiente; una versión de la CLI no obliga a subir el plugin de Maven o Gradle.
 
 **Los tags son `vX.Y.Z`** (los workflows de publicación se disparan con `v*`).
 Desde 1.0 la superficie pública se congela en cada versión —`npm run

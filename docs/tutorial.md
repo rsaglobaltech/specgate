@@ -86,7 +86,7 @@ folder. After that, you `cd` into it and stay there.
 11. [Step 10 — Add a NEW requirement (as a pack author)](#11-step-10-add-a-new-requirement-as-a-pack-author)
 12. [Step 11 — Change a requirement that already shipped (`propose`)](#12-step-11-change-a-requirement-that-already-shipped-propose)
 13. [Step 12 — Automate delivery with the harness (`harness run`)](#13-step-12-automate-delivery-with-the-harness-harness-run)
-14. [Step 13 — Companion tooling (VS Code · MCP · agents)](#14-step-13-companion-tooling)
+14. [Step 13 — Companion tooling (MCP · agents)](#14-step-13-companion-tooling)
 15. [Command cheat-sheet](#15-command-cheat-sheet)
 
 ---
@@ -1131,16 +1131,6 @@ see [`docs/specs/architecture.md`](./specs/architecture.md) §5.
 ---
 
 ## 14. Step 13 — Companion tooling
-
-### VS Code extension
-
-The `vscode-spec-driven` extension turns the editor into a pack-authoring
-surface: live JSON Schema squigglies on `pack.yaml`, **dangling-reference
-diagnostics**, **reference-field autocomplete** (offers the IDs/names that
-actually exist), **go-to-definition** on a reference, a **CodeLens** showing
-how many use cases and scenarios point at each requirement,
-validate-on-save, and the **`Spec-Driven: Show Pack Graph`** command — a
-side-panel Mermaid render of the pack graph that refreshes as you edit.
 
 ### MCP server
 

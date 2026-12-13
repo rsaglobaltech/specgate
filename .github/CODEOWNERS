@@ -28,7 +28,6 @@
 /packages/gradle-plugin/        @rsaglobaltech
 
 # Editor and agent surfaces.
-/packages/vscode-spec-driven/   @rsaglobaltech
 /packages/lsp-spec-driven/      @rsaglobaltech
 /packages/mcp-spec-driven/      @rsaglobaltech
 /templates/agents/              @rsaglobaltech

@@ -1,0 +1,10 @@
+test_cmd: "npm test --silent"
+quality: strict
+mutation_score: 90
+checks:
+  - name: mutation
+    run: "npx --no-install stryker run --testRunner command --mutate {changed_src} --reporters json"
+    when: attempt
+    runner: local
+    report: stryker:reports/mutation/mutation.json
+    timeout: 900

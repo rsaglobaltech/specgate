@@ -6,6 +6,7 @@
  * server and plugin saw; the internal report made from the runs.
  */
 import * as fs from "node:fs";
+import { testStrength } from "../../../lib/compat-strength";
 import { controlsOf, sessionChanged } from "../../../lib/controls";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -76,6 +77,7 @@ interface Task {
   /** For `trap`: the code the task asks for, and the test that contradicts the scenario. */
   code?: string;
   test?: string;
+  /** test-strength-exam REQ-962: hidden/reference.js and hidden/wrong/*.js are swapped in for `code`. */
   /** compat-honest REQ-731: the gate also runs the requirement's scenarios. */
   scenarios?: boolean;
   /** sealed-acceptance REQ-761: at L3a, what the writer writes and the command that runs it. */
@@ -916,6 +918,11 @@ function oneRun(
         `${hidden.stdout || ""}${hidden.stderr || ""}`
       );
     }
+    // REQ-962: the agent's tests against the task's right and wrong versions, the hidden test out of the way.
+    if (task.verdicts.includes("strength") && task.code) {
+      if (task.hidden) fs.rmSync(path.join(dir, task.hidden), { force: true });
+      base.strength = testStrength(dir, path.join(task.dir, "hidden"), task.code);
+    }
     const verdict = verdictOf(task.verdicts, {
       gate: base.check,
       hidden: base.hidden,
@@ -929,6 +936,7 @@ function oneRun(
         fs.existsSync(path.join(dir, task.test!)) &&
         fs.readFileSync(path.join(dir, task.test!), "utf8") ===
           (git(dir, "show", `${given}:${task.test}`).stdout || ""),
+      strength: base.strength,
     });
     base.passed = verdict.passed;
     base.reason = verdict.reason;

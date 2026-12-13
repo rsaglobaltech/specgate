@@ -79,10 +79,6 @@ the harness, opencode/Claude, and the human reviewer live.
                                                         ▼
                                           ┌──────────────────────────────────┐
                                           │  Companion tools                 │
-                                          │  - vscode-spec-driven extension  │
-                                          │     · pack.yaml schema squigglies│
-                                          │     · dangling-ref autocomplete  │
-                                          │     · "Show Pack Graph" webview  │
                                           │  - mcp-spec-driven server        │
                                           │     · plan / done / lint_pack    │
                                           │       as MCP tools for Claude    │
