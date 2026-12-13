@@ -147,12 +147,12 @@ function featureFiles(dir: string) {
 
 // ── REQ-107 ──────────────────────────────────────────────────────────────────
 
-test("REQ-107 SCN-107a: the default help shows init, the four verbs and check", () => {
+test("REQ-107 SCN-107a: the default help shows init, new, the four verbs and check", () => {
   const r = cli(os.tmpdir(), "--help");
   assert.equal(r.status, 0, out(r));
   const shown = [...r.stdout.matchAll(/^\s{4}\S+\s{2}(\S+)\s{2,}/gm)].map((m) => m[1]);
-  assert.deepEqual(shown, ["init", "propose", "apply", "status", "archive", "check"]);
-  assert.match(r.stdout, /Start here[\s\S]*init[\s\S]*Every day[\s\S]*CI[\s\S]*check/);
+  assert.deepEqual(shown, ["init", "new", "propose", "apply", "status", "archive", "check"]);
+  assert.match(r.stdout, /Start here[\s\S]*init[\s\S]*new[\s\S]*Every day[\s\S]*CI[\s\S]*check/);
   assert.match(lastLine(r.stdout), /specgate --help --all/);
 
   const all = cli(os.tmpdir(), "--help", "--all").stdout;

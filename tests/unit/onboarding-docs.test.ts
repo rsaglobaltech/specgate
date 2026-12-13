@@ -30,8 +30,8 @@ test("REQ-475 SCN-475a: the Start page — an existing project in at most six st
   });
   assert.match(existing[0]!, /npm i -D @rsaglobaltech\/specgate/);
   assert.ok(
-    existing.some((s) => /`npx specgate adopt`/.test(s)),
-    "adopt is a step"
+    existing.some((s) => /`npx specgate init`/.test(s)),
+    "init, which adopts a folder with code, is a step"
   );
   assert.ok(
     existing.some((s) => /`npx specgate apply REQ-\d+`/.test(s)),

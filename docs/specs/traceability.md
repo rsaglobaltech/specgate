@@ -251,7 +251,7 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-415 | SCN-415a | `features/contracts/REQ-415.feature` | - | - | - | - | `scripts/lib/change-review.ts, scripts/lib/story-part.ts, scripts/lib/workspace.ts` | tests/unit/rc10-contract.test.ts | Implemented |
 | REQ-418 | SCN-418a | `features/contracts/REQ-418.feature` | - | - | - | - | `packages/core/src/domain/ApiContract.ts, scripts/harness/run/attempt.ts, scripts/harness/run/worktree-checks.ts, scripts/lib/contracts.ts, scripts/lib/workspace.ts` | tests/unit/rc10-contract.test.ts | Implemented |
 | REQ-419 | SCN-419a | `features/contracts/REQ-419.feature` | - | - | - | - | `scripts/lib/workspace.ts` | tests/unit/rc9-contract.test.ts | Implemented |
-| REQ-107 | SCN-107a | `features/daily-surface/REQ-107.feature` | - | - | - | - | - | tests/unit/compact-use.test.ts | Implemented |
+| REQ-107 | SCN-107a | `features/daily-surface/REQ-107.feature` | - | - | - | - | `scripts/lib/surface.ts` | tests/unit/compact-use.test.ts, tests/unit/draft-checklist.test.ts, tests/unit/site-matches-cli.test.ts | Implemented |
 | REQ-108 | SCN-108a | `features/daily-surface/REQ-108.feature` | - | - | - | - | - | tests/unit/compact-use.test.ts | Implemented |
 | REQ-109 | SCN-109a | `features/daily-surface/REQ-109.feature` | - | - | - | - | - | tests/unit/compact-use.test.ts | Implemented |
 | REQ-110 | SCN-110a | `features/daily-surface/REQ-110.feature` | - | - | - | - | - | tests/unit/compact-use.test.ts | Implemented |
