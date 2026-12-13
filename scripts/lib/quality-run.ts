@@ -638,7 +638,8 @@ export function runCheck(
     return {
       ...ran,
       ok: false,
-      output: `${ran.output}\n(${check.name} ${timedOut ? `timed out after ${check.timeout} s` : `exited ${r.status}`} without writing ${check.sarif})`.trim(),
+      output:
+        `${ran.output}\n(${check.name} ${timedOut ? `timed out after ${check.timeout} s` : `exited ${r.status}`} without writing ${check.sarif})`.trim(),
       couldNotRun: timedOut
         ? `timed out after ${check.timeout} s without writing ${check.sarif}`
         : `exited ${r.status} without writing ${check.sarif}`,
@@ -820,22 +821,24 @@ export function runStages(
     });
     unknownBase.push(onEach ? onEach(BASE_CHECK, run) : run());
   }
-  return unknownBase.concat(checksFor(config, stages).map((check) => {
-    const run = () =>
-      runCheck(
-        projectDir,
-        check,
-        ctx,
-        {
-          diffCoverage: config.diffCoverage,
-          mutationScore: config.mutationScore,
-          commitTypes: config.commitTypes,
-          ci: stages.includes("ci"),
-        },
-        agents
-      );
-    return onEach ? onEach(check, run) : run();
-  }));
+  return unknownBase.concat(
+    checksFor(config, stages).map((check) => {
+      const run = () =>
+        runCheck(
+          projectDir,
+          check,
+          ctx,
+          {
+            diffCoverage: config.diffCoverage,
+            mutationScore: config.mutationScore,
+            commitTypes: config.commitTypes,
+            ci: stages.includes("ci"),
+          },
+          agents
+        );
+      return onEach ? onEach(check, run) : run();
+    })
+  );
 }
 
 /**

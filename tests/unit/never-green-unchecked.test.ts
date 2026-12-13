@@ -32,7 +32,11 @@ const GIT_ENV = {
 };
 
 function git(dir: string, ...args: string[]) {
-  const r = spawnSync("git", args, { cwd: dir, encoding: "utf8", env: { ...process.env, ...GIT_ENV } });
+  const r = spawnSync("git", args, {
+    cwd: dir,
+    encoding: "utf8",
+    env: { ...process.env, ...GIT_ENV },
+  });
   assert.equal(r.status, 0, r.stdout + r.stderr);
 }
 
@@ -47,10 +51,14 @@ function project(checks: string[], branch = "feature/x", withMain = false) {
   fs.mkdirSync(path.join(dir, "lib"), { recursive: true });
   fs.writeFileSync(path.join(dir, "package.json"), '{"name":"d","version":"1.0.0"}');
   fs.writeFileSync(path.join(dir, "lib/index.js"), "module.exports = {};\n");
-  const adopt = spawnSync(process.execPath, [CLI, "adopt", "--project-dir", dir, "--no-capabilities"], {
-    encoding: "utf8",
-    env: { ...process.env, NO_COLOR: "1" },
-  });
+  const adopt = spawnSync(
+    process.execPath,
+    [CLI, "adopt", "--project-dir", dir, "--no-capabilities"],
+    {
+      encoding: "utf8",
+      env: { ...process.env, NO_COLOR: "1" },
+    }
+  );
   assert.equal(adopt.status, 0, adopt.stdout + adopt.stderr);
   const file = path.join(dir, "harness.config.yaml");
   const kept = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "harness_version: 1\n";
@@ -167,7 +175,13 @@ test("REQ-913 SCN-913a: a review with no agent is skipped", () => {
   const o = runCheck(dir, check, ctx, { diffCoverage: null, mutationScore: null }, agents);
   assert.equal(o.ok, false);
   assert.match(o.skipped, /profile:/);
-  const adversary = runCheck(dir, { ...check, name: "adversary", run: "builtin:adversary" }, ctx, { diffCoverage: null, mutationScore: null }, agents);
+  const adversary = runCheck(
+    dir,
+    { ...check, name: "adversary", run: "builtin:adversary" },
+    ctx,
+    { diffCoverage: null, mutationScore: null },
+    agents
+  );
   assert.equal(adversary.ok, false);
   assert.ok(adversary.skipped, JSON.stringify(adversary));
 });
