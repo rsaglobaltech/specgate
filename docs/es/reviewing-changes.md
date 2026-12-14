@@ -1,4 +1,4 @@
-<!-- translation-of: 9d0e679183f2 -->
+<!-- translation-of: 2c58a6d2f187 -->
 # Cambia un requisito ya entregado
 
 Al final de esta página puedes añadir o cambiar requisitos en un proyecto vivo
@@ -29,8 +29,8 @@ specgate propose add-dynamic-pricing --capability pricing
     + docs/specs/changes/add-dynamic-pricing/specs/pricing/spec.md
 
   Next ───────────────────────────────────────────────────
-  ➜  specgate apply
-     after you write the delta, a test that names each requirement, and the code
+  ➜  specgate change approve add-dynamic-pricing
+     a person, once the delta is written — what it leaves open is a question, and no code before
 ```
 
 - **Las capas** ([ADR-0044](specs/adr/0044-the-three-layers-of-a-change.md)):

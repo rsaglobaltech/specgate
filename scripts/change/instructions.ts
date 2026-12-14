@@ -106,6 +106,7 @@ const DISCOVER_RULES = [
   "Number each criterion `- AC-1: …` under `## Acceptance criteria`: the design must answer every one.",
   "No technology: frameworks, databases, APIs and queues belong in design.md (`layer_discover_technical`).",
   "Once agreed, the story stays put: rewriting it during the design is reported (`layer_discover_rewritten`).",
+  "What the request leaves open is a question here, for the person who approves: never a decision you make in the code.",
 ];
 
 const LAYERED_DESIGN_RULES = [
@@ -155,6 +156,7 @@ export const STAGES: Record<string, Stage> = {
   apply: {
     summary: "Implement the change: write the tests first, then the code.",
     rules: [
+      "Only once a person approved the change: before that, write no test and no code — what the request leaves open is a question in the delta or discover.md, never a decision in the code.",
       "Work one requirement at a time. `specgate status` is the queue.",
       "The scenario in the delta is the acceptance criterion — implement to it, not around it.",
       "Write the test first and mention the requirement's REQ-NNN in it — that mention is the link.",

@@ -606,8 +606,9 @@ function cmdNew(opts: ChangeOptions) {
           created.map((f) => ui.fileLine("added", f)).join("") +
           (VERB === "propose"
             ? ui.next(
-                "specgate apply",
-                "after you write the delta, a test that names each requirement, and the code"
+                `specgate change approve ${changeId}`,
+                // REQ-965: the brake is said, not left to the documents a lite change no longer has.
+                "a person, once the delta is written — what it leaves open is a question, and no code before"
               )
             : ui.next(
                 `specgate change validate ${changeId}`,

@@ -177,7 +177,8 @@ test("REQ-108 SCN-108a: propose opens a change with a delta skeleton", () => {
       assert.ok(!fs.existsSync(path.join(change, f)), `${f} is not scaffolded`);
     }
     assert.match(fs.readFileSync(path.join(change, "change.yaml"), "utf8"), /req_range: \[REQ-\d+/);
-    assert.match(nextStep(r.stdout), /specgate apply/);
+    // REQ-965: the next step is a person's approval, and no code before it.
+    assert.match(nextStep(r.stdout), /specgate change approve add-dynamic-pricing/);
 
     const named = cli(p.dir, "propose", "add-loyalty", "--capability", "loyalty", "--json");
     assert.equal(named.status, 0, out(named));

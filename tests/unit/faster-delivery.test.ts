@@ -34,6 +34,9 @@ test("REQ-965 SCN-965a: a lite change — its story and its delta, no design or 
   try {
     const r = sg(dir, "propose", "tiny-tweak", "--capability", "utm");
     assert.equal(r.status, 0, r.stdout + r.stderr);
+    // The brake the layers used to be is said: a person approves, and no code before.
+    assert.match(r.stdout, /specgate change approve tiny-tweak/);
+    assert.match(r.stdout, /no code before/);
     const change = path.join(dir, "docs/specs/changes/tiny-tweak");
     assert.ok(fs.existsSync(path.join(change, "change.yaml")));
     assert.ok(fs.existsSync(path.join(change, "discover.md")));

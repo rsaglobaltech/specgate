@@ -28,8 +28,8 @@ specgate propose add-dynamic-pricing --capability pricing
     + docs/specs/changes/add-dynamic-pricing/specs/pricing/spec.md
 
   Next ───────────────────────────────────────────────────
-  ➜  specgate apply
-     after you write the delta, a test that names each requirement, and the code
+  ➜  specgate change approve add-dynamic-pricing
+     a person, once the delta is written — what it leaves open is a question, and no code before
 ```
 
 - **The layers** ([ADR-0044](specs/adr/0044-the-three-layers-of-a-change.md)):
