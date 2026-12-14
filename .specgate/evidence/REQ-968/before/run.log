@@ -1,0 +1,88 @@
+▶ dist/tests/unit/faster-delivery.test.js
+✖ REQ-968 SCN-968a: three delivered requirements — one run, their tags joined by or (194.979459ms)
+✖ REQ-968 SCN-968b: the run together fails — it says so, so the gate runs them one by one (179.611666ms)
+✖ REQ-968 SCN-968a: in the gate — the delivered scenarios in one run, then not again on the same code (2691.730208ms)
+✖ REQ-968 SCN-968b: in the gate — one requirement's scenarios fail, the gate names it only (2406.56175ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5576.047833
+
+✖ failing tests:
+
+test at dist/tests/unit/faster-delivery.test.js:195:1
+✖ REQ-968 SCN-968a: three delivered requirements — one run, their tags joined by or (194.979459ms)
+  TypeError: (0 , scenario_runs_1.runScenariosTogether) is not a function
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/faster-delivery.test.js:199:60)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+
+test at dist/tests/unit/faster-delivery.test.js:212:1
+✖ REQ-968 SCN-968b: the run together fails — it says so, so the gate runs them one by one (179.611666ms)
+  TypeError: (0 , scenario_runs_1.runScenariosTogether) is not a function
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/faster-delivery.test.js:216:60)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at dist/tests/unit/faster-delivery.test.js:238:1
+✖ REQ-968 SCN-968a: in the gate — the delivered scenarios in one run, then not again on the same code (2691.730208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '@REQ-001',
+  +   '@REQ-002'
+  -   '@REQ-001 or @REQ-002'
+    ]
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/faster-delivery.test.js:243:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '@REQ-001', '@REQ-002' ],
+    expected: [ '@REQ-001 or @REQ-002' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/faster-delivery.test.js:251:1
+✖ REQ-968 SCN-968b: in the gate — one requirement's scenarios fail, the gate names it only (2406.56175ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  -   '@REQ-001 or @REQ-002',
+      '@REQ-001',
+      '@REQ-002',
+  +   '@SCN-002a'
+    ]
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/faster-delivery.test.js:259:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '@REQ-001', '@REQ-002', '@SCN-002a' ],
+    expected: [ '@REQ-001 or @REQ-002', '@REQ-001', '@REQ-002' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

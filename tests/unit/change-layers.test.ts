@@ -110,9 +110,15 @@ function layered(root: string, discover: string, design: string, tasks?: string)
 
 test("REQ-282 SCN-282a, REQ-100 SCN-100a: a new change", () => {
   const root = mkProject();
-  const r = cli(root, "change", "new", "add-pricing", "--json");
+  const r = cli(root, "change", "new", "add-pricing", "--full", "--json");
   assert.equal(r.status, 0, out(r));
   const dir = changeDir(root, "add-pricing");
+  // REQ-965: a lite change starts with the Discover alone.
+  assert.equal(cli(root, "change", "new", "add-loyalty", "--json").status, 0);
+  const lite = changeDir(root, "add-loyalty");
+  assert.ok(fs.existsSync(path.join(lite, "discover.md")));
+  assert.ok(!fs.existsSync(path.join(lite, "design.md")));
+  assert.ok(!fs.existsSync(path.join(lite, "tasks.md")));
   for (const [file, owner] of [
     ["discover.md", "product"],
     ["design.md", "architect"],
@@ -338,7 +344,11 @@ test("REQ-289 SCN-289a: reviewing a layered draft", () => {
 
 function designProject(rigor: "lite" | "full", criteria: string[]) {
   const root = mkProject();
-  assert.equal(cli(root, "change", "new", "add-pricing", "--capability", "pricing").status, 0);
+  // The layers' templates on disk, whatever the rigor the test then sets (REQ-965).
+  assert.equal(
+    cli(root, "change", "new", "add-pricing", "--capability", "pricing", "--full").status,
+    0
+  );
   const dir = changeDir(root, "add-pricing");
   const yaml = path.join(dir, "change.yaml");
   put(yaml, fs.readFileSync(yaml, "utf8").replace(/^rigor:.*$/m, `rigor: ${rigor}`));

@@ -123,6 +123,11 @@ export function artifactState(
   if (config.rigor !== "full" && !exists.design) {
     skipped.design = true;
   }
+  // faster-delivery REQ-965: and the tasks of a layered change, which lite no
+  // longer scaffolds: the delta and the tests already say what is delivered.
+  if (config.rigor !== "full" && config.schema === LAYERED_SCHEMA && !exists.tasks) {
+    skipped.tasks = true;
+  }
 
   const satisfied = (id: string) => exists[id] || skipped[id];
 

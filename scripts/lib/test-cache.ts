@@ -160,3 +160,75 @@ export class TestCache {
     }
   }
 }
+
+export const SUITE_CACHE_FILE = "suite-cache.json";
+/** The delivered requirements' scenarios, kept like the suite (REQ-968). */
+export const SCENARIO_CACHE_FILE = "scenario-cache.json";
+
+/**
+ * faster-delivery REQ-967: what a whole-suite run is judged on — the command,
+ * the runtime, and every file of the project but the change folders, the
+ * generated matrix and the tools' own state, which no test reads. An agent
+ * that edits only its change's documents and runs the gate again does not wait
+ * for the same suite on the same code. Conservative: any other file, Markdown
+ * included, runs it again.
+ */
+export function suiteFingerprint(
+  projectDir: string,
+  command: string,
+  files: ReadonlySet<string>
+): string {
+  const skipped = (f: string) =>
+    /^(\.git|\.specgate|\.harness|\.claude|\.codex|\.cursor|\.agents)\//.test(f) ||
+    f.startsWith("docs/specs/changes/") ||
+    f === "docs/specs/traceability.md";
+  const lines = [
+    "specgate-suite-cache 1",
+    `command ${command}`,
+    `node ${process.version} ${process.platform} ${process.arch}`,
+  ];
+  for (const f of [...files].filter((x) => !skipped(x)).sort()) {
+    let h = "missing";
+    try {
+      h = sha(fs.readFileSync(path.join(projectDir, ...f.split("/"))));
+    } catch {
+      /* a file that cannot be read is part of the key as missing */
+    }
+    lines.push(`${f} ${h}`);
+  }
+  return sha(lines.join("\n"));
+}
+
+/** Did the whole suite pass on this fingerprint last time? `file`: another run kept the same way. */
+export function suitePassed(
+  projectDir: string,
+  fingerprint: string,
+  file = SUITE_CACHE_FILE
+): boolean {
+  try {
+    const doc = JSON.parse(fs.readFileSync(stateFileFor(projectDir, file).file, "utf8")) as {
+      fingerprint?: string;
+    };
+    return doc.fingerprint === fingerprint;
+  } catch {
+    return false;
+  }
+}
+
+/** Keep a passing run's fingerprint; a failure forgets it. */
+export function recordSuite(
+  projectDir: string,
+  fingerprint: string,
+  passed: boolean,
+  file = SUITE_CACHE_FILE
+): void {
+  try {
+    writeState(
+      projectDir,
+      file,
+      `${JSON.stringify(passed ? { fingerprint, passedAt: new Date().toISOString() } : {}, null, 2)}\n`
+    );
+  } catch {
+    /* without the record, the next check runs the suite: slower, never wrong */
+  }
+}

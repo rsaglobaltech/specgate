@@ -169,17 +169,16 @@ test("REQ-108 SCN-108a: propose opens a change with a delta skeleton", () => {
     const r = cli(p.dir, "propose", "add-dynamic-pricing");
     assert.equal(r.status, 0, out(r));
     const change = path.join(p.dir, "docs/specs/changes/add-dynamic-pricing");
-    for (const f of [
-      "discover.md",
-      "design.md",
-      "tasks.md",
-      "change.yaml",
-      "specs/add-dynamic-pricing/spec.md",
-    ]) {
+    for (const f of ["discover.md", "change.yaml", "specs/add-dynamic-pricing/spec.md"]) {
       assert.ok(fs.existsSync(path.join(change, f)), `${f} exists`);
     }
+    // REQ-965: a lite change is not handed a design and tasks to fill.
+    for (const f of ["design.md", "tasks.md"]) {
+      assert.ok(!fs.existsSync(path.join(change, f)), `${f} is not scaffolded`);
+    }
     assert.match(fs.readFileSync(path.join(change, "change.yaml"), "utf8"), /req_range: \[REQ-\d+/);
-    assert.match(nextStep(r.stdout), /specgate apply/);
+    // REQ-965: the next step is a person's approval, and no code before it.
+    assert.match(nextStep(r.stdout), /specgate change approve add-dynamic-pricing/);
 
     const named = cli(p.dir, "propose", "add-loyalty", "--capability", "loyalty", "--json");
     assert.equal(named.status, 0, out(named));
@@ -456,7 +455,8 @@ test("REQ-112 SCN-112b: archive merges a delivered change, keeping its statuses"
     }
     const r = cli(p.dir, "archive", "add-dynamic-pricing");
     assert.equal(r.status, 0, out(r));
-    assert.match(out(r), /archive_tasks_incomplete/, "unchecked tasks are a warning");
+    // REQ-965: a lite change has no tasks.md, so there are no boxes to tick.
+    assert.doesNotMatch(out(r), /archive_tasks_incomplete/);
     const spec = capabilityFiles(p.dir);
     assert.match(spec, /REQ-002[\s\S]*?status=Implemented/);
     assert.match(spec, /REQ-003[\s\S]*?status=Implemented/);

@@ -1,4 +1,4 @@
-<!-- translation-of: 00daa6e1f480 -->
+<!-- translation-of: 6654d8fd8cda -->
 # Qué decirle a tu agente
 
 Specgate no piensa por tu agente de código, y tampoco necesita que tu agente
@@ -102,6 +102,10 @@ apruebes» de la cuarta, en Claude Code, OpenCode y Codex, decida lo que decida 
 el código espera un test que nombre el requisito, un gate en rojo
 impide que la sesión termine y `specgate change approve` se rechaza desde
 la sesión. Aprobar necesita a una persona en un terminal.
+
+Cuando la persona haya aprobado, sigue en la misma sesión —`claude --continue`,
+`codex resume --last`— en vez de abrir otra: el agente ya conoce el change, y
+una sesión nueva gasta sus primeros turnos en volver a encontrarlo.
 
 ## Siguiente
 

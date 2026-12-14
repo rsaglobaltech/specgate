@@ -432,8 +432,8 @@ specgate propose add-reservations --capability reservations
     + docs/specs/changes/add-reservations/specs/reservations/spec.md
 
   Next ───────────────────────────────────────────────────
-  ➜  specgate apply
-     after you write the delta, a test that names each requirement, and the code
+  ➜  specgate change approve add-reservations
+     a person, once the delta is written — what it leaves open is a question, and no code before
 ```
 
 The reserved range means two changes in flight never hand out the same

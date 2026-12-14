@@ -25,20 +25,20 @@ specgate propose add-dynamic-pricing --capability pricing
 
     + docs/specs/changes/add-dynamic-pricing/change.yaml
     + docs/specs/changes/add-dynamic-pricing/discover.md
-    + docs/specs/changes/add-dynamic-pricing/design.md
-    + docs/specs/changes/add-dynamic-pricing/tasks.md
     + docs/specs/changes/add-dynamic-pricing/specs/pricing/spec.md
 
   Next ───────────────────────────────────────────────────
-  ➜  specgate apply
-     after you write the delta, a test that names each requirement, and the code
+  ➜  specgate change approve add-dynamic-pricing
+     a person, once the delta is written — what it leaves open is a question, and no code before
 ```
 
 - **The layers** ([ADR-0044](specs/adr/0044-the-three-layers-of-a-change.md)):
   `discover.md` is product's (context, use case, criteria `- AC-1: …`),
   `design.md` the architect's (it names every criterion), `tasks.md` the
-  developer's (each task names its `REQ-NNN`). `change validate` warns on each
-  rule; a 0.27 change's `proposal.md` is its Discover.
+  developer's (each task names its `REQ-NNN`). A lite change starts with the
+  Discover and the delta alone; `--full` scaffolds and owes the other two.
+  `change validate` warns on each rule; a 0.27 change's `proposal.md` is its
+  Discover.
 - **The delta** is `specs/<capability>/spec.md`: only the requirements this
   change adds, modifies or removes. It is named after the change unless
   `--capability` names the capability it belongs to.

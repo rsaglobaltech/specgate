@@ -1,0 +1,12 @@
+▶ dist/tests/unit/faster-delivery.test.js
+✔ REQ-966 SCN-966a: no artefact named — every instruction of the only open change, in one answer (4088.157791ms)
+✔ REQ-966 SCN-966b: several changes open — the one not yet delivered (3487.670958ms)
+✔ REQ-966 SCN-966c: proposal in a layered change — the instructions for discover (2827.323916ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10721.915625

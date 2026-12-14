@@ -295,3 +295,7 @@
 {"req":"REQ-959","capability":"quality","at":"2026-12-13T16:04:05.277Z"}
 {"req":"REQ-962","capability":"agent-integration","at":"2026-12-13T17:29:07.785Z"}
 {"req":"REQ-962","capability":"agent-integration","at":"2026-12-13T17:29:57.018Z"}
+{"req":"REQ-965","capability":"change-lifecycle","at":"2026-12-14T08:26:39.142Z"}
+{"req":"REQ-966","capability":"change-lifecycle","at":"2026-12-14T08:27:15.069Z"}
+{"req":"REQ-967","capability":"change-lifecycle","at":"2026-12-14T08:28:13.443Z"}
+{"req":"REQ-968","capability":"change-lifecycle","at":"2026-12-14T08:29:07.620Z"}

@@ -1,4 +1,4 @@
-<!-- translation-of: 998c15b8cc38 -->
+<!-- translation-of: 16b161865712 -->
 <!-- specgate:allow-placeholders — this file documents the {{VAR}} template syntax. -->
 # 🚗 Tutorial de principio a fin — construyendo **Smart Parking**
 
@@ -433,8 +433,8 @@ specgate propose add-reservations --capability reservations
     + docs/specs/changes/add-reservations/specs/reservations/spec.md
 
   Next ───────────────────────────────────────────────────
-  ➜  specgate apply
-     after you write the delta, a test that names each requirement, and the code
+  ➜  specgate change approve add-reservations
+     a person, once the delta is written — what it leaves open is a question, and no code before
 ```
 
 El rango reservado hace que dos changes en curso nunca repartan el mismo

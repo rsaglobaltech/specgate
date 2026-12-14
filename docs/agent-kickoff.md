@@ -102,6 +102,10 @@ decides: the code waits for a test that names the requirement, a red gate
 stops the session from ending, and `specgate change approve` is refused from
 the session. Approving needs a person at a terminal.
 
+Once the person has approved, go on in the same session — `claude --continue`,
+`codex resume --last` — rather than a new one: the agent already knows the
+change, and a fresh session spends its first turns finding it again.
+
 ## Next
 
 - [Agents](agents.md): what `agents init` writes for each tool

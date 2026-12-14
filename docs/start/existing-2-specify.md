@@ -75,8 +75,8 @@ $ specgate propose invoice-rounding
     + docs/specs/changes/invoice-rounding/specs/invoice-rounding/spec.md
 
   Next ───────────────────────────────────────────────────
-  ➜  specgate apply
-     after you write the delta, a test that names each requirement, and the code
+  ➜  specgate change approve invoice-rounding
+     a person, once the delta is written — what it leaves open is a question, and no code before
 ```
 <!-- specgate:out-existing-propose:end -->
 
