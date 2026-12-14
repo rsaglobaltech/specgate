@@ -208,6 +208,7 @@ computed — `strict_tdd_*` covers `strict_tdd_1` through `strict_tdd_3`.
 | `archive_retire_not_declared` | `packages/core/src/application/ArchiveChangeUseCase.ts` |
 | `archive_target_exists` | `packages/core/src/application/ArchiveChangeUseCase.ts` |
 | `traceability_upgraded` | `packages/core/src/application/ArchiveChangeUseCase.ts` |
+| `artifact_required` | `scripts/change/instructions.ts` |
 | `artifact_unknown` | `scripts/change/instructions.ts` |
 | `change_not_found` | `scripts/change/instructions.ts` |
 | `project_not_found` | `scripts/change/instructions.ts` |

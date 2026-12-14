@@ -391,6 +391,23 @@ export function main(argv: string[], templates: Record<string, ArtifactTemplate>
   const ids = listChangeIds(projectDir);
   const changeId = positional[0] || (ids.length === 1 ? ids[0] : undelivered(projectDir, ids));
 
+  if (!changeId && !artifact) {
+    // No artefact named and no change to answer for: name one, or open one.
+    io.usage(NULL_SHAPE, [
+      error(
+        "artifact_required",
+        ids.length === 0
+          ? "No active changes, and no artefact named."
+          : `Several active changes, none to choose — name an artefact and the change: ${ids.join(", ")}.`,
+        {
+          fix:
+            ids.length === 0
+              ? "Open one first: specgate propose <id>"
+              : `specgate change instructions <${KNOWN.join("|")}> <change-id>`,
+        }
+      ),
+    ]);
+  }
   if (!changeId) {
     io.fail(NULL_SHAPE, [
       error(
