@@ -21,6 +21,7 @@ import {
   templateLayeredTasks,
 } from "../../packages/core/src/domain/ChangeLayers";
 import * as fs from "node:fs";
+import { spawnSync } from "node:child_process";
 import * as path from "node:path";
 
 import { resolveProjectDir } from "../lib/project-root";
@@ -36,6 +37,7 @@ import {
 import type { ChangeConfig } from "../../packages/core/src/infrastructure/ChangeWorkspace";
 import { artifactState, artifactsFor, ARTIFACTS } from "./artifacts";
 import { BUILT_IN } from "../schema/registry";
+import { openChanges } from "../plugin/project-state";
 import type { SchemaArtifact } from "../schema/registry";
 
 /** Renders one artefact's skeleton for a change. */
@@ -308,11 +310,13 @@ export function knownFor(projectDir: string, config: ChangeConfig): string[] {
 function usage() {
   process.stdout.write(
     "Usage:\n" +
-      `  specgate change instructions <${KNOWN.join("|")}> [<change-id>] [--json]\n\n` +
+      `  specgate change instructions [<${KNOWN.join("|")}>] [<change-id>] [--json]\n\n` +
       "Everything needed to write one artefact of a change: the template, the\n" +
       "rules the validator enforces, the project's declared stack, and what\n" +
       "writing it unblocks. The single context engine behind the slash commands,\n" +
-      "the harness and the MCP server.\n"
+      "the harness and the MCP server. With no artefact named, every one the\n" +
+      "change uses, in one answer. With no change named, the only open one, or\n" +
+      "the only one not yet delivered.\n"
   );
 }
 
@@ -326,21 +330,33 @@ export function main(argv: string[], templates: Record<string, ArtifactTemplate>
     process.exit(EXIT.OK);
   }
 
-  const artifact = args[0];
-  if (!artifact) {
-    if (!io.json) usage();
-    io.usage(NULL_SHAPE, [
-      error("artifact_required", "Name the artefact you want instructions for.", {
-        fix: `Use one of: ${KNOWN.join(", ")}.`,
-      }),
-    ]);
+  // faster-delivery REQ-966: with no artefact named — or only the change —
+  // every instruction of the change comes at once; one call, not one per file.
+  let artifact: string | null = args[0] && !args[0].startsWith("-") ? args[0] : null;
+  let firstPositional = 1;
+  if (artifact && !ANY_KNOWN.includes(artifact) && artifact !== "proposal") {
+    // `instructions <change-id>`: the change, every instruction.
+    const at = args.indexOf("--project-dir");
+    try {
+      if (
+        listChangeIds(resolveProjectDir(at >= 0 && args[at + 1] ? args[at + 1] : ".")).includes(
+          artifact
+        )
+      ) {
+        artifact = null;
+        firstPositional = 0;
+      }
+    } catch {
+      /* not in a project: the typo check below says so */
+    }
   }
+  if (!artifact && args[0] && args[0].startsWith("-")) firstPositional = 0;
 
   // A cheap typo check against every artefact any built-in schema declares.
   // The precise, schema-specific check happens once the change is resolved —
   // but running only that one turns `instructions nonsense` in a project with
   // no changes into "no active change", which hides the real mistake.
-  if (!ANY_KNOWN.includes(artifact)) {
+  if (artifact && !ANY_KNOWN.includes(artifact)) {
     io.usage(NULL_SHAPE, [
       error("artifact_unknown", `Unknown artefact: ${artifact}.`, {
         target: artifact,
@@ -353,7 +369,7 @@ export function main(argv: string[], templates: Record<string, ArtifactTemplate>
   // positional and it gets read as a change id.
   const positional: string[] = [];
   let projectDirArg = ".";
-  for (let i = 1; i < args.length; i++) {
+  for (let i = firstPositional; i < args.length; i++) {
     if (args[i] === "--project-dir" && args[i + 1]) {
       projectDirArg = args[++i];
     } else if (!args[i].startsWith("-")) {
@@ -373,7 +389,7 @@ export function main(argv: string[], templates: Record<string, ArtifactTemplate>
   }
 
   const ids = listChangeIds(projectDir);
-  const changeId = positional[0] || (ids.length === 1 ? ids[0] : null);
+  const changeId = positional[0] || (ids.length === 1 ? ids[0] : undelivered(projectDir, ids));
 
   if (!changeId) {
     io.fail(NULL_SHAPE, [
@@ -386,7 +402,7 @@ export function main(argv: string[], templates: Record<string, ArtifactTemplate>
           fix:
             ids.length === 0
               ? "Open one first: specgate propose <id>"
-              : `specgate change instructions ${artifact} <change-id>`,
+              : `specgate change instructions ${artifact ? `${artifact} ` : ""}<change-id>`,
         }
       ),
     ]);
@@ -403,7 +419,17 @@ export function main(argv: string[], templates: Record<string, ArtifactTemplate>
   // Which artefact names are valid depends on the change's schema — `bdd-first`
   // recognises `feature`, `spec-driven` does not. So this check waits until the
   // change is resolved rather than using the default vocabulary.
-  const known = knownFor(projectDir, readConfig(projectDir, changeId));
+  const config = readConfig(projectDir, changeId);
+  const known = knownFor(projectDir, config);
+  if (!artifact) {
+    const all = everyInstruction(projectDir, changeId, config, templates);
+    io.emit({ instructions: null, all }, () => all.forEach(renderHuman));
+    process.exit(EXIT.OK);
+  }
+  // REQ-966: a layered change's proposal is its Discover.
+  if (artifact === "proposal" && !known.includes("proposal") && known.includes("discover")) {
+    artifact = "discover";
+  }
   if (!known.includes(artifact)) {
     io.usage(NULL_SHAPE, [
       error("artifact_unknown", `Unknown artefact: ${artifact}.`, {
@@ -416,6 +442,50 @@ export function main(argv: string[], templates: Record<string, ArtifactTemplate>
   const instructions = buildInstructions(projectDir, artifact, changeId, templates);
   io.emit({ instructions }, () => renderHuman(instructions));
   process.exit(EXIT.OK);
+}
+
+/**
+ * faster-delivery REQ-966: with several open changes, the one the agent is on —
+ * the change named like the git branch, else the only one not yet delivered,
+ * else the one not yet delivered changed last. Instructions only read, and the
+ * answer names the change, so a guess costs nothing; null when none is open.
+ */
+function undelivered(projectDir: string, ids: string[]): string | null {
+  const branch = spawnSync("git", ["rev-parse", "--abbrev-ref", "HEAD"], {
+    cwd: projectDir,
+    encoding: "utf8",
+  });
+  const onBranch = branch.status === 0 ? branch.stdout.trim().replace(/^.*\//, "") : "";
+  if (onBranch && ids.includes(onBranch)) return onBranch;
+  const open = openChanges(projectDir).filter(
+    (ch) => ids.includes(ch.id) && (ch.requirements.length === 0 || ch.pending.length > 0)
+  );
+  if (open.length === 0) return null;
+  const changed = (id: string) => {
+    let latest = 0;
+    const walk = (dir: string) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, e.name);
+        if (e.isDirectory()) walk(full);
+        else latest = Math.max(latest, fs.statSync(full).mtimeMs);
+      }
+    };
+    walk(paths(projectDir).change(id));
+    return latest;
+  };
+  return open.map((ch) => ({ id: ch.id, at: changed(ch.id) })).sort((a, b) => b.at - a.at)[0].id;
+}
+
+/** Every artefact the change still uses, then the stage after them: one answer (REQ-966). */
+export function everyInstruction(
+  projectDir: string,
+  changeId: string,
+  config: ChangeConfig,
+  templates: Record<string, ArtifactTemplate>
+): Instructions[] {
+  const states = artifactState(projectDir, changeId, config);
+  const ids = states.filter((st) => st.status !== "skipped").map((st) => st.id);
+  return [...ids, "apply"].map((id) => buildInstructions(projectDir, id, changeId, templates));
 }
 
 function renderHuman(ins: Instructions): void {

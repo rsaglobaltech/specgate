@@ -85,3 +85,26 @@ export function requirementsWithScenarios(projectDir: string): Set<string> {
   walk(path.join(projectDir, "features"));
   return out;
 }
+
+/**
+ * faster-delivery REQ-968: the scenarios of every delivered requirement in one
+ * run — their tags joined by `or`, the expression Cucumber's runners read —
+ * when the command takes `{tags}`. A pass speaks for all of them; a failure,
+ * or a command without `{tags}`, falls back to one run per requirement, which
+ * says which. Null when they cannot be run together.
+ */
+export function runScenariosTogether(
+  projectDir: string,
+  requirements: readonly string[],
+  bddCmd = scenarioCommand(projectDir)
+): { ok: boolean; command: string } | null {
+  if (requirements.length < 2 || !bddCmd.includes("{tags}")) return null;
+  const command = withTag(bddCmd, requirements.map((r) => `@${r}`).join(" or "));
+  const run = spawnSync(forShell(command), {
+    cwd: projectDir,
+    encoding: "utf8",
+    shell: true,
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  return { ok: run.status === 0, command };
+}

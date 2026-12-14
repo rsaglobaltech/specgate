@@ -1,0 +1,13 @@
+▶ dist/tests/unit/faster-delivery.test.js
+✔ REQ-968 SCN-968a: three delivered requirements — one run, their tags joined by or (1053.222417ms)
+✔ REQ-968 SCN-968b: the run together fails — it says so, so the gate runs them one by one (1356.593583ms)
+✔ REQ-968 SCN-968a: in the gate — the delivered scenarios in one run, then not again on the same code (15555.839458ms)
+✔ REQ-968 SCN-968b: in the gate — one requirement's scenarios fail, the gate names it only (9745.543834ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28260.584291

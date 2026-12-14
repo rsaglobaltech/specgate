@@ -1,4 +1,4 @@
-<!-- translation-of: d2d51e7a20ad -->
+<!-- translation-of: 9d0e679183f2 -->
 # Cambia un requisito ya entregado
 
 Al final de esta página puedes añadir o cambiar requisitos en un proyecto vivo
@@ -26,8 +26,6 @@ specgate propose add-dynamic-pricing --capability pricing
 
     + docs/specs/changes/add-dynamic-pricing/change.yaml
     + docs/specs/changes/add-dynamic-pricing/discover.md
-    + docs/specs/changes/add-dynamic-pricing/design.md
-    + docs/specs/changes/add-dynamic-pricing/tasks.md
     + docs/specs/changes/add-dynamic-pricing/specs/pricing/spec.md
 
   Next ───────────────────────────────────────────────────
@@ -38,8 +36,10 @@ specgate propose add-dynamic-pricing --capability pricing
 - **Las capas** ([ADR-0044](specs/adr/0044-the-three-layers-of-a-change.md)):
   `discover.md` es de producto (contexto, caso de uso, criterios `- AC-1: …`),
   `design.md` del arquitecto (nombra cada criterio), `tasks.md` del
-  desarrollador (cada tarea nombra su `REQ-NNN`). `change validate` avisa de
-  cada regla; el `proposal.md` de un change de la 0.27 es su Discover.
+  desarrollador (cada tarea nombra su `REQ-NNN`). Un change lite empieza solo
+  con el Discover y el delta; `--full` crea y exige los otros dos.
+  `change validate` avisa de cada regla; el `proposal.md` de un change de la
+  0.27 es su Discover.
 - **El delta** es `specs/<capability>/spec.md`: solo los requisitos que este
   change añade, modifica o elimina. Lleva el nombre del change salvo que
   `--capability` nombre la capacidad a la que pertenece.

@@ -9,6 +9,13 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 
 ## [Unreleased]
 
+### Changed
+
+- A lite change starts with its Discover and delta only; design and tasks with `--full` (REQ-965).
+- `change instructions` with no artefact answers for the whole change, and picks the change still to deliver (REQ-966).
+- `check` does not rerun the same suite, or the same scenarios, on the same code; `--no-cache` does (REQ-967, REQ-968).
+- The delivered scenarios run in one command, one by one only on a failure (REQ-968).
+
 ## [1.10.0] — 2026-12-11
 
 ### Added

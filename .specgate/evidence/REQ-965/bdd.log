@@ -1,0 +1,41 @@
+▶ dist/tests/unit/change-cli.test.js
+✔ dist/tests/unit/change-cli.test.js (317.264833ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 337.58375
+▶ dist/tests/unit/change-layers.test.js
+✔ dist/tests/unit/change-layers.test.js (230.463667ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 277.506542
+▶ dist/tests/unit/compact-use.test.js
+✔ dist/tests/unit/compact-use.test.js (221.576542ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 239.878584
+▶ dist/tests/unit/faster-delivery.test.js
+✔ REQ-965 SCN-965a: a lite change — its story and its delta, no design or tasks, and no finding about it (3765.206042ms)
+✔ REQ-965 SCN-965b: a full change — design and tasks besides the story and the delta (1958.459959ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6063.936959

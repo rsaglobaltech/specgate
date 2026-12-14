@@ -1,0 +1,110 @@
+▶ dist/tests/unit/faster-delivery.test.js
+✖ REQ-966 SCN-966a: no artefact named — every instruction of the only open change, in one answer (908.360292ms)
+✖ REQ-966 SCN-966b: several changes open — the one not yet delivered (1086.184292ms)
+✖ REQ-966 SCN-966c: proposal in a layered change — the instructions for discover (763.308959ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2848.688666
+
+✖ failing tests:
+
+test at dist/tests/unit/faster-delivery.test.js:99:1
+✖ REQ-966 SCN-966a: no artefact named — every instruction of the only open change, in one answer (908.360292ms)
+  AssertionError [ERR_ASSERTION]: {
+    "instructions": null,
+    "status": [
+      {
+        "severity": "error",
+        "code": "artifact_unknown",
+        "message": "Unknown artefact: --project-dir.",
+        "target": "--project-dir",
+        "fix": "Use one of: proposal, specs, design, tasks, discover, feature, apply, archive."
+      }
+    ]
+  }
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/faster-delivery.test.js:104:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/faster-delivery.test.js:116:1
+✖ REQ-966 SCN-966b: several changes open — the one not yet delivered (1086.184292ms)
+  AssertionError [ERR_ASSERTION]: {
+    "instructions": null,
+    "status": [
+      {
+        "severity": "error",
+        "code": "change_ambiguous",
+        "message": "Several active changes — name the one you mean: new-one, old-one.",
+        "fix": "specgate change instructions specs <change-id>"
+      }
+    ]
+  }
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/faster-delivery.test.js:130:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/faster-delivery.test.js:137:1
+✖ REQ-966 SCN-966c: proposal in a layered change — the instructions for discover (763.308959ms)
+  AssertionError [ERR_ASSERTION]: {
+    "instructions": null,
+    "status": [
+      {
+        "severity": "error",
+        "code": "artifact_unknown",
+        "message": "Unknown artefact: proposal.",
+        "target": "proposal",
+        "fix": "This change follows the \"layered\" schema. Use one of: discover, specs, design, tasks, apply, archive."
+      }
+    ]
+  }
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/faster-delivery.test.js:142:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,32 @@
+▶ dist/tests/unit/faster-delivery.test.js
+✖ REQ-967 SCN-967a SCN-967b: a change's document edited — not run again; the code edited — run; --no-cache — run (2005.794833ms)
+✔ REQ-967 SCN-967c: a failed run keeps nothing — the same code runs the suite again (4608.7605ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6713.314417
+
+✖ failing tests:
+
+test at dist/tests/unit/faster-delivery.test.js:158:1
+✖ REQ-967 SCN-967a SCN-967b: a change's document edited — not run again; the code edited — run; --no-cache — run (2005.794833ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(fs.existsSync(path.join(dir, ".git", "specgate", "suite-cache.json")))
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/faster-delivery.test.js:165:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
