@@ -1,4 +1,4 @@
-<!-- translation-of: 9e889e47c0eb -->
+<!-- translation-of: 40346005ae77 -->
 # Versiones y despliegue
 
 Cómo se corta y se publica una versión de Specgate —en npm, en el registro de
@@ -133,9 +133,7 @@ esquema más nuevo que el que soporta la CLI, así que hacerlo al revés hace fa
 5. Comprueba que la versión se examinó con las herramientas de agente reales:
    `specgate compat check-release` falla con `compat_not_examined` hasta que el
    examen de compatibilidad ejecutó esta versión (`specgate compat run --level L0 --task deliver`).
-   Las herramientas que exige son las de `required:` en `.specgate/compat.yaml`; de una
-   `optional:` solo dice cuándo se examinó por última vez (`--tool opencode` la examina).
-   Sin archivo, todas son obligatorias.
+   `.specgate/compat.yaml` lista las herramientas `required:` (sin archivo, todas) y las `optional:`, que nunca bloquean.
 6. Abre un PR a **`develop`** —nunca directamente a `main`, que está protegida—:
    deben pasar los doce [checks obligatorios](../../CONTRIBUTING.md#required-checks).
 7. Haz merge en `develop`, espera a CI en el propio `develop` y luego haz
