@@ -1,4 +1,4 @@
-<!-- translation-of: 1431731ed25c -->
+<!-- translation-of: e167778da7f1 -->
 # El gate en tu máquina
 
 Ejecuta el gate antes de hacer push y un pull request en rojo será raro. Al
@@ -38,10 +38,29 @@ Compara los ids de requisito con la rama en la que harás merge, como hace CI:
 specgate check --base origin/main
 ```
 
-Sin `--base`, usa `SPECGATE_BASE`, luego `pr.base` en `alm.config.yaml`, y
-luego la rama por defecto de origin. Dos ramas que añaden cada una un
-`REQ-012` con un título distinto fallan aquí, antes del merge, con el
-siguiente id libre en ambos lados.
+Dos ramas que añaden cada una un `REQ-012` con un título distinto fallan
+aquí, antes del merge, con el siguiente id libre en ambos lados.
+
+### La rama base
+
+Todo comando que compara con una base —la comprobación de ids,
+`check --affected`, los checks de calidad, `drift`, la evidencia— toma la
+primera de:
+
+1. `--base`, luego `SPECGATE_BASE`;
+2. la rama a la que apunta una pull request en CI (`GITHUB_BASE_REF`,
+   `CI_MERGE_REQUEST_TARGET_BRANCH_NAME`, `SYSTEM_PULLREQUEST_TARGETBRANCH`,
+   `CHANGE_TARGET`);
+3. `pr: base:` en `alm.config.yaml`;
+4. gitflow: `develop` para una rama `feature/…` o `bugfix/…`, `main` (si no,
+   `master`) para una `release/…` o `hotfix/…`;
+5. la rama por defecto de origin, luego `main`, `master` o `develop`.
+
+De ellas se queda con la primera que existe y comparte historia con HEAD, y
+prefiere `origin/<rama>` a una copia local que va por detrás. Una base que
+nombras (pasos 1 y 2) nunca se cambia por otra: si no está aquí, el gate lo
+dice. Sin ninguna base, `check --ci` falla con `quality_base_unknown`: trae el
+historial (`fetch-depth: 0`) o nombra la base.
 
 Frente a la base, el gate también nombra lo que la rama cambia en los
 controles —el guard, `.specgate/gate.yaml`, las aprobaciones de un change, la

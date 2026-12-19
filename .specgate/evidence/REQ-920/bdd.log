@@ -1,0 +1,15 @@
+▶ dist/tests/unit/one-base-branch.test.js
+✔ REQ-920 SCN-920a: a feature branch of a gitflow project compares with develop (1489.417667ms)
+✔ REQ-920 SCN-920b: a hotfix branch compares with main (1215.563791ms)
+✔ REQ-920 SCN-920c: a pull request in CI compares with its target (1112.762417ms)
+✔ REQ-920 SCN-920c: Azure's refs/heads/ prefix is dropped (1126.577291ms)
+✔ REQ-920 SCN-920d: a trunk-based project is judged as before (800.2935ms)
+✔ REQ-920: the candidates, in order (1.288541ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5990.915375

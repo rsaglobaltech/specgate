@@ -40,6 +40,4 @@ didClose}`, `shutdown`, `exit`.
   that wires the core to LSP notifications.
 
 Roadmap: pack.yaml dangling-reference diagnostics and reference autocomplete /
-go-to-definition are the next increments. The VS Code extension already offers
-them for `pack.yaml` (`packages/vscode-spec-driven/src/pack-graph.ts`); moving
-them here would give every editor the same checks.
+go-to-definition are the next increments.

@@ -143,7 +143,7 @@ history, a hand-edited generated file. See [Supply chain](../supply-chain.md).
 
 The quality checks' own failures — `no report at …`, a finding the same on
 every change, SonarQube's login — are in
-[Quality: When it goes wrong](../quality.md#when-it-goes-wrong). Anything
+[Quality: When it goes wrong](../quality-reference.md#when-it-goes-wrong). Anything
 else: [Troubleshooting](../troubleshooting.md).
 
 ## Next

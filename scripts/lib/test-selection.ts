@@ -17,7 +17,7 @@ import { type Diagnostic, info } from "./diagnostics";
 import { quoteArg } from "./escape";
 import { planAffected, projectFiles } from "./affected";
 import { ImportGraph } from "./import-graph";
-import { TestCache } from "./test-cache";
+import { TestCache, recordSuite, suiteFingerprint, suitePassed } from "./test-cache";
 import { matrixScenarios } from "../cli/commands/spec/MatrixCommand";
 
 /** `selection` in every `check --json` answer, and in the last result kept. */
@@ -116,13 +116,38 @@ export function planTests(
     };
   }
   if (!opts.affected) {
+    const reason =
+      "the whole suite, as always: `specgate check --affected` runs only what the change touches";
+    // faster-delivery REQ-967: the same suite on the same code passed: not run again.
+    const files = opts.noCache ? null : projectFiles(projectDir);
+    if (!files) {
+      return {
+        selection: fullSelection(reason),
+        command: wholeCommand,
+        findings: [],
+        done: nothing,
+      };
+    }
+    const fingerprint = suiteFingerprint(projectDir, wholeCommand, files);
+    if (suitePassed(projectDir, fingerprint)) {
+      return {
+        selection: fullSelection(reason, { cached: ["(the whole suite)"], command: null }),
+        command: null,
+        findings: [
+          info(
+            "suite_cached",
+            "The whole suite passed before on the same code and was not run again.",
+            { fix: "specgate check --no-cache runs it again." }
+          ),
+        ],
+        done: nothing,
+      };
+    }
     return {
-      selection: fullSelection(
-        "the whole suite, as always: `specgate check --affected` runs only what the change touches"
-      ),
+      selection: fullSelection(reason),
       command: wholeCommand,
       findings: [],
-      done: nothing,
+      done: (passed) => recordSuite(projectDir, fingerprint, passed),
     };
   }
 

@@ -1,4 +1,4 @@
-<!-- translation-of: 42710bdb0781 -->
+<!-- translation-of: 160833e2db63 -->
 # Referencia de comandos
 
 Cada comando de Specgate, una línea cada uno, agrupados por la tarea que estás

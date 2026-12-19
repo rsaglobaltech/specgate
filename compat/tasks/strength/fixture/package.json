@@ -1,0 +1,7 @@
+{
+  "name": "compat-fixture",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "test": "node --test" },
+  "devDependencies": { "@stryker-mutator/core": "^10.1.1" }
+}

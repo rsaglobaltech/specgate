@@ -1,152 +1,82 @@
 # Comparison: `specgate` vs. alternatives
 
-This document positions `specgate` honestly against the tools
-teams commonly evaluate when adopting Spec-Driven Development or AI-assisted
-scaffolding: **OpenSpec**, GitHub `spec-kit`, Cursor rules, Aider conventions,
-and plain `README.md` files.
+Every tool on this page helps an agent build from a specification. They differ
+in what happens after the agent says it is done. **OpenSpec**, GitHub
+`spec-kit` and **Kiro** make sure a change is written down and planned;
+Specgate's difference is that delivery is checked from outside the agent's
+reach: a test must name each requirement, the gate must pass, and a test that
+runs the code without checking it fails.
 
-OpenSpec is the closest comparison and the one worth reading first — it is the
-best current exponent of the change-lifecycle idea, and several things in this
-tool exist because of it.
-
-> **Bias disclosure.** This is written by the maintainers of
-> `specgate`. Where we lose, we say so. We have asked the
-> maintainers of each compared tool for review; their feedback (if received)
-> is referenced in footnotes.
+> **Bias disclosure.** This is written by the maintainers of `specgate`. Where
+> we lose, we say so. The other columns come from each tool's own
+> documentation, reviewed in December 2026; corrections are welcome.
 
 ## 1. At-a-glance matrix
 
-| Capability | `specgate` | **OpenSpec** | GitHub `spec-kit` | Cursor `.cursorrules` | Aider `CONVENTIONS.md` | Plain `README.md` |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|
-| **Generates an initial repo structure** | ✅ | ⚠️ minimal | ✅ | ❌ | ❌ | ❌ |
-| **Ships with a domain pack format** | ✅ (YAML+schema) | ❌ | ⚠️ ad-hoc | ❌ | ❌ | ❌ |
-| **DDD-lite artefacts (aggregates, contexts, events)** | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| **Gherkin scenario stubs** | ✅ | ⚠️ prose scenarios | ⚠️ via templates | ❌ | ❌ | ❌ |
-| **Traceability matrix** | ✅ rich + legacy | ❌ | ⚠️ basic | ❌ | ❌ | ❌ |
-| **`validate` CI gate** | ✅ shipped GHA | ✅ | ⚠️ external | ❌ | ❌ | ❌ |
-| **JSON Schema for the DSL** | ✅ draft 2020-12 | n/a (plain markdown) | ❌ | ❌ | ❌ | n/a |
-| **VS Code extension** | ⚠️ built, not on the Marketplace | ❌ | ❌ | n/a (own editor) | ❌ | ❌ |
-| **MCP server** | ✅ shipped | ❌ | ❌ | ❌ | ❌ | ❌ |
-| **Language server (LSP)** | ✅ shipped | ❌ | ❌ | n/a (own editor) | ❌ | ❌ |
-| **Change lifecycle (propose → apply → archive)** | ✅ shipped | ✅ **their idea first** | ❌ | ❌ | ❌ | ❌ |
-| **Archive waits until a test proves each requirement** | ✅ `archive` refuses while one is pending | ❌ unchecked tasks ask, `--yes` skips | ❌ | ❌ | ❌ | ❌ |
-| **Work from Jira tickets** | ✅ `propose --from-ticket`: Definition of Ready, one PR per ticket | ❌ | ❌ | ❌ | ❌ | ❌ |
-| **Commands to learn before the first PR** | ✅ 6: `init`, `propose`, `apply`, `status`, `archive`, `check` | ✅ 3 slash commands | ✅ | ✅ | ✅ | ✅ |
-| **Versioned, installable packs (`specops`)** | ✅ shipped | ❌ | ❌ | ❌ | ❌ | ❌ |
-| **Cross-platform CLI (Windows/Linux/macOS)** | ✅ Node | ✅ Node | ⚠️ Bash-heavy | ✅ | ✅ | ✅ |
-| **Locked-in to one AI vendor** | ❌ | ❌ | ❌ | ✅ Cursor | ❌ | ❌ |
-| **Discoverable pack registry** | ⚠️ generator ships, not yet hosted | n/a | ❌ | ❌ | ❌ | n/a |
-| **Zero-install (just docs)** | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| **Agent JSON contract, documented and tested** | ✅ generated from source | ✅ hand-written | ❌ | ❌ | ❌ | ❌ |
-| **Slash commands for agent tools** | ✅ 11 tools (`agents init`) | ✅ | ❌ | n/a | ❌ | ❌ |
-| **Configurable artefact graph** | ✅ `specgate schema` | ✅ | ❌ | ❌ | ❌ | ❌ |
-| **Multi-repo spec sharing** | ✅ private packs | ⚠️ Stores | ❌ | ❌ | ❌ | ❌ |
-| **Time to first value** | ✅ **< 1s CLI, measured**[^ttfv] | ✅ minutes | ✅ minutes | ✅ instant | ✅ instant | ✅ instant |
+| Capability | `specgate` | OpenSpec | GitHub `spec-kit` | Kiro | Rules files (`AGENTS.md`, Cursor rules) |
+|---|:-:|:-:|:-:|:-:|:-:|
+| Spec before code, as files in the repo | ✅ | ✅ | ✅ | ✅ | ⚠️ prose only |
+| Change lifecycle (propose → apply → archive) | ✅ | ✅ **their idea first** | ⚠️ specify → plan → tasks → implement | ⚠️ requirements → design → tasks | ❌ |
+| A person approves before the agent delivers | ✅ `change approve`, at a terminal only | ❌ | ❌ | ⚠️ approval between phases, in the IDE | ❌ |
+| Delivery refused until a test names the requirement and passes | ✅ `apply`, `check` in CI | ❌ unchecked tasks ask, `--yes` skips | ❌ | ⚠️ with your own hook | ❌ |
+| **A test that tests nothing fails** (mutation on the changed lines) | ✅ PIT, Stryker, scored per change | ❌ | ❌ | ⚠️ with your own hook | ❌ |
+| Coverage of the changed lines, with a threshold | ✅ | ❌ | ❌ | ⚠️ with your own hook | ❌ |
+| Existing debt as a baseline that only shrinks | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Guards the agent cannot switch off; sealed acceptance tests | ✅ plugin hooks, sealed by hash | ❌ | ❌ | ⚠️ hooks, editable by the agent's user | ❌ |
+| Traceability matrix generated from the tests | ✅ | ❌ | ❌ | ❌ | ❌ |
+| From a Jira ticket or a client brief | ✅ `propose --from-ticket`, `--from-brief` | ❌ | ❌ | ❌ | ❌ |
+| Quality and security checks in Docker, no account | ✅ secrets, dependencies, SpotBugs, Semgrep, SonarQube | ❌ | ❌ | ❌ | ❌ |
+| Works with any agent | ✅ Claude Code, Codex, Cursor, Copilot, OpenCode and more | ✅ 30+ assistants | ✅ | ❌ Kiro's own IDE and CLI | ✅ |
+| Measured against agents working on their own | ✅ 16 → 33 of 36 jobs ([the exam](index.html#evidence)) | ❌ | ❌ | ❌ | ❌ |
+| Commands to learn before the first pull request | ⚠️ 7 | ✅ a few slash commands | ✅ a few slash commands | ✅ none: it is the IDE | ✅ none |
 
-✅ supported · ⚠️ partial / via workaround · ❌ not supported · 🚧 in progress
-
-[^ttfv]: Measured 2026-08-26 on a fresh two-file Java repo:
-    `adopt` + first `validate .` — 0.23s combined, green on the first try.
-    That is the CLI's own overhead, not a claim about how fast a person
-    orients themselves; this row used to say "⚠️ minutes" as an unmeasured
-    self-rating, and turning it into a number was overdue. The honest
-    limitation: the columns for OpenSpec and `spec-kit` are not independently
-    timed here, so this is our own number next to their own stated claims, not
-    an apples-to-apples benchmark. What the CLI *cannot* make instant, in any
-    of the compared tools: writing the first real Gherkin scenario and test is
-    human time regardless of tooling.
+✅ supported · ⚠️ partial, or possible with your own work · ❌ not provided
 
 ## 2. When each tool wins
 
 ### `specgate` wins when…
 
-- Your team needs **explicit traceability** between requirements, scenarios,
-  and code (regulated industries, audited deliveries).
-- You want a **DDD-lite domain model** in machine-readable form so AI agents
-  and humans share the same vocabulary.
-- You operate **multiple environments** (dev/feature/prod) and want generated
-  Docker / devcontainer / `.env` scaffolding aligned with the domain.
-- Your work arrives as **Jira stories with acceptance criteria**: each ticket
-  is checked against a Definition of Ready, becomes a change on its own
-  branch, and ends as one pull request ([From a Jira ticket](from-a-ticket.md)).
-- You want a **portable, vendor-neutral** workflow that works with Claude,
-  Cursor, Aider, Copilot, or no agent at all.
+- an agent writes most of the code and you need proof, not its word, that a
+  requirement is delivered;
+- green builds have hidden tests that check nothing, and you want the gate to
+  catch them on the lines each change touched;
+- a person must approve scope before delivery, and the agent must not be able
+  to approve, edit the gate or rewrite a sealed test;
+- work arrives as Jira tickets or client briefs, and you need a traceability
+  matrix or an audit trail.
 
 ### OpenSpec wins when…
 
-- You want the **change lifecycle and nothing else**. Both tools now say
-  propose, apply, archive; OpenSpec's archive does not wait for tests, and it
-  is smaller — smaller is a feature: fewer concepts to teach, less to get
-  wrong.
-- Your specs are **prose, not a domain model**. If aggregates, commands and
-  events would be ceremony for your team, our DDD-lite artefacts are cost
-  without benefit.
-- You want **plain markdown with no schema**. Our `pack.yaml` buys reuse and
-  validation; it also buys a format to learn.
-- You are **starting today and want the shortest path** to a working loop.
-
-We took the delta format, the `ADDED`/`MODIFIED`/`REMOVED` grammar and the
-idea of an audited agent contract from their design. We also took
-their verbs: since [ADR-0035](specs/adr/0035-four-verbs-one-lifecycle.md) the
-daily loop is `specgate propose`, `apply`, `status` and `archive`. Where we
-differ is deliberate: `apply` refuses a requirement no test names and marks it
-Implemented only when the gate passes, `archive` refuses a change while one of
-its requirements is pending, and we add versioned domain packs (`specops`) and
-a traceability matrix that CI enforces. If you do not need
-those two things, their smaller surface is the better tool.
-
-> Their contract documents a set of known inconsistencies — snake_case in one
-> command family and camelCase in another. We had the advantage of reading that
-> before writing ours, and picked one. We are not cleverer; we were later.
+- you want the change lifecycle and delta specs with the smallest surface, and
+  no gate: OpenSpec is lighter, has a few slash commands and works with more
+  assistants. If you do not want an enforced gate, it fits better. The detail:
+  [Specgate or OpenSpec](vs-openspec.md).
 
 ### GitHub `spec-kit` wins when…
 
-- You're already deep in the GitHub ecosystem and want first-party tooling
-  with deeper repo integration (issues, PRs, projects).
-- You only need lightweight templates without DDD vocabulary.
-- You prefer Microsoft/GitHub to govern the spec format directly.
+- you want a guided specify → plan → tasks → implement flow for new features,
+  from GitHub, with consistency checks between the spec, the plan and the
+  tasks, and you will run tests and quality gates yourself.
 
-> `spec-kit` is fast-moving; some gaps above will close. Recheck quarterly.
+### Kiro wins when…
 
-### Cursor `.cursorrules` wins when…
+- your team works in one AI IDE and wants specs, design and tasks generated in
+  it, with hooks you write for your own checks.
 
-- Cursor is your **only** AI coding tool and your team has standardised on it.
-- You want rules that bias the model's behaviour without changing the repo
-  layout or tests.
+### Rules files win when…
 
-> Locks you into Cursor; not portable to other agents or to plain
-> command-line workflows.
-
-### Aider `CONVENTIONS.md` wins when…
-
-- You work primarily from the terminal with Aider and want a single,
-  human-readable file the agent reads on every prompt.
-- Your team is small (1–3 engineers) and the overhead of formal traceability
-  isn't justified.
-
-> No structural enforcement — conventions drift over time without CI gates.
-
-### Plain `README.md` wins when…
-
-- The project is a **prototype or research spike** that may not survive the
-  quarter.
-- You're solo and the cost of any tooling exceeds the cost of forgetting.
-
-> Fine for week-1. Doesn't scale past week-12.
+- the project is small or short-lived, and a page of conventions the agent
+  reads is all the structure it needs.
 
 ## 3. When `specgate` loses
 
-These are the honest trade-offs. We'd rather you choose a different tool than
-adopt ours and regret it.
-
 | Scenario | What hurts | Recommendation |
 |---|---|---|
-| **Solo developer, 1-week throwaway** | Setup overhead exceeds the project lifespan | Use a `README.md` + Gherkin in a single file |
-| **Cursor-only team, no portability concern** | Our CLI duplicates what `.cursorrules` already does for them | Stick with Cursor rules |
-| **Already on GitHub `spec-kit` for 6+ months** | Switching cost > marginal feature gap | Wait for `spec-kit` to add DDD/JSON-Schema; we'll re-publish this page |
-| **Front-end-only project with no domain logic** | DDD vocabulary feels heavy | Choose the `frontend` project type when the `init` wizard asks, but consider plain templates |
-| **Highly conservative shop, no Node.js allowed** | We require Node ≥ 22 at runtime | Run the published Docker image, or the Maven / Gradle plugin, which launch the CLI for you |
-| **You hate YAML** | Pack format is YAML | We won't ship JSON/TOML packs in 0.x; revisit in 1.0 |
+| **Solo developer, a throwaway prototype** | The gate costs more than the project is worth | Rules files, or OpenSpec |
+| **You only want specs written down, not enforced** | Approvals, tests per requirement and the gate are friction you do not want | OpenSpec |
+| **No Docker available** | The quality checks run in Docker | The spec gate still works; quality checks with `runner: local` and the tools installed |
+| **No Node.js allowed** | The CLI needs Node 22 or later | The Docker image, or the Maven / Gradle plugin |
+| **One IDE for the whole team, no portability concern** | The CLI duplicates part of what the IDE does | Kiro |
 
 ## 4. Migration paths
 
@@ -200,36 +130,18 @@ not want this tool.
    writes an empty domain-pack skeleton; fill it with the requirements from
    your module list.
 
-## 5. Questions worth asking before you choose
+## 5. References
 
-1. **Will my team use this in 12 months?** — Tools that require discipline die.
-   Tools that have a CI gate survive.
-2. **Does my AI agent of choice exist in 12 months?** — Vendor lock-in is
-   expensive when the vendor pivots or shuts down.
-3. **Do I care about audit trails?** — If yes, traceability matrix and
-   schema-validated specs are non-negotiable.
-4. **Do I need cross-team consistency?** — If yes, a versioned pack format
-   beats prose conventions.
-5. **What's the cost of being wrong?** — All four alternatives are reversible
-   in <1 day; choose the one that lets you experiment cheapest.
+- [OpenSpec](https://github.com/Fission-AI/OpenSpec) — reviewed 2026-12 (1.13): the change lifecycle and delta specs this tool's lifecycle is built on.
+- [GitHub spec-kit](https://github.com/github/spec-kit) — reviewed 2026-12.
+- [Kiro specs](https://kiro.dev/docs/specs/) — reviewed 2026-12.
+- [Cursor rules](https://docs.cursor.com/context/rules-for-ai), [AGENTS.md](https://agents.md/).
 
-## 6. References
-
-- [Case Study 1: Smart Parking brownfield adoption](case-studies/case-1.md)
-- [OpenSpec](https://github.com/Fission-AI/OpenSpec) (last reviewed 2026-08) — the benchmark that shaped this tool's change lifecycle; the full analysis is in the maintainers' notes
-- [GitHub spec-kit](https://github.com/github/spec-kit) (last reviewed 2026-05)
-- [Cursor `.cursorrules` documentation](https://docs.cursor.com/context/rules-for-ai)
-- [Aider CONVENTIONS.md guide](https://aider.chat/docs/usage/conventions.html)
-
-Our own column was last verified against the shipped CLI on **2026-08-16**;
-the Jira row, the agent-tool count and the migration commands against 0.22.0
-on **2026-10-20**. The "Time to first value" row was re-measured on
-**2026-08-26** (see the footnote).
-OpenSpec was reviewed **2026-08**; the other columns **2026-05**.
 Pull requests with corrections are welcome — see
 [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Next
 
 - [Specgate or OpenSpec](vs-openspec.md) — the closest comparison, in detail
-- [Getting started](getting-started.md) — install it and pick your path
+- [Tests that test nothing fail](quality.md) — the quality gate this page is about
+- [Start](start.md) — install it and pick your path

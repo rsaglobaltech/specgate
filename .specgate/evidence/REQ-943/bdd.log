@@ -1,0 +1,12 @@
+▶ dist/tests/unit/java-parity.test.js
+✔ REQ-943 SCN-943a: strict for a Gradle project with the plugins (83.923333ms)
+✔ REQ-943 SCN-943b: a plugin the build lacks is written commented (92.708792ms)
+✔ REQ-943 SCN-943c: a Gradle change judged by the strict preset in Docker (51657.325125ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51974.678542

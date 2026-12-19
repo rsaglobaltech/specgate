@@ -62,30 +62,6 @@ machine without `specgate` on its `PATH`, is left alone.
 `claude-plugin` is the one target `specgate agents init` does not write by
 default: a plugin is something you install once, not a file for every project.
 
-## Use the VS Code extension
-
-The extension adds diagnostics for `pack.yaml`, a "Reveal in traceability" link
-on requirement ids, and validation on save.
-
-1. Build it. It is not on the Marketplace yet: in a clone of the
-   [Specgate repository](https://github.com/rsaglobaltech/specgate/tree/main/packages/vscode-spec-driven),
-   run `npm run package` in `packages/vscode-spec-driven`, then install the
-   `.vsix` file with **Extensions → Install from VSIX…**.
-2. Open a project root. The extension finds `spec.md` and
-   `docs/specs/traceability.md` on its own.
-3. Open a `pack.yaml`: schema errors appear in the Problems panel.
-4. Hover a `REQ-NNN` (or `UC-`, `SCN-`, `AGG-`, `EVT-`, `RUL-`, `CMD-`) to
-   get **Reveal in traceability**.
-5. To validate on save, open the settings, search **Spec-Driven** and tick
-   `validateOnSave`.
-
-| Setting | Default | Purpose |
-| --- | --- | --- |
-| `spec-driven.validateOnSave` | `false` | Run `validate` on every save. |
-| `spec-driven.codeLens` | `true` | Show "Reveal in traceability". |
-| `spec-driven.cliPath` | `npx @rsaglobaltech/specgate` | The command that runs Specgate. |
-| `spec-driven.schemaPath` | bundled | A custom `pack.schema.json`. |
-
 ## Deliver requirements with the harness
 
 The **harness** is Specgate's unattended loop. `specgate harness run` gives

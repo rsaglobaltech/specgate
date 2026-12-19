@@ -5,6 +5,7 @@ import { spawnSync } from "node:child_process";
 import {
   checksFor,
   expandRun,
+  nothingToMutate,
   type CheckContext,
   type QualityCheck,
   type QualityConfig,
@@ -18,6 +19,7 @@ import {
 } from "../../packages/core/src/domain/Sarif";
 import { readBaseline } from "../../packages/core/src/infrastructure/QualityBaselineFile";
 import { runSonar } from "./sonar-local";
+import { describeBase, resolveBaseBranch } from "./base-branch";
 import {
   DEFAULT_TYPES,
   exempt,
@@ -68,7 +70,10 @@ export interface CheckOutcome {
     threshold: number | null;
     total: number;
     passed: number;
+    /** Every uncovered line or surviving mutant (REQ-223). */
     misses: string[];
+    /** Changed files the coverage report does not hold (REQ-942). */
+    unmeasured?: string[];
   };
 }
 
@@ -156,7 +161,8 @@ export function measureReport(
   const file = path.join(projectDir, check.report.path);
   if (!fs.existsSync(file)) return `no report at ${check.report.path}`;
   const text = fs.readFileSync(file, "utf8");
-  const changed = changedLineMap(projectDir, ctx.base === "HEAD" ? "" : ctx.base, ctx.changedFiles);
+  // With no base (REQ-911) ctx.base is HEAD: the uncommitted work is what changed.
+  const changed = changedLineMap(projectDir, ctx.base, ctx.changedFiles);
   const f = check.report.format;
   const coverage = f === "jacoco" || f === "lcov" || f === "cobertura";
   const m = coverage
@@ -171,7 +177,8 @@ export function measureReport(
     threshold: coverage ? thresholds.diffCoverage : thresholds.mutationScore,
     total: m.total,
     passed: m.passed,
-    misses: m.misses.slice(0, 20),
+    misses: m.misses,
+    ...(m.unmeasured && m.unmeasured.length ? { unmeasured: m.unmeasured } : {}),
   };
 }
 
@@ -274,21 +281,29 @@ export function baseRefOf(
   projectDir: string,
   explicit = ""
 ): { ref: string; commit: string } | null {
-  const candidates = [
-    explicit,
-    process.env.SPECGATE_BASE || "",
-    (
-      git(projectDir, ["symbolic-ref", "-q", "--short", "refs/remotes/origin/HEAD"]).stdout || ""
-    ).trim(),
-    "main",
-    "master",
-    "develop",
-  ].filter(Boolean);
-  for (const ref of candidates) {
-    const r = git(projectDir, ["merge-base", "HEAD", ref]);
-    if (r.status === 0 && r.stdout.trim()) return { ref, commit: r.stdout.trim() };
+  // REQ-920: one order for every command.
+  const r = resolveBaseBranch(projectDir, explicit);
+  if (r.ref) return { ref: r.ref, commit: r.commit };
+  // REQ-956: on the base branch, a diff is measured from HEAD — what is not committed yet.
+  if (r.onBase) {
+    const head = git(projectDir, ["rev-parse", "HEAD"]);
+    if (head.status === 0 && head.stdout.trim()) return { ref: "HEAD", commit: head.stdout.trim() };
   }
   return null;
+}
+
+/**
+ * Files renamed since the base, committed or staged: new path → old path
+ * (REQ-941), so a finding in a renamed file is matched under its old path.
+ */
+export function renamedSince(projectDir: string, base: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  const text = git(projectDir, ["diff", "--name-status", "-M", base]).stdout || "";
+  for (const line of text.split("\n")) {
+    const [status, from, to] = line.split("\t");
+    if (status && status.startsWith("R") && from && to) out[to.trim()] = from.trim();
+  }
+  return out;
 }
 
 /** Files changed since the base, committed or not, untracked included; repository-relative. */
@@ -518,7 +533,7 @@ const tail = (text: string, lines = 60) => text.trim().split("\n").slice(-lines)
 export type AgentChecks = Partial<
   Record<
     "builtin:review" | "builtin:adversary",
-    (check: QualityCheck) => { ok: boolean; output: string }
+    (check: QualityCheck) => { ok: boolean; output: string; skipped?: string }
   >
 >;
 
@@ -551,6 +566,8 @@ export function runCheck(
     }
     const started = Date.now();
     const done = perform(check);
+    // REQ-913: an agent check with no agent did not check; it is not a pass.
+    if (done.skipped) return { ...base, runner: "local", skipped: done.skipped };
     return {
       ...base,
       runner: "local",
@@ -561,6 +578,13 @@ export function runCheck(
     };
   }
   if (check.run === "builtin:commits") {
+    // REQ-911: with no base there are no commits to judge, which is not a pass.
+    if (ctx.baseKnown === false) {
+      return {
+        ...base,
+        skipped: `no base branch found, so the commits since it are unknown. ${BASE_FIX}`,
+      };
+    }
     const started = Date.now();
     const c = commitsOutcome(projectDir, ctx.base, thresholds);
     return {
@@ -571,6 +595,10 @@ export function runCheck(
       ok: c.ok,
       output: c.output,
     };
+  }
+  // REQ-914: given no target, PIT and Stryker mutate the whole project.
+  if (nothingToMutate(check.run, ctx)) {
+    return { ...base, ok: true, exit: 0, output: "nothing changed to mutate" };
   }
   const missing = check.env.filter((e) => !process.env[e]);
   if (missing.length) {
@@ -618,15 +646,13 @@ export function runCheck(
     ok: !timedOut && r.status === 0,
     output: timedOut ? `${output}\n(timed out after ${check.timeout} s)`.trim() : output,
   };
-  // REQ-267: a scanner that wrote no report found nothing; it did not run.
-  if (
-    check.sarif &&
-    !ran.ok &&
-    !fs.existsSync(path.join(projectDir, check.sarif)) &&
-    !(r.status === 0 && !timedOut)
-  ) {
+  // REQ-267, REQ-912: a scanner that wrote no report did not run, whatever it exited.
+  if (check.sarif && !fs.existsSync(path.join(projectDir, check.sarif))) {
     return {
       ...ran,
+      ok: false,
+      output:
+        `${ran.output}\n(${check.name} ${timedOut ? `timed out after ${check.timeout} s` : `exited ${r.status}`} without writing ${check.sarif})`.trim(),
       couldNotRun: timedOut
         ? `timed out after ${check.timeout} s without writing ${check.sarif}`
         : `exited ${r.status} without writing ${check.sarif}`,
@@ -645,6 +671,11 @@ export function runCheck(
     }
     const below = m.value !== null && m.threshold !== null && m.value < m.threshold;
     const what = m.kind === "coverage" ? "diff coverage" : "mutation score";
+    // REQ-942: a file the report does not hold is named, not failed — a file
+    // with no executable code is left out of reports on purpose.
+    const notIn = m.unmeasured?.length
+      ? [`not in the report (no executable code, or not run): ${m.unmeasured.join(", ")}`]
+      : [];
     return {
       ...ran,
       measure: m,
@@ -652,9 +683,13 @@ export function runCheck(
       output: below
         ? [
             `${what} ${m.value}% is below ${m.threshold}% (${m.passed} of ${m.total} on the changed lines):`,
-            ...m.misses,
+            ...m.misses.slice(0, 20),
+            ...(m.misses.length > 20
+              ? [`… and ${m.misses.length - 20} more (--json lists them all)`]
+              : []),
+            ...notIn,
           ].join("\n")
-        : ran.output,
+        : [ran.output, ...notIn].filter(Boolean).join("\n"),
     };
   }
   if (!check.sarif) return ran;
@@ -669,14 +704,16 @@ export function runCheck(
   if (findings === null) {
     return {
       ...ran,
-      output: `${ran.output}\n(no SARIF at ${check.sarif}: judged by the exit code)`.trim(),
+      ok: false,
+      couldNotRun: `exited ${r.status} without writing ${check.sarif}`,
     };
   }
   const { fresh, baselined } = newFindings(
     findings,
     readBaseline(projectDir),
     check.name,
-    check.scope === "diff" && ctx.changedKnown !== false ? ctx.changedFiles : null
+    check.scope === "diff" && ctx.changedKnown !== false ? ctx.changedFiles : null,
+    ctx.renamed || {}
   );
   return {
     ...ran,
@@ -743,19 +780,67 @@ export function archRun(
 
 /** The context `check` and `done` measure from: the base branch, every file changed since. */
 export function gateContext(projectDir: string, req = "", baseRef = ""): CheckContext {
-  const base = baseOf(projectDir, baseRef);
   const inGit = git(projectDir, ["rev-parse", "--is-inside-work-tree"]).status === 0;
+  const found = inGit ? resolveBaseBranch(projectDir, baseRef) : null;
+  const base = found?.commit || "";
   return {
+    baseSaid: found ? describeBase(found) : "",
+    baseRef: found ? { ref: found.ref, source: found.source } : { ref: null, source: null },
     req,
     base: base || "HEAD",
     changedFiles: changedFiles(projectDir, base),
-    changedKnown: inGit,
+    renamed: base ? renamedSince(projectDir, base) : {},
+    // REQ-911: with no base, what changed is not known; every finding counts.
+    // REQ-956: on the base branch itself, only what is not committed has changed.
+    changedKnown: inGit && (Boolean(base) || Boolean(found?.onBase)),
+    baseKnown: !inGit || Boolean(base) || Boolean(found?.onBase),
     reportDir: path
       .join(REPORTS, req || "check")
       .split(path.sep)
       .join("/"),
   };
 }
+
+/**
+ * How a check is drawn (REQ-959): passed, failed, advised (failed, not
+ * gating) or not run. Under the ci stage a gating check that did not run
+ * failed, as `stagesPassed` says.
+ */
+export function checkMark(
+  o: CheckOutcome,
+  ci: boolean
+): { ok: boolean; mark?: "skip" | "warn"; kind: "passed" | "failed" | "advised" | "not run" } {
+  if (o.skipped) {
+    return ci && o.gate
+      ? { ok: false, kind: "failed" }
+      : { ok: true, mark: "skip", kind: "not run" };
+  }
+  if (o.ok) return { ok: true, kind: "passed" };
+  return o.gate ? { ok: false, kind: "failed" } : { ok: true, mark: "warn", kind: "advised" };
+}
+
+/** How to give the gate a base branch (REQ-911). */
+export const BASE_FIX =
+  "Fetch the history (actions/checkout with fetch-depth: 0), or name the base with --base <ref> or SPECGATE_BASE.";
+
+/** The warning, or under --ci the failure, of a gate with no base branch (REQ-911). */
+export function baseUnknownMessage(why = "no base branch found"): string {
+  return `quality_base_unknown: ${why}, so every finding not in the baseline counts and the commits are not checked. ${BASE_FIX}`;
+}
+
+/** The outcome that fails a CI gate with no base branch (REQ-911). */
+const BASE_CHECK: QualityCheck = {
+  name: "base-branch",
+  run: "builtin:base",
+  when: "ci",
+  gate: true,
+  runner: "local",
+  image: "",
+  env: [],
+  volumes: [],
+  scope: "all",
+  timeout: 1,
+} as unknown as QualityCheck;
 
 /** Run the checks of the stages given, in the file's order. */
 export function runStages(
@@ -766,22 +851,40 @@ export function runStages(
   onEach?: (check: QualityCheck, run: () => CheckOutcome) => CheckOutcome,
   agents: AgentChecks = {}
 ): CheckOutcome[] {
-  return checksFor(config, stages).map((check) => {
-    const run = () =>
-      runCheck(
-        projectDir,
-        check,
-        ctx,
-        {
-          diffCoverage: config.diffCoverage,
-          mutationScore: config.mutationScore,
-          commitTypes: config.commitTypes,
-          ci: stages.includes("ci"),
-        },
-        agents
-      );
-    return onEach ? onEach(check, run) : run();
-  });
+  const unknownBase: CheckOutcome[] = [];
+  if (stages.includes("ci") && ctx.baseKnown === false) {
+    const run = (): CheckOutcome => ({
+      name: BASE_CHECK.name,
+      when: "ci",
+      gate: true,
+      ok: false,
+      skipped: "",
+      runner: "local",
+      command: BASE_CHECK.run,
+      ms: 0,
+      exit: 1,
+      output: baseUnknownMessage(ctx.baseSaid || undefined),
+    });
+    unknownBase.push(onEach ? onEach(BASE_CHECK, run) : run());
+  }
+  return unknownBase.concat(
+    checksFor(config, stages).map((check) => {
+      const run = () =>
+        runCheck(
+          projectDir,
+          check,
+          ctx,
+          {
+            diffCoverage: config.diffCoverage,
+            mutationScore: config.mutationScore,
+            commitTypes: config.commitTypes,
+            ci: stages.includes("ci"),
+          },
+          agents
+        );
+      return onEach ? onEach(check, run) : run();
+    })
+  );
 }
 
 /**

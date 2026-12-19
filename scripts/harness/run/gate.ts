@@ -206,6 +206,23 @@ export function gateReporter(
 }
 
 /** Run the gate (validate --strict, then the optional test command). */
+/**
+ * What the next attempt is told about a failing quality check (REQ-220): to
+ * fix what it found, never to silence it or lower the bar.
+ */
+export function qualityHint(o: {
+  name: string;
+  measure?: { kind: "coverage" | "mutation" } | null;
+}): string {
+  if (o.measure && o.measure.kind === "coverage")
+    return "Write the tests that run the lines named above; do not lower the threshold.";
+  if (o.measure && o.measure.kind === "mutation")
+    return "Strengthen the tests so each surviving mutant named above would fail one.";
+  if (o.name === "commits")
+    return "Reword the commits named above as Conventional Commits, or do not commit: the harness commits for you.";
+  return "Fix what the check found. Do not silence it: no @SuppressWarnings, eslint-disable or baseline edit.";
+}
+
 export function runGate(
   worktreeDir: string,
   testCmd: string,
@@ -489,14 +506,7 @@ export function runGate(
             ok: false,
             stage: `quality check: ${o.name}`,
             output: o.output,
-            hint:
-              o.measure && o.measure.kind === "coverage"
-                ? "Write the tests that run the lines named above; do not lower the threshold."
-                : o.measure && o.measure.kind === "mutation"
-                  ? "Strengthen the tests so each surviving mutant named above would fail one."
-                  : o.name === "commits"
-                    ? "Reword the commits named above as Conventional Commits, or do not commit: the harness commits for you."
-                    : "Fix what the check found. Do not silence it: no @SuppressWarnings, eslint-disable or baseline edit.",
+            hint: qualityHint(o),
             checks: outcomes,
           };
         }
@@ -694,7 +704,14 @@ export function agentChecks(
   return {
     "builtin:review": (check) => {
       const command = commandFor(check, settings.reviewProfile || "");
-      if (!command) return { ok: true, output: "no agent configured to review" };
+      // REQ-913: no reviewer means no review, not a pass.
+      if (!command)
+        return {
+          ok: false,
+          output: "",
+          skipped:
+            "no agent to review with: name one with `profile:` on the check, `review_profile:`, or the harness's agent.",
+        };
       // feedback-files REQ-864: the change whole in a file the reviewer reads,
       // with what it touches in the prompt; inlined, as before, only when the
       // file cannot be written.
@@ -751,7 +768,12 @@ ${said.slice(0, 2000)}`,
     "builtin:adversary": (check) => {
       const command = commandFor(check, settings.adversaryProfile || "");
       if (!command || !testCmd)
-        return { ok: true, output: "no agent or test command to probe with" };
+        return {
+          ok: false,
+          output: "",
+          skipped:
+            "no agent or test command to probe with: name an agent with `profile:` on the check or the harness's agent, and set test_cmd.",
+        };
       const restore = snapshotWorktree(worktreeDir);
       try {
         const before = new Set(

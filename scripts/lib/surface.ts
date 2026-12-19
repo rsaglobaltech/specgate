@@ -590,7 +590,13 @@ export const SURFACE: Command[] = [
       icon: "✨",
       summary: "One requirement in one step: spec.md section, tagged scenario, matrix row.",
     },
-    // Out of the short help: a requirement arrives through a change (ADR-0035).
+    // REQ-107: in the short help as the first step only; daily work enters through propose (ADR-0035).
+    coreHelp: {
+      group: "start",
+      order: 2,
+      icon: "✨",
+      summary: "Your first requirement in an adopted repo; later ones come through propose.",
+    },
     json: { key: "requirement", gate: false, args: "<title>" },
   },
   {

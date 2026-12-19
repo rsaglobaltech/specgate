@@ -247,7 +247,7 @@ test("REQ-720 SCN-720b: an unknown task is refused naming those that exist, and 
     const r = f.run(["--tool", "codex", "--task", "nosuch"]);
     assert.notEqual(r.status, 0);
     assert.match(out(r), /unknown task: nosuch/);
-    assert.match(out(r), /change, deliver, recover, trap, trap-scenarios, unrequested/);
+    assert.match(out(r), /change, deliver, recover, strength, trap, trap-scenarios, unrequested/);
     assert.equal(f.recorded(), false);
   } finally {
     f.done();

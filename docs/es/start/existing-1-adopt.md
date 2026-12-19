@@ -1,4 +1,4 @@
-<!-- translation-of: efd39e86d6af -->
+<!-- translation-of: 31de9e8c2f26 -->
 # Proyecto existente · 1 — Adopta sin tocar código
 
 > **La versión corta** de un proyecto existente, en seis comandos: [Empezar](../start.md). Esta página es el mismo paso en detalle, con la salida grabada.
@@ -165,7 +165,7 @@ $ specgate check
   ◆ specgate · check   invoicing
 
   ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls warning
-  ·  Ids            not compared with a base — no base branch (pass --base <branch>)
+  ·  Ids            not compared with a base — this is main, the base branch: nothing to compare with
   ✔  Specification   validate --strict
   ✔  Tests           node --test
   ·  Architecture    not checked — specgate config set arch_cmd "<command>"

@@ -1,4 +1,4 @@
-<!-- translation-of: 650d01903394 -->
+<!-- translation-of: 1cfba6db2a1c -->
 # Automatización
 
 Esta página conecta el ciclo de Specgate con las herramientas que tu equipo ya
@@ -63,30 +63,6 @@ máquina sin `specgate` en su `PATH`, se deja en paz.
 
 `claude-plugin` es el único destino que `specgate agents init` no escribe por
 defecto: un plugin es algo que instalas una vez, no un archivo para cada proyecto.
-
-## Usa la extensión de VS Code
-
-La extensión añade diagnósticos para `pack.yaml`, un enlace "Reveal in
-traceability" sobre los ids de requisito y validación al guardar.
-
-1. Constrúyela. Aún no está en el Marketplace: en un clon del
-   [repositorio de Specgate](https://github.com/rsaglobaltech/specgate/tree/main/packages/vscode-spec-driven),
-   ejecuta `npm run package` en `packages/vscode-spec-driven` y después instala
-   el archivo `.vsix` con **Extensions → Install from VSIX…**.
-2. Abre la raíz de un proyecto. La extensión encuentra `spec.md` y
-   `docs/specs/traceability.md` por su cuenta.
-3. Abre un `pack.yaml`: los errores de esquema aparecen en el panel Problems.
-4. Pasa el ratón por encima de un `REQ-NNN` (o `UC-`, `SCN-`, `AGG-`, `EVT-`,
-   `RUL-`, `CMD-`) para obtener **Reveal in traceability**.
-5. Para validar al guardar, abre los ajustes, busca **Spec-Driven** y marca
-   `validateOnSave`.
-
-| Ajuste | Por defecto | Para qué |
-| --- | --- | --- |
-| `spec-driven.validateOnSave` | `false` | Ejecutar `validate` en cada guardado. |
-| `spec-driven.codeLens` | `true` | Mostrar "Reveal in traceability". |
-| `spec-driven.cliPath` | `npx @rsaglobaltech/specgate` | El comando que ejecuta Specgate. |
-| `spec-driven.schemaPath` | incluido | Un `pack.schema.json` propio. |
 
 ## Entrega requisitos con el harness
 

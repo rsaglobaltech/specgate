@@ -1,4 +1,4 @@
-<!-- translation-of: 7d1bff785d56 -->
+<!-- translation-of: cf2c93e32a06 -->
 # Desde cero · 1 — Instala y configura
 
 > **La versión corta** de un proyecto nuevo, en seis comandos: [Empezar](../start.md). Esta página es el mismo paso en detalle, con la salida grabada.
@@ -138,7 +138,7 @@ $ specgate check
   ◆ specgate · check   court-bookings
 
   ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls warning
-  ·  Ids            not compared with a base — no base branch (pass --base <branch>)
+  ·  Ids            not compared with a base — this is main, the base branch: nothing to compare with
   ✔  Specification   validate --strict
   ✔  Tests           node --test
   ·  Architecture    not checked — specgate config set arch_cmd "<command>"

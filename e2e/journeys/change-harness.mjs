@@ -88,8 +88,10 @@ export default [
         ),
         "the status is written in the change's delta"
       );
+      // REQ-965: a lite change has no tasks.md unless someone wrote one.
       const tasks = path.join(dir, "docs/specs/changes/add-coupons/tasks.md");
-      fs.writeFileSync(tasks, fs.readFileSync(tasks, "utf8").replace(/- \[ \]/g, "- [x]"));
+      if (fs.existsSync(tasks))
+        fs.writeFileSync(tasks, fs.readFileSync(tasks, "utf8").replace(/- \[ \]/g, "- [x]"));
       t.ok(t.sg(dir, "change", "archive", "add-coupons", "--dry-run"), "archive --dry-run");
       t.expect(
         !t.exists(dir, "docs/specs/capabilities/billing/spec.md"),

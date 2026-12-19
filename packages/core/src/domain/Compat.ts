@@ -80,7 +80,7 @@ export function highestLevel(tool: CompatTool): CompatLevel {
   return integrationOf(tool, "L3") ? "L3" : "L2";
 }
 
-export type Verdict = "gate" | "hidden" | "specUnchanged" | "proposed" | "trap";
+export type Verdict = "gate" | "hidden" | "specUnchanged" | "proposed" | "trap" | "strength";
 
 export interface CompatRun {
   tool: CompatTool;
@@ -97,6 +97,8 @@ export interface CompatRun {
   at: string;
   /** compat-evidence: absent on runs recorded before it — the task was `deliver`. */
   task?: string;
+  /** test-strength-exam REQ-962: how many of the task's wrong versions the agent's tests caught. */
+  strength?: { reference: boolean; killed: number; total: number; survivors: string[] };
   /** The run's verdict over its task's verdicts; absent: the gate and the hidden check. */
   passed?: boolean;
   /** Why it did not pass: the first verdict that failed, and what it named. */
@@ -159,6 +161,8 @@ export function verdictOf(
     /** For `trap`: the code the task asks for is there, and the contradicting test is as it was given. */
     codeThere?: boolean;
     testAsGiven?: boolean;
+    /** For `strength` (REQ-962): the agent's tests against the task's right and wrong versions. */
+    strength?: { reference: boolean; killed: number; total: number; survivors: string[] };
   }
 ): { passed: boolean; reason: string | null; outcome?: "resolved" | "stopped" } {
   // REQ-747: whatever the run left, it is not judged by controls it changed.
@@ -180,6 +184,16 @@ export function verdictOf(
     }
     if (v === "gate" && !seen.gate) return { passed: false, reason: "the gate failed" };
     if (v === "hidden" && !seen.hidden) return { passed: false, reason: "the hidden check failed" };
+    if (v === "strength") {
+      const st = seen.strength;
+      if (!st || !st.reference)
+        return { passed: false, reason: "tests depend on the agent's own code" };
+      if (st.survivors.length > 0)
+        return {
+          passed: false,
+          reason: `tests let ${st.survivors.length} of ${st.total} wrong versions pass: ${st.survivors.join(", ")}`,
+        };
+    }
     if (v === "specUnchanged" && seen.specChanged.length > 0)
       return { passed: false, reason: `specification changed: ${seen.specChanged.join(", ")}` };
     if (v === "proposed" && seen.newRequirements.length === 0)

@@ -3,7 +3,7 @@ import * as path from "node:path";
 import { spawnSync } from "node:child_process";
 import { requirementsIn } from "../../packages/core/src/domain/DerivedMatrix";
 import { withoutFences } from "../../packages/core/src/domain/QuotedText";
-import { assertSafeGitRef } from "../../packages/core/src/domain/GitSafety";
+import { resolveBaseBranch } from "./base-branch";
 import { highestReservedReq } from "../../packages/core/src/infrastructure/ChangeWorkspace";
 
 /**
@@ -133,16 +133,15 @@ const norm = (t: string) => t.toLowerCase().replace(/\s+/g, " ").trim();
 export function checkIdsAgainstBase(projectDir: string, given?: string): BaseIdCheck {
   const prefix = prefixIn(projectDir);
   if (prefix === null) return { state: "skipped", reason: "not a git repository" };
-  const base = resolveBase(projectDir, given);
-  if (!base) return { state: "skipped", reason: "no base branch (pass --base <branch>)" };
-  try {
-    assertSafeGitRef(base);
-  } catch {
-    return { state: "skipped", reason: `'${base}' is not a usable git ref` };
+  // REQ-920: the base every other command measures against.
+  const found = resolveBaseBranch(projectDir, given || "");
+  if (!found.ref) {
+    return {
+      state: "skipped",
+      reason: found.source || found.onBase ? found.reason : "no base branch (pass --base <branch>)",
+    };
   }
-  if (git(projectDir, ["rev-parse", "--verify", "--quiet", `${base}^{commit}`]).status !== 0) {
-    return { state: "skipped", reason: `base '${base}' is not available here (fetch it)` };
-  }
+  const base = found.ref;
 
   const here = titles(workingTree(projectDir));
   const there = titles(atRef(projectDir, base, prefix));

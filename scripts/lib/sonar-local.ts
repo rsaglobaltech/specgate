@@ -1,13 +1,15 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import * as os from "node:os";
 
 /**
  * SonarQube Community, run locally in Docker, as one more check (REQ-226):
  * no account and no server to host. The first run starts the server in a
  * named container on a private network, bound to 127.0.0.1 only; a token for
  * analysis is created once with the server's own default login and kept in
- * `.specgate/sonar.local`, git-ignored — the person's admin password is never
+ * the person's home, outside the project (REQ-932) — the person's admin password is never
  * changed or stored, so they log in with admin/admin and choose their own.
  * Each run analyses the project with the scanner image and writes the open
  * issues as SARIF, so the baseline judges them like any other check's.
@@ -28,19 +30,21 @@ const docker = (args: string[], timeout = 120000) =>
   spawnSync("docker", args, { encoding: "utf8", timeout });
 
 /**
- * One HTTP call, synchronously: the checks run in spawnSync's world, so a
- * short Node child does the fetch and prints the JSON.
+ * The child that makes one HTTP call (REQ-931): the script alone on its
+ * command line, the method, URL, login and form on its standard input, so no
+ * process listing shows a credential.
  */
-function http(
+export function helperCall(
   method: string,
   url: string,
   auth: string,
   form?: Record<string, string>
-): { status: number; body: unknown } {
+): { args: string[]; input: string } {
   const script = [
     "(async () => {",
     "  try {",
-    "    const [method, url, auth, form] = JSON.parse(process.argv[1]);",
+    "    let raw = ''; for await (const c of process.stdin) raw += c;",
+    "    const [method, url, auth, form] = JSON.parse(raw);",
     "    const r = await fetch(url, {",
     "      method,",
     "      headers: Object.assign(auth ? { Authorization: 'Basic ' + Buffer.from(auth).toString('base64') } : {},",
@@ -53,14 +57,25 @@ function http(
     "  } catch (e) { process.stdout.write(JSON.stringify({ status: 0, body: String(e) })); }",
     "})();",
   ].join("\n");
-  const r = spawnSync(
-    process.execPath,
-    ["-e", script, JSON.stringify([method, url, auth, form || null])],
-    {
-      encoding: "utf8",
-      timeout: 60000,
-    }
-  );
+  return { args: ["-e", script], input: JSON.stringify([method, url, auth, form || null]) };
+}
+
+/**
+ * One HTTP call, synchronously: the checks run in spawnSync's world, so a
+ * short Node child does the fetch and prints the JSON.
+ */
+function http(
+  method: string,
+  url: string,
+  auth: string,
+  form?: Record<string, string>
+): { status: number; body: unknown } {
+  const call = helperCall(method, url, auth, form);
+  const r = spawnSync(process.execPath, call.args, {
+    encoding: "utf8",
+    timeout: 60000,
+    input: call.input,
+  });
   try {
     return JSON.parse(r.stdout || "");
   } catch {
@@ -123,9 +138,8 @@ export function analysisToken(
   projectDir: string
 ): { ok: true; token: string } | { ok: false; message: string } {
   if (process.env.SONAR_TOKEN) return { ok: true, token: process.env.SONAR_TOKEN };
-  const file = path.join(projectDir, LOCAL);
   try {
-    const kept = JSON.parse(fs.readFileSync(file, "utf8")).token;
+    const kept = keptToken(projectDir);
     const checked = kept ? http("GET", `${BASE}/api/authentication/validate`, `${kept}:`) : null;
     if (checked && checked.status === 200 && (checked.body as { valid?: boolean }).valid) {
       return { ok: true, token: kept };
@@ -146,10 +160,45 @@ export function analysisToken(
         `Create a token at ${BASE}/account/security and set it as SONAR_TOKEN in the environment.`,
     };
   }
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify({ token }, null, 2) + "\n", "utf8");
-  ensureIgnored(projectDir, ".specgate/sonar.local");
+  keepToken(projectDir, token);
   return { ok: true, token };
+}
+
+/**
+ * Where the analysis token is kept (REQ-932): in the person's home, one file
+ * per project — outside the project, which every check container mounts.
+ */
+export function tokenFile(projectDir: string): string {
+  const abs = path.resolve(projectDir);
+  const hash = createHash("sha256").update(abs).digest("hex").slice(0, 12);
+  return path.join(os.homedir(), ".specgate", "sonar", `${projectKey(abs)}-${hash}.json`);
+}
+
+function keepToken(projectDir: string, token: string): void {
+  const file = tokenFile(projectDir);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify({ token }, null, 2) + "\n", {
+    encoding: "utf8",
+    mode: 0o600,
+  });
+}
+
+/** The token kept, moving one an earlier version kept in the project out of it (REQ-932). */
+export function keptToken(projectDir: string): string {
+  try {
+    return String(JSON.parse(fs.readFileSync(tokenFile(projectDir), "utf8")).token || "");
+  } catch {
+    /* not kept here yet */
+  }
+  const legacy = path.join(projectDir, LOCAL);
+  try {
+    const token = String(JSON.parse(fs.readFileSync(legacy, "utf8")).token || "");
+    if (token) keepToken(projectDir, token);
+    fs.rmSync(legacy, { force: true });
+    return token;
+  } catch {
+    return "";
+  }
 }
 
 /** A line in the project's .gitignore, added once. */

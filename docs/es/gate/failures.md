@@ -1,4 +1,4 @@
-<!-- translation-of: 9c689d93153d -->
+<!-- translation-of: 31b485950d8f -->
 
 # Lee un fallo del gate
 
@@ -148,7 +148,7 @@ un historial reescrito, un archivo generado editado a mano. Mira
 
 Los fallos propios de los checks de calidad (`no report at …`, un hallazgo
 igual en cada change, el login de SonarQube) están en
-[Calidad: cuando algo sale mal](../quality.md#when-it-goes-wrong). Cualquier
+[Calidad: cuando algo sale mal](../quality-reference.md#when-it-goes-wrong). Cualquier
 otra cosa: [Resolución de problemas](../troubleshooting.md).
 
 ## Siguiente

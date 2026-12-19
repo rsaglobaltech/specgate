@@ -1,0 +1,18 @@
+{
+  "requirement": "REQ-965",
+  "at": "2026-12-14T08:26:39.170Z",
+  "scenarios": {
+    "command": "node scripts/scenarios.mjs @REQ-965",
+    "exitCode": 0,
+    "ms": 8482,
+    "tags": [
+      "@REQ-965"
+    ]
+  },
+  "artifacts": [],
+  "before": {
+    "command": "node scripts/scenarios.mjs @REQ-965",
+    "exitCode": 1,
+    "at": "2026-12-14T07:23:19.814Z"
+  }
+}

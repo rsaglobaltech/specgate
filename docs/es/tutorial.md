@@ -1,4 +1,4 @@
-<!-- translation-of: 9a07ec760e88 -->
+<!-- translation-of: 16b161865712 -->
 <!-- specgate:allow-placeholders — this file documents the {{VAR}} template syntax. -->
 # 🚗 Tutorial de principio a fin — construyendo **Smart Parking**
 
@@ -87,7 +87,7 @@ proyecto. Después entras en ella con `cd` y te quedas ahí.
 11. [Paso 10 — Añade un requisito NUEVO (como autor de un pack)](#11-paso-10-anade-un-requisito-nuevo-como-autor-de-un-pack)
 12. [Paso 11 — Cambia un requisito que ya se entregó (`propose`)](#12-paso-11-cambia-un-requisito-que-ya-se-entrego-propose)
 13. [Paso 12 — Automatiza la entrega con el harness (`harness run`)](#13-paso-12-automatiza-la-entrega-con-el-harness-harness-run)
-14. [Paso 13 — Herramientas complementarias (VS Code · MCP · agentes)](#14-paso-13-herramientas-complementarias)
+14. [Paso 13 — Herramientas complementarias (MCP · agentes)](#14-paso-13-herramientas-complementarias)
 15. [Chuleta de comandos](#15-chuleta-de-comandos)
 
 ---
@@ -433,8 +433,8 @@ specgate propose add-reservations --capability reservations
     + docs/specs/changes/add-reservations/specs/reservations/spec.md
 
   Next ───────────────────────────────────────────────────
-  ➜  specgate apply
-     after you write the delta, a test that names each requirement, and the code
+  ➜  specgate change approve add-reservations
+     a person, once the delta is written — what it leaves open is a question, and no code before
 ```
 
 El rango reservado hace que dos changes en curso nunca repartan el mismo
@@ -1131,16 +1131,6 @@ consulta [`docs/specs/architecture.md`](./specs/architecture.md) §5.
 ---
 
 ## 14. Paso 13 — Herramientas complementarias
-
-### Extensión de VS Code
-
-La extensión `vscode-spec-driven` convierte el editor en una superficie para crear
-packs: subrayados en vivo del JSON Schema en `pack.yaml`, **diagnóstico de referencias
-colgantes**, **autocompletado de campos de referencia** (ofrece los IDs/nombres que
-de verdad existen), **ir a la definición** en una referencia, un **CodeLens** que muestra
-cuántos casos de uso y escenarios apuntan a cada requisito,
-validación al guardar, y el comando **`Spec-Driven: Show Pack Graph`**: un
-render Mermaid del grafo del pack en un panel lateral que se refresca mientras editas.
 
 ### Servidor MCP
 

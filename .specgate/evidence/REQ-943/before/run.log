@@ -1,0 +1,117 @@
+▶ dist/tests/unit/java-parity.test.js
+✖ REQ-943 SCN-943a: strict for a Gradle project with the plugins (94.541708ms)
+✖ REQ-943 SCN-943b: a plugin the build lacks is written commented (82.467542ms)
+✖ REQ-943 SCN-943c: a Gradle change judged by the strict preset in Docker (18300.232542ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18614.262333
+
+✖ failing tests:
+
+test at dist/tests/unit/java-parity.test.js:54:1
+✖ REQ-943 SCN-943a: strict for a Gradle project with the plugins (94.541708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'gradle:8-jdk21'
+  - 'gradle:9.9.4-jdk21'
+            ^
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/java-parity.test.js:62:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'gradle:8-jdk21',
+    expected: 'gradle:9.9.4-jdk21',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/java-parity.test.js:70:1
+✖ REQ-943 SCN-943b: a plugin the build lacks is written commented (82.467542ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /com\.github\.spotbugs[\s\S]*# - name: spotbugs/. Input:
+  
+  'harness_version: 1\n' +
+    '\n' +
+    '# Quality and security checks (ADR-0040), written by `specgate quality init`.\n' +
+    '# Every check runs in Docker, with tools that need no account. Take the\n' +
+    '# baseline once (`specgate quality baseline`) so only new findings fail.\n' +
+    'quality: strict\n' +
+    'checks:\n' +
+    '  - name: commits\n' +
+    '    run: "builtin:commits"\n' +
+    '    when: attempt\n' +
+    '    runner: local\n' +
+    '  - name: secrets\n' +
+    '    run: "gitleaks dir . --no-banner --report-format sarif --report-path .specgate/quality/gitleaks.sarif"\n' +
+    '    when: attempt\n' +
+    '    runner: docker\n' +
+    '    image: ghcr.io/gitleaks/gitleaks:v8.24.3\n' +
+    '    network: false\n' +
+    '    sarif: .specgate/quality/gitleaks.sarif\n' +
+    '  # Dependencies need gradle.lockfile, which this project does not have yet; once it does, uncomment:\n' +
+    '  # - name: dependencies\n' +
+    '  #   run: "/osv-scanner scan source -L gradle.lockfile --format sarif --output .specgate/quality/osv.sarif"\n' +
+    '  #   when: attempt\n' +
+    '  #   runner: docker\n' +
+    '  #   image: ghcr.io/google/osv-scanner:v2.2.4\n' +
+    '  #   sarif: .specgate/quality/osv.sarif\n' +
+    '  #   scope: all\n' +
+    '  - name: coverage\n' +
+    '    run: "gradle --no-daemon -q test jacocoTestReport"\n' +
+    '    when: attempt\n' +
+    '    runner: docker\n' +
+    '    image: gradle:8-jdk21\n' +
+    '    volumes: [specgate-gradle:/home/gradle/.gradle]\n' +
+    '    report: jacoco:build/reports/jacoco/test/jacocoTestReport.xml\n' +
+    '    timeout: 1800\n' +
+    '  - name: semgrep\n' +
+    '    run: "semgrep scan --config p/java --sarif --output .specgate/quality/semgrep.sarif --metrics off --quiet"\n' +
+    '    when: end\n' +
+    '    runner: docker\n' +
+    '    image: semgrep/semgrep:1.99.0\n' +
+    '    sarif: .specgate/quality/semgrep.sarif\n' +
+    '  # SonarQube Community in Docker (REQ-226): starts a local server on first use\n' +
+    '  # (about 2 GB of memory) at http://127.0.0.1:9123, login admin/admin. Uncomment:\n' +
+    '  # - name: sonar\n' +
+    '  #   run: "builtin:sonar"\n' +
+    '  #   when: end\n' +
+    '  #   runner: docker\n' +
+    '  #   sarif: .specgate/quality/sonar.sarif\n' +
+    '  #   timeout: 1800\n' +
+    '  - name: review\n' +
+    '    run: "builtin:review"\n' +
+    '    when: end\n' +
+    '    gate: false\n' +
+    '    runner: local\n'
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/java-parity.test.js:78:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'harness_version: 1\n\n# Quality and security checks (ADR-0040), written by `specgate quality init`.\n# Every check runs in Docker, with tools that need no account. Take the\n# baseline once (`specgate quality baseline`) so only new findings fail.\nquality: strict\nchecks:\n  - name: commits\n    run: "builtin:commits"\n    when: attempt\n    runner: local\n  - name: secrets\n    run: "gitleaks dir . --no-banner --report-format sarif --report-path .specgate/quality/gitleaks.sarif"\n    when: attempt\n    runner: docker\n    image: ghcr.io/gitleaks/gitleaks:v8.24.3\n    network: false\n    sarif: .specgate/quality/gitleaks.sarif\n  # Dependencies need gradle.lockfile, which this project does not have yet; once it does, uncomment:\n  # - name: dependencies\n  #   run: "/osv-scanner scan source -L gradle.lockfile --format sarif --output .specgate/quality/osv.sarif"\n  #   when: attempt\n  #   runner: docker\n  #   image: ghcr.io/google/osv-scanner:v2.2.4\n  #   sarif: .specgate/quality/osv.sarif\n  #   scope: all\n  - name: coverage\n    run: "gradle --no-daemon -q test jacocoTestReport"\n    when: attempt\n    runner: docker\n    image: gradle:8-jdk21\n    volumes: [specgate-gradle:/home/gradle/.gradle]\n    report: jacoco:build/reports/jacoco/test/jacocoTestReport.xml\n    timeout: 1800\n  - name: semgrep\n    run: "semgrep scan --config p/java --sarif --output .specgate/quality/semgrep.sarif --metrics off --quiet"\n    when: end\n    runner: docker\n    image: semgrep/semgrep:1.99.0\n    sarif: .specgate/quality/semgrep.sarif\n  # SonarQube Community in Docker (REQ-226): starts a local server on first use\n  # (about 2 GB of memory) at http://127.0.0.1:9123, login admin/admin. Uncomment:\n  # - name: sonar\n  #   run: "builtin:sonar"\n  #   when: end\n  #   runner: docker\n  #   sarif: .specgate/quality/sonar.sarif\n  #   timeout: 1800\n  - name: review\n    run: "builtin:review"\n    when: end\n    gate: false\n    runner: local\n',
+    expected: /com\.github\.spotbugs[\s\S]*# - name: spotbugs/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at dist/tests/unit/java-parity.test.js:156:1
+✖ REQ-943 SCN-943c: a Gradle change judged by the strict preset in Docker (18300.232542ms)
+  TypeError: Cannot read properties of undefined (reading 'ok')
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/java-parity.test.js:180:30)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)

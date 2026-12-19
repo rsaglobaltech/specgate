@@ -67,7 +67,7 @@ test("REQ-225 SCN-225a: strict for a Maven project", () => {
   ]);
   const text = config(dir);
   assert.match(text, /^quality: strict$/m);
-  assert.match(text, /image: maven:3\.9-eclipse-temurin-17/);
+  assert.match(text, /image: maven:3\.9\.16-eclipse-temurin-17/);
   // Every check that runs a tool runs it in Docker; commits (REQ-234) and the
   // review agent (REQ-227) run no tool.
   const { readHarnessConfig } = require("../../packages/core/src/infrastructure/HarnessConfigFile");
@@ -107,7 +107,7 @@ test("REQ-225 SCN-225b: a Node project with pnpm and Vitest", () => {
   ]);
   const text = config(dir);
   assert.match(text, /pnpm install --frozen-lockfile/);
-  assert.match(text, /image: node:22/);
+  assert.match(text, /image: node:22\.24\.0/);
   assert.match(text, /report: lcov:coverage\/lcov\.info/);
   assert.match(text, /scan source -L pnpm-lock\.yaml/);
 });
@@ -164,7 +164,7 @@ test("REQ-235 SCN-235a: a Spring Boot API in apps/api beside a Node root", () =>
   for (const name of ["coverage", "spotbugs", "pmd"]) {
     const c = byName.get(name) as { run: string; image: string };
     assert.match(c.run, /^cd apps\/api && mvn /, `${name}: ${c.run}`);
-    assert.equal(c.image, "maven:3.9-eclipse-temurin-21");
+    assert.equal(c.image, "maven:3.9.16-eclipse-temurin-21");
   }
   const coverage = byName.get("coverage") as { report: { path: string } };
   assert.equal(coverage.report.path, "apps/api/target/site/jacoco/jacoco.xml");

@@ -35,7 +35,7 @@ function banner(): string {
   return (
     `\n` +
     `  ${c.brand}${sym.brand}${c.reset} ${c.bold}specgate${c.reset}  ${c.muted}v${VERSION}${c.reset}\n` +
-    `    ${c.muted}Specs as executable contracts — requirements, scenarios and traceability that CI enforces.${c.reset}\n`
+    `    ${c.muted}Your agent can't say done without a test that proves it — and a test that proves nothing fails.${c.reset}\n`
   );
 }
 

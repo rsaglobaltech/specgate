@@ -1,0 +1,35 @@
+// The Gradle project REQ-943 runs the strict preset against, in Docker: the
+// plugins that give it SpotBugs, PMD and PIT, like the Maven fixture's.
+plugins {
+  id 'java'
+  id 'jacoco'
+  id 'pmd'
+  id 'com.github.spotbugs' version '6.5.15'
+  id 'info.solidsoft.pitest' version '1.19.0'
+}
+
+repositories { mavenCentral() }
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+
+dependencies {
+  testImplementation platform('org.junit:junit-bom:5.11.3')
+  testImplementation 'org.junit.jupiter:junit-jupiter'
+  testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// osv-scanner reads the lockfile, so dependency locking is on.
+dependencyLocking { lockAllConfigurations() }
+
+test { useJUnitPlatform() }
+
+jacocoTestReport {
+  dependsOn test
+  reports { xml.required = true }
+}
+
+spotbugsMain { reports { sarif { required = true } } }
+
+tasks.named('pmdMain') { reports { sarif.required = true } }
+
+pitest { junit5PluginVersion = '1.2.3' }

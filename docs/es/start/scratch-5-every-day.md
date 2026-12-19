@@ -1,4 +1,4 @@
-<!-- translation-of: 1ee271aff31d -->
+<!-- translation-of: 15985a1b12b3 -->
 # Desde cero · 5 — Cada día
 
 > **La versión corta** de un proyecto nuevo, en seis comandos: [Empezar](../start.md). Esta página es el mismo paso en detalle, con la salida grabada.
@@ -121,8 +121,8 @@ $ specgate propose free-courts
     + docs/specs/changes/free-courts/specs/free-courts/spec.md
 
   Next ───────────────────────────────────────────────────
-  ➜  specgate apply
-     after you write the delta, a test that names each requirement, and the code
+  ➜  specgate change approve free-courts
+     a person, once the delta is written — what it leaves open is a question, and no code before
 ```
 <!-- specgate:out-scratch-propose:end -->
 

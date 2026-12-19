@@ -176,6 +176,8 @@ export const ok = (msg: string) => `  ${c.ok}${sym.ok}${c.reset}  ${msg}\n`;
 export const fail = (msg: string) => `  ${c.bad}${sym.fail}${c.reset}  ${msg}\n`;
 export const warn = (msg: string) => `  ${c.warn}${sym.warn}${c.reset}  ${msg}\n`;
 export const info = (msg: string) => `  ${c.note}${sym.info}${c.reset}  ${msg}\n`;
+/** Something that did not run: neither passed nor failed (REQ-959). */
+export const skip = (msg: string) => `  ${c.muted}${sym.bullet}${c.reset}  ${msg}\n`;
 
 /** The way out of a finding, under it: `     fix: …`. */
 export const fix = (msg: string) =>
@@ -323,7 +325,7 @@ export function duration(ms: number): string {
 export function task<T>(
   label: string,
   work: () => T,
-  outcome: (result: T) => { ok: boolean; text?: string },
+  outcome: (result: T) => { ok: boolean; text?: string; mark?: "skip" | "warn" },
   stream: NodeJS.WriteStream = process.stdout
 ): T {
   const live = !!stream.isTTY && COLOR > 0;
@@ -331,11 +333,13 @@ export function task<T>(
   if (live)
     stream.write(`  ${c.brand}${ASCII ? "*" : "◌"}${c.reset}  ${label}${c.muted}…${c.reset}`);
   const result = work();
-  const { ok: good, text } = outcome(result);
+  const { ok: good, text, mark } = outcome(result);
   // Time only on a terminal: in a log or a recording it would make two runs of
   // the same thing differ.
   const took = live ? ` ${muted(`(${duration(Date.now() - started)})`)}` : "";
-  const line = (good ? ok : fail)(`${text || label}${took}`);
+  // REQ-959: a check that did not run, or only advises, is never drawn as passed.
+  const draw = !good ? fail : mark === "skip" ? skip : mark === "warn" ? warn : ok;
+  const line = draw(`${text || label}${took}`);
   stream.write(live ? `\r\x1b[2K${line}` : line);
   return result;
 }

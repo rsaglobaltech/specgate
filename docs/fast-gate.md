@@ -14,8 +14,9 @@ architecture check beside the tests.
 ## Run only what the change touches
 
 `check --affected` runs the tests of what changed since the base
-branch — `--base <ref>`, else `SPECGATE_BASE`, else origin's default branch,
-`main`, `master` or `develop` — counting uncommitted and untracked files:
+branch — found as every command finds it, gitflow included
+([The base branch](gate/local.md#the-base-branch)) — counting uncommitted and
+untracked files:
 
 ```bash
 specgate config set test_cmd_affected "npx vitest run {files}"

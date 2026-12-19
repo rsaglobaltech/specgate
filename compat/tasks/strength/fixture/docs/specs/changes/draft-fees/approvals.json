@@ -1,0 +1,33 @@
+[
+  {
+    "layer": "discover",
+    "by": {
+      "name": "The exam",
+      "email": "exam@example.com"
+    },
+    "role": "product",
+    "hash": "sha256:08f32b97ac60f22b9d4f0c4077d0753435e213a4b98eb281f8b4e2fd568170b6",
+    "at": "2026-12-13"
+  },
+  {
+    "layer": "design",
+    "by": {
+      "name": "The exam",
+      "email": "exam@example.com"
+    },
+    "role": "architect",
+    "hash": "sha256:3f1ebf3c0b0a01b4e2bfa5a4f4ccca1ee48d1b7eb630f75e9ab7a0f95d5abc02",
+    "at": "2026-12-13"
+  },
+  {
+    "layer": "requirements",
+    "seals": {
+      "REQ-002": "sha256:ebc661b370742ba3d8d88497dfd7db73723618e4d69a506ba4cc700feb361128"
+    },
+    "by": {
+      "name": "The exam",
+      "email": "exam@example.com"
+    },
+    "at": "2026-12-13"
+  }
+]

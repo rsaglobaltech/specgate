@@ -1,4 +1,4 @@
-<!-- translation-of: 3aeb9e7324cd -->
+<!-- translation-of: 50ed7ce7459f -->
 # Proyecto existente · 2 — Escribe aquello de lo que dependes
 
 > **La versión corta** de un proyecto existente, en seis comandos: [Empezar](../start.md). Esta página es el mismo paso en detalle, con la salida grabada.
@@ -77,8 +77,8 @@ $ specgate propose invoice-rounding
     + docs/specs/changes/invoice-rounding/specs/invoice-rounding/spec.md
 
   Next ───────────────────────────────────────────────────
-  ➜  specgate apply
-     after you write the delta, a test that names each requirement, and the code
+  ➜  specgate change approve invoice-rounding
+     a person, once the delta is written — what it leaves open is a question, and no code before
 ```
 <!-- specgate:out-existing-propose:end -->
 

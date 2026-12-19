@@ -6,7 +6,7 @@
     "platform": "darwin",
     "packSource": "local"
   },
-  "recordedAt": "2026-12-11",
+  "recordedAt": "2026-12-13",
   "title": "courts — the gate",
   "cols": 88,
   "streamsMerged": false,
@@ -313,7 +313,7 @@
           "s": "out"
         },
         {
-          "t": "  ·  Ids            not compared with a base — no base branch (pass --base <branch>)",
+          "t": "  ·  Ids            not compared with a base — this is main, the base branch: nothing to compare with",
           "c": "out",
           "s": "out"
         },

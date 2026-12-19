@@ -1,0 +1,82 @@
+▶ dist/tests/unit/test-strength-exam.test.js
+✖ REQ-962 SCN-962a: tests that catch every wrong version pass, the count recorded (1534.159333ms)
+✖ REQ-962 SCN-962b: tests that copy the scenarios fail, naming what got past (2858.096708ms)
+✔ REQ-962 SCN-962b: the agent's code is put back once the wrong versions have run (2260.030375ms)
+✖ REQ-962 SCN-962c: tests tied to the agent's own code fail (2392.440541ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9131.932833
+
+✖ failing tests:
+
+test at dist/tests/helpers/posix.js:14:35
+✖ REQ-962 SCN-962a: tests that catch every wrong version pass, the count recorded (1534.159333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   killed: undefined,
+  +   total: undefined
+  -   killed: 8,
+  -   total: 8
+    }
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/test-strength-exam.test.js:112:26)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { killed: undefined, total: undefined },
+    expected: { killed: 8, total: 8 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/helpers/posix.js:14:35
+✖ REQ-962 SCN-962b: tests that copy the scenarios fail, naming what got past (2858.096708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/test-strength-exam.test.js:122:26)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist/tests/helpers/posix.js:14:35
+✖ REQ-962 SCN-962c: tests tied to the agent's own code fail (2392.440541ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/test-strength-exam.test.js:147:26)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

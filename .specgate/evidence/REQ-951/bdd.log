@@ -1,0 +1,11 @@
+▶ dist/tests/unit/quality-front-door.test.js
+✔ REQ-951 SCN-951a: Vitest with its Stryker runner (177.416959ms)
+✔ REQ-951 SCN-951b: the runner plugin is missing (184.438166ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 471.576042

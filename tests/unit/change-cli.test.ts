@@ -171,12 +171,18 @@ test("change list reports an empty project without failing", () => {
 test("change list reports task progress and delta count", () => {
   const root = mkProject();
   try {
-    run(root, ["new", "add-pricing", "--capability", "pricing"]);
+    run(root, ["new", "add-pricing", "--capability", "pricing", "--full"]);
     const doc = json(run(root, ["list", "--json"]));
     assert.equal(doc.changes.length, 1);
     assert.equal(doc.changes[0].id, "add-pricing");
     assert.equal(doc.changes[0].deltaCount, 1);
     assert.equal(doc.changes[0].status, "in-progress");
+    // REQ-965: a lite change has no tasks.md to count.
+    run(root, ["new", "add-loyalty", "--capability", "loyalty"]);
+    const lite = json(run(root, ["list", "--json"])).changes.find(
+      (ch: { id: string }) => ch.id === "add-loyalty"
+    );
+    assert.equal(lite.status, "no-tasks");
   } finally {
     cleanup(root);
   }
