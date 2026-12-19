@@ -1,0 +1,4 @@
+# The agent tools a release of Specgate is examined with (REQ-969): `specgate compat check-release`
+# fails while a required one is not green, and only says when an optional one was last examined.
+required: [claude, codex]
+optional: [opencode]

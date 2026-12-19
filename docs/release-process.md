@@ -133,6 +133,7 @@ the CLI supports, so getting this backwards fails CI rather than users.
 5. Check the release was examined with the real agent tools:
    `specgate compat check-release` fails with `compat_not_examined` until the
    compatibility exam ran this version (`specgate compat run --level L0 --task deliver`).
+   `.specgate/compat.yaml` lists the `required:` tools (with no file, all) and the `optional:` ones, which never block.
 6. Open a PR to **`develop`** — never straight to `main`, which is protected:
    the twelve [required checks](../CONTRIBUTING.md#required-checks) must pass.
 7. Merge into `develop`, wait for CI on `develop` itself, then fast-forward

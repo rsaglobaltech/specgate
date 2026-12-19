@@ -23,8 +23,10 @@ import {
   MODEL_LADDER,
   PROVIDER_KEYS,
   cheapestOf,
+  compatTools,
   deliveredWithoutUse,
   integrationOf,
+  lastExams,
   matrixMarkdown,
   matrixOf,
   nextModel,
@@ -131,6 +133,9 @@ function usage(): void {
   Tasks: ${tasks()
     .map((t) => t.id)
     .join(", ")} (default: deliver). Levels default to L0–L3.
+  Tools default to the required ones of ${TOOLS_FILE} — required: [claude, codex],
+  optional: [opencode] —, all of them with no such file. check-release fails only for a
+  required tool, and says when each optional one was last examined.
   Each run keeps the tool's session, and what Specgate's server and plugin saw.
   --ladder runs each tool's cheapest model first and the next only where a cell
   is not green: ${COMPAT_TOOLS.map((t) => `${t} ${MODEL_LADDER[t].join(" → ")}`).join("; ")}.
@@ -992,6 +997,19 @@ function readPrices(projectDir: string): Record<string, ModelPrices> {
   }
 }
 
+/** compat-tools-config REQ-969: where a project lists the tools its releases are examined with. */
+const TOOLS_FILE = ".specgate/compat.yaml";
+
+function readTools(projectDir: string): ReturnType<typeof compatTools> {
+  const file = path.join(projectDir, TOOLS_FILE);
+  if (!fs.existsSync(file)) return compatTools(null);
+  try {
+    return compatTools(fs.readFileSync(file, "utf8"));
+  } catch (e) {
+    return { tools: { required: [], optional: [] }, problem: (e as Error).message };
+  }
+}
+
 export class CompatCommand extends BaseCommand {
   public execute(): void {
     const args = this.args;
@@ -1081,12 +1099,35 @@ export class CompatCommand extends BaseCommand {
       return;
     }
 
+    // REQ-969: a list with a mistake runs no tool and passes no release.
+    const { tools: listed, problem } = readTools(projectDir);
+    if (problem && (sub === "check-release" || sub === "run"))
+      io.fail({ compat: null }, [
+        {
+          code: "compat_config_invalid",
+          message: `${TOOLS_FILE}: ${problem}.`,
+          severity: "error",
+          fix: `List the tools in ${TOOLS_FILE}, such as "required: [claude, codex]" and "optional: [opencode]"; with no file, every tool is required.`,
+        },
+      ]);
+
     if (sub === "check-release") {
       // REQ-732: was this Specgate examined with the real tools?
-      const gaps = releaseGaps(readRuns(runsFile), VERSION);
+      const recorded = readRuns(runsFile);
+      const gaps = releaseGaps(recorded, VERSION, listed.required);
+      const optional = lastExams(recorded, listed.optional);
+      const compat = { version: VERSION, required: listed.required, gaps, optional };
+      const notes = optional
+        .map((o) =>
+          o.specgate === null
+            ? `  ·  ${o.tool} (optional): never examined\n`
+            : `  ·  ${o.tool} (optional): last examined with Specgate ${o.specgate} — ${o.passed}/${o.runs} passed\n`
+        )
+        .join("");
       if (gaps.length > 0) {
+        if (!json) process.stderr.write(notes);
         io.fail(
-          { compat: { version: VERSION, gaps } },
+          { compat },
           gaps.map((g) => ({
             code: "compat_not_examined",
             message: g,
@@ -1097,9 +1138,9 @@ export class CompatCommand extends BaseCommand {
         process.exitCode = 1;
         return;
       }
-      io.emit({ compat: { version: VERSION, gaps } }, () => {
+      io.emit({ compat }, () => {
         process.stdout.write(
-          `  ✔  Specgate ${VERSION} was examined with ${COMPAT_TOOLS.join(", ")}: L0 on deliver is green\n`
+          `  ✔  Specgate ${VERSION} was examined with ${listed.required.join(", ")}: L0 on deliver is green\n${notes}`
         );
       });
       return;
@@ -1123,7 +1164,7 @@ export class CompatCommand extends BaseCommand {
     let levels: CompatLevel[];
     let chosen: Task[];
     try {
-      tools = listOf(flag("--tool"), COMPAT_TOOLS, COMPAT_TOOLS, "tool");
+      tools = listOf(flag("--tool"), COMPAT_TOOLS, listed.required, "tool");
       levels = listOf(flag("--level"), COMPAT_LEVELS, DEFAULT_LEVELS, "level");
       const ids = listOf(
         flag("--task"),

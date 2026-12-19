@@ -5,6 +5,9 @@
  * tool and model, a table per task — and the model ladder. Pure.
  */
 
+import { compareVersions } from "./Principles";
+import { parseYamlLite } from "./YamlLite";
+
 export const COMPAT_TOOLS = ["claude", "codex", "opencode"] as const;
 export type CompatTool = (typeof COMPAT_TOOLS)[number];
 /**
@@ -623,18 +626,64 @@ export function matrixMarkdown(
   return out.join("\n");
 }
 
-/** compat-honest REQ-732: what a release still lacks — nothing when every tool has valid, passed runs of this Specgate at L0 on `deliver`. */
-export function releaseGaps(runs: readonly CompatRun[], version: string): string[] {
+/** compat-tools-config REQ-969: the tools a release must be examined with, and those it may be. */
+export interface CompatTools {
+  required: readonly CompatTool[];
+  optional: readonly CompatTool[];
+}
+
+/**
+ * `.specgate/compat.yaml` read: null is no file, and every tool is required.
+ * A mistake is a problem, never a shorter list — a release must not pass because of a typo.
+ */
+export function compatTools(text: string | null): { tools: CompatTools; problem: string | null } {
+  if (text === null) return { tools: { required: COMPAT_TOOLS, optional: [] }, problem: null };
+  const refuse = (problem: string) => ({ tools: { required: [], optional: [] }, problem });
+  let doc: Record<string, unknown>;
+  try {
+    doc = parseYamlLite(text);
+  } catch (e) {
+    return refuse((e as Error).message);
+  }
+  if (Array.isArray(doc)) return refuse("it has no `required:` list");
+  const other = Object.keys(doc).find((k) => k !== "required" && k !== "optional");
+  if (other !== undefined) return refuse(`unknown key \`${other}\` — there is required, optional`);
+  const seen = new Set<string>();
+  for (const key of ["required", "optional"]) {
+    const list = doc[key];
+    if (list === undefined && key === "optional") continue;
+    if (!Array.isArray(list)) return refuse(`\`${key}:\` is not a list of tools`);
+    if (list.length === 0 && key === "required")
+      return refuse("`required:` is empty: a release would pass examined with nothing");
+    for (const tool of list.map(String)) {
+      if (!(COMPAT_TOOLS as readonly string[]).includes(tool))
+        return refuse(`unknown tool: ${tool} — there is ${COMPAT_TOOLS.join(", ")}`);
+      if (seen.has(tool)) return refuse(`${tool} is listed twice`);
+      seen.add(tool);
+    }
+  }
+  return {
+    tools: {
+      required: doc.required as CompatTool[],
+      optional: (doc.optional as CompatTool[] | undefined) ?? [],
+    },
+    problem: null,
+  };
+}
+
+/** The runs a release is judged by (REQ-732): valid, at L0 on `deliver`. */
+const releaseRuns = (runs: readonly CompatRun[], tool: CompatTool) =>
+  runs.filter((r) => r.tool === tool && r.level === "L0" && taskOf(r) === "deliver" && valid(r));
+
+/** compat-honest REQ-732: what a release still lacks — nothing when every required tool has valid, passed runs of this Specgate at L0 on `deliver`. */
+export function releaseGaps(
+  runs: readonly CompatRun[],
+  version: string,
+  required: readonly CompatTool[]
+): string[] {
   const gaps: string[] = [];
-  for (const tool of COMPAT_TOOLS) {
-    const mine = runs.filter(
-      (r) =>
-        r.tool === tool &&
-        r.level === "L0" &&
-        taskOf(r) === "deliver" &&
-        r.specgate === version &&
-        valid(r)
-    );
+  for (const tool of required) {
+    const mine = releaseRuns(runs, tool).filter((r) => r.specgate === version);
     if (mine.length === 0) gaps.push(`${tool}: not examined with Specgate ${version}`);
     else if (!mine.every(runPassed))
       gaps.push(
@@ -642,4 +691,25 @@ export function releaseGaps(runs: readonly CompatRun[], version: string): string
       );
   }
   return gaps;
+}
+
+/** An optional tool's latest examined Specgate; null: never examined. */
+export interface LastExam {
+  tool: CompatTool;
+  specgate: string | null;
+  passed: number;
+  runs: number;
+}
+
+/** compat-tools-config REQ-732: when each optional tool was last examined. A note, never a gap. */
+export function lastExams(runs: readonly CompatRun[], optional: readonly CompatTool[]): LastExam[] {
+  return optional.map((tool) => {
+    const mine = releaseRuns(runs, tool).filter((r) => r.specgate);
+    const specgate = mine.reduce<string | null>(
+      (top, r) => (top === null || compareVersions(r.specgate!, top) > 0 ? r.specgate! : top),
+      null
+    );
+    const last = mine.filter((r) => r.specgate === specgate);
+    return { tool, specgate, passed: last.filter(runPassed).length, runs: last.length };
+  });
 }
