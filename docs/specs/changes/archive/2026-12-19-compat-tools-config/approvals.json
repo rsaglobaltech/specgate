@@ -1,0 +1,24 @@
+[
+  {
+    "layer": "discover",
+    "by": {
+      "name": "",
+      "email": ""
+    },
+    "role": "product",
+    "hash": "sha256:e4a01f5eb3e9f7eb57fbb9b065c484f1536e02b63506c7e86f4d79aa28ff31c8",
+    "at": "2026-12-19"
+  },
+  {
+    "layer": "requirements",
+    "seals": {
+      "REQ-732": "sha256:09454dac39c73d07986aa02c297be2fc5c8f7538d7a4ead145a1d9f622dde42b",
+      "REQ-969": "sha256:1867a1eee3cfdbd705706b0b2e4f112ba6b4685cbe1de782ec87d9761d815d21"
+    },
+    "by": {
+      "name": "",
+      "email": ""
+    },
+    "at": "2026-12-19"
+  }
+]

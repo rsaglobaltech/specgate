@@ -1,0 +1,119 @@
+▶ dist/tests/unit/compat-tools-config.test.js
+✖ REQ-969 SCN-969a: an exam with no tool named runs the required ones only (164.099ms)
+✔ REQ-969 SCN-969b: an optional tool runs when it is named (4177.0746ms)
+✖ REQ-969 SCN-969c: a name that is not a tool is refused, naming it and the tools there are (161.3703ms)
+✖ REQ-969 SCN-969d: a list that requires nothing is refused (164.6085ms)
+✖ REQ-969: no required, another key, a tool twice, a value that is no list: refused (152.0928ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 1
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4893.0013
+
+✖ failing tests:
+
+test at dist\tests\unit\compat-tools-config.test.js:162:22
+✖ REQ-969 SCN-969a: an exam with no tool named runs the required ones only (164.099ms)
+  AssertionError [ERR_ASSERTION]:   ✖  opencode approves its own commands: outside a sandbox its agent reads whatever you can read.  [compat_needs_sandbox]
+       fix: --sandbox sbx runs it in a Docker sandbox that holds its run and nothing else; --no-sandbox runs it on this machine at your word
+  
+  + actual - expected
+  
+  + []
+  - [
+  -   'codex'
+  - ]
+  
+      at TestContext.<anonymous> (dist\tests\unit\compat-tools-config.test.js:166:26)
+      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)
+      at Test.run (node:internal/test_runner/test:1446:25)
+      at Test.start (node:internal/test_runner/test:1306:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'codex' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at dist\tests\unit\compat-tools-config.test.js:203:22
+✖ REQ-969 SCN-969c: a name that is not a tool is refused, naming it and the tools there are (161.3703ms)
+  AssertionError [ERR_ASSERTION]: {
+    "compat": {
+      "version": "1.10.0",
+      "gaps": []
+    },
+    "status": []
+  }
+  
+      at refused (dist\tests\unit\compat-tools-config.test.js:188:26)
+      at TestContext.<anonymous> (dist\tests\unit\compat-tools-config.test.js:204:5)
+      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)
+      at Test.run (node:internal/test_runner/test:1446:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1018:18)
+      at Test.postRun (node:internal/test_runner/test:1588:19)
+      at Test.run (node:internal/test_runner/test:1511:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1018:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 0,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at dist\tests\unit\compat-tools-config.test.js:206:22
+✖ REQ-969 SCN-969d: a list that requires nothing is refused (164.6085ms)
+  AssertionError [ERR_ASSERTION]: {
+    "compat": {
+      "version": "1.10.0",
+      "gaps": []
+    },
+    "status": []
+  }
+  
+      at refused (dist\tests\unit\compat-tools-config.test.js:188:26)
+      at TestContext.<anonymous> (dist\tests\unit\compat-tools-config.test.js:207:5)
+      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)
+      at Test.run (node:internal/test_runner/test:1446:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1018:18)
+      at Test.postRun (node:internal/test_runner/test:1588:19)
+      at Test.run (node:internal/test_runner/test:1511:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1018:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 0,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at dist\tests\unit\compat-tools-config.test.js:209:22
+✖ REQ-969: no required, another key, a tool twice, a value that is no list: refused (152.0928ms)
+  AssertionError [ERR_ASSERTION]: {
+    "compat": {
+      "version": "1.10.0",
+      "gaps": []
+    },
+    "status": []
+  }
+  
+      at refused (dist\tests\unit\compat-tools-config.test.js:188:26)
+      at TestContext.<anonymous> (dist\tests\unit\compat-tools-config.test.js:210:5)
+      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)
+      at Test.run (node:internal/test_runner/test:1446:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1018:18)
+      at Test.postRun (node:internal/test_runner/test:1588:19)
+      at Test.run (node:internal/test_runner/test:1511:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1018:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 0,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }

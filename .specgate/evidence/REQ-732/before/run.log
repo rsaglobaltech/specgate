@@ -1,0 +1,92 @@
+▶ dist/tests/unit/compat-evidence.test.js
+﹣ REQ-732 SCN-732a SCN-732b: check-release names the tools not examined with this version, and passes when all are green (0.7957ms) # its stand-ins are POSIX shell scripts, which Windows does not run
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 86.6468
+▶ dist/tests/unit/compat-tools-config.test.js
+✖ REQ-732 SCN-732c: an optional tool is noted and does not hold the release back (166.7575ms)
+✖ REQ-732 SCN-732d: a required tool still holds the release back (160.878ms)
+✖ REQ-732: an optional tool that is not green is said so; invalid runs and other levels do not count (152.7263ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 552.4996
+
+✖ failing tests:
+
+test at dist\tests\unit\compat-tools-config.test.js:99:22
+✖ REQ-732 SCN-732c: an optional tool is noted and does not hold the release back (166.7575ms)
+  AssertionError [ERR_ASSERTION]:   ✖  opencode: not examined with Specgate 1.10.0  [compat_not_examined]
+       fix: specgate compat run --level L0 --task deliver
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (dist\tests\unit\compat-tools-config.test.js:107:26)
+      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)
+      at Test.run (node:internal/test_runner/test:1446:25)
+      at Test.start (node:internal/test_runner/test:1306:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dist\tests\unit\compat-tools-config.test.js:121:22
+✖ REQ-732 SCN-732d: a required tool still holds the release back (160.878ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /opencode \(optional\): never examined/. Input:
+  
+  '  ✖  codex: not examined with Specgate 1.10.0  [compat_not_examined]\n' +
+    '     fix: specgate compat run --level L0 --task deliver\n' +
+    '  ✖  opencode: not examined with Specgate 1.10.0  [compat_not_examined]\n' +
+    '     fix: specgate compat run --level L0 --task deliver\n'
+  
+      at TestContext.<anonymous> (dist\tests\unit\compat-tools-config.test.js:127:26)
+      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)
+      at Test.run (node:internal/test_runner/test:1446:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1018:18)
+      at Test.postRun (node:internal/test_runner/test:1588:19)
+      at Test.run (node:internal/test_runner/test:1511:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:363:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '  ✖  codex: not examined with Specgate 1.10.0  [compat_not_examined]\n     fix: specgate compat run --level L0 --task deliver\n  ✖  opencode: not examined with Specgate 1.10.0  [compat_not_examined]\n     fix: specgate compat run --level L0 --task deliver\n',
+    expected: /opencode \(optional\): never examined/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at dist\tests\unit\compat-tools-config.test.js:141:22
+✖ REQ-732: an optional tool that is not green is said so; invalid runs and other levels do not count (152.7263ms)
+  AssertionError [ERR_ASSERTION]:   ✖  opencode: L0 on deliver is not green — 1/2  [compat_not_examined]
+       fix: specgate compat run --level L0 --task deliver
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (dist\tests\unit\compat-tools-config.test.js:153:26)
+      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)
+      at Test.run (node:internal/test_runner/test:1446:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1018:18)
+      at Test.postRun (node:internal/test_runner/test:1588:19)
+      at Test.run (node:internal/test_runner/test:1511:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1018:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

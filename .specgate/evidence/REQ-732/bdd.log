@@ -1,5 +1,5 @@
 ▶ dist/tests/unit/compat-evidence.test.js
-✔ REQ-732 SCN-732a SCN-732b: check-release names the tools not examined with this version, and passes when all are green (286.461375ms)
+✔ REQ-732 SCN-732a SCN-732b: check-release names the tools not examined with this version, and passes when all are green (476.2808ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -7,4 +7,16 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 354.458958
+ℹ duration_ms 561.663
+▶ dist/tests/unit/compat-tools-config.test.js
+✔ REQ-732 SCN-732c: an optional tool is noted and does not hold the release back (320.1604ms)
+✔ REQ-732 SCN-732d: a required tool still holds the release back (319.4292ms)
+✔ REQ-732: an optional tool that is not green is said so; invalid runs and other levels do not count (157.8676ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 866.9037

@@ -9,8 +9,13 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 
 ## [Unreleased]
 
+### Added
+
+- `.specgate/compat.yaml` lists the tools a release must be examined with, `required:`, and the `optional:` ones (REQ-969, #612).
+
 ### Changed
 
+- `compat check-release` fails only for a required tool and says when each optional one was last examined; `compat run` without `--tool` runs the required ones (REQ-732, REQ-969, #612).
 - A lite change starts with its Discover and delta only; design and tasks with `--full` (REQ-965).
 - `change instructions` with no artefact answers for the whole change, and picks the change still to deliver (REQ-966).
 - `check` does not rerun the same suite, or the same scenarios, on the same code; `--no-cache` does (REQ-967, REQ-968).
