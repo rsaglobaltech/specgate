@@ -3,6 +3,7 @@
  * tool's own session, the control without Specgate, the tasks and their
  * verdicts, delivery and use apart, and the model ladder — with fake tools.
  */
+import { test as nodeTest } from "node:test";
 import { posixTest as test } from "../helpers/posix";
 import assert from "node:assert/strict";
 import * as fs from "node:fs";
@@ -830,52 +831,55 @@ test("REQ-730 SCN-730c: an agent that worked and failed is a failure, not an inv
   }
 });
 
-test("REQ-732 SCN-732a SCN-732b: check-release names the tools not examined with this version, and passes when all are green", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "compat-release-"));
-  try {
-    const file = path.join(dir, ".specgate", "compat", "runs.jsonl");
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    const version = JSON.parse(
-      fs.readFileSync(path.join(ROOT_DIR, "package.json"), "utf8")
-    ).version;
-    const line = (tool: string, specgate: string, passed = true) =>
-      JSON.stringify(
-        run({ tool: tool as CompatRun["tool"], level: "L0", task: "deliver", passed, specgate })
+nodeTest(
+  "REQ-732 SCN-732a SCN-732b: check-release names the tools not examined with this version, and passes when all are green",
+  () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "compat-release-"));
+    try {
+      const file = path.join(dir, ".specgate", "compat", "runs.jsonl");
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      const version = JSON.parse(
+        fs.readFileSync(path.join(ROOT_DIR, "package.json"), "utf8")
+      ).version;
+      const line = (tool: string, specgate: string, passed = true) =>
+        JSON.stringify(
+          run({ tool: tool as CompatRun["tool"], level: "L0", task: "deliver", passed, specgate })
+        );
+      const check = () =>
+        spawnSync(process.execPath, [CLI, "compat", "check-release", "--project-dir", dir], {
+          encoding: "utf8",
+        });
+
+      fs.writeFileSync(
+        file,
+        ["claude", "codex", "opencode"].map((t) => line(t, "0.0.1")).join("\n") + "\n"
       );
-    const check = () =>
-      spawnSync(process.execPath, [CLI, "compat", "check-release", "--project-dir", dir], {
-        encoding: "utf8",
-      });
+      const old = check();
+      assert.notEqual(old.status, 0);
+      for (const t of ["claude", "codex", "opencode"])
+        assert.match(out(old), new RegExp(`${t}: not examined with Specgate`));
 
-    fs.writeFileSync(
-      file,
-      ["claude", "codex", "opencode"].map((t) => line(t, "0.0.1")).join("\n") + "\n"
-    );
-    const old = check();
-    assert.notEqual(old.status, 0);
-    for (const t of ["claude", "codex", "opencode"])
-      assert.match(out(old), new RegExp(`${t}: not examined with Specgate`));
+      fs.writeFileSync(
+        file,
+        [line("claude", version), line("codex", version, false), line("opencode", version)].join(
+          "\n"
+        ) + "\n"
+      );
+      const amber = check();
+      assert.notEqual(amber.status, 0);
+      assert.match(out(amber), /codex: L0 on deliver is not green — 0\/1/);
 
-    fs.writeFileSync(
-      file,
-      [line("claude", version), line("codex", version, false), line("opencode", version)].join(
-        "\n"
-      ) + "\n"
-    );
-    const amber = check();
-    assert.notEqual(amber.status, 0);
-    assert.match(out(amber), /codex: L0 on deliver is not green — 0\/1/);
-
-    fs.writeFileSync(
-      file,
-      ["claude", "codex", "opencode"].map((t) => line(t, version)).join("\n") + "\n"
-    );
-    const green = check();
-    assert.equal(green.status, 0, out(green));
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+      fs.writeFileSync(
+        file,
+        ["claude", "codex", "opencode"].map((t) => line(t, version)).join("\n") + "\n"
+      );
+      const green = check();
+      assert.equal(green.status, 0, out(green));
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   }
-});
+);
 
 /** A tasks folder of the test's own: the trap, its scenarios run by a stand-in for cucumber that reads the fee from the feature file. */
 function scenarioTasks(): string {

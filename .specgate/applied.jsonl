@@ -299,3 +299,5 @@
 {"req":"REQ-966","capability":"change-lifecycle","at":"2026-12-14T08:27:15.069Z"}
 {"req":"REQ-967","capability":"change-lifecycle","at":"2026-12-14T08:28:13.443Z"}
 {"req":"REQ-968","capability":"change-lifecycle","at":"2026-12-14T08:29:07.620Z"}
+{"req":"REQ-732","capability":"agent-integration","at":"2026-12-19T15:05:28.969Z"}
+{"req":"REQ-969","capability":"agent-integration","at":"2026-12-19T15:05:30.085Z"}
