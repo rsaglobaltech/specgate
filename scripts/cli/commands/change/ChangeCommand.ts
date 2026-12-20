@@ -1371,15 +1371,24 @@ function notApprovable(projectDir: string, id: string): Diagnostic[] {
   if (!layeredChange) return [];
   return (
     approvalBlockers(projectDir, id)
-      // The contract citations are said by contractCitationWarnings itself.
+      // The contract citations are said by contractCitationWarnings itself, and
+      // a scenario with no steps by the delta's own check.
       .filter(
         (b) =>
-          !["draft_no_specs", "layer_api_unresolved", "layer_no_operation_cited"].includes(b.code)
+          ![
+            "draft_no_specs",
+            "layer_api_unresolved",
+            "layer_no_operation_cited",
+            "D9_scenario_no_steps",
+          ].includes(b.code)
       )
       .map((b) =>
         error("change_not_approvable", b.message, {
           target: id,
-          fix: `Fix it before review: \`specgate change approve ${id}\` refuses the change until then.`,
+          // REQ-971: what to change, when the rule that found it knows.
+          fix:
+            b.fix ||
+            `Fix it before review: \`specgate change approve ${id}\` refuses the change until then.`,
         })
       )
   );

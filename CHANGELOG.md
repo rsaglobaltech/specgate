@@ -17,6 +17,11 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 - The delivered scenarios run in one command, one by one only on a failure (REQ-968).
 - `propose` points to the person's approval next, and AGENTS.md says no code before it (REQ-965).
 
+### Fixed
+
+- A comment inside a scenario no longer hides its steps (REQ-970, #643).
+- `change validate` names bold step keywords as the cause, reports a scenario with no steps once, and says what to change (REQ-971, #644).
+
 ## [1.10.0] — 2026-12-11
 
 ### Added
