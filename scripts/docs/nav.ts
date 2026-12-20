@@ -1156,6 +1156,16 @@ export const NAV: readonly NavSection[] = [
         },
       },
       {
+        slug: "rolling-back",
+        label: "Rolling back a release",
+        blurb:
+          "Put everyone who installs Specgate back on the last good version, from GitHub Actions.",
+        es: {
+          label: "Volver atrás una versión",
+          blurb: "Devolver la última versión buena a quien instale Specgate, desde GitHub Actions.",
+        },
+      },
+      {
         slug: "articles/specs-that-cannot-lie",
         label: "Specs that cannot lie",
         blurb: "The argument the tool is built on, and the defects that shaped it.",

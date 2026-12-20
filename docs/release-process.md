@@ -247,7 +247,7 @@ unpublished packages, no coverage output.
 
 ## After the release
 
-Write the release notes from the changelog, leave an empty `## [Unreleased]` at the top of `CHANGELOG.md`, open the next milestone.
+Write the release notes from the changelog, leave an empty `## [Unreleased]` at the top of `CHANGELOG.md`, open the next milestone. If the version turns out bad: [rolling back](rolling-back.md).
 
 ## Deployment of the site
 

@@ -1,0 +1,159 @@
+name: Roll back a release
+
+# Puts everyone who installs Specgate back on an earlier version: npm, GitHub
+# Packages, the Docker image and the GitHub release all point at it as `latest`.
+# Nothing is deleted: the bad version stays published, marked as deprecated on
+# npm, and its number cannot be used again. The fix ships as the next version.
+on:
+  workflow_dispatch:
+    inputs:
+      good_version:
+        description: 'Version to go back to, for example 1.10.0'
+        required: true
+        type: string
+      bad_version:
+        description: 'Version that fails, for example 1.11.0. It is marked as deprecated on npm.'
+        required: true
+        type: string
+      reason:
+        description: 'What a person who installs the bad version reads'
+        required: true
+        default: 'This version has a known problem.'
+        type: string
+      dry_run:
+        description: 'Only check and say what would change'
+        required: true
+        default: true
+        type: boolean
+
+concurrency:
+  group: rollback-release
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  GOOD: ${{ inputs.good_version }}
+  BAD: ${{ inputs.bad_version }}
+  REASON: ${{ inputs.reason }}
+
+jobs:
+  # Every place is checked before the first one changes.
+  check:
+    name: Check both versions
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: The versions are real, final and different
+        run: |
+          for v in "$GOOD" "$BAD"; do
+            if ! [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "'$v' is not a final version such as 1.10.0." >&2
+              exit 2
+            fi
+          done
+          if [ "$GOOD" = "$BAD" ]; then
+            echo "Both versions are $GOOD: nothing to roll back." >&2
+            exit 2
+          fi
+          for v in "$GOOD" "$BAD"; do
+            if ! npm view "specgate@$v" version >/dev/null; then
+              echo "specgate@$v is not on npm." >&2
+              exit 1
+            fi
+          done
+
+      - name: The good version installs and runs
+        run: |
+          cd "$(mktemp -d)"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund "specgate@$GOOD"
+          SAID="$(npx --no-install specgate --version)"
+          if [ "$SAID" != "$GOOD" ]; then
+            echo "specgate --version says $SAID, not $GOOD." >&2
+            exit 1
+          fi
+
+      - name: The good version is on GitHub Packages, Docker and the releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          npm config set "//npm.pkg.github.com/:_authToken" "$GH_TOKEN"
+          npm view "@${OWNER}/specgate@$GOOD" version --registry https://npm.pkg.github.com
+          docker buildx imagetools inspect "ghcr.io/${OWNER}/specgate:$GOOD" >/dev/null
+          gh release view "v$GOOD" --repo "$GITHUB_REPOSITORY" --json tagName
+
+      - name: What will change
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          {
+            echo "## Back to $GOOD"
+            echo
+            echo "- npm: \`latest\` is $(npm view specgate dist-tags.latest), it becomes $GOOD; $BAD is deprecated"
+            echo "- GitHub Packages, Docker and the GitHub release: \`latest\` becomes $GOOD"
+            if [ "$DRY_RUN" = "true" ]; then echo; echo "Dry run: nothing was changed."; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  npm:
+    name: npm
+    needs: check
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    steps:
+      # Trusted publishing covers `npm publish` only: these two need the token.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+      - name: latest is the good version, the bad one says why
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          npm dist-tag add "specgate@$GOOD" latest
+          npm deprecate "specgate@$BAD" "$REASON Use $GOOD."
+      - name: npm gives the good version
+        run: |
+          for i in $(seq 1 20); do
+            NOW="$(npm view specgate dist-tags.latest --prefer-online)"
+            if [ "$NOW" = "$GOOD" ]; then echo "npm install specgate gives $GOOD."; exit 0; fi
+            sleep 15
+          done
+          echo "latest is still $NOW, not $GOOD." >&2
+          exit 1
+
+  github:
+    name: GitHub Packages, Docker and the release
+    needs: check
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      OWNER: ${{ github.repository_owner }}
+    steps:
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # The same image under another name: nothing is built again.
+      - name: Docker
+        run: docker buildx imagetools create --tag "ghcr.io/${OWNER}/specgate:latest" "ghcr.io/${OWNER}/specgate:$GOOD"
+      - name: GitHub Packages
+        if: ${{ !cancelled() }}
+        run: |
+          npm config set "//npm.pkg.github.com/:_authToken" "$GH_TOKEN"
+          npm dist-tag add "@${OWNER}/specgate@$GOOD" latest --registry https://npm.pkg.github.com
+      - name: GitHub release
+        if: ${{ !cancelled() }}
+        run: gh release edit "v$GOOD" --repo "$GITHUB_REPOSITORY" --latest

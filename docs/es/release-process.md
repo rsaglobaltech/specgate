@@ -1,4 +1,4 @@
-<!-- translation-of: 0ba374c4efbb -->
+<!-- translation-of: a0c201720129 -->
 # Versiones y despliegue
 
 Cómo se corta y se publica una versión de Specgate —en npm, en el registro de
@@ -247,7 +247,7 @@ paquetes no publicados, ni salida de cobertura.
 
 ## Después de la versión
 
-Escribe las notas de la versión a partir del changelog, deja un `## [Unreleased]` vacío al principio de `CHANGELOG.md` y abre el siguiente milestone.
+Escribe las notas de la versión a partir del changelog, deja un `## [Unreleased]` vacío al principio de `CHANGELOG.md` y abre el siguiente milestone. Si la versión resulta mala: [volver atrás](rolling-back.md).
 
 ## Despliegue del sitio
 

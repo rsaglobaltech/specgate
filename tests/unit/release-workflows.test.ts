@@ -136,3 +136,51 @@ test("REQ-571: the publish jobs run the suite with the heap CI gives it, and can
     assert.match(yaml, /options:\n\s+- beta\n\s+- next\n\s+- latest/, `${file}: next by hand`);
   }
 });
+
+// ── Rolling back by hand ──────────────────────────────────────────────────────
+
+/** The version check of rollback-release.yml, with an npm that knows 1.10.0 and 1.11.0. */
+function rollbackCheck(good: string, bad: string) {
+  const script = stepScript(
+    workflow("rollback-release.yml"),
+    "The versions are real, final and different"
+  );
+  const npm =
+    'npm() { case "$2" in specgate@1.10.0|specgate@1.11.0) echo ok;; *) return 1;; esac; }\n';
+  return spawnSync("bash", ["-e", "-c", npm + script], {
+    encoding: "utf8",
+    env: { ...process.env, GOOD: good, BAD: bad },
+  });
+}
+
+test(
+  "rolling back takes two published, final, different versions",
+  { skip: process.platform === "win32" },
+  () => {
+    const ok = rollbackCheck("1.10.0", "1.11.0");
+    assert.equal(ok.status, 0, ok.stderr);
+    assert.match(rollbackCheck("1.10.0", "1.10.0").stderr, /nothing to roll back/);
+    assert.match(rollbackCheck("1.10.0", "1.12.0").stderr, /1\.12\.0 is not on npm/);
+    for (const wrong of ["v1.10.0", "1.11.0-rc.1", "latest", "1.10.0; echo hi"])
+      assert.match(rollbackCheck(wrong, "1.11.0").stderr, /is not a final version/, wrong);
+  }
+);
+
+test("rolling back is a dry run unless said, checks first, and never puts an input in a script", () => {
+  const yaml = workflow("rollback-release.yml");
+  assert.match(yaml, /dry_run:\n[^\n]+\n\s+required: true\n\s+default: true/);
+  for (const job of ["npm", "github"]) {
+    const body = yaml.slice(yaml.indexOf(`\n  ${job}:\n`));
+    assert.match(
+      body,
+      /^\n {2}\w+:\n[^\n]+\n {4}needs: check\n {4}if: \$\{\{ !inputs\.dry_run \}\}/,
+      job
+    );
+  }
+  for (const line of yaml.split("\n").filter((l) => l.includes("${{ inputs.")))
+    assert.match(
+      line,
+      /^\s+[A-Z_]+: \$\{\{ inputs\.\w+ \}\}$/,
+      "an input reaches a script as a variable"
+    );
+});
