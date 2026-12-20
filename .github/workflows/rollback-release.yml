@@ -33,6 +33,7 @@ concurrency:
 permissions: {}
 
 env:
+  PACKAGE: '@rsaglobaltech/specgate'
   GOOD: ${{ inputs.good_version }}
   BAD: ${{ inputs.bad_version }}
   REASON: ${{ inputs.reason }}
@@ -63,8 +64,8 @@ jobs:
             exit 2
           fi
           for v in "$GOOD" "$BAD"; do
-            if ! npm view "specgate@$v" version >/dev/null; then
-              echo "specgate@$v is not on npm." >&2
+            if ! npm view "${PACKAGE}@$v" version >/dev/null; then
+              echo "${PACKAGE}@$v is not on npm." >&2
               exit 1
             fi
           done
@@ -73,7 +74,7 @@ jobs:
         run: |
           cd "$(mktemp -d)"
           npm init -y >/dev/null
-          npm install --no-audit --no-fund "specgate@$GOOD"
+          npm install --no-audit --no-fund "${PACKAGE}@$GOOD"
           SAID="$(npx --no-install specgate --version)"
           if [ "$SAID" != "$GOOD" ]; then
             echo "specgate --version says $SAID, not $GOOD." >&2
@@ -97,7 +98,7 @@ jobs:
           {
             echo "## Back to $GOOD"
             echo
-            echo "- npm: \`latest\` is $(npm view specgate dist-tags.latest), it becomes $GOOD; $BAD is deprecated"
+            echo "- npm: \`latest\` is $(npm view "$PACKAGE" dist-tags.latest), it becomes $GOOD; $BAD is deprecated"
             echo "- GitHub Packages, Docker and the GitHub release: \`latest\` becomes $GOOD"
             if [ "$DRY_RUN" = "true" ]; then echo; echo "Dry run: nothing was changed."; fi
           } >> "$GITHUB_STEP_SUMMARY"
@@ -117,13 +118,13 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          npm dist-tag add "specgate@$GOOD" latest
-          npm deprecate "specgate@$BAD" "$REASON Use $GOOD."
+          npm dist-tag add "${PACKAGE}@$GOOD" latest
+          npm deprecate "${PACKAGE}@$BAD" "$REASON Use $GOOD."
       - name: npm gives the good version
         run: |
           for i in $(seq 1 20); do
-            NOW="$(npm view specgate dist-tags.latest --prefer-online)"
-            if [ "$NOW" = "$GOOD" ]; then echo "npm install specgate gives $GOOD."; exit 0; fi
+            NOW="$(npm view "$PACKAGE" dist-tags.latest --prefer-online)"
+            if [ "$NOW" = "$GOOD" ]; then echo "npm install $PACKAGE gives $GOOD."; exit 0; fi
             sleep 15
           done
           echo "latest is still $NOW, not $GOOD." >&2
