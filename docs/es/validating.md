@@ -1,4 +1,4 @@
-<!-- translation-of: f5f1e23254f2 -->
+<!-- translation-of: 20d76ad01c88 -->
 # Validar
 
 Al final de esta página el gate se ejecuta en tu máquina antes de cada pull
@@ -125,7 +125,7 @@ jobs:
         with: { node-version: '24' }
       # --strict is the whole specification gate, pinned so a release
       # cannot change it under you. It does not run your tests.
-      - run: npx --yes @rsaglobaltech/specgate@1.10.0 validate . --strict
+      - run: npx --yes @rsaglobaltech/specgate@1.11.0 validate . --strict
 ```
 
 `validate --strict` comprueba solo la especificación. Para que el job falle

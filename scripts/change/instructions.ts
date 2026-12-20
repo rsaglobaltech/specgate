@@ -80,7 +80,7 @@ export const DELTA_RULES = [
   "Use exactly these section headings: `## ADDED Requirements`, `## MODIFIED Requirements`, `## REMOVED Requirements`.",
   "`MODIFIED` replaces the whole requirement block — it does not merge scenario by scenario.",
   "Every requirement body must state an obligation with SHALL, MUST, SHOULD or MAY, or validation reports `no_rfc2119_keyword`.",
-  "Scenario steps are plain `- GIVEN` / `- WHEN` / `- THEN` bullets. `- **GIVEN**` fails with `scenario_not_gherkin`: the keyword has to start the line.",
+  "Scenario steps are plain `- GIVEN` / `- WHEN` / `- THEN` bullets. `- **GIVEN**` is not read as a step (`scenario_not_gherkin`) and `change approve` refuses it: the keyword has to start the line.",
   "Every requirement needs at least one scenario.",
   "The optional `<!-- specgate:trace uc=… cmd=… agg=… evt=… feature=… -->` comment is the bridge to the DDD matrix. Without it the requirement still archives, with `-` in those columns.",
 ];

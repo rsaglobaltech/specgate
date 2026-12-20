@@ -17,7 +17,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { resolveProjectDir } from "../lib/project-root";
 import { agentIo, wantsJson, EXIT } from "../lib/agent";
-import { error } from "../lib/diagnostics";
+import { error, warning } from "../lib/diagnostics";
 import * as ui from "../lib/ui";
 import { requirementCapabilities } from "../lib/capabilities";
 import { agentInvocation } from "../draft/confined-agent";
@@ -26,6 +26,7 @@ import { selectProfile } from "../../packages/core/src/domain/ProfileMatch";
 import { featureFilePath } from "../../packages/core/src/domain/HarnessRun";
 import type { HarnessRequirement } from "../../packages/core/src/domain/HarnessRun";
 import type { SandboxConfig } from "../../packages/core/src/domain/Sandbox";
+import { droppedDefaults } from "../../packages/core/src/domain/WriteScope";
 import { sbxSecrets, type SbxSecrets } from "../lib/sbx";
 import {
   readHarnessConfig,
@@ -447,11 +448,12 @@ export function main(argv: string[]): void {
   const { pending } = runQueue(dir, { reqs: [] } as never);
   const routing = routingOf(dir);
   const routes = routesOf(dir, pending, routing);
+  const config = readHarnessConfig(dir) || {};
   const checks = checkAgents(
     dir,
     routes,
     routing.draftAgent,
-    { probe, sandbox: (readHarnessConfig(dir) || {}).sandbox },
+    { probe, sandbox: config.sandbox },
     routing.defaultAgent,
     Object.values(routing.agents)
   );
@@ -461,8 +463,23 @@ export function main(argv: string[]): void {
     error("agent_unavailable", `${c.agent}: ${c.reason}`, { fix: c.fix || "" })
   );
 
+  // REQ-974: a project's own list replaces the defaults; said, not guessed.
+  const dropped = droppedDefaults(config.protectedPaths, config.protectedPathsExtra);
+  const narrowed = dropped.length
+    ? [
+        warning(
+          "protected_paths_narrowed",
+          `protected_paths: leaves out ${dropped.length} path(s) protected by default, which the agent may edit: ${dropped.join(", ")}`,
+          {
+            target: "harness.config.yaml",
+            fix: "To keep the defaults and add yours, use protected_paths_extra: instead of protected_paths:.",
+          }
+        ),
+      ]
+    : [];
+
   if (io.json) {
-    io.emit({ ...data, status: findings });
+    io.emit({ ...data, status: [...findings, ...narrowed] });
     process.exit(bad.length ? EXIT.FAILURE : EXIT.OK);
   }
   let text = ui.header(
@@ -488,6 +505,7 @@ export function main(argv: string[]): void {
     text += `  ${ok ? "✔" : "✖"}  ${agentLabel(c.agent)}  ${state}${cred} · ${c.usedBy.join(", ")}\n     ${c.agent}\n`;
     if (!ok) text += `     ${c.reason}\n     fix: ${c.fix}\n`;
   }
+  for (const d of narrowed) text += `\n  ⚠  ${d.message}\n     fix: ${d.fix}\n`;
   process.stdout.write(text);
   process.exit(bad.length ? EXIT.FAILURE : EXIT.OK);
 }

@@ -42,7 +42,9 @@ import { cacheEnvironment } from "../../../packages/core/src/domain/DependencyCa
 import { runStateOf } from "./state";
 import { eventsFileFor } from "../../lib/harness-events";
 import { featureFilePath } from "../../../packages/core/src/domain/HarnessRun";
-import { gateReporter, limitFor } from "./gate";
+import { gateReporter, limitFor, runGate, type GateReport, type GateResult } from "./gate";
+import { commandPlace, placed } from "../../lib/command-place";
+import { refreshDerivedMatrix } from "../../cli/commands/spec/MatrixCommand";
 import { inFlightRequirements } from "../../lib/in-flight";
 import { isDerivedProject } from "../../lib/derived-writes";
 import { maskCommand } from "../../../packages/core/src/domain/HarnessEvents";
@@ -55,7 +57,7 @@ import {
 } from "../../../packages/core/src/domain/ResumeState";
 import { quoteArg } from "../../lib/escape";
 import { requirementReadiness } from "../../../packages/core/src/domain/RequirementReadiness";
-import { runWithDeadline, wasInterrupted } from "../../lib/run-with-deadline";
+import { HarnessInterrupted, runWithDeadline, wasInterrupted } from "../../lib/run-with-deadline";
 import { selectProfile } from "../../../packages/core/src/domain/ProfileMatch";
 import { requirementCapabilities } from "../../lib/capabilities";
 import { ensureSandbox, removeSandbox, sandboxFor, setUpSandbox } from "../../lib/sandbox-registry";
@@ -472,19 +474,37 @@ function setUpWorktree(
     req.requirement,
     undefined
   );
+  // REQ-975, REQ-976: in the sandbox with `runs: all`, and nowhere else.
+  const place = commandPlace(dir, ctx.settings.sandbox);
+  const missing = place ? place.missing() : null;
+  if (missing) {
+    return unattempted(
+      req.requirement,
+      req.category,
+      "fail",
+      branch,
+      `setup_cmd did not run: ${missing}. With sandbox: { runs: all } it does not run on this machine instead.`
+    );
+  }
   report(`setup: ${maskCommand(setupCmd)}`, "start");
   const setupStart = Date.now();
+  const setupLimit = limitFor(ctx.settings, "setup", ctx.timeoutMs);
+  // REQ-589: what the last worktree downloaded, this one reads from disk.
+  const cache = ctx.settings.dependencyCache ? projectCache(ctx.projectDir) : "";
+  const cacheEnv = cache ? cacheEnvironment(cache, process.env) : {};
+  // A container sees the cache folder; an sbx sandbox outlives the worktree and keeps its own.
+  const shared = cache && ctx.settings.sandbox?.engine !== "sbx";
+  if (place && shared) fs.mkdirSync(cache, { recursive: true });
+  const setupLine = placed(setupCmd, place, {
+    timeoutMs: setupLimit,
+    ...(shared ? { env: Object.keys(cacheEnv), mounts: [cache] } : {}),
+  });
   // REQ-575: an install that hangs ends at the run's deadline, with what it started.
-  const setup = runWithDeadline(setupCmd, {
+  const setup = runWithDeadline(setupLine, {
     cwd: dir,
-    timeoutMs: limitFor(ctx.settings, "setup", ctx.timeoutMs),
+    timeoutMs: setupLimit,
     maxBuffer: SUBPROCESS_MAX_BUFFER,
-    // REQ-589: what the last worktree downloaded, this one reads from disk.
-    ...(ctx.settings.dependencyCache
-      ? {
-          env: cacheEnvironment(projectCache(ctx.projectDir), process.env),
-        }
-      : {}),
+    ...(cache ? { env: cacheEnv } : {}),
   });
   report(`setup: ${maskCommand(setupCmd)}`, setup.status === 0 ? "pass" : "fail", {
     ms: Date.now() - setupStart,
@@ -574,6 +594,61 @@ export function processOneRequirement(req: HarnessRequirement, ctx: RunContext):
     } else {
       info(`${req.requirement}: worktree kept at ${dir}`);
     }
+  }
+}
+
+/**
+ * REQ-975: the working copy's HEAD judged in the sandbox. `--chain` runs its
+ * post-merge gate in the working copy, which no sandbox may see — its `.env`,
+ * its `.git/hooks` — so with `runs: all` the merged commit is checked out in a
+ * worktree of its own, set up like any other, and gated there.
+ */
+export function gateHeadInSandbox(
+  req: HarnessRequirement,
+  ctx: RunContext,
+  report: GateReport
+): GateResult {
+  const { projectDir } = ctx;
+  const failed = (output: string): GateResult => ({ ok: false, stage: "sandbox", output });
+  let base: string | null;
+  try {
+    base = sandboxBase(req, ctx);
+  } catch (e) {
+    return failed(`sandbox: ${(e as Error).message}`);
+  }
+  const dir = path.join(
+    base || os.tmpdir(),
+    `specgate-harness-merged-${req.requirement}-${crypto.randomBytes(4).toString("hex")}`
+  );
+  const add = withWorktreeLock(projectDir, () =>
+    git(projectDir, ["worktree", "add", "--detach", dir, "HEAD"])
+  );
+  if (add.status !== 0) return failed(`git worktree add failed:\n${add.stderr || add.stdout}`);
+  try {
+    const sandbox = settingsOf(ctx).sandbox;
+    const box = base && sandbox ? sandboxFor(projectDir, dir) : null;
+    if (box && sandbox) setUpSandbox(projectDir, sandbox, box, dir);
+    const stopped = setUpWorktree(req, ctx, "HEAD", dir);
+    if (stopped) return failed(String(stopped.error || "setup_cmd failed"));
+    const gate = runGate(
+      dir,
+      ctx.settings.testCmd,
+      ctx.timeoutMs,
+      req,
+      { ...ctx.settings, quality: undefined },
+      report
+    );
+    // What the gate regenerates belongs to the merge commit, in the working copy.
+    if (gate.ok) refreshDerivedMatrix(projectDir);
+    return gate.couldNotRun
+      ? { ...gate, output: `${gate.couldNotRun}\n${gate.output}`.trim() }
+      : gate;
+  } catch (e) {
+    if (e instanceof HarnessInterrupted) throw e;
+    return failed(`sandbox: ${(e as Error).message}`);
+  } finally {
+    git(projectDir, ["worktree", "remove", "--force", dir]);
+    removeOwnSandbox(req, ctx, dir);
   }
 }
 

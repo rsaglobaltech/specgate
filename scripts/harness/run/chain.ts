@@ -21,6 +21,7 @@ import {
   notAttempted,
 } from "./shared";
 import { gateReporter, runGate } from "./gate";
+import { gateHeadInSandbox } from "./requirement";
 
 /**
  * `--chain` (ADR-0036): the one place the harness merges, and only on request.
@@ -131,15 +132,19 @@ export async function runChain(
     const eventsFile = eventsFileFor(projectDir, req.requirement);
     const attempt = Number(result.attempts) || undefined;
     appendEvent(eventsFile, { type: "merge", into: "HEAD", branch }, req.requirement, attempt);
-    const gate = runGate(
-      projectDir,
-      ctx.settings.testCmd,
-      ctx.timeoutMs,
-      req,
-      // The checks judged the branch already; the post-merge gate is the suite's.
-      { ...ctx.settings, quality: undefined },
-      gateReporter(eventsFile, req.requirement, attempt, "post-merge ")
-    );
+    const report = gateReporter(eventsFile, req.requirement, attempt, "post-merge ");
+    const gate =
+      ctx.settings.sandbox?.runs === "all"
+        ? gateHeadInSandbox(req, ctx, report)
+        : runGate(
+            projectDir,
+            ctx.settings.testCmd,
+            ctx.timeoutMs,
+            req,
+            // The checks judged the branch already; the post-merge gate is the suite's.
+            { ...ctx.settings, quality: undefined },
+            report
+          );
     if (!gate.ok) {
       git(projectDir, ["reset", "-q", "--hard", before]);
       Object.assign(result, {

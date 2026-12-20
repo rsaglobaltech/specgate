@@ -14,6 +14,7 @@ import * as path from "node:path";
 import {
   checkWriteScope,
   parseGitStatus,
+  protectedPathsOf,
   WriteScopeChanges,
   onlyTraceStatusChanged,
   onlyTaskTicksChanged,
@@ -170,7 +171,7 @@ export function checkWriteScopeInWorktree(worktreeDir: string, settings: Harness
   };
 
   const violations = checkWriteScope(changes, {
-    protectedPaths: settings.protectedPaths.length ? settings.protectedPaths : undefined,
+    protectedPaths: protectedPathsOf(settings),
     allowPaths: settings.allowPaths,
   });
   if (violations.length === 0) return null;

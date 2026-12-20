@@ -1,0 +1,11 @@
+▶ dist/tests/unit/harness-trust.test.js
+✔ REQ-973 SCN-973a: every file `ci init` writes is protected, edited or created (3.551084ms)
+✔ REQ-973 SCN-973b: an attempt that creates .gitlab-ci.yml fails, naming it (1581.089417ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1695.602542

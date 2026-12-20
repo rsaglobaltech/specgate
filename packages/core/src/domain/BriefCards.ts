@@ -1236,27 +1236,26 @@ function checkQuestion(q: Card, target: string): Diagnostic[] {
   ];
 }
 
-/** B23 — the required tier (REQ-910): a Why and a Quality section. Warnings this minor release. */
+/** B23 — the required tier (REQ-910): a Why and a Quality section, or no draft. */
 function checkRequired(brief: string): Diagnostic[] {
   const out: Diagnostic[] = [];
   // Pasted notes with no module section are a brief still to write (REQ-137):
   // the tier applies once the brief is written as one.
   if (readBriefBody(brief).modules.length === 0) return out;
   const why = briefWhy(brief);
-  const NEXT = "From the next minor release a brief without it stops the draft.";
   if (!why || !why.text.split("\n").some(says)) {
     out.push(
-      warning("B23_no_why", "The brief has no `## Why` that says something.", {
+      error("B23_no_why", "The brief has no `## Why` that says something.", {
         target: "why",
-        fix: `Add \`## Why\`: the problem, the objectives, and a success with a value and its unit. ${NEXT}`,
+        fix: "Add `## Why`: the problem, the objectives, and a success with a value and its unit.",
       })
     );
   }
   if (readBriefQuality(brief).length === 0) {
     out.push(
-      warning("B23_no_quality", "The brief has no `## Quality` entry.", {
+      error("B23_no_quality", "The brief has no `## Quality` entry.", {
         target: "quality",
-        fix: `Add \`## Quality\`, one line per need opened with its ISO/IEC 25010 characteristic: "- reliability: Available 99.5% of each month." ${NEXT}`,
+        fix: `Add \`## Quality\`, one line per need opened with its ISO/IEC 25010 characteristic: "- reliability: Available 99.5% of each month."`,
       })
     );
   }

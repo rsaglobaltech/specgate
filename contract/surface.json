@@ -1,5 +1,5 @@
 {
-  "version": "1.10.0",
+  "version": "1.11.0",
   "items": [
     "api:API_VERSION",
     "api:AgentApplyAnswer",
@@ -452,6 +452,7 @@
     "code:project_dir_not_found",
     "code:project_not_found",
     "code:proposal_unspecified",
+    "code:protected_paths_narrowed",
     "code:quality_accept",
     "code:quality_config",
     "code:quality_exists",
@@ -511,6 +512,7 @@
     "code:strict_tdd_1",
     "code:strict_tdd_2",
     "code:strict_tdd_3",
+    "code:suite_cached",
     "code:tests_cached",
     "code:tests_not_configured",
     "code:then_failed",
@@ -754,6 +756,7 @@
     "config:harness prompt_prefix_file",
     "config:harness prompt_profile",
     "config:harness protected_paths",
+    "config:harness protected_paths_extra",
     "config:harness push",
     "config:harness quality",
     "config:harness remote",

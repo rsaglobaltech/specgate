@@ -83,6 +83,7 @@ export const KNOWN_KEYS = new Set([
   "sandbox",
   "dependency_cache",
   "protected_paths",
+  "protected_paths_extra",
   "allow_paths",
   "message_report",
   "e2e_dir",
@@ -287,6 +288,12 @@ export function readHarnessConfig(projectDir: string): Partial<HarnessSettings> 
   // because a guard that silently protects nothing is worse than no guard.
   if (parsed.protected_paths !== undefined) {
     config.protectedPaths = asStringList(parsed.protected_paths, "protected_paths");
+  }
+  if (parsed.protected_paths_extra !== undefined) {
+    config.protectedPathsExtra = asStringList(
+      parsed.protected_paths_extra,
+      "protected_paths_extra"
+    );
   }
   if (parsed.allow_paths !== undefined) {
     config.allowPaths = asStringList(parsed.allow_paths, "allow_paths");
@@ -539,6 +546,7 @@ export function resolveHarnessSettings(
     // From the file only, for the same reason as the role ladder: a flag that
     // widens what the agent may edit is a flag somebody types to go green.
     protectedPaths: file.protectedPaths || [],
+    ...(file.protectedPathsExtra ? { protectedPathsExtra: file.protectedPathsExtra } : {}),
     allowPaths: file.allowPaths || [],
     messageReport: file.messageReport || "",
     // From the file only: it raises the bar, and a flag would be how to lower it.

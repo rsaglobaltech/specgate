@@ -307,6 +307,7 @@ const MERGEABLE_KEYS = new Set([
   "roles",
   "max_cost_usd",
   "protected_paths",
+  "protected_paths_extra",
   "allow_paths",
   "message_report",
   "prompt_precedents",

@@ -44,8 +44,8 @@ work, one line per need opened with its ISO/IEC 25010 characteristic —
 module it names, or of the first module when it names none. A line no test
 can check stops the draft (`B14_quality_unmeasured`). Step by step:
 [Quality](start/write-the-brief.md#step-8-quality-3-minutes). Both are the
-required tier: a brief without them gets `B23_no_why` or `B23_no_quality`, a
-warning in 1.10 and an error that stops the draft from 1.11.
+required tier: a brief without them gets the error `B23_no_why` or
+`B23_no_quality`, and no draft opens until they say something.
 
 Everything else is optional, ISO/IEC/IEEE 29148 style, and `--new-brief`
 writes it as comments. `stakeholders:` in the front matter (`{ name, role,

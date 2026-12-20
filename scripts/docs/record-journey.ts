@@ -436,9 +436,10 @@ const EXISTING_SETUP: { before: Hook; steps: Record<string, Hook> } = {
     // You: the test you already had, now naming the requirement.
     "existing-test": (project) =>
       write(path.join(project, "test", "total.test.js"), totalTest(true)),
-    // You: the change's tasks ticked as they were done.
+    // You: the change's tasks ticked as they were done; a lite change has none (REQ-965).
     "existing-archive": (project) => {
       const tasks = path.join(project, ROUNDING_CHANGE, "tasks.md");
+      if (!fs.existsSync(tasks)) return;
       fs.writeFileSync(
         tasks,
         fs

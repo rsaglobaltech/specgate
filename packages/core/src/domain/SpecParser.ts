@@ -45,6 +45,21 @@ const RE_REQUIREMENT = /^###[ \t]+Requirement:[ \t]*([^ \t].*)?$/;
 const RE_SCENARIO = /^####[ \t]+Scenario:[ \t]*([^ \t].*)?$/;
 const RE_TRACE_OPEN = /^\s*<!--\s*specgate:trace\b/;
 const RE_STEP = /^[ \t]*[-*][ \t]+([^ \t].*)?$/;
+const RE_COMMENT_OPEN = /^[ \t]*<!--/;
+const RE_HEADING = /^#{1,6}[ \t]/;
+
+/**
+ * The last line of the comment that opens at `start`, or null when a heading
+ * comes before its close: a comment nobody closed must not swallow the
+ * scenarios below it.
+ */
+function commentEnd(lines: string[], start: number): number | null {
+  for (let i = start; i < lines.length; i++) {
+    if (i > start && RE_HEADING.test(lines[i])) return null;
+    if (lines[i].includes("-->")) return i;
+  }
+  return null;
+}
 
 // `REQ-014 — Dynamic peak pricing` → ["REQ-014", "Dynamic peak pricing"].
 // The separator may be an em dash, en dash, hyphen or colon; any amount of
@@ -374,6 +389,14 @@ export function parseMarkdown(source: string): DocumentNode {
         continue;
       }
       if (line.trim() === "") continue;
+      // step-diagnostics REQ-970: a comment is not prose. It stays with the
+      // requirement body, and the steps below it stay with the scenario.
+      const end = RE_COMMENT_OPEN.test(line) ? commentEnd(lines, i) : null;
+      if (end !== null) {
+        for (; i <= end; i++) if (requirement) appendLine(requirement.text, lines[i]);
+        i = end;
+        continue;
+      }
       // Non-list prose after a scenario ends the scenario but stays with the
       // requirement body, so nothing is silently dropped.
       closeScenario();

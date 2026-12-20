@@ -823,13 +823,15 @@ The system SHALL read a question card written `<question> — owner: <who> — d
 
 ### Requirement: REQ-910 — The required tier: a Why and a Quality section
 
-The system SHALL report as the warning `B23_no_why` a brief with `## Module:` sections and no `## Why` section (or one of its aliases) that says something, and as the warning `B23_no_quality` a brief with no `## Quality` section (or one of its aliases) holding an entry, each with a fix saying that from the next minor release it stops the draft; SHALL still open the draft of such a brief; and SHALL report neither over pasted notes with no module section, which REQ-137 keeps working.
+The system SHALL report as the error `B23_no_why` a brief with `## Module:` sections and no `## Why` section (or one of its aliases) that says something, and as the error `B23_no_quality` a brief with no `## Quality` section (or one of its aliases) holding an entry, each with a fix showing what to write; SHALL open no draft of such a brief; and SHALL report neither over pasted notes with no module section, which REQ-137 keeps working.
 
-#### Scenario: SCN-910a — A 1.3 brief with neither section still drafts
+> Amended by brief-required-tier: both were warnings in 1.10, which announced this (#640).
+
+#### Scenario: SCN-910a — A brief with neither section does not draft
 
 - GIVEN a Lingo brief with modules, rules and examples, and no `## Why` and no `## Quality`
 - WHEN the developer runs `specgate propose --from-brief --check`, then `specgate propose --from-brief courses`
-- THEN the check exits 0 with the warnings `B23_no_why` and `B23_no_quality`, and the draft opens
+- THEN the check exits 1 with the errors `B23_no_why` and `B23_no_quality`, and no draft opens
 
 #### Scenario: SCN-910b — Both sections written, and a section left as a comment
 

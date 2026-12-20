@@ -2,6 +2,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { spawnSync } from "node:child_process";
 import { renderTemplate } from "../../../../packages/core/src/domain/PackSpec";
+import { CI_CONFIG_PATHS } from "../../../../packages/core/src/domain/WriteScope";
 import { BaseCommand } from "../../../lib/command";
 
 import { findCliRoot } from "../../../lib/project-root";
@@ -21,10 +22,10 @@ const CI_TEMPLATES = path.join(ROOT_DIR, "templates", "ci");
 const packageJson = require(path.join(ROOT_DIR, "package.json"));
 
 export const PROVIDERS: Record<string, { template: string; dest: string }> = {
-  github: { template: "github.yml.tpl", dest: ".github/workflows/spec-gate.yml" },
-  gitlab: { template: "gitlab.yml.tpl", dest: ".gitlab-ci.yml" },
-  azure: { template: "azure.yml.tpl", dest: "azure-pipelines.yml" },
-  jenkins: { template: "jenkins.tpl", dest: "Jenkinsfile" },
+  github: { template: "github.yml.tpl", dest: CI_CONFIG_PATHS.github },
+  gitlab: { template: "gitlab.yml.tpl", dest: CI_CONFIG_PATHS.gitlab },
+  azure: { template: "azure.yml.tpl", dest: CI_CONFIG_PATHS.azure },
+  jenkins: { template: "jenkins.tpl", dest: CI_CONFIG_PATHS.jenkins },
 };
 
 /**

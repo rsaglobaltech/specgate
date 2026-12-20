@@ -1,0 +1,13 @@
+▶ dist/tests/unit/step-diagnostics.test.js
+✔ REQ-970 SCN-970a: a comment under the scenario's title (3.689625ms)
+✔ REQ-970 SCN-970b: a comment of several lines, between two steps (0.347167ms)
+✔ REQ-970 SCN-970c: archiving keeps the steps and the comment (0.706542ms)
+✔ REQ-970: what is not a comment reads as before (0.355083ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 103.26575

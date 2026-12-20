@@ -1,0 +1,14 @@
+▶ dist/tests/unit/step-diagnostics.test.js
+✔ REQ-971 SCN-971a: keywords in bold (424.331541ms)
+✔ REQ-971: one step in bold among plain ones is named too (421.829541ms)
+✔ REQ-971 SCN-971b: a scenario with no steps is said once (421.8355ms)
+✔ REQ-971 SCN-971c: what stops the approval says what to change (422.821625ms)
+✔ REQ-971: the rule about bold says what validation does (3.850791ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1794.062666

@@ -1,4 +1,4 @@
-<!-- translation-of: f12d11f8dafd -->
+<!-- translation-of: 6f96e30bb923 -->
 # Desde cero · 3 — Construye el primer requisito
 
 > **La versión corta** de un proyecto nuevo, en seis comandos: [Empezar](../start.md). Esta página es el mismo paso en detalle, con la salida grabada.
@@ -145,7 +145,7 @@ You are a coding agent working inside a spec-driven project. Implement exactly o
 The system SHALL refuse a booking for a court and hour that is already booked.
 
 > Brief: "A court cannot be booked twice for the same hour."
-… 74 more lines
+… 75 more lines
 ```
 <!-- specgate:out-scratch-harness-prompt:end -->
 

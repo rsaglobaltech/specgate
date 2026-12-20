@@ -1,4 +1,4 @@
-<!-- translation-of: faa25011af65 -->
+<!-- translation-of: bfda44d7f199 -->
 <!-- specgate:allow-placeholders -->
 
 # El harness
@@ -238,7 +238,7 @@ Para un job nocturno que deja ramas para revisar:
 
 | Opción                   | Qué hace                                                                                 |
 | ------------------------ | ---------------------------------------------------------------------------------------- |
-| `--resume`               | Continúa una ejecución interrumpida —Ctrl-C, un job cancelado— desde el intento en que se detuvo. |
+| `--resume`               | Continúa una ejecución interrumpida —Ctrl-C, un job cancelado— desde el intento en que se detuvo. Una rama ya fusionada empieza de nuevo. |
 | `--budget-seconds <n>`   | Se detiene limpiamente antes de empezar un requisito cuando se agota el tiempo.          |
 | `--max-requirements <n>` | Intenta como máximo n requisitos.                                                        |
 | `--skip-not-ready`       | Omite requisitos en los que un agente no puede tener éxito (sin feature, dependencias pendientes). |

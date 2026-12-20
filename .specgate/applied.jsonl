@@ -301,3 +301,11 @@
 {"req":"REQ-968","capability":"change-lifecycle","at":"2026-12-14T08:29:07.620Z"}
 {"req":"REQ-732","capability":"agent-integration","at":"2026-12-19T15:05:28.969Z"}
 {"req":"REQ-969","capability":"agent-integration","at":"2026-12-19T15:05:30.085Z"}
+{"req":"REQ-910","capability":"brief-cards","at":"2026-12-20T14:13:08.977Z"}
+{"req":"REQ-970","capability":"change-lifecycle","at":"2026-12-20T14:13:09.167Z"}
+{"req":"REQ-971","capability":"change-lifecycle","at":"2026-12-20T14:13:09.356Z"}
+{"req":"REQ-972","capability":"harness","at":"2026-12-20T14:13:09.564Z"}
+{"req":"REQ-973","capability":"harness","at":"2026-12-20T14:13:09.761Z"}
+{"req":"REQ-974","capability":"harness","at":"2026-12-20T14:13:09.944Z"}
+{"req":"REQ-975","capability":"harness","at":"2026-12-20T14:13:10.124Z"}
+{"req":"REQ-976","capability":"harness","at":"2026-12-20T14:13:10.300Z"}

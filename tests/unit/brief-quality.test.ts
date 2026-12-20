@@ -16,6 +16,7 @@ const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 import type { TestContext } from "node:test";
 import type { CliResult } from "../helpers/cli";
+import { withRequiredTier } from "../helpers/required-tier";
 const { checkBrief } = require("../../scripts/draft/brief-check");
 const {
   qualityCharacteristic,
@@ -78,7 +79,7 @@ function project(t: TestContext, text: string | null) {
   fs.writeFileSync(path.join(dir, "spec.md"), "# Spec\n");
   if (text !== null) {
     fs.mkdirSync(path.join(dir, "docs"), { recursive: true });
-    fs.writeFileSync(path.join(dir, "docs", "brief.md"), text);
+    fs.writeFileSync(path.join(dir, "docs", "brief.md"), withRequiredTier(text));
   }
   git(dir, "init", "-q");
   git(dir, "add", "-A");

@@ -1,0 +1,11 @@
+▶ dist/tests/unit/sandbox-runs.test.js
+✔ REQ-976 SCN-976a: no sandbox can be made — the run fails with the reason, and nothing ran here (1968.570208ms)
+✔ REQ-976 SCN-976b: a sandbox gone before the gate — stopped once, named, nothing ran here (1073.899833ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3185.218083

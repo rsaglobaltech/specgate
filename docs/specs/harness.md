@@ -273,6 +273,8 @@ green:
 protected_paths: # naming your own list replaces the defaults
   - "spec.md"
   - "features/**/*.feature"
+protected_paths_extra: # adds to the list in force, defaults or yours (REQ-974)
+  - "infra/**"
 allow_paths: # an explicit escape hatch, never a silent one
   - "features/legacy/**"
 ```
@@ -428,7 +430,11 @@ sandbox:
 
 The sandbox is `sg-<change>-<module>`; that module's worktrees live in its
 folder, and each agent session runs inside it (`sbx exec -w <worktree>`),
-its prompt copied in. The gate stays on the host: it is the judge. The run
+its prompt copied in. The gate stays on the host: it is the judge. With
+`runs: all` the commands it judges by — setup, architecture, tests, scenarios,
+principles, checks without an image — run inside the sandbox too, and only
+their exit codes and reports come out (REQ-975). Without a sandbox the gate
+stops; it never runs them on the host instead (REQ-976). The run
 says how many hosts each sandbox may reach — yours, and the kit's own,
 which sbx adds by itself (the opencode kit brings 29) (REQ-699).
 

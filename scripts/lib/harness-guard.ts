@@ -74,7 +74,8 @@ export function orderAsGiven<T extends { requirement: string }>(
 /**
  * What to do with a requirement's branch before it runs (REQ-185). A branch
  * already merged into the one the run starts from holds nothing that would be
- * lost: it is recreated, as `--force` would, without asking for `--force`.
+ * lost: it is recreated, as `--force` would, without asking for `--force` —
+ * with `--resume` too, which would build on a base already left behind (REQ-972).
  */
 export function existingBranchAction(b: {
   exists: boolean;
@@ -83,8 +84,8 @@ export function existingBranchAction(b: {
   force: boolean;
 }): "new" | "resume" | "recreate" | "skip" {
   if (!b.exists) return "new";
-  if (b.resume) return "resume";
   if (b.force || b.merged) return "recreate";
+  if (b.resume) return "resume";
   return "skip";
 }
 

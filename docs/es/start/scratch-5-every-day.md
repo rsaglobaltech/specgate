@@ -1,4 +1,4 @@
-<!-- translation-of: 15985a1b12b3 -->
+<!-- translation-of: 442e694482c5 -->
 # Desde cero · 5 — Cada día
 
 > **La versión corta** de un proyecto nuevo, en seis comandos: [Empezar](../start.md). Esta página es el mismo paso en detalle, con la salida grabada.
@@ -116,8 +116,6 @@ $ specgate propose free-courts
 
     + docs/specs/changes/free-courts/change.yaml
     + docs/specs/changes/free-courts/discover.md
-    + docs/specs/changes/free-courts/design.md
-    + docs/specs/changes/free-courts/tasks.md
     + docs/specs/changes/free-courts/specs/free-courts/spec.md
 
   Next ───────────────────────────────────────────────────

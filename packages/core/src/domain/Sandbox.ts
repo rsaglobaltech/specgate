@@ -35,6 +35,11 @@ export interface SandboxConfig {
   scope?: SandboxScope;
   /** `sbx`: the saved image each sandbox is made from, `-t … --pull never` (REQ-830). */
   template?: string;
+  /**
+   * What runs in it: absent, the agent alone, as before; `all`, the project's
+   * own commands too — setup, tests, checks (harness-trust REQ-975).
+   */
+  runs?: "all";
 }
 
 export type SandboxScope = "module" | "requirement";
@@ -95,10 +100,15 @@ export function readSandbox(value: unknown): SandboxConfig {
   const raw = (typeof value === "string" ? { image: value } : value) as Record<string, unknown>;
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     throw new Error(
-      "sandbox is an image name, or a mapping with image, network (none|default) and engine (docker|podman), or engine sbx with kit, allow, setup, scope (module|requirement) and template"
+      "sandbox is an image name, or a mapping with image, network (none|default) and engine (docker|podman), or engine sbx with kit, allow, setup, scope (module|requirement) and template; either with runs (agent|all)"
     );
   }
   const image = String(raw.image || "").trim();
+  const what = String(raw.runs || "agent").trim();
+  if (what !== "agent" && what !== "all") {
+    throw new Error(`sandbox.runs is agent or all, not ${what}`);
+  }
+  const runs = what === "all" ? { runs: "all" as const } : {};
   if (String(raw.engine || "") === "sbx") {
     const kit = String(raw.kit || "").trim();
     if (!kit) throw new Error("sandbox.kit is required with engine sbx: opencode, claude, shell…");
@@ -121,6 +131,7 @@ export function readSandbox(value: unknown): SandboxConfig {
       ...(raw.setup ? { setup: String(raw.setup) } : {}),
       ...(scope === "requirement" ? { scope } : {}),
       ...(template ? { template } : {}),
+      ...runs,
     };
   }
   if (!image) throw new Error("sandbox.image is required: the image that holds the agent's CLI");
@@ -132,5 +143,5 @@ export function readSandbox(value: unknown): SandboxConfig {
   if (engine !== "docker" && engine !== "podman") {
     throw new Error(`sandbox.engine is docker, podman or sbx, not ${engine}`);
   }
-  return { image, network, engine };
+  return { image, network, engine, ...runs };
 }

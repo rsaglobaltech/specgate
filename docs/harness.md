@@ -238,7 +238,7 @@ For a nightly job that leaves branches to review:
 
 | Option                   | What it does                                                                             |
 | ------------------------ | ---------------------------------------------------------------------------------------- |
-| `--resume`               | Continues an interrupted run — Ctrl-C, a cancelled job — from the attempt it stopped on. |
+| `--resume`               | Continues an interrupted run — Ctrl-C, a cancelled job — from the attempt it stopped on. A branch already merged starts again. |
 | `--budget-seconds <n>`   | Stops cleanly before starting a requirement once the time is spent.                      |
 | `--max-requirements <n>` | Attempts at most n requirements.                                                         |
 | `--skip-not-ready`       | Skips requirements an agent cannot succeed at (no feature, unmet dependencies).          |
