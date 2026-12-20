@@ -1,4 +1,4 @@
-<!-- translation-of: 82db803dae33 -->
+<!-- translation-of: eacc3106980f -->
 # Un código existente, con el trabajo en Jira
 
 Esta página es para un equipo con un código que tiene años y trabajo que llega

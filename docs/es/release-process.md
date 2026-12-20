@@ -1,4 +1,4 @@
-<!-- translation-of: 40346005ae77 -->
+<!-- translation-of: 0ba374c4efbb -->
 # Versiones y despliegue
 
 Cómo se corta y se publica una versión de Specgate —en npm, en el registro de

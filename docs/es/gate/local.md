@@ -1,4 +1,4 @@
-<!-- translation-of: e167778da7f1 -->
+<!-- translation-of: c1754a365476 -->
 # El gate en tu máquina
 
 Ejecuta el gate antes de hacer push y un pull request en rojo será raro. Al

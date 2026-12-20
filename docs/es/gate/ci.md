@@ -1,4 +1,4 @@
-<!-- translation-of: e162f67f892c -->
+<!-- translation-of: 5cbb940d0f84 -->
 # El gate en CI
 
 Un gate que solo se ejecuta en portátiles es una sugerencia. Al final de esta

@@ -1,4 +1,4 @@
-<!-- translation-of: 50ed7ce7459f -->
+<!-- translation-of: ebde8e5a82e2 -->
 # Proyecto existente · 2 — Escribe aquello de lo que dependes
 
 > **La versión corta** de un proyecto existente, en seis comandos: [Empezar](../start.md). Esta página es el mismo paso en detalle, con la salida grabada.

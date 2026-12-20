@@ -1,4 +1,4 @@
-<!-- translation-of: f5f1e23254f2 -->
+<!-- translation-of: 20d76ad01c88 -->
 # Validar
 
 Al final de esta página el gate se ejecuta en tu máquina antes de cada pull

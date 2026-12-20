@@ -1,4 +1,4 @@
-<!-- translation-of: 1cfba6db2a1c -->
+<!-- translation-of: 73f9d0888931 -->
 # Automatización
 
 Esta página conecta el ciclo de Specgate con las herramientas que tu equipo ya

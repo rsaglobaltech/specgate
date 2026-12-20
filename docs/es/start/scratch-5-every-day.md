@@ -1,4 +1,4 @@
-<!-- translation-of: 15985a1b12b3 -->
+<!-- translation-of: 442e694482c5 -->
 # Desde cero · 5 — Cada día
 
 > **La versión corta** de un proyecto nuevo, en seis comandos: [Empezar](../start.md). Esta página es el mismo paso en detalle, con la salida grabada.

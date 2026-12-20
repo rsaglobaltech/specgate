@@ -1,4 +1,4 @@
-<!-- translation-of: f12d11f8dafd -->
+<!-- translation-of: 6f96e30bb923 -->
 # Desde cero · 3 — Construye el primer requisito
 
 > **La versión corta** de un proyecto nuevo, en seis comandos: [Empezar](../start.md). Esta página es el mismo paso en detalle, con la salida grabada.

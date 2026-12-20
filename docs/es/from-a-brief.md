@@ -1,4 +1,4 @@
-<!-- translation-of: ca9f2b317e37 -->
+<!-- translation-of: fc4fd9ece694 -->
 # Del brief de un cliente a una especificación
 
 Un proyecto suele empezar como un brief: una página, un documento, unas
