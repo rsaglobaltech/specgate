@@ -1,4 +1,3 @@
-@change:harness-trust
 Feature: Protecting more paths without losing the defaults
 
   @REQ-974 @SCN-974a

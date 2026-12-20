@@ -1,0 +1,12 @@
+▶ dist/tests/unit/harness-trust.test.js
+✔ REQ-974 SCN-974a: protected_paths_extra adds to the defaults (1651.502875ms)
+✔ REQ-974: the list the guard reads — defaults, replaced, and added to (1.344458ms)
+✔ REQ-974 SCN-974b: harness doctor names the defaults protected_paths leaves out (966.358375ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2756.409125

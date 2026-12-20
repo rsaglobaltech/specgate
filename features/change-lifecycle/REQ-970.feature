@@ -1,4 +1,3 @@
-@change:step-diagnostics
 Feature: A comment inside a scenario does not hide its steps
 
   @REQ-970 @SCN-970a

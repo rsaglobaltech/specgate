@@ -1,0 +1,14 @@
+▶ dist/tests/unit/sandbox-runs.test.js
+✔ REQ-975 SCN-975a: with runs: all no command of the project's runs on the host (5433.225541ms)
+✔ REQ-975 SCN-975b: without the setting only the agent is in the sandbox, as before (4682.885334ms)
+✔ REQ-975 SCN-975c: a chain gates what it merged in the sandbox too, and leaves no worktree (7144.350916ms)
+✔ REQ-975: a container gets the command, the named variables and nothing else (19.251708ms)
+✔ REQ-975 SCN-975d: every command key of the configuration is accounted for (4.263541ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17429.621333

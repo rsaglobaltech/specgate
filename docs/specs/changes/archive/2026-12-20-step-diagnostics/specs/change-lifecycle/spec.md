@@ -26,7 +26,7 @@ The system SHALL keep reading the steps of a scenario after an HTML comment, of 
 - WHEN the delta is applied to its capability
 - THEN the capability's scenario has the three steps, and the comment is in the file
 
-<!-- specgate:trace status=Draft actor=Agent kind=functional feature=features/change-lifecycle/REQ-970.feature -->
+<!-- specgate:trace status=Implemented feature=features/change-lifecycle/REQ-970.feature actor=Agent kind=functional -->
 
 ### Requirement: REQ-971 — A step that is not read says why
 
@@ -52,4 +52,4 @@ The system SHALL, when `change validate` finds a scenario with step keywords in 
 - WHEN an agent runs `specgate change validate`
 - THEN `change_not_approvable` says to add a `When` step naming the action
 
-<!-- specgate:trace status=Draft actor=Agent kind=functional feature=features/change-lifecycle/REQ-971.feature -->
+<!-- specgate:trace status=Implemented feature=features/change-lifecycle/REQ-971.feature actor=Agent kind=functional -->

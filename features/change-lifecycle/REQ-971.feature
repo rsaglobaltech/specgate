@@ -1,4 +1,3 @@
-@change:step-diagnostics
 Feature: A step that is not read says why
 
   @REQ-971 @SCN-971a

@@ -1,4 +1,3 @@
-@change:harness-trust
 Feature: The project's commands in the sandbox
 
   @REQ-975 @SCN-975a

@@ -1,4 +1,3 @@
-@change:harness-trust
 Feature: Resuming a branch with nothing left to resume
 
   @REQ-972 @SCN-972a

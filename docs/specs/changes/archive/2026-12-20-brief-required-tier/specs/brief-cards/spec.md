@@ -20,4 +20,4 @@ The system SHALL report as the error `B23_no_why` a brief with `## Module:` sect
 - WHEN the developer runs `specgate propose --from-brief --check` on each
 - THEN the first reports no `B23` finding, and the second reports `B23_no_quality`
 
-<!-- specgate:trace actor=Developer feature=features/brief-cards/REQ-910.feature kind=functional status=Draft -->
+<!-- specgate:trace status=Implemented feature=features/brief-cards/REQ-910.feature actor=Developer kind=functional -->

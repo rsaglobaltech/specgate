@@ -1,4 +1,3 @@
-@change:harness-trust
 Feature: No sandbox, no command
 
   @REQ-976 @SCN-976a

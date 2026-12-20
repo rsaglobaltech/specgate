@@ -1,4 +1,3 @@
-@change:harness-trust
 Feature: The CI file of every provider is protected
 
   @REQ-973 @SCN-973a

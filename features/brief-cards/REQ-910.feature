@@ -1,4 +1,3 @@
-@change:brief-required-tier
 Feature: The required tier: a Why and a Quality section
 
   @REQ-910 @SCN-910a

@@ -1,0 +1,22 @@
+▶ dist/tests/unit/harness-hardening.test.js
+✔ dist/tests/unit/harness-hardening.test.js (70.872208ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 78.829416
+▶ dist/tests/unit/harness-trust.test.js
+✔ REQ-972 SCN-972a: --resume recreates a merged branch from the current base (2168.867541ms)
+✔ REQ-972 SCN-972b: attempts already spent end with the reason and how to go on (1472.162875ms)
+✔ REQ-972 SCN-972c: an interrupted branch still resumes where it was (2043.205709ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5844.106041

@@ -26,7 +26,7 @@ The system SHALL, with `--resume`, recreate from the current base a requirement'
 - WHEN a tool runs `specgate harness run --req REQ-000 --resume --max-attempts 3`
 - THEN the agent starts at attempt 3 on that branch
 
-<!-- specgate:trace status=Draft actor=Agent kind=functional feature=features/harness/REQ-972.feature -->
+<!-- specgate:trace status=Implemented feature=features/harness/REQ-972.feature actor=Agent kind=functional -->
 
 ### Requirement: REQ-973 — The CI file of every provider is protected
 
@@ -46,7 +46,7 @@ The system SHALL protect by default, as it does the agent's instructions, each C
 - WHEN a tool runs `specgate harness run --req REQ-000`
 - THEN the attempt fails with `agent_touched_protected_path` naming `.gitlab-ci.yml`
 
-<!-- specgate:trace status=Draft actor=Agent kind=functional feature=features/harness/REQ-973.feature -->
+<!-- specgate:trace status=Implemented feature=features/harness/REQ-973.feature actor=Agent kind=functional -->
 
 ### Requirement: REQ-974 — Protecting more paths without losing the defaults
 
@@ -64,7 +64,7 @@ The system SHALL add the paths of `protected_paths_extra` to the protected ones,
 - WHEN a person runs `specgate harness doctor`
 - THEN it warns that `CLAUDE.md` and the other defaults are left out, and names `protected_paths_extra`
 
-<!-- specgate:trace status=Draft actor=Agent kind=functional feature=features/harness/REQ-974.feature -->
+<!-- specgate:trace status=Implemented feature=features/harness/REQ-974.feature actor=Agent kind=functional -->
 
 ### Requirement: REQ-975 — The project's commands in the sandbox
 
@@ -96,7 +96,7 @@ The system SHALL, with `sandbox: { runs: all }`, run in the sandbox every comman
 - WHEN a key is added that no test places
 - THEN the suite fails
 
-<!-- specgate:trace status=Draft actor=Agent kind=functional feature=features/harness/REQ-975.feature -->
+<!-- specgate:trace status=Implemented feature=features/harness/REQ-975.feature actor=Agent kind=functional -->
 
 ### Requirement: REQ-976 — No sandbox, no command
 
@@ -114,4 +114,4 @@ The system SHALL, with `sandbox: { runs: all }`, when the sandbox cannot be made
 - WHEN the gate runs
 - THEN it stops at `sandbox`, names the sandbox, and no command ran
 
-<!-- specgate:trace status=Draft actor=Agent kind=functional feature=features/harness/REQ-976.feature -->
+<!-- specgate:trace status=Implemented feature=features/harness/REQ-976.feature actor=Agent kind=functional -->
