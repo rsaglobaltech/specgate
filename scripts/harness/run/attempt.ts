@@ -28,7 +28,7 @@ import {
   EVENTS_FILE_VAR,
   EVENTS_REQ_VAR,
 } from "../../../packages/core/src/domain/HarnessEvents";
-import { protectingPattern } from "../../../packages/core/src/domain/WriteScope";
+import { protectedPathsOf, protectingPattern } from "../../../packages/core/src/domain/WriteScope";
 import { agentUnavailable, specSideFailure } from "../../../packages/core/src/domain/RetryPolicy";
 import { PROMPT_ARCHIVE_DIR } from "../../../packages/core/src/domain/EmptyAttempt";
 import { handOver } from "./feedback";
@@ -671,10 +671,7 @@ function judgeAtGate(env: AttemptEnv, attempt: number): { decision: Decision; ga
   warn(`${req.requirement}: gate failed at ${gate.stage}`);
   if (gate.hint) warn(gate.hint);
   // Every finding is in a file the agent may not edit: no attempt can pass (#50).
-  const rules = {
-    protectedPaths: settings.protectedPaths.length ? settings.protectedPaths : undefined,
-    allowPaths: settings.allowPaths,
-  };
+  const rules = { protectedPaths: protectedPathsOf(settings), allowPaths: settings.allowPaths };
   const specFiles = specSideFailure(gate.output, (f) => protectingPattern(f, rules) !== null);
   if (specFiles) {
     warn(
@@ -865,6 +862,21 @@ export function attemptRequirement(req: HarnessRequirement, ctx: AttemptContext)
   let probe: ProbeOutcome = NO_PROBE;
 
   const firstAttempt = Math.max(1, (ctx.resumeAt && ctx.resumeAt.attempt) || 1);
+  // REQ-972: nothing is left to try, so nothing is started or committed.
+  if (firstAttempt > settings.maxAttempts) {
+    const spent = firstAttempt - 1;
+    const why =
+      `${spent} of ${settings.maxAttempts} attempts were already spent on harness/${req.requirement}: ` +
+      `--resume has none left. Give it one more with --max-attempts ${firstAttempt}, ` +
+      `or start over with --force.`;
+    warn(`${req.requirement}: ${why}`);
+    return {
+      result: "fail",
+      attempts: 0,
+      error: state.previousFailure ? `${why}\n\n${state.previousFailure}` : why,
+      attemptLog,
+    };
+  }
   /** Set when another attempt cannot change the outcome (#50). */
   let stopRetrying = false;
 

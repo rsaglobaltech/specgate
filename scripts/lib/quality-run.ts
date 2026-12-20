@@ -1,4 +1,6 @@
 import { forShell } from "./shell-command";
+import { placed, type CommandPlace } from "./command-place";
+import { shq } from "./sbx";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -364,9 +366,18 @@ export function dockerAvailable(): boolean {
 }
 
 /** Whether the command's program is on this machine's PATH. */
-export function hasProgram(command: string): boolean {
+export function hasProgram(
+  command: string,
+  /** REQ-975: asked where the command will run. */
+  place?: CommandPlace | null,
+  cwd?: string
+): boolean {
   const program = (command.trim().split(/\s+/)[0] || "").replace(/^["']|["']$/g, "");
   if (!program) return false;
+  if (place) {
+    const asked = place.line(`command -v ${shq(program)}`, { timeoutMs: 60_000 });
+    return spawnSync(asked, { cwd, shell: true, stdio: "ignore" }).status === 0;
+  }
   if (/[\\/]/.test(program)) return fs.existsSync(program);
   const r = spawnSync(process.platform === "win32" ? "where" : "which", [program], {
     encoding: "utf8",
@@ -376,14 +387,16 @@ export function hasProgram(command: string): boolean {
 
 /** Which way the check runs here, or why it cannot. */
 export function resolveRunner(
-  check: QualityCheck
+  check: QualityCheck,
+  place?: CommandPlace | null,
+  cwd?: string
 ): { runner: "docker" | "local" } | { skip: string } {
   if (check.runner === "local") return { runner: "local" };
   if (check.runner === "docker") {
     const why = dockerWhyNot();
     return why === null ? { runner: "docker" } : { skip: why };
   }
-  if (hasProgram(check.run)) return { runner: "local" };
+  if (hasProgram(check.run, place, cwd)) return { runner: "local" };
   if (check.image && dockerAvailable()) return { runner: "docker" };
   return {
     skip: check.image
@@ -542,7 +555,9 @@ export function runCheck(
   check: QualityCheck,
   ctx: CheckContext,
   thresholds: Thresholds = { diffCoverage: null, mutationScore: null },
-  agents: AgentChecks = {}
+  agents: AgentChecks = {},
+  /** REQ-975: where a check that is not its own container runs; absent, this machine. */
+  place?: CommandPlace | null
 ): CheckOutcome {
   const base: CheckOutcome = {
     name: check.name,
@@ -604,7 +619,7 @@ export function runCheck(
   if (missing.length) {
     return { ...base, skipped: `set ${missing.join(", ")} in the environment (never in a file).` };
   }
-  const how = resolveRunner(check);
+  const how = resolveRunner(check, place, projectDir);
   if ("skip" in how) return { ...base, skipped: how.skip };
   fs.mkdirSync(path.join(projectDir, ctx.reportDir), { recursive: true });
   const ignore = path.join(projectDir, REPORTS, ".gitignore");
@@ -617,6 +632,7 @@ export function runCheck(
   // A SARIF left by an earlier run must not speak for this one.
   if (check.sarif) fs.rmSync(path.join(projectDir, check.sarif), { force: true });
   const container = `specgate-${check.name}-${process.pid}-${Date.now()}`;
+  const inside = { env: check.env, timeoutMs: check.timeout * 1000 };
   const started = Date.now();
   const r = sonar
     ? runSonar(projectDir, check.timeout * 1000)
@@ -627,7 +643,7 @@ export function runCheck(
           timeout: check.timeout * 1000,
           maxBuffer: 64 * 1024 * 1024,
         })
-      : spawnSync(forShell(base.command), {
+      : spawnSync(forShell(placed(base.command, place, inside)), {
           cwd: projectDir,
           encoding: "utf8",
           shell: true,
@@ -768,12 +784,16 @@ export function archRun(
   archCmd: string,
   archSarif: string,
   baseRef = "",
-  req = ""
+  req = "",
+  place?: CommandPlace | null
 ): { status: number; stdout: string; stderr: string } {
   const o = runCheck(
     projectDir,
     archCheck(archCmd, archSarif),
-    gateContext(projectDir, req, baseRef)
+    gateContext(projectDir, req, baseRef),
+    undefined,
+    undefined,
+    place
   );
   return { status: o.ok ? 0 : 1, stdout: o.output, stderr: "" };
 }
@@ -849,7 +869,8 @@ export function runStages(
   stages: Stage[],
   ctx: CheckContext,
   onEach?: (check: QualityCheck, run: () => CheckOutcome) => CheckOutcome,
-  agents: AgentChecks = {}
+  agents: AgentChecks = {},
+  place?: CommandPlace | null
 ): CheckOutcome[] {
   const unknownBase: CheckOutcome[] = [];
   if (stages.includes("ci") && ctx.baseKnown === false) {
@@ -880,7 +901,8 @@ export function runStages(
             commitTypes: config.commitTypes,
             ci: stages.includes("ci"),
           },
-          agents
+          agents,
+          place
         );
       return onEach ? onEach(check, run) : run();
     })

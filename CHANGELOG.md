@@ -12,9 +12,12 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 ### Added
 
 - `.specgate/compat.yaml` lists the tools a release must be examined with, `required:`, and the `optional:` ones (REQ-969, #612).
+- `sandbox: { runs: all }` runs the project's own commands in the sandbox too: setup, architecture, tests, scenarios, principles and checks. Without a sandbox they do not run at all (REQ-975, REQ-976, #647).
+- `protected_paths_extra:` protects more paths and keeps the defaults; `harness doctor` names the defaults `protected_paths:` leaves out (REQ-974, #646).
 
 ### Changed
 
+- **A brief without `## Why` or `## Quality` no longer drafts**: `B23_no_why` and `B23_no_quality` are errors, as 1.10 announced (REQ-910, #640).
 - `compat check-release` fails only for a required tool and says when each optional one was last examined; `compat run` without `--tool` runs the required ones (REQ-732, REQ-969, #612).
 - A lite change starts with its Discover and delta only; design and tasks with `--full` (REQ-965).
 - `change instructions` with no artefact answers for the whole change, and picks the change still to deliver (REQ-966).
@@ -26,6 +29,9 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 
 - A comment inside a scenario no longer hides its steps (REQ-970, #643).
 - `change validate` names bold step keywords as the cause, reports a scenario with no steps once, and says what to change (REQ-971, #644).
+- `harness run --resume` recreates a branch already merged, and says when the attempts are spent (REQ-972, #645).
+- The harness protects the CI file of every provider `ci init` writes, not only GitHub's (REQ-973, #646).
+- The adversary check sees a test written in a folder the work just created; it passed as if none was written.
 
 ## [1.10.0] — 2026-12-11
 

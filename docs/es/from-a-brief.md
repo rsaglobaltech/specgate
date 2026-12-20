@@ -47,8 +47,8 @@ ISO/IEC 25010 —
 módulo que nombra, o del primer módulo cuando no nombra ninguno. Una línea que
 ningún test puede comprobar detiene el borrador (`B14_quality_unmeasured`).
 Paso a paso: [Calidad](start/write-the-brief.md#paso-8-calidad-3-minutos).
-Las dos forman el nivel obligatorio: un brief sin ellas recibe `B23_no_why` o
-`B23_no_quality`, un aviso en 1.10 y un error que detiene el borrador desde 1.11.
+Las dos forman el nivel obligatorio: un brief sin ellas recibe el error
+`B23_no_why` o `B23_no_quality`, y no se abre ningún borrador hasta que digan algo.
 
 Todo lo demás es opcional, al estilo de ISO/IEC/IEEE 29148, y `--new-brief`
 lo escribe como comentarios. `stakeholders:` en el front matter (`{ name, role,

@@ -92,6 +92,8 @@ test("REQ-185 SCN-185b: a branch already merged is recreated without --force; on
   assert.equal(existingBranchAction({ ...base, merged: false, force: true }), "recreate");
   assert.equal(existingBranchAction({ ...base, merged: false, resume: true }), "resume");
   assert.equal(existingBranchAction({ ...base, exists: false, merged: false }), "new");
+  // harness-trust REQ-972: nothing to lose and nothing to continue, --resume or not.
+  assert.equal(existingBranchAction({ ...base, merged: true, resume: true }), "recreate");
 });
 
 test("REQ-185 SCN-185b: merged means work made on the branch and merged, not a branch left at the base", () => {

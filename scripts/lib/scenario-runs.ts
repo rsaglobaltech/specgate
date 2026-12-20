@@ -11,6 +11,7 @@ import * as path from "node:path";
 import { readHarnessConfig } from "../../packages/core/src/infrastructure/HarnessConfigFile";
 import { readGatePolicy } from "./gate-policy";
 import { forShell } from "./shell-command";
+import { placed, type CommandPlace } from "./command-place";
 import { scenariosOf } from "../cli/commands/spec/ScenariosCommand";
 
 /** The project's gate requires executable scenarios (REQ-661). */
@@ -38,11 +39,13 @@ const withTag = (bddCmd: string, tag: string) =>
 export function runRequirementScenarios(
   projectDir: string,
   requirement: string,
-  bddCmd = scenarioCommand(projectDir)
+  bddCmd = scenarioCommand(projectDir),
+  /** REQ-975: the sandbox the harness runs them in; absent, this machine. */
+  place?: CommandPlace | null
 ): ScenarioVerdict {
   const command = withTag(bddCmd, `@${requirement}`);
   const started = Date.now();
-  const run = spawnSync(forShell(command), {
+  const run = spawnSync(forShell(placed(command, place)), {
     cwd: projectDir,
     encoding: "utf8",
     shell: true,
@@ -52,7 +55,7 @@ export function runRequirementScenarios(
   if (run.status === 0) return { ok: true, command, ms: Date.now() - started, output, failed: [] };
   const failed: string[] = [];
   for (const s of scenariosOf(projectDir, requirement)) {
-    const one = spawnSync(forShell(withTag(bddCmd, `@${s.id}`)), {
+    const one = spawnSync(forShell(placed(withTag(bddCmd, `@${s.id}`), place)), {
       cwd: projectDir,
       encoding: "utf8",
       shell: true,

@@ -177,27 +177,27 @@ test("REQ-909: Spanish keys", () => {
 
 // ── REQ-910 ───────────────────────────────────────────────────────────────────
 
-test("REQ-910 SCN-910a: a 1.3 brief with neither section still drafts", (t: TestContext) => {
+test("REQ-910 SCN-910a: a brief with neither section does not draft", (t: TestContext) => {
   const text = lingo({ sections: "" });
   const found = only(check(text), "B23");
   assert.deepEqual(
     found.map((d) => [d.code, d.severity]),
     [
-      ["B23_no_why", "warning"],
-      ["B23_no_quality", "warning"],
+      ["B23_no_why", "error"],
+      ["B23_no_quality", "error"],
     ]
   );
-  for (const d of found) assert.match((d as Finding & { fix: string }).fix, /next minor release/);
+  for (const d of found)
+    assert.doesNotMatch((d as Finding & { fix: string }).fix, /next minor release/);
   const p = project(t, text);
   const r = p.checked();
-  assert.equal(r.status, 0);
+  assert.equal(r.status, 1);
   assert.match(r.out, /B23_no_why/);
   assert.match(r.out, /B23_no_quality/);
   const d = p.cli("propose", "--from-brief", "courses");
-  assert.equal(d.status, 0, d.stdout + d.stderr);
-  assert.ok(
-    fs.existsSync(path.join(p.dir, "docs", "specs", "changes", "draft-courses", "DRAFTING.md"))
-  );
+  assert.notEqual(d.status, 0, d.stdout + d.stderr);
+  assert.match(d.stdout + d.stderr, /brief_not_ready/);
+  assert.ok(!fs.existsSync(path.join(p.dir, "docs", "specs", "changes", "draft-courses")));
 });
 
 test("REQ-910 SCN-910b: both sections written, and a section left as a comment", () => {

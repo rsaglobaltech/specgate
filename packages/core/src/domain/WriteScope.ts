@@ -40,6 +40,22 @@
  */
 
 /**
+ * The CI file `specgate ci init` writes for each provider (REQ-973): it runs
+ * the gate that judges the agent, so each is protected, from this one list.
+ */
+export const CI_CONFIG_PATHS = Object.freeze({
+  github: ".github/workflows/spec-gate.yml",
+  gitlab: ".gitlab-ci.yml",
+  azure: "azure-pipelines.yml",
+  jenkins: "Jenkinsfile",
+} as const);
+
+/** The patterns that protect them; `.github/` is protected whole. */
+const CI_PATTERNS: readonly string[] = Object.values(CI_CONFIG_PATHS).map((p) =>
+  p.startsWith(".github/") ? ".github/**" : p
+);
+
+/**
  * Protected unless the project says otherwise.
  *
  * Everything here is a term of the contract the agent is working *against*:
@@ -50,7 +66,7 @@
  *
  * REQ-534: and the files that steer the agent. An agent that may append to
  * `CLAUDE.md`, add a hook under `.claude/`, or change the CI workflow that
- * runs the gate in `.github/` rewrites its own instructions for the next run.
+ * runs the gate rewrites its own instructions for the next run.
  */
 export const DEFAULT_PROTECTED_PATHS: readonly string[] = Object.freeze([
   "spec.md",
@@ -63,7 +79,7 @@ export const DEFAULT_PROTECTED_PATHS: readonly string[] = Object.freeze([
   "CLAUDE.md",
   ".claude/**",
   ".cursor/**",
-  ".github/**",
+  ...CI_PATTERNS,
   ".mcp.json",
 ]);
 
@@ -78,9 +94,30 @@ export const INSTRUCTION_PATHS: readonly string[] = Object.freeze([
   "CLAUDE.md",
   ".claude/**",
   ".cursor/**",
-  ".github/**",
+  ...CI_PATTERNS,
   ".mcp.json",
 ]);
+
+/**
+ * The paths a project protects: its `protected_paths:`, or the defaults when it
+ * names none, and whatever `protected_paths_extra:` adds (REQ-974).
+ */
+export function protectedPathsOf(settings: {
+  readonly protectedPaths?: readonly string[];
+  readonly protectedPathsExtra?: readonly string[];
+}): string[] {
+  const own = settings.protectedPaths?.length ? settings.protectedPaths : DEFAULT_PROTECTED_PATHS;
+  return [...new Set([...own, ...(settings.protectedPathsExtra || [])])];
+}
+
+/** The defaults a project's own list leaves out; none when it names no list (REQ-974). */
+export function droppedDefaults(
+  protectedPaths: readonly string[] = [],
+  protectedPathsExtra: readonly string[] = []
+): string[] {
+  const kept = new Set(protectedPathsOf({ protectedPaths, protectedPathsExtra }));
+  return DEFAULT_PROTECTED_PATHS.filter((p) => !kept.has(p));
+}
 
 export interface WriteScopeChanges {
   /** Tracked paths the agent changed, deleted or renamed — files that already existed. */

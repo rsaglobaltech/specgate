@@ -82,14 +82,17 @@ The agent works against a contract, and editing the contract would make a green
 gate meaningless. By default it may not change `spec.md`, `AGENTS.md`,
 `AI_RULES.md`, `features/**/*.feature`, `docs/specs/**`, `.specops.lock`, or
 `harness.config.yaml`. Nor may it change the files that steer an agent:
-`CLAUDE.md`, `.claude/**`, `.cursor/**`, `.github/**` and `.mcp.json`. An
-attempt that does fails with `agent_touched_protected_path`, and the next
+`CLAUDE.md`, `.claude/**`, `.cursor/**`, `.mcp.json`, and the CI file of each
+provider `ci init` writes: `.github/**`, `.gitlab-ci.yml`,
+`azure-pipelines.yml` and `Jenkinsfile`. An attempt that does fails with `agent_touched_protected_path`, and the next
 attempt is shown the files, with the diff of any it edited. A new file under
 the contract paths is allowed — a feature file, a file under `docs/specs/` —
 because a requirement may need one; editing or deleting an existing one is
 not. A new instruction file is not allowed either: a `CLAUDE.md` or a hook the agent
 creates steers the next session as surely as an edited one.
-`protected_paths:` replaces the list, and `allow_paths:` names exceptions.
+`protected_paths_extra:` adds paths to the list, `protected_paths:` replaces
+it — `specgate harness doctor` names the defaults it leaves out — and
+`allow_paths:` names exceptions.
 
 **Its environment.** The agent inherits the shell's variables, credentials
 included; each run names the ones that look like secrets. `agent_env:` lists
@@ -111,6 +114,28 @@ installs from disk (REQ-589):
 sandbox: { image: ghcr.io/acme/claude-agent:1, network: none, engine: docker }
 dependency_cache: true
 ```
+
+**The project's commands too.** The tests run code the agent has just written,
+and by default they run on your machine. `runs: all` runs them where the agent
+runs (REQ-975), with either engine:
+
+```yaml
+sandbox: { image: ghcr.io/acme/claude-agent:1, network: default, runs: all }
+```
+
+| What | Without `runs: all` | With it |
+| --- | --- | --- |
+| The agent, its reviewer and its adversary | sandbox | sandbox |
+| `setup_cmd`, `arch_cmd`, `test_cmd`, `bdd_cmd`, principles with `run=` | your machine | sandbox |
+| Quality checks | their image, or your machine | their image, or the sandbox |
+| specgate, git, the verdict, `pr_cmd` | your machine | your machine |
+
+A command gets none of your variables, only those a check names in `env:`, so
+the image or `setup` must bring what the tests need: the toolchain, and
+`network: default` if they download. With `--chain` the merged commit is gated
+in a worktree of its own, not in your working copy. If the sandbox is missing,
+the requirement stops with the reason and nothing runs on your machine instead
+(REQ-976).
 
 ## Approvals and role packages
 

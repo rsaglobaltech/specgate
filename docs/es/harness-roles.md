@@ -84,14 +84,17 @@ El agente trabaja contra un contrato, y editar el contrato haría que un gate en
 no significara nada. Por defecto no puede cambiar `spec.md`, `AGENTS.md`,
 `AI_RULES.md`, `features/**/*.feature`, `docs/specs/**`, `.specops.lock` ni
 `harness.config.yaml`. Tampoco los archivos que dirigen a un agente:
-`CLAUDE.md`, `.claude/**`, `.cursor/**`, `.github/**` y `.mcp.json`. Un
-intento que lo hace falla con `agent_touched_protected_path`, y al siguiente
+`CLAUDE.md`, `.claude/**`, `.cursor/**`, `.mcp.json` y el archivo de CI de cada
+proveedor que escribe `ci init`: `.github/**`, `.gitlab-ci.yml`,
+`azure-pipelines.yml` y `Jenkinsfile`. Un intento que lo hace falla con `agent_touched_protected_path`, y al siguiente
 intento se le muestran los archivos, con el diff de los que editó. Un archivo nuevo bajo
 las rutas del contrato está permitido —un archivo feature, un archivo bajo `docs/specs/`—
 porque un requisito puede necesitarlo; editar o borrar uno existente no lo está.
 Tampoco se permite un archivo de instrucciones nuevo: un `CLAUDE.md` o un hook que crea el
 agente dirige la siguiente sesión tanto como uno editado.
-`protected_paths:` sustituye la lista, y `allow_paths:` nombra excepciones.
+`protected_paths_extra:` añade rutas a la lista, `protected_paths:` la
+sustituye —`specgate harness doctor` nombra las que deja fuera— y
+`allow_paths:` nombra excepciones.
 
 **Su entorno.** El agente hereda las variables de la shell, credenciales
 incluidas; cada ejecución nombra las que parecen secretos. `agent_env:` lista
@@ -113,6 +116,28 @@ instala desde disco (REQ-589):
 sandbox: { image: ghcr.io/acme/claude-agent:1, network: none, engine: docker }
 dependency_cache: true
 ```
+
+**También los comandos del proyecto.** Los tests ejecutan código que el agente
+acaba de escribir y, por defecto, se ejecutan en tu máquina. `runs: all` los
+ejecuta donde se ejecuta el agente (REQ-975), con cualquiera de los motores:
+
+```yaml
+sandbox: { image: ghcr.io/acme/claude-agent:1, network: default, runs: all }
+```
+
+| Qué | Sin `runs: all` | Con él |
+| --- | --- | --- |
+| El agente, su revisor y su adversario | sandbox | sandbox |
+| `setup_cmd`, `arch_cmd`, `test_cmd`, `bdd_cmd`, principios con `run=` | tu máquina | sandbox |
+| Checks de calidad | su imagen, o tu máquina | su imagen, o el sandbox |
+| specgate, git, el veredicto, `pr_cmd` | tu máquina | tu máquina |
+
+Un comando no recibe tus variables, solo las que un check nombra en `env:`, así
+que la imagen o `setup` deben traer lo que los tests necesitan: las
+herramientas, y `network: default` si descargan. Con `--chain`, el commit
+fusionado se comprueba en un worktree propio, no en tu copia de trabajo. Si
+falta el sandbox, el requisito se detiene con el motivo y nada se ejecuta en tu
+máquina en su lugar (REQ-976).
 
 ## Aprobaciones y paquetes de rol
 

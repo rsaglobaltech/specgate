@@ -63,6 +63,7 @@ import {
 } from "../../lib/scenario-runs";
 import { sandboxAround } from "../../lib/sandbox-registry";
 import { sbxExecLine } from "../../lib/sbx";
+import { commandPlace, placed, type CommandPlace } from "../../lib/command-place";
 import {
   judged,
   promptInFlight,
@@ -231,6 +232,36 @@ export function runGate(
   settings: GateSettings = {},
   report: GateReport = () => {}
 ): GateResult {
+  const place = commandPlace(worktreeDir, settings.sandbox);
+  if (!place) return judge(worktreeDir, testCmd, timeoutMs, req, settings, report, null);
+  // REQ-976: with no sandbox nothing of the project runs — least of all here.
+  const unplaced = (why: string, output = ""): GateResult => {
+    report("sandbox", "fail", { ms: 0 });
+    return {
+      ok: false,
+      stage: "sandbox",
+      output,
+      couldNotRun: `${why}. With sandbox: { runs: all } the project's commands do not run on this machine instead`,
+    };
+  };
+  const before = place.missing();
+  if (before) return unplaced(before);
+  const result = judge(worktreeDir, testCmd, timeoutMs, req, settings, report, place);
+  // A sandbox lost under a command fails it as a red test would: not the agent's to fix.
+  const after = result.ok || result.couldNotRun ? null : place.missing();
+  return after ? unplaced(after, result.output) : result;
+}
+
+/** The gate's stages, each command of the project's in `place` when there is one. */
+function judge(
+  worktreeDir: string,
+  testCmd: string,
+  timeoutMs: number,
+  req: Partial<HarnessRequirement>,
+  settings: GateSettings,
+  report: GateReport,
+  place: CommandPlace | null
+): GateResult {
   // `--delivering`: the requirement is still Draft while its gate runs, and a
   // Draft row owes no files. Without it the gate would skip the one
   // requirement this attempt exists to deliver.
@@ -317,11 +348,12 @@ export function runGate(
     report(`architecture check: ${maskCommand(archCmd)}`, "start");
     const archStart = Date.now();
     // REQ-231: with arch_sarif, only a violation this attempt adds fails it.
+    const archLimit = limitFor(settings, "tests", timeoutMs);
     const arch = settings.archSarif
-      ? archRun(worktreeDir, archCmd, settings.archSarif, "", req.requirement || "")
-      : runWithDeadline(archCmd, {
+      ? archRun(worktreeDir, archCmd, settings.archSarif, "", req.requirement || "", place)
+      : runWithDeadline(placed(archCmd, place, { timeoutMs: archLimit }), {
           cwd: worktreeDir,
-          timeoutMs: limitFor(settings, "tests", timeoutMs),
+          timeoutMs: archLimit,
           maxBuffer: SUBPROCESS_MAX_BUFFER,
         });
     report(`architecture check: ${maskCommand(archCmd)}`, arch.status === 0 ? "pass" : "fail", {
@@ -372,9 +404,10 @@ export function runGate(
     report(`test command: ${maskCommand(resolved)}`, "start");
     const testStart = Date.now();
     // REQ-575: the deadline ends the test command and everything it started.
-    const test = runWithDeadline(resolved, {
+    const testLimit = limitFor(settings, "tests", timeoutMs);
+    const test = runWithDeadline(placed(resolved, place, { timeoutMs: testLimit }), {
       cwd: worktreeDir,
-      timeoutMs: limitFor(settings, "tests", timeoutMs),
+      timeoutMs: testLimit,
       maxBuffer: SUBPROCESS_MAX_BUFFER,
       toStderr: settings.verbose,
     });
@@ -442,13 +475,13 @@ export function runGate(
     }
   }
   // gate-runs-scenarios REQ-733: with executable scenarios required, the requirement's own, after the tests.
-  const scenarios = scenariosStage(worktreeDir, req.requirement || "", report);
+  const scenarios = scenariosStage(worktreeDir, req.requirement || "", report, place);
   if (scenarios) return scenarios;
   // shortcut-proof REQ-743: and its steps are the ones the code was written against.
   const steps = stepsStage(worktreeDir, req.requirement || "", report);
   if (steps) return steps;
   // lab-fixes REQ-693: the principles that declare a check, after the tests.
-  const principles = principlesStage(worktreeDir, report);
+  const principles = principlesStage(worktreeDir, report, place);
   if (principles) return principles;
   // REQ-220, REQ-221: the quality checks, after the tests — the attempt ones,
   // then the end ones. A failure goes back to the agent like a failing test.
@@ -488,7 +521,8 @@ export function runGate(
         asItRuns,
         settings.agentChecks === false
           ? {}
-          : agentChecks(worktreeDir, req, settings, timeoutMs, testCmd)
+          : agentChecks(worktreeDir, req, settings, timeoutMs, testCmd),
+        place
       )) {
         outcomes.push(o);
         // REQ-267: a check that could not run is not the agent's to fix.
@@ -776,8 +810,12 @@ ${said.slice(0, 2000)}`,
         };
       const restore = snapshotWorktree(worktreeDir);
       try {
+        // `-uall`: a test in a folder the work just created is otherwise only
+        // that folder, already there, and the adversary seemed to write none.
         const before = new Set(
-          (git(worktreeDir, ["status", "--porcelain"]).stdout || "").split("\n").filter(Boolean)
+          (git(worktreeDir, ["status", "--porcelain", "-uall"]).stdout || "")
+            .split("\n")
+            .filter(Boolean)
         );
         const said = runAgentOnce(
           worktreeDir,
@@ -793,13 +831,19 @@ ${said.slice(0, 2000)}`,
           "adversary",
           settings
         );
-        const wrote = (git(worktreeDir, ["status", "--porcelain"]).stdout || "")
+        const wrote = (git(worktreeDir, ["status", "--porcelain", "-uall"]).stdout || "")
           .split("\n")
           .filter((l) => l && !before.has(l) && !l.slice(3).startsWith(PROMPT_ARCHIVE_DIR));
         if (wrote.length === 0) return { ok: true, output: "The adversary wrote no test." };
-        const test = runWithDeadline(substituteGateCommand(testCmd, req, quoteArg), {
+        const testLimit = limitFor(settings, "tests", timeoutMs);
+        const line = placed(
+          substituteGateCommand(testCmd, req, quoteArg),
+          commandPlace(worktreeDir, settings.sandbox),
+          { timeoutMs: testLimit }
+        );
+        const test = runWithDeadline(line, {
           cwd: worktreeDir,
-          timeoutMs: limitFor(settings, "tests", timeoutMs),
+          timeoutMs: testLimit,
           maxBuffer: SUBPROCESS_MAX_BUFFER,
         });
         return {
@@ -914,7 +958,8 @@ export function runAdversarialProbe(
 export function scenariosStage(
   worktreeDir: string,
   requirement: string,
-  report: GateReport = () => {}
+  report: GateReport = () => {},
+  place: CommandPlace | null = null
 ): GateResult | null {
   if (!requirement || !scenariosRequired(worktreeDir)) return null;
   const bddCmd = scenarioCommand(worktreeDir);
@@ -929,7 +974,7 @@ export function scenariosStage(
     };
   }
   report("scenarios", "start");
-  const v = runRequirementScenarios(worktreeDir, requirement, bddCmd);
+  const v = runRequirementScenarios(worktreeDir, requirement, bddCmd, place);
   report("scenarios", v.ok ? "pass" : "fail", { ms: v.ms });
   if (v.ok) return null;
   return {
@@ -950,10 +995,11 @@ export function scenariosStage(
  */
 export function principlesStage(
   worktreeDir: string,
-  report: GateReport = () => {}
+  report: GateReport = () => {},
+  place: CommandPlace | null = null
 ): GateResult | null {
   const started = Date.now();
-  const { failed, ran } = runPrinciples(worktreeDir);
+  const { failed, ran } = runPrinciples(worktreeDir, place);
   if (ran === 0) return null;
   const errors = failed.filter((f) => f.level === "error");
   report("principles", errors.length > 0 ? "fail" : "pass", { ms: Date.now() - started });

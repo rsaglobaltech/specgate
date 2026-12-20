@@ -9,6 +9,7 @@ import * as path from "node:path";
 import { spawnSync } from "node:child_process";
 import { error, warning, type Diagnostic } from "./diagnostics";
 import { forShell } from "./shell-command";
+import { placed, type CommandPlace } from "./command-place";
 import {
   PRINCIPLES_FILE,
   compareVersions,
@@ -177,7 +178,11 @@ export function steering(projectDir: string): SteeringResult {
  * harness gate's stage `principles`. Each failure: its principle, command and
  * output; a warn-level one is advice and does not fail.
  */
-export function runPrinciples(dir: string): {
+export function runPrinciples(
+  dir: string,
+  /** REQ-975: the sandbox the harness runs them in; absent, this machine. */
+  place?: CommandPlace | null
+): {
   failed: Array<{
     id: string;
     title: string;
@@ -201,7 +206,11 @@ export function runPrinciples(dir: string): {
   for (const p of doc.principles) {
     if (!p.run) continue;
     ran++;
-    const r = spawnSync(forShell(p.run), { cwd: dir, shell: true, encoding: "utf8" });
+    const r = spawnSync(forShell(placed(p.run, place)), {
+      cwd: dir,
+      shell: true,
+      encoding: "utf8",
+    });
     if (r.status !== 0) {
       failed.push({
         id: p.id,

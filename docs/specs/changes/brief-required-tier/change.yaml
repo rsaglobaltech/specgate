@@ -1,0 +1,9 @@
+specgate_change_version: 1
+schema: layered
+created: 2026-12-20
+rigor: lite
+skip_specs: false
+retire_capabilities: false
+req_range: [REQ-910, REQ-910]
+kind: feature
+based_on: [REQ-910@35382eca5090]

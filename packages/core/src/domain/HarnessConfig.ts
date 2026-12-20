@@ -110,6 +110,8 @@ export interface HarnessSettings {
    * naming your own list replaces them, which is the point of naming it.
    */
   protectedPaths: string[];
+  /** REQ-974: paths protected besides those, without repeating them. */
+  protectedPathsExtra?: string[];
   /** Explicit exceptions to the above. Never silent: it has to be written down. */
   allowPaths: string[];
   /**
@@ -210,6 +212,7 @@ export class HarnessConfig {
       // from the file only. A flag that relaxes what the agent may edit is a
       // flag somebody eventually types to make a red run go green.
       protectedPaths: file.protectedPaths || HarnessConfig.DEFAULT_SETTINGS.protectedPaths,
+      ...(file.protectedPathsExtra ? { protectedPathsExtra: file.protectedPathsExtra } : {}),
       allowPaths: file.allowPaths || HarnessConfig.DEFAULT_SETTINGS.allowPaths,
       messageReport: file.messageReport || HarnessConfig.DEFAULT_SETTINGS.messageReport,
       costPerRunHint: file.costPerRunHint || HarnessConfig.DEFAULT_SETTINGS.costPerRunHint,
