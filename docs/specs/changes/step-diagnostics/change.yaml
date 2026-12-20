@@ -6,3 +6,4 @@ skip_specs: false
 retire_capabilities: false
 req_range: [REQ-970, REQ-971]
 kind: bug
+approved: 2026-12-20

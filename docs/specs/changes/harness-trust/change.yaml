@@ -6,3 +6,4 @@ skip_specs: false
 retire_capabilities: false
 req_range: [REQ-972, REQ-976]
 kind: feature
+approved: 2026-12-20

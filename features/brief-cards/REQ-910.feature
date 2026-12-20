@@ -1,10 +1,11 @@
+@change:brief-required-tier
 Feature: The required tier: a Why and a Quality section
 
   @REQ-910 @SCN-910a
-  Scenario: A 1.3 brief with neither section still drafts
+  Scenario: A brief with neither section does not draft
     Given a Lingo brief with modules, rules and examples, and no `## Why` and no `## Quality`
     When the developer runs `specgate propose --from-brief --check`, then `specgate propose --from-brief courses`
-    Then the check exits 0 with the warnings `B23_no_why` and `B23_no_quality`, and the draft opens
+    Then the check exits 1 with the errors `B23_no_why` and `B23_no_quality`, and no draft opens
 
   @REQ-910 @SCN-910b
   Scenario: Both sections written, and a section left as a comment
