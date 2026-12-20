@@ -25,6 +25,7 @@ import type { Diagnostic } from "./Diagnostic";
 import { error, info, warning } from "./Diagnostic";
 import { parseDelta } from "./SpecParser";
 import { analyseScenario } from "./GherkinQuality";
+import { BOLD_STEP, BOLD_STEP_FIX } from "./DeltaSpec";
 import { withoutComments } from "./QuotedText";
 import {
   answerLines,
@@ -885,6 +886,27 @@ export function checkDraft(files: DraftFiles): DraftReport {
   };
   for (const r of reqs) {
     for (const s of r.scenarios) {
+      // REQ-971: one cause, said once — not a missing When and a missing Then too.
+      const unread = { file: r.file, line: s.line, target: s.id };
+      if (s.steps.length === 0) {
+        status.push(
+          error("D9_scenario_no_steps", `${s.id}: there are no steps under its title.`, {
+            ...unread,
+            fix: "Add `- GIVEN …`, `- WHEN …`, `- THEN …` bullets under the scenario.",
+          })
+        );
+        continue;
+      }
+      if (s.steps.some((x) => BOLD_STEP.test(x))) {
+        status.push(
+          error(
+            "D9_scenario_quality",
+            `${s.id}: its step keywords are in bold, so they are not read as steps.`,
+            { ...unread, fix: BOLD_STEP_FIX }
+          )
+        );
+        continue;
+      }
       let previous = "";
       const steps = s.steps.map((raw) => {
         const m = /^\s*(\S+)\s*(.*)$/.exec(raw) || ["", "", raw];

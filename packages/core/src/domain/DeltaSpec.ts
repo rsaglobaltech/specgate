@@ -23,6 +23,11 @@ export const VALID_SECTIONS = [
 ];
 export const GHERKIN_STEP = /^\s*(GIVEN|WHEN|THEN|AND|BUT|DADO|CUANDO|ENTONCES|Y)\b/i;
 
+/** A step whose keyword is in bold, `**GIVEN** a user`: nothing reads it as Gherkin (REQ-971). */
+export const BOLD_STEP = /^\s*(?:\*\*|__)\s*(GIVEN|WHEN|THEN|AND|BUT|DADO|CUANDO|ENTONCES|Y)\b/i;
+export const BOLD_STEP_FIX =
+  "Write `- GIVEN …`, `- WHEN …`, `- THEN …`, without the bold: the keyword has to start the line.";
+
 /**
  * A step that names a keyword and then says nothing.
  *
@@ -181,6 +186,14 @@ export class DeltaSpec {
                 target: sc.name,
                 fix: "Write what actually has to hold: `- GIVEN a customer on the flat tariff`, not `- GIVEN <!-- the precondition -->`.",
               }
+            )
+          );
+        } else if (sc.steps.some((s: string) => BOLD_STEP.test(s))) {
+          diags.push(
+            warning(
+              "scenario_not_gherkin",
+              `Scenario "${sc.name}"${of} has its step keywords in bold, so they are not read as steps.`,
+              { file, line: sc.line, target: sc.name, fix: BOLD_STEP_FIX }
             )
           );
         } else if (!sc.steps.some((s: string) => GHERKIN_STEP.test(s))) {
