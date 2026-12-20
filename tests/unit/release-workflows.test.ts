@@ -139,6 +139,10 @@ test("REQ-571: the publish jobs run the suite with the heap CI gives it, and can
 
 // ── Rolling back by hand ──────────────────────────────────────────────────────
 
+const PACKAGE_NAME: string = JSON.parse(
+  fs.readFileSync(path.join(ROOT, "package.json"), "utf8")
+).name;
+
 /** The version check of rollback-release.yml, with an npm that knows 1.10.0 and 1.11.0. */
 function rollbackCheck(good: string, bad: string) {
   const script = stepScript(
@@ -146,10 +150,10 @@ function rollbackCheck(good: string, bad: string) {
     "The versions are real, final and different"
   );
   const npm =
-    'npm() { case "$2" in specgate@1.10.0|specgate@1.11.0) echo ok;; *) return 1;; esac; }\n';
+    'npm() { case "$2" in "$PACKAGE@1.10.0"|"$PACKAGE@1.11.0") echo ok;; *) return 1;; esac; }\n';
   return spawnSync("bash", ["-e", "-c", npm + script], {
     encoding: "utf8",
-    env: { ...process.env, GOOD: good, BAD: bad },
+    env: { ...process.env, PACKAGE: PACKAGE_NAME, GOOD: good, BAD: bad },
   });
 }
 
@@ -183,4 +187,13 @@ test("rolling back is a dry run unless said, checks first, and never puts an inp
       /^\s+[A-Z_]+: \$\{\{ inputs\.\w+ \}\}$/,
       "an input reaches a script as a variable"
     );
+});
+
+test("rolling back names the package as it is published", () => {
+  const yaml = workflow("rollback-release.yml");
+  assert.ok(yaml.includes(`\n  PACKAGE: '${PACKAGE_NAME}'\n`), `PACKAGE is ${PACKAGE_NAME}`);
+  for (const line of yaml
+    .split("\n")
+    .filter((l) => /\bnpm (view|install|dist-tag|deprecate)\b/.test(l)))
+    assert.match(line, /\$\{?PACKAGE\b|@\$\{OWNER\}\/specgate/, line.trim());
 });
