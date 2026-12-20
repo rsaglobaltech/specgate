@@ -296,7 +296,9 @@ export function checkLayers(files: LayerFiles): Diagnostic[] {
   const dir = `docs/specs/changes/${files.changeId}`;
   const legacy = files.discoverFile === LEGACY_DISCOVER;
 
-  if (files.design === null) {
+  // faster-delivery REQ-965: at lite rigor the design is optional, so its
+  // absence is not a finding; a 0.27 change is still told to migrate.
+  if (files.design === null && (legacy || files.rigor === "full")) {
     out.push(
       warning(
         "layer_no_design",

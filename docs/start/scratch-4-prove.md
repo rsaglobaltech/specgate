@@ -102,7 +102,7 @@ $ specgate check
   ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls warning
   ↻  docs/specs/actors.md regenerated from its sources
   ·  docs/specs/glossary.md does not define Member — archive adds them as rows to fill
-  ·  Ids            not compared with a base — no base branch (pass --base <branch>)
+  ·  Ids            not compared with a base — this is main, the base branch: nothing to compare with
   ✔  Specification   validate --strict
   ✔  Tests           node --test
   ·  Architecture    not checked — specgate config set arch_cmd "<command>"

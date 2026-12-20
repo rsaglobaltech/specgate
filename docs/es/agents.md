@@ -1,4 +1,4 @@
-<!-- translation-of: 083cc1bcdcff -->
+<!-- translation-of: 975e1272c8d9 -->
 # Agentes
 
 Al final de esta página tu agente de código conoce el ciclo de Specgate: tiene

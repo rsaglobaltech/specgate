@@ -20,6 +20,7 @@ import {
   listDeltas,
 } from "../../packages/core/src/infrastructure/ChangeWorkspace";
 import { parseDelta } from "../../packages/core/src/domain/SpecParser";
+import { templateLayeredDesign } from "../../packages/core/src/domain/ChangeLayers";
 import {
   CRITERIA,
   INTENT,
@@ -779,7 +780,12 @@ export function openSubChange(
     fs.writeFileSync(proposal, text, "utf8");
   }
   // REQ-365: how to name what this part needs is the design's, not the Discover's.
+  // faster-delivery REQ-965: a lite change has no design until someone writes
+  // one; a part of a story across repositories has something to say in it.
   const design = path.join(changeDir, "design.md");
+  if (!fs.existsSync(design) && fs.existsSync(changeDir) && carried.repos.length > 1) {
+    fs.writeFileSync(design, templateLayeredDesign(path.basename(changeDir)), "utf8");
+  }
   if (fs.existsSync(design)) {
     fs.writeFileSync(
       design,

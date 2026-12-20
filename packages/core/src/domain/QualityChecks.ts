@@ -167,7 +167,8 @@ export function readQuality(parsed: Record<string, unknown>): {
     if (!STAGES.includes(when)) {
       errors.push(`${where} (${name}): \`when: ${String(c.when)}\` — use attempt, end or ci.`);
     }
-    const runner = String(c.runner ?? "auto") as Runner;
+    // REQ-945: SonarQube's check needs Docker and nothing else.
+    const runner = String(c.runner ?? (run === "builtin:sonar" ? "docker" : "auto")) as Runner;
     if (!RUNNERS.includes(runner)) {
       errors.push(
         `${where} (${name}): \`runner: ${String(c.runner)}\` — use docker, local or auto.`
@@ -189,7 +190,7 @@ export function readQuality(parsed: Record<string, unknown>): {
     }
     const volumes = list(c.volumes);
     for (const v of volumes) {
-      if (!/^[a-z0-9][a-z0-9_.-]*:\/[^\s]*$/.test(v)) {
+      if (!isNamedVolume(v)) {
         errors.push(
           `${where} (${name}): volume "${v}" must be a named volume, name:/path — never a host folder.`
         );
@@ -269,20 +270,49 @@ export interface CheckContext {
   reportDir: string;
   /** false outside a git repository: what changed is unknown, so every finding counts. */
   changedKnown?: boolean;
+  /** false in a git repository where no base branch was found (REQ-911). */
+  baseKnown?: boolean;
+  /** Files renamed since the base: new path → old path (REQ-941). */
+  renamed?: Record<string, string>;
+  /** The base as a person reads it — `develop (gitflow)` — or why there is none (REQ-920). */
+  baseSaid?: string;
+  /** The ref and where it came from, for JSON (REQ-920). */
+  baseRef?: { ref: string | null; source: string | null };
 }
 
 /** Java classes of changed `src/main/java` files, for PIT's targetClasses. */
+/**
+ * Folders a tool writes (REQ-950): a file under one is output, never code to
+ * mutate — a coverage report left from an earlier run included.
+ */
+const GENERATED = /(^|\/)(coverage|reports|\.stryker-tmp|node_modules|dist|build|target)\//;
+const written = (f: string) => !GENERATED.test(f.replace(/\\/g, "/"));
+
 export function changedClasses(files: string[]): string[] {
+  // REQ-947: Kotlin's classes are mutated too.
   return files
-    .map((f) => /(?:^|\/)src\/main\/java\/(.+)\.java$/.exec(f.replace(/\\/g, "/")))
+    .filter(written)
+    .map((f) =>
+      /(?:^|\/)src\/main\/(?:java\/(.+)\.java|kotlin\/(.+)\.kt)$/.exec(f.replace(/\\/g, "/"))
+    )
     .filter((m): m is RegExpExecArray => m !== null)
-    .map((m) => m[1].replace(/\//g, "."));
+    .map((m) => (m[1] || m[2]).replace(/\//g, "."));
+}
+
+/**
+ * A Docker named volume, `name:/path[:ro|rw]` (REQ-930): names have two
+ * characters at least, so a drive letter (`c:/Users:/data`) is never one; a
+ * second colon is only a mode.
+ */
+export function isNamedVolume(v: string): boolean {
+  return /^[a-z0-9][a-z0-9_.-]+:\/[^\s:]*(:(ro|rw))?$/.test(v);
 }
 
 /** Changed TypeScript/JavaScript sources, tests left out, for Stryker's --mutate. */
 export function changedSources(files: string[]): string[] {
   return files.filter(
     (f) =>
+      written(f) &&
       /\.(ts|tsx|js|jsx|mjs|cjs)$/.test(f) &&
       !/(\.|\/)(test|spec)\.|(^|\/)(tests?|__tests__|e2e)\//.test(f)
   );
@@ -295,6 +325,16 @@ function under(files: string[], folder: string): string[] {
     .map((f) => f.replace(/\\/g, "/"))
     .filter((f) => f.startsWith(prefix))
     .map((f) => f.slice(prefix.length));
+}
+
+/**
+ * REQ-914: whether a command names changed-file placeholders for a mutation
+ * tool and every one of them is empty. PIT and Stryker given no target mutate
+ * the whole project, so such a command is not run.
+ */
+export function nothingToMutate(run: string, ctx: CheckContext): boolean {
+  const named = run.match(/\{changed_(classes|src)(@[^}]+)?\}/g) || [];
+  return named.length > 0 && named.every((p) => expandRun(p, ctx).trim() === "");
 }
 
 /** The command with its placeholders filled. */

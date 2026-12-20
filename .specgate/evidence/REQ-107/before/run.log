@@ -1,0 +1,54 @@
+▶ dist/tests/unit/compact-use.test.js
+✖ REQ-107 SCN-107a: the default help shows init, new, the four verbs and check (206.389792ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 480.63725
+
+✖ failing tests:
+
+test at dist/tests/unit/compact-use.test.js:122:1
+✖ REQ-107 SCN-107a: the default help shows init, new, the four verbs and check (206.389792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'init',
+  -   'new',
+      'propose',
+      'apply',
+      'status',
+      'archive',
+      'check'
+  
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/compact-use.test.js:126:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'init', 'propose', 'apply', 'status', 'archive', 'check' ],
+    expected: [
+      'init',    'new',
+      'propose', 'apply',
+      'status',  'archive',
+      'check'
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+▶ dist/tests/unit/draft-checklist.test.js
+✔ dist/tests/unit/draft-checklist.test.js (234.409375ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 257.793625

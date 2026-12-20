@@ -120,8 +120,8 @@ $ specgate propose free-courts
     + docs/specs/changes/free-courts/specs/free-courts/spec.md
 
   Next ───────────────────────────────────────────────────
-  ➜  specgate apply
-     after you write the delta, a test that names each requirement, and the code
+  ➜  specgate change approve free-courts
+     a person, once the delta is written — what it leaves open is a question, and no code before
 ```
 <!-- specgate:out-scratch-propose:end -->
 

@@ -1,0 +1,51 @@
+▶ dist/tests/unit/one-base-branch.test.js
+✖ REQ-922 SCN-922a: origin's develop wins over a stale local one (1182.652208ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1292.943375
+
+✖ failing tests:
+
+test at dist/tests/unit/one-base-branch.test.js:168:1
+✖ REQ-922 SCN-922a: origin's develop wins over a stale local one (1182.652208ms)
+  AssertionError [ERR_ASSERTION]: {
+    "quality": {
+      "stages": [
+        "attempt"
+      ],
+      "outcomes": [
+        {
+          "name": "noop",
+          "when": "attempt",
+          "gate": true,
+          "ok": true,
+          "skipped": "",
+          "runner": "local",
+          "command": "/usr/local/bin/node -e 0",
+          "ms": 44,
+          "exit": 0,
+          "output": ""
+        }
+      ]
+    },
+    "status": []
+  }
+  
+      at baseOf (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/one-base-branch.test.js:91:12)
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/one-base-branch.test.js:179:18)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

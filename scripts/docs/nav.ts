@@ -590,13 +590,24 @@ export const NAV: readonly NavSection[] = [
       },
       {
         slug: "quality",
-        label: "Quality: Sonar, SpotBugs, coverage",
+        label: "Quality: tests that test nothing fail",
         blurb:
-          "Coverage and mutation of what a change adds, SonarQube, SpotBugs, PMD, Semgrep, secrets, dependencies — all in Docker, no account.",
+          "Mutation and coverage of what a change adds, plus secrets, dependencies and static analysis — all in Docker, no account.",
         es: {
-          label: "Calidad: Sonar, SpotBugs, cobertura",
+          label: "Calidad: un test que no prueba nada falla",
           blurb:
-            "Cobertura y mutación de lo que añade un change, SonarQube, SpotBugs, PMD, Semgrep, secretos, dependencias: todo en Docker, sin cuenta.",
+            "Mutación y cobertura de lo que añade un change, más secretos, dependencias y análisis estático: todo en Docker, sin cuenta.",
+        },
+      },
+      {
+        slug: "quality-reference",
+        label: "Quality reference",
+        blurb:
+          "Every key of checks:, Docker, SonarQube, Conventional Commits, the second agent, and what to do when a check goes wrong.",
+        es: {
+          label: "Referencia de calidad",
+          blurb:
+            "Cada clave de checks:, Docker, SonarQube, Conventional Commits, el segundo agente y qué hacer cuando un check falla.",
         },
       },
       {

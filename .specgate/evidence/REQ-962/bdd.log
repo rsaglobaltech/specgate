@@ -1,0 +1,13 @@
+▶ dist/tests/unit/test-strength-exam.test.js
+✔ REQ-962 SCN-962a: tests that catch every wrong version pass, the count recorded (5550.152375ms)
+✔ REQ-962 SCN-962b: tests that copy the scenarios fail, naming what got past (5896.179125ms)
+✔ REQ-962 SCN-962b: the agent's code is put back once the wrong versions have run (3432.578875ms)
+✔ REQ-962 SCN-962c: tests tied to the agent's own code fail (5897.68325ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20859.446167

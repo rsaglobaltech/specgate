@@ -546,10 +546,14 @@ function cmdNew(opts: ChangeOptions) {
 
   write(path.join(dir, CHANGE_CONFIG_FILE), renderConfig(config));
   if (config.schema === LAYERED_SCHEMA) {
-    // REQ-282: each layer with its owner.
+    // REQ-282: each layer with its owner. faster-delivery REQ-965: at lite rigor
+    // the design and the tasks are written when someone has something to say in
+    // them, so they are not scaffolded — a template on disk reads as owed work.
     write(path.join(dir, "discover.md"), templateDiscover(changeId));
-    write(path.join(dir, "design.md"), templateLayeredDesign(changeId));
-    write(path.join(dir, "tasks.md"), templateLayeredTasks());
+    if (opts.full) {
+      write(path.join(dir, "design.md"), templateLayeredDesign(changeId));
+      write(path.join(dir, "tasks.md"), templateLayeredTasks());
+    }
   } else {
     write(path.join(dir, "proposal.md"), templateProposal(changeId));
     write(path.join(dir, "tasks.md"), templateTasks());
@@ -602,14 +606,17 @@ function cmdNew(opts: ChangeOptions) {
           created.map((f) => ui.fileLine("added", f)).join("") +
           (VERB === "propose"
             ? ui.next(
-                "specgate apply",
-                "after you write the delta, a test that names each requirement, and the code"
+                `specgate change approve ${changeId}`,
+                // REQ-965: the brake is said, not left to the documents a lite change no longer has.
+                "a person, once the delta is written — what it leaves open is a question, and no code before"
               )
             : ui.next(
                 `specgate change validate ${changeId}`,
                 // ADR-0044: a layered change starts from its Discover.
                 config.schema === LAYERED_SCHEMA
-                  ? "after you write discover.md, the delta, then design.md and tasks.md"
+                  ? opts.full
+                    ? "after you write discover.md, the delta, then design.md and tasks.md"
+                    : "after you write discover.md and the delta"
                   : "after you write the proposal, then the delta"
               ))
       );

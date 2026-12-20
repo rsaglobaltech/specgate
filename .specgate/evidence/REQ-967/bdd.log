@@ -1,0 +1,11 @@
+▶ dist/tests/unit/faster-delivery.test.js
+✔ REQ-967 SCN-967a SCN-967b: a change's document edited — not run again; the code edited — run; --no-cache — run (20140.558334ms)
+✔ REQ-967 SCN-967c: a failed run keeps nothing — the same code runs the suite again (14086.191666ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34560.020291

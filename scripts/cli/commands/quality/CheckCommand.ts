@@ -14,6 +14,7 @@ import {
 import { readHarnessConfig } from "../../../../packages/core/src/infrastructure/HarnessConfigFile";
 import {
   runRequirementScenarios,
+  runScenariosTogether,
   scenarioCommand,
   scenariosRequired,
 } from "../../../lib/scenario-runs";
@@ -31,7 +32,7 @@ import {
 import { checkIdsAgainstBase } from "../../../lib/base-ids";
 import { branchControls } from "../../../lib/controls";
 import type { BaseIdCheck } from "../../../lib/base-ids";
-import { prBase, ticketKeyFindings } from "../../../lib/ticket-keys";
+import { ticketKeyFindings } from "../../../lib/ticket-keys";
 import { changeOverlaps } from "../../../lib/change-overlap";
 import { changeBaseFindings, recordBases } from "../../../lib/change-base";
 
@@ -44,7 +45,9 @@ import {
   gateContext,
   runStages,
   stagesPassed,
+  baseUnknownMessage,
   type CheckOutcome,
+  checkMark,
 } from "../../../lib/quality-run";
 import type { Stage } from "../../../../packages/core/src/domain/QualityChecks";
 import { forShell } from "../../../lib/shell-command";
@@ -56,6 +59,13 @@ import { BASELINE_FILE, parseBaseline } from "../../../../packages/core/src/doma
 import { checksFor } from "../../../../packages/core/src/domain/QualityChecks";
 import { gateTestCommand } from "../../../../packages/core/src/domain/DoneVerification";
 import { planTests } from "../../../lib/test-selection";
+import { projectFiles } from "../../../lib/affected";
+import {
+  SCENARIO_CACHE_FILE,
+  recordSuite,
+  suiteFingerprint,
+  suitePassed,
+} from "../../../lib/test-cache";
 import { actorsNotDrawn, glossaryMissing, refreshDomainDiagrams } from "../../../lib/domain-docs";
 import { stackFileCommand } from "../../../lib/stack-detect";
 import { startShell, type StageRun } from "../../../lib/stage-run";
@@ -77,7 +87,7 @@ const NULL_SHAPE = { check: null };
 function usage(): void {
   process.stdout.write(
     `
-  ✅ ${c.bold}specgate check${c.reset} [dir] [--test-cmd "<command>"] [--base <branch>] [--ci] [--sarif <file>] [--json]
+  ✅ ${c.bold}specgate check${c.reset} [dir] [--test-cmd "<command>"] [--base <branch>] [--ci] [--no-cache] [--sarif <file>] [--json]
   ✅ ${c.bold}specgate check --affected${c.reset} [dir] [--base <ref>] [--no-cache]   only what the change touches
   ✅ ${c.bold}specgate check --last${c.reset} [dir] [--json]   the last gate result, without running it
   ✅ ${c.bold}specgate check --baseline${c.reset} [dir] [--json]   record today's findings; only new ones fail
@@ -107,6 +117,10 @@ function usage(): void {
   nothing links to — runs the whole suite, and says why. A test that passed
   on the same code is not run again (--no-cache runs it). --ci always runs
   the whole suite.
+
+  Without --affected, the whole suite is not run again when it passed on the
+  same code: only an open change's documents or the matrix changed since.
+  --no-cache runs it.
 
   Without a test command it still passes, and says it checked the
   specification, not the code.
@@ -362,7 +376,7 @@ export class CheckCommand extends BaseCommand {
       affected,
       ci,
       noCache,
-      base: baseFlag || prBase(projectDir) || undefined,
+      base: baseFlag || undefined,
       testCmd: testCmdFlag !== undefined ? testCmdFlag : harness.testCmd ? undefined : testCmd,
       harness,
     });
@@ -500,10 +514,7 @@ export class CheckCommand extends BaseCommand {
     const ids: BaseIdCheck =
       idsLevel === "off"
         ? { state: "skipped", reason: `ids is off in ${GATE_POLICY_FILE}` }
-        : checkIdsAgainstBase(
-            projectDir,
-            baseFlag || process.env.SPECGATE_BASE || prBase(projectDir) || undefined
-          );
+        : checkIdsAgainstBase(projectDir, baseFlag || undefined);
     const idWarnings: Diagnostic[] = [];
     if (ids.state === "checked" && ids.collisions.length > 0 && idsLevel === "warning") {
       // Reported, not failed: the policy sets ids to warning.
@@ -914,7 +925,11 @@ export class CheckCommand extends BaseCommand {
       if (!json) {
         process.stdout.write(
           ui.ok(
-            `Tests           ${ui.muted(`${selection.cached.length} test file(s) cached — passed before on the same code`)}`
+            `Tests           ${ui.muted(
+              selection.mode === "full"
+                ? "the whole suite cached — passed before on the same code (--no-cache runs it)"
+                : `${selection.cached.length} test file(s) cached — passed before on the same code`
+            )}`
           )
         );
       }
@@ -937,7 +952,18 @@ export class CheckCommand extends BaseCommand {
       const startedScenarios = Date.now();
       progress({ stage: "scenarios", state: "running" });
       const broken: Diagnostic[] = [];
-      for (const id of delivered) {
+      // faster-delivery REQ-968: the same scenarios on the same code passed: not
+      // run again; else all of them in one run, and one by one only on a failure.
+      const files = noCache ? null : projectFiles(projectDir);
+      const scenarioKey = files
+        ? suiteFingerprint(projectDir, `scenarios ${scenariosCmd} ${delivered.join(",")}`, files)
+        : null;
+      const cachedScenarios =
+        !!scenarioKey && suitePassed(projectDir, scenarioKey, SCENARIO_CACHE_FILE);
+      const together = cachedScenarios
+        ? { ok: true }
+        : runScenariosTogether(projectDir, delivered, scenariosCmd);
+      for (const id of together?.ok ? [] : delivered) {
         const v = runRequirementScenarios(projectDir, id, scenariosCmd);
         if (v.ok) continue;
         broken.push(
@@ -952,6 +978,9 @@ export class CheckCommand extends BaseCommand {
         );
       }
       const ms = Date.now() - startedScenarios;
+      if (scenarioKey && !cachedScenarios) {
+        recordSuite(projectDir, scenarioKey, broken.length === 0, SCENARIO_CACHE_FILE);
+      }
       if (broken.length > 0) {
         const verdict = error(
           "check_scenarios_failed",
@@ -973,7 +1002,9 @@ export class CheckCommand extends BaseCommand {
       gate.set("scenarios", "passed", [], { ms });
       if (!json && delivered.length > 0)
         process.stdout.write(
-          ui.ok(`Scenarios       ${ui.muted(`${delivered.length} delivered requirement(s)`)}`)
+          ui.ok(
+            `Scenarios       ${ui.muted(`${delivered.length} delivered requirement(s)${cachedScenarios ? " — cached, passed before on the same code" : ""}`)}`
+          )
         );
     }
 
@@ -1024,12 +1055,15 @@ export class CheckCommand extends BaseCommand {
     } else if (quality && quality.checks.length > 0) {
       const ctx = gateContext(projectDir, "", baseFlag || "");
       const stages: Stage[] = ci ? ["attempt", "end", "ci"] : ["attempt", "end"];
+      // REQ-911: under --ci a missing base fails as a check; here it warns.
+      if (!ci && !json && ctx.baseKnown === false)
+        process.stdout.write(
+          `  ${ui.muted(`▲  ${baseUnknownMessage(ctx.baseSaid || undefined)}`)}\n`
+        );
       outcomes.push(
         ...runStages(projectDir, quality, stages, ctx, (check, run) => {
           const label = `Quality         ${check.name} ${ui.muted(check.runner === "docker" ? check.image.split("@")[0] : check.run.split(/\s+/)[0])}`;
-          const o = json
-            ? run()
-            : ui.task(label, run, (x) => ({ ok: x.ok || !!x.skipped || !x.gate }));
+          const o = json ? run() : ui.task(label, run, (x) => checkMark(x, ci));
           const [result, findings] = qualityStage(o);
           gate.set("quality", result, findings, {
             name: check.name,

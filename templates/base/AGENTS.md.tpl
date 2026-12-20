@@ -11,13 +11,13 @@ This project uses spec-driven development with `specgate`. `spec.md`,
 The loop is propose → test → apply → archive:
 
 1. `specgate status` — what is left, and the next requirement.
-2. New behaviour: `specgate propose <change-id>`, then write its delta.
-3. Write the test first and name the requirement in it (`REQ-007`, and its
+2. New behaviour: `specgate propose <change-id>`, write its delta — what the
+   request leaves open is a question in it — then stop: no code until a person approves.
+3. Then write the test first and name the requirement in it (`REQ-007`, and its
    scenario `SCN-007a` when there is one). That mention is the link.
 4. Implement until `specgate check` passes: specs, links, coverage, tests.
 5. `specgate apply REQ-007` — refused unless the gate passes.
-6. `specgate archive <change-id>` — only once every requirement in it is
-   applied, and only when the person reviewing the change says so.
+6. `specgate archive <change-id>` — once all is applied, and the reviewer says so.
 
 Each step in detail: the `/specgate:*` commands, or
 `specgate change instructions <artifact> --json`.

@@ -1,0 +1,28 @@
+▶ dist/tests/unit/quality-trust.test.js
+✖ REQ-930 SCN-930a: Windows drive paths are refused (1.421708ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 67.706125
+
+✖ failing tests:
+
+test at dist/tests/unit/quality-trust.test.js:26:1
+✖ REQ-930 SCN-930a: Windows drive paths are refused (1.421708ms)
+  AssertionError [ERR_ASSERTION]: c:/Users:/data should be refused: []
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/quality-trust.test.js:29:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -1,7 +1,13 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { BaseCommand } from "../../../lib/command";
-import { detectStacks, presetYaml, withPreset, type Level } from "../../../lib/quality-presets";
+import {
+  detectStacks,
+  presetYaml,
+  toolOutputs,
+  withPreset,
+  type Level,
+} from "../../../lib/quality-presets";
 import { ensureIgnored } from "../../../lib/sonar-local";
 import { agentIo, wantsJson } from "../../../lib/agent";
 import { error } from "../../../lib/diagnostics";
@@ -27,8 +33,10 @@ import {
   runStages,
   sarifFindings,
   stagesPassed,
+  baseUnknownMessage,
+  checkMark,
 } from "../../../lib/quality-run";
-import { acceptFindings } from "../../../../packages/core/src/domain/Sarif";
+import { acceptFindings, shrinkFindings } from "../../../../packages/core/src/domain/Sarif";
 import {
   QUALITY_BASELINE_FILE,
   readBaseline,
@@ -140,8 +148,8 @@ export class QualityCommand extends BaseCommand {
       }
       const stacks = detectStacks(projectDir);
       fs.writeFileSync(file, withPreset(current, presetYaml(projectDir, level as Level)), "utf8");
-      // REQ-258: what each check writes stays out of git; the baseline does not.
-      ensureIgnored(projectDir, ".specgate/quality/");
+      // REQ-258: what each check and its tools write stays out of git; the baseline does not.
+      for (const entry of toolOutputs(projectDir)) ensureIgnored(projectDir, entry);
       const written = readHarnessConfig(projectDir) || {};
       const checks = written.quality ? written.quality.checks.map((c) => c.name) : [];
       io.emit({ quality: { level, stacks, checks, file: HARNESS_CONFIG_FILE } }, () => {
@@ -258,7 +266,14 @@ export class QualityCommand extends BaseCommand {
       }
       const ctx = { ...gateContext(projectDir, "", base), changedFiles: [] };
       let baseline = readBaseline(projectDir);
-      const taken: Array<{ name: string; findings: number | null; skipped: string }> = [];
+      const taken: Array<{
+        name: string;
+        findings: number | null;
+        skipped: string;
+        kept?: number;
+        fixed?: number;
+        unrecorded?: number;
+      }> = [];
       if (!json) process.stdout.write(ui.header("quality baseline"));
       // REQ-240: what a target reads is written first — Maven's bill of
       // materials before the scan of it — once, and not recorded itself.
@@ -286,11 +301,22 @@ export class QualityCommand extends BaseCommand {
               (o) => ({ ok: !o.skipped })
             );
         const findings = outcome.skipped ? null : sarifFindings(projectDir, check);
-        if (findings) baseline = acceptFindings(baseline, check.name, findings);
+        // REQ-940: a check already recorded only loses what was fixed, unless
+        // it is accepted on purpose.
+        let counts: { kept: number; fixed: number; unrecorded: number } | null = null;
+        if (findings && accept) baseline = acceptFindings(baseline, check.name, findings);
+        else if (findings && !baseline.checks[check.name]) {
+          baseline = acceptFindings(baseline, check.name, findings);
+        } else if (findings) {
+          const shrunk = shrinkFindings(baseline, check.name, findings, ctx.renamed || {});
+          baseline = shrunk.baseline;
+          counts = { kept: shrunk.kept, fixed: shrunk.fixed, unrecorded: shrunk.unrecorded };
+        }
         taken.push({
           name: check.name,
-          findings: findings ? findings.length : null,
+          findings: findings ? (counts ? counts.kept : findings.length) : null,
           skipped: outcome.skipped || (findings ? "" : `it wrote no SARIF at ${check.sarif}`),
+          ...(counts || {}),
         });
       }
       writeBaseline(projectDir, baseline);
@@ -298,11 +324,22 @@ export class QualityCommand extends BaseCommand {
         { quality: { baseline: QUALITY_BASELINE_FILE.split("\\").join("/"), checks: taken } },
         () => {
           for (const t of taken) {
-            process.stdout.write(
-              t.findings === null
-                ? ui.warn(`${t.name}: not recorded — ${t.skipped}`) + "\n"
-                : `  ${t.name.padEnd(18)} ${t.findings} finding(s) accepted as existing debt\n`
-            );
+            if (t.findings === null) {
+              process.stdout.write(ui.warn(`${t.name}: not recorded — ${t.skipped}`) + "\n");
+              continue;
+            }
+            const kept =
+              t.fixed !== undefined
+                ? `${t.findings} kept, ${t.fixed} fixed and removed`
+                : `${t.findings} finding(s) accepted as existing debt`;
+            process.stdout.write(`  ${t.name.padEnd(18)} ${kept}\n`);
+            if (t.unrecorded) {
+              process.stdout.write(
+                ui.warn(
+                  `${t.name}: ${t.unrecorded} new finding(s) not recorded — the baseline only shrinks. To record them: specgate quality baseline --accept ${t.name}`
+                ) + "\n"
+              );
+            }
           }
           process.stdout.write(
             `\n  ${ui.muted(`Written to ${QUALITY_BASELINE_FILE.split("\\").join("/")}: commit it. Only new findings fail from now on.`)}\n\n`
@@ -316,8 +353,11 @@ export class QualityCommand extends BaseCommand {
     const stages: Stage[] = stage ? [stage as Stage] : ["attempt", "end"];
     const ctx = gateContext(projectDir, req, base);
     if (!json) process.stdout.write(ui.header("quality run", stages.join(" + ")));
+    // REQ-911: under the ci stage a missing base fails as a check; here it warns.
+    if (!json && !stages.includes("ci") && ctx.baseKnown === false)
+      process.stdout.write(ui.warn(baseUnknownMessage(ctx.baseSaid || undefined)) + "\n");
     const outcomes = runStages(projectDir, config, stages, ctx, (check, run) =>
-      json ? run() : ui.task(`${check.name}`, run, (o) => ({ ok: o.ok || !!o.skipped || !o.gate }))
+      json ? run() : ui.task(`${check.name}`, run, (o) => checkMark(o, stages.includes("ci")))
     );
     if (!json) {
       for (const o of outcomes) {
@@ -336,6 +376,9 @@ export class QualityCommand extends BaseCommand {
       // REQ-239: the last lines a check printed, to read a failure without rerunning it.
       quality: {
         stages,
+        // REQ-920: the base measured against, and where it came from.
+        base: ctx.baseRef,
+        changed: ctx.changedFiles,
         outcomes: outcomes.map(({ output, ...rest }) => ({
           ...rest,
           output: (output || "").split(/\r?\n/).slice(-30).join("\n"),
@@ -354,10 +397,16 @@ export class QualityCommand extends BaseCommand {
         ),
       ]);
     }
+    // REQ-959: each kind counted apart — a check that did not run is not a pass.
+    const count = (kind: string) =>
+      outcomes.filter((o) => checkMark(o, stages.includes("ci")).kind === kind).length;
+    const said = (["passed", "advised", "did not run"] as const)
+      .map((k) => [count(k === "did not run" ? "not run" : k), k] as const)
+      .filter(([n]) => n > 0)
+      .map(([n, k]) => `${n} ${k}`)
+      .join(", ");
     io.emit(shape, () =>
-      process.stdout.write(
-        `\n  ${c.ok}${ui.sym.ok}${c.reset}  ${outcomes.length} check(s) passed or advised\n\n`
-      )
+      process.stdout.write(`\n  ${c.ok}${ui.sym.ok}${c.reset}  ${said || "no check ran"}\n\n`)
     );
   }
 }

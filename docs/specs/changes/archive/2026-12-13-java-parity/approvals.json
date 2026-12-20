@@ -1,0 +1,49 @@
+[
+  {
+    "layer": "discover",
+    "by": {
+      "name": "Full Stack Engineer | Oracle Certified Java Programmer",
+      "email": "alejandrosalas0891@gmail.com"
+    },
+    "role": "product",
+    "hash": "sha256:7e3063bb2ee2f175e0d036c4b0ec78de4848933b28b345fb52a1e7460abb619c",
+    "at": "2026-12-13"
+  },
+  {
+    "layer": "design",
+    "by": {
+      "name": "Full Stack Engineer | Oracle Certified Java Programmer",
+      "email": "alejandrosalas0891@gmail.com"
+    },
+    "role": "architect",
+    "hash": "sha256:01eaeab568956777bd7984a5d98fcb75f0b2bd0db6e1ad9acffbf6a705d516b5",
+    "at": "2026-12-13"
+  },
+  {
+    "layer": "tasks",
+    "by": {
+      "name": "Full Stack Engineer | Oracle Certified Java Programmer",
+      "email": "alejandrosalas0891@gmail.com"
+    },
+    "role": "developer",
+    "hash": "sha256:f44aa89300c599d0ea5ae983d0726720c337b4e06a511b2dd789a636a9b1791a",
+    "at": "2026-12-13"
+  },
+  {
+    "layer": "requirements",
+    "seals": {
+      "REQ-943": "sha256:9dd5c3c3dd3a13223ca10a017c65bb8bf44c00c47ebe61b2c0e4c1176fa1db04",
+      "REQ-944": "sha256:f666053af4f7b09210717f587138c2344aba0a358bf4be46d27e48efda69655b",
+      "REQ-945": "sha256:47a05b4f02043fd04d092501f3634c05ea1ac649db3a5af0aa74f2134bc24f85",
+      "REQ-946": "sha256:6b418226fb9d1cb61a38b21e97806f3d2044466a202e9f2a4c750cbe2c7d7b00",
+      "REQ-947": "sha256:b5c4799632f540ac9eec401167f04259a538c4979ad1fb53f950ac3521a46542",
+      "REQ-225": "sha256:18f5018332c386c846e01f3731dadb040821199e36b4f311abcbbf6b5a1a07a2",
+      "REQ-235": "sha256:76fa70ee84b48d19e83bcbd37d1772e7f7aa4f682be7230f73abe9f5a51d5709"
+    },
+    "by": {
+      "name": "Full Stack Engineer | Oracle Certified Java Programmer",
+      "email": "alejandrosalas0891@gmail.com"
+    },
+    "at": "2026-12-13"
+  }
+]

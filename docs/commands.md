@@ -232,7 +232,7 @@ you pick one per project: see [From a Jira ticket](from-a-ticket.md) and
 | `specgate config set profile full`     | Makes `--help` list every command (`core` lists the loop).                     | `specgate config set --help`  |
 | `specgate config set language es`      | The language of generated prose. Keywords stay in English.                     | `specgate config set --help`  |
 | `specgate config set profiles.<name>.<field>` | An agent profile in `.harness/profiles.yaml`: agent, advisory, cost, prices. | [Choosing your agent](agent-setup.md#commit-the-commands-your-team-uses) |
-| `specgate config set checks.<name>.<field>` | A quality check in `harness.config.yaml`; setting its `run` adds it.       | [Quality checks](quality.md#the-checks-reference) |
+| `specgate config set checks.<name>.<field>` | A quality check in `harness.config.yaml`; setting its `run` adds it.       | [Quality checks](quality-reference.md#the-checks-reference) |
 | `specgate config set alm.<key>`        | `alm.config.yaml`: provider, URL, project; `*_env` takes a variable's name.   | [Jira and Azure Boards](alm.md#the-configuration-file) |
 | `specgate config keys`                 | Every setting: its values, default, current value and the file it lives in.  | `specgate config set --help`  |
 | `specgate config init`                 | Writes a starter `project.yaml`.                                               | `specgate config init --help` |

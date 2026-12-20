@@ -4,7 +4,7 @@ Feature: Quality presets for each application folder
   Scenario: A Spring Boot API in apps/api beside a Node root
     Given a repository with `package.json` and `package-lock.json` at the root, and `apps/api/pom.xml` declaring Java 21
     When `specgate quality init --level strict` runs
-    Then its checks include `coverage`, `spotbugs` and `pmd`, each running `cd apps/api && mvn` in `maven:3.9-eclipse-temurin-21`, coverage reads `apps/api/target/site/jacoco/jacoco.xml`, and one `semgrep` check carries both `p/java` and `p/typescript`
+    Then its checks include `coverage`, `spotbugs` and `pmd`, each running `cd apps/api && mvn` in `maven:3.9.16-eclipse-temurin-21`, coverage reads `apps/api/target/site/jacoco/jacoco.xml`, and one `semgrep` check carries both `p/java` and `p/typescript`
 
   @REQ-235 @SCN-235b
   Scenario: The changed files of one folder

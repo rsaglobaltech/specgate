@@ -1,0 +1,21 @@
+▶ dist/tests/unit/quality-trust.test.js
+✖ REQ-932 SCN-932a: a token kept in the project moves out (4.323916ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 71.475291
+
+✖ failing tests:
+
+test at dist/tests/unit/quality-trust.test.js:43:1
+✖ REQ-932 SCN-932a: a token kept in the project moves out (4.323916ms)
+  TypeError: keptToken is not a function
+      at TestContext.<anonymous> (/Users/alejandro/WebstormProjects/specgate/dist/tests/unit/quality-trust.test.js:55:22)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)

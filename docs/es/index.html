@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Specgate — especificaciones que se comprueban, no que se admiran</title>
-<meta name="description" content="Desarrollo guiado por especificaciones, con un gate que lo hace cumplir. De un change, el brief de un cliente o un ticket de Jira a requisitos, escenarios Gherkin y tests que tu CI exige — probado en seis productos construidos a partir de briefs reales, en Node, Spring Boot y Quarkus.">
+<meta name="description" content="Tu agente no puede decir «hecho» sin un test que lo pruebe, y un test que no prueba nada falla. De un change, el brief de un cliente o un ticket de Jira a requisitos, escenarios Gherkin y tests que tu CI exige — probado en seis productos construidos a partir de briefs reales, en Node, Spring Boot y Quarkus.">
 <meta property="og:title" content="Specgate">
 <meta property="og:description" content="Especificaciones que se comprueban, no que se admiran. Del brief de un cliente a un gate que tu CI exige — y un agente que no puede convencerlo con palabras.">
 <meta property="og:type" content="website">
@@ -61,9 +61,9 @@
 <section class="lx-hero" id="top" aria-labelledby="lx-h">
   <div class="lx-wrap">
     <p class="lx-eyebrow">v1.10.0 — desarrollo guiado por especificación, exigido</p>
-    <h1 class="lx-title" id="lx-h">Código escrito por agentes que <span>hace lo que dice la especificación.</span></h1>
+    <h1 class="lx-title" id="lx-h">Tu agente no puede decir «hecho» <span>sin un test que lo pruebe.</span></h1>
     <div class="lx-lede-row">
-      <p class="lx-lede">Una persona aprueba el requisito, un test lo nombra antes de escribir código y una puerta que el agente no puede editar decide cuándo está hecho. Medido: 16 de 36 trabajos solos, 33 de 36 con Specgate.</p>
+      <p class="lx-lede">Y un test que no prueba nada falla: mutación y cobertura en las líneas que tocó. Una persona aprueba el requisito y una puerta que el agente no puede editar decide cuándo está hecho. Medido: 16 de 36 trabajos solos, 33 de 36 con Specgate.</p>
       <div class="lx-ctas"><a class="lx-btn lx-btn--brand" href="./start.html">Empezar</a><a class="lx-btn" href="#evidence">Ver la evidencia</a></div>
     </div>
     <div class="lx-scenes">
@@ -142,7 +142,7 @@
     </dl>
     <dl class="pb__tool">
       <div><dt>0</dt><dd>dependencias en tiempo de ejecución</dd></div>
-      <div><dt>6</dt><dd>comandos que aprender, cuatro de ellos para el día a día</dd></div>
+      <div><dt>7</dt><dd>comandos que aprender, cuatro de ellos para el día a día</dd></div>
       <div><dt>13</dt><dd>herramientas de agente conectadas desde una sola definición</dd></div>
     </dl>
     <p class="pb__claims">
@@ -589,7 +589,7 @@ test(&quot;REQ-002 SCN-003: a member sees their bookings&quot;, () =&gt; {
   ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls warning
   ↻  docs/specs/actors.md regenerated from its sources
   ·  docs/specs/glossary.md does not define Member — archive adds them as rows to fill
-  ·  Ids            not compared with a base — no base branch (pass --base &lt;branch&gt;)
+  ·  Ids            not compared with a base — this is main, the base branch: nothing to compare with
   ✔  Specification   validate --strict
   ✔  Tests           node --test
   ·  Architecture    not checked — specgate config set arch_cmd &quot;&lt;command&gt;&quot;
@@ -680,7 +680,7 @@ c5da000 invoices 1.4: refunds
   ◆ specgate · check   invoices
 
   ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls warning
-  ·  Ids            not compared with a base — no base branch (pass --base &lt;branch&gt;)
+  ·  Ids            not compared with a base — this is main, the base branch: nothing to compare with
   ✔  Specification   validate --strict
   ✔  Tests           npm test
   ·  Architecture    not checked — specgate config set arch_cmd &quot;&lt;command&gt;&quot;

@@ -18,7 +18,11 @@ export const IMAGES = {
   gitleaks: "ghcr.io/gitleaks/gitleaks:v8.24.3",
   semgrep: "semgrep/semgrep:1.99.0",
   osv: "ghcr.io/google/osv-scanner:v2.2.4",
-  node: "node:22",
+  // REQ-944: exact versions, so a laptop and CI run the same tools.
+  node: "node:22.24.0",
+  maven: (jdk: number) => `maven:3.9.16-eclipse-temurin-${jdk}`,
+  // Gradle 8 has no JDK 25 image; the project's wrapper picks its own Gradle.
+  gradle: (jdk: number) => `gradle:9.9.4-jdk${jdk}`,
 };
 
 const read = (dir: string, rel: string) => {
@@ -104,14 +108,15 @@ function nodeInstall(projectDir: string): { lock: string; install: string } {
   if (has("pnpm-lock.yaml"))
     return {
       lock: "pnpm-lock.yaml",
-      install: "corepack enable && pnpm install --frozen-lockfile --reporter=silent",
+      // REQ-952: errors only, never silent — a failed install says why.
+      install: "corepack enable && pnpm install --frozen-lockfile --loglevel=error",
     };
   if (has("yarn.lock"))
     return {
       lock: "yarn.lock",
-      install: "corepack enable && yarn install --frozen-lockfile --silent",
+      install: "corepack enable && yarn install --frozen-lockfile",
     };
-  return { lock: "package-lock.json", install: "npm ci --no-audit --no-fund --silent" };
+  return { lock: "package-lock.json", install: "npm ci --no-audit --no-fund --loglevel=error" };
 }
 
 interface PresetCheck {
@@ -241,7 +246,7 @@ function jacocoCoverage(mvn: string, group: string): string {
 function maven(projectDir: string, level: Level, dir = ""): PresetCheck[] {
   const appDir = path.join(projectDir, dir);
   const pom = read(appDir, "pom.xml");
-  const image = `maven:3.9-eclipse-temurin-${javaVersion(appDir)}`;
+  const image = IMAGES.maven(javaVersion(appDir));
   const m2 = ["specgate-m2:/root/.m2"];
   const mvn = "mvn -B -q";
   // REQ-238: the tests start containers; they need the host's Docker.
@@ -326,13 +331,22 @@ function gradle(projectDir: string, level: Level, dir = ""): PresetCheck[] {
   const build = `${read(appDir, "build.gradle")}\n${read(appDir, "build.gradle.kts")}`;
   // osv-scanner reads Gradle's lockfile, not the build script: dependency locking must be on.
   const lock = inApp(dir, "gradle.lockfile");
-  const image = `gradle:8-jdk${javaVersion(appDir)}`;
+  const image = IMAGES.gradle(javaVersion(appDir));
   const cache = ["specgate-gradle:/home/gradle/.gradle"];
+  // REQ-943: the project's own Gradle through its wrapper; the image's otherwise.
+  const wrapper = fs.existsSync(path.join(appDir, "gradlew"));
+  const gw = `${wrapper ? "./gradlew" : "gradle"} --no-daemon -q`;
+  const plugin = (id: string) => build.includes(`'${id}'`) || build.includes(`"${id}"`);
+  const pmdPlugin = /\bid\s*\(?\s*['"]pmd['"]|apply\s+plugin:\s*['"]pmd['"]|^\s*pmd\s*$/m.test(
+    build
+  );
+  const gradleOk =
+    !wrapper || gradleAtLeast(read(appDir, "gradle/wrapper/gradle-wrapper.properties"), 9, 4);
   const checks: PresetCheck[] = [
     ...shared(projectDir, level, lock),
     {
       name: "coverage",
-      run: cdApp(dir, "gradle --no-daemon -q test jacocoTestReport"),
+      run: cdApp(dir, `${gw} test jacocoTestReport`),
       when: "attempt",
       image,
       volumes: cache,
@@ -343,9 +357,66 @@ function gradle(projectDir: string, level: Level, dir = ""): PresetCheck[] {
         ? undefined
         : "Coverage needs the jacoco plugin applied, with reports { xml.required = true }; add it and uncomment:",
     },
+    {
+      name: "spotbugs",
+      run: cdApp(dir, `${gw} spotbugsMain`),
+      when: level === "strict" ? "attempt" : "end",
+      image,
+      volumes: cache,
+      sarif: inApp(dir, "build/reports/spotbugs/main.sarif"),
+      missing: plugin("com.github.spotbugs")
+        ? undefined
+        : "SpotBugs needs the com.github.spotbugs plugin with spotbugsMain { reports { sarif { required = true } } }; add it and uncomment:",
+    },
   ];
-  if (level === "strict") checks.push(semgrep(SEMGREP_RULES.gradle));
+  if (level === "strict") {
+    checks.push(
+      {
+        name: "pmd",
+        run: cdApp(dir, `${gw} pmdMain`),
+        when: "attempt",
+        image,
+        volumes: cache,
+        sarif: inApp(dir, "build/reports/pmd/main.sarif.json"),
+        missing:
+          pmdPlugin && gradleOk
+            ? undefined
+            : "PMD needs the pmd plugin with tasks.named('pmdMain') { reports { sarif.required = true } }, on Gradle 9.4 or later; add it and uncomment:",
+      },
+      semgrep(SEMGREP_RULES.gradle),
+      {
+        name: "mutation",
+        // gradle-pitest-plugin takes no targets on the command line: an init
+        // script sets them, after the project's own configuration.
+        run: cdApp(
+          dir,
+          `printf %s "${PITEST_INIT}" > /tmp/specgate-pitest.gradle && ${gw} -I /tmp/specgate-pitest.gradle pitest -PspecgateTargets=${dir ? `{changed_classes@${dir}}` : "{changed_classes}"}`
+        ),
+        when: "end",
+        image,
+        volumes: cache,
+        report: `pit:${inApp(dir, "build/reports/pitest/mutations.xml")}`,
+        timeout: 3600,
+        docker: /org\.testcontainers/.test(build),
+        missing: plugin("info.solidsoft.pitest")
+          ? undefined
+          : "Mutation needs the info.solidsoft.pitest plugin with pitest { junit5PluginVersion = '1.2.3' }; add it and uncomment:",
+      }
+    );
+  }
   return checks;
+}
+
+/** The init script that points PIT at the changed classes (REQ-943). */
+const PITEST_INIT =
+  "allprojects{afterEvaluate{p->p.plugins.withId('info.solidsoft.pitest'){p.pitest{targetClasses.set(p.findProperty('specgateTargets').tokenize(','));outputFormats.set(['XML']);timestampedReports.set(false)}}}}";
+
+/** Whether a wrapper's distributionUrl names Gradle major.minor or later. */
+export function gradleAtLeast(properties: string, major: number, minor: number): boolean {
+  const m = /gradle-(\d+)\.(\d+)/.exec(properties);
+  if (!m) return false;
+  const [a, b] = [Number(m[1]), Number(m[2])];
+  return a > major || (a === major && b >= minor);
 }
 
 function node(projectDir: string, level: Level, dir = ""): PresetCheck[] {
@@ -410,22 +481,44 @@ function node(projectDir: string, level: Level, dir = ""): PresetCheck[] {
       : "Coverage needs Vitest or Jest; with one installed, uncomment:",
   });
   if (level === "strict") {
+    // REQ-951: Stryker runs the project's own test runner, not its whole test command per mutant.
+    const strykerRunner = runner === "jest" ? "jest" : "vitest";
+    const runnerPlugin = `@stryker-mutator/${strykerRunner}-runner`;
     checks.push(semgrep(SEMGREP_RULES.node), {
       name: "mutation",
       run: inNode(
-        `npx --no-install stryker run --mutate ${dir ? `{changed_src@${dir}}` : "{changed_src}"} --reporters json`
+        `npx --no-install stryker run --testRunner ${strykerRunner} --mutate ${dir ? `{changed_src@${dir}}` : "{changed_src}"} --reporters json`
       ),
       when: "end",
       image: IMAGES.node,
       volumes,
       report: `stryker:${inApp(dir, "reports/mutation/mutation.json")}`,
       timeout: 3600,
-      missing: deps["@stryker-mutator/core"]
-        ? undefined
-        : "Mutation needs @stryker-mutator/core and its runner in devDependencies; add them and uncomment:",
+      missing:
+        deps["@stryker-mutator/core"] && deps[runnerPlugin]
+          ? undefined
+          : `Mutation needs @stryker-mutator/core and ${runnerPlugin} in devDependencies; add them and uncomment:`,
     });
   }
   return checks;
+}
+
+/** The folders each stack's tools write, per application folder (REQ-258). */
+const OUTPUTS: Record<Stack, string[]> = {
+  node: ["coverage/", "reports/", ".stryker-tmp/"],
+  maven: ["target/"],
+  gradle: ["build/", ".gradle/"],
+};
+
+/** What `.gitignore` needs so a quality run leaves nothing untracked (REQ-258). */
+export function toolOutputs(projectDir: string): string[] {
+  const found = detectApps(projectDir);
+  const apps: App[] = found.length ? found : [{ stack: "node", dir: "" }];
+  const out = [".specgate/quality/"];
+  for (const { stack, dir } of apps) {
+    for (const o of OUTPUTS[stack]) out.push(dir ? `${dir.replace(/\\/g, "/")}/${o}` : o);
+  }
+  return [...new Set(out)];
 }
 
 /** The `quality:` block a level writes for a project, as YAML lines. */
@@ -492,7 +585,8 @@ export function presetYaml(projectDir: string, level: Level): string {
 }
 
 /** Keys the quality block owns in harness.config.yaml. */
-const OWNED = ["quality", "diff_coverage", "mutation_score", "checks"];
+// REQ-225: the thresholds are the person's; re-applying a level keeps them.
+const OWNED = ["quality", "checks"];
 
 /**
  * harness.config.yaml with its quality block replaced by this one: every

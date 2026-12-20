@@ -1,0 +1,10 @@
+▶ dist/tests/unit/never-green-unchecked.test.js
+✔ REQ-912 SCN-912a: exit 0 with no SARIF fails (862.69275ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 991.056125

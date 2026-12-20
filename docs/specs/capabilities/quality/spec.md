@@ -48,7 +48,7 @@ The system SHALL run, in `specgate check` after the tests, the checks of the att
 - WHEN `specgate check` runs, then `specgate check --ci`
 - THEN the first does not run it and the second does
 
-<!-- specgate:trace actor=Developer feature=features/quality/REQ-219.feature kind=functional status=Implemented test=tests/unit/quality-checks.test.ts -->
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-219.feature kind=functional status=Implemented test=tests/unit/quality-checks.test.ts,tests/unit/quality-claims.test.ts -->
 
 ### Requirement: REQ-232 — A check runs in its container
 
@@ -66,11 +66,13 @@ The system SHALL run a check with `runner: docker` in its image, the project mou
 - WHEN the check runs in a project holding marker.txt
 - THEN it passes, and it fails in a project without it
 
-<!-- specgate:trace actor=Developer feature=features/quality/REQ-232.feature kind=functional status=Implemented test=tests/unit/quality-checks.test.ts -->
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-232.feature kind=functional status=Implemented test=tests/unit/quality-checks.test.ts,tests/unit/quality-claims.test.ts -->
 
 ### Requirement: REQ-222 — Only the findings a change adds fail the gate
 
-The system SHALL read the SARIF a check writes and judge the check by its findings rather than its exit code: a finding whose fingerprint — the tool's own, or the rule, the file and the text of the flagged line with its neighbours — is in `.specgate/quality-baseline.json` is existing debt and does not fail it, and with `scope: diff` only findings in files the change touched count; `specgate quality baseline [--accept <check>]` SHALL record the current findings of every check that writes SARIF, or of one; and the gate's failure SHALL name each new finding as `path:line [rule] message`.
+The system SHALL read the SARIF a check writes and judge the check by its findings rather than its exit code: a finding whose fingerprint — the tool's own (`partialFingerprints` or `fingerprints`), or the rule, the file and the text of the flagged line with its neighbours, the file's old path counting for a file renamed since the base (REQ-941) — is in `.specgate/quality-baseline.json` is existing debt and does not fail it, and with `scope: diff` only findings in files the change touched count; `specgate quality baseline` SHALL record the current findings of a check that has no list yet and, for one that has, only drop the findings no longer found, as REQ-940 says, while `--accept <check>` records that check's current findings whole; and the gate's failure SHALL name each new finding as `path:line [rule] message`.
+
+> Amended by honest-baseline: a re-taken baseline could grow silently, and a renamed file re-flagged its debt (#621).
 
 #### Scenario: SCN-222a — Debt in the baseline passes, a new finding fails
 
@@ -84,11 +86,13 @@ The system SHALL read the SARIF a check writes and judge the check by its findin
 - WHEN the check runs
 - THEN it passes
 
-<!-- specgate:trace actor=Developer feature=features/quality/REQ-222.feature kind=functional status=Implemented test=tests/unit/quality-baseline.test.ts -->
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-222.feature kind=functional status=Implemented test=tests/unit/quality-baseline.test.ts,tests/unit/quality-claims.test.ts -->
 
 ### Requirement: REQ-223 — The tests run the lines a change touched
 
-The system SHALL, for a check whose `report` is a JaCoCo XML, LCOV or Cobertura file, measure the share of the executable lines changed since the base — committed or not, an untracked file counting whole — that a test ran, fail the check below `diff_coverage` (the level's when not set), name each uncovered changed line as `path:line`, pass a change with no executable changed line, and fail a check whose report is missing.
+The system SHALL, for a check whose `report` is a JaCoCo XML, LCOV or Cobertura file, measure the share of the executable lines changed since the base — committed or not, an untracked file counting whole — that a test ran, fail the check below `diff_coverage` (the level's when not set), name each uncovered changed line as `path:line` — every one in the JSON, the first twenty and a count for a person — match the report's entries to repository files as REQ-942 says, pass a change with no executable changed line, and fail a check whose report is missing.
+
+> Amended by honest-baseline: report entries were matched by any path suffix and only twenty uncovered lines were named (#621).
 
 #### Scenario: SCN-223a — Below the threshold, the uncovered lines are named
 
@@ -124,27 +128,29 @@ The system SHALL, for a check whose `report` is PIT `mutations.xml` or StrykerJS
 
 ### Requirement: REQ-225 — The checks of a level, for the project's stack
 
-The system SHALL, with `specgate quality init [--level basic|strict] [--force]`, write into harness.config.yaml the checks of the level for each stack the build files give away — Maven (pom.xml), Gradle (build.gradle) and Node (package.json, with npm, pnpm or yarn by its lockfile) — every one running in Docker with a pinned image and tools that need no account, the Java image chosen by the JDK the build declares; SHALL write commented, with what to add, a check whose tool the build lacks (PIT without pitest-maven, Vitest coverage without its provider, Stryker without its package); SHALL keep every other line of the file; and SHALL refuse to replace existing checks without `--force`.
+The system SHALL, with `specgate quality init [--level basic|strict] [--force]`, write into harness.config.yaml the checks of the level for each stack the build files give away — Maven (pom.xml), Gradle (build.gradle) and Node (package.json, with npm, pnpm or yarn by its lockfile) — every one running in Docker with an image pinned to an exact version (REQ-944) and tools that need no account, the Java image chosen by the JDK the build declares; SHALL write commented, with what to add, a check whose tool the build lacks (PIT without pitest-maven, a Gradle plugin as REQ-943 says, Vitest coverage without its provider, Stryker without its package); SHALL keep every other line of the file, `diff_coverage:` and `mutation_score:` included; and SHALL refuse to replace existing checks without `--force`.
+
+> Amended by java-parity: images floated on a major version, and `--force` dropped the person's thresholds (#622).
 
 #### Scenario: SCN-225a — Strict for a Maven project
 
 - GIVEN a pom.xml declaring Java 17 and no pitest-maven
 - WHEN `specgate quality init --level strict` runs
-- THEN the file lists secrets, dependencies, coverage, spotbugs, pmd and semgrep in Docker, the Maven ones in `maven:3.9-eclipse-temurin-17`, and mutation commented with pitest-maven named
+- THEN the file lists secrets, dependencies, coverage, spotbugs, pmd and semgrep in Docker, the Maven ones in `maven:3.9.16-eclipse-temurin-17`, and mutation commented with pitest-maven named
 
 #### Scenario: SCN-225b — A Node project with pnpm and Vitest
 
 - GIVEN a package.json with typescript, eslint, vitest and @vitest/coverage-v8, and a pnpm-lock.yaml
 - WHEN `specgate quality init` runs
-- THEN types, lint and coverage run in `node:22` after a pnpm install, coverage reads lcov, and dependencies scans pnpm-lock.yaml
+- THEN types, lint and coverage run in `node:22.24.0` after a pnpm install, coverage reads lcov, and dependencies scans pnpm-lock.yaml
 
 #### Scenario: SCN-225c — The rest of the file is kept, the checks are not replaced unasked
 
-- GIVEN harness.config.yaml with test_cmd and existing checks
+- GIVEN harness.config.yaml with test_cmd, `diff_coverage: 90` and existing checks
 - WHEN `specgate quality init` runs, then with `--force`
-- THEN the first is refused and changes nothing; the second keeps test_cmd and replaces the checks
+- THEN the first is refused and changes nothing; the second keeps test_cmd and `diff_coverage: 90` and replaces the checks
 
-<!-- specgate:trace actor=Developer feature=features/quality/REQ-225.feature kind=functional status=Implemented test=tests/unit/quality-presets.test.ts -->
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-225.feature kind=functional status=Implemented test=tests/unit/quality-presets.test.ts,tests/unit/quality-claims.test.ts -->
 
 ### Requirement: REQ-230 — The presets run for real
 
@@ -210,7 +216,7 @@ The system SHALL, in the harness gate of each attempt and after the tests pass, 
 - WHEN the harness runs two attempts
 - THEN the second passes
 
-<!-- specgate:trace actor=Developer feature=features/quality/REQ-220.feature kind=functional status=Implemented test=tests/unit/quality-harness.test.ts -->
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-220.feature kind=functional status=Implemented test=tests/unit/quality-harness.test.ts,tests/unit/quality-claims.test.ts -->
 
 ### Requirement: REQ-221 — The end checks run once the attempt checks pass
 
@@ -268,7 +274,9 @@ The system SHALL summarise, from the run records, the quality checks of each req
 
 ### Requirement: REQ-226 — SonarQube Community in Docker, without an account
 
-The system SHALL provide a built-in check, `run: builtin:sonar`, that starts SonarQube Community in a named container on a private Docker network, published on 127.0.0.1 only, when it is not running; creates an analysis token once with the server's default login and keeps it in `.specgate/sonar.local`, added to .gitignore — never changing the person's password, and taking `SONAR_TOKEN` from the environment first; analyses the project with the scanner image (Java sources, tests and classes when the project has them); and writes the open issues as SARIF with SonarQube's line hash as the fingerprint, so the baseline and the change's files judge them like any other check's. The strict preset SHALL list it commented, saying it needs about 2 GB of memory. Snyk and Aikido wait for an account.
+The system SHALL provide a built-in check, `run: builtin:sonar`, that starts SonarQube Community in a named container on a private Docker network, published on 127.0.0.1 only, when it is not running; creates an analysis token once with the server's default login and keeps it outside the project, as REQ-932 says — never changing the person's password, and taking `SONAR_TOKEN` from the environment first; analyses the project with the scanner image (Java sources, tests and classes when the project has them); and writes the open issues as SARIF with SonarQube's line hash as the fingerprint, so the baseline and the change's files judge them like any other check's. The strict preset SHALL list it commented, saying it needs about 2 GB of memory. Snyk and Aikido wait for an account.
+
+> Amended by quality-trust: the token was kept inside the project, which every check container mounts (#620).
 
 #### Scenario: SCN-226a — SonarQube's issues as SARIF
 
@@ -330,11 +338,13 @@ The system SHALL, when harness.config.yaml gives `arch_sarif:` beside `arch_cmd`
 
 The system SHALL, on `specgate quality init`, write the checks of a stack for each application folder that has its own build file — the root, a folder one level down, or a folder in `apps/`, `packages/` or `services/` — when the root has no build file of that stack; each such check SHALL run in its folder, with its report and SARIF paths written from the root; one Semgrep scan SHALL carry the rules of every stack found; and `{changed_classes@<folder>}` and `{changed_src@<folder>}` SHALL give only the changed files under that folder, relative to it.
 
+> Amended by java-parity: the Maven image is pinned to an exact version (REQ-944).
+
 #### Scenario: SCN-235a — A Spring Boot API in apps/api beside a Node root
 
 - GIVEN a repository with `package.json` and `package-lock.json` at the root, and `apps/api/pom.xml` declaring Java 21
 - WHEN `specgate quality init --level strict` runs
-- THEN its checks include `coverage`, `spotbugs` and `pmd`, each running `cd apps/api && mvn` in `maven:3.9-eclipse-temurin-21`, coverage reads `apps/api/target/site/jacoco/jacoco.xml`, and one `semgrep` check carries both `p/java` and `p/typescript`
+- THEN its checks include `coverage`, `spotbugs` and `pmd`, each running `cd apps/api && mvn` in `maven:3.9.16-eclipse-temurin-21`, coverage reads `apps/api/target/site/jacoco/jacoco.xml`, and one `semgrep` check carries both `p/java` and `p/typescript`
 
 #### Scenario: SCN-235b — The changed files of one folder
 
@@ -436,13 +446,21 @@ The system SHALL treat Docker as available for the quality checks only when its 
 
 ### Requirement: REQ-258 — The quality reports are not committed
 
-The system SHALL, on `specgate quality init`, add `.specgate/quality/` — where each check writes its SARIF and reports — to the project's `.gitignore`, once, so a quality run leaves no untracked file behind; the baseline, `.specgate/quality-baseline.json`, stays outside it, to be committed.
+The system SHALL, on `specgate quality init`, add `.specgate/quality/` — where each check writes its SARIF and reports — and the folders the stack's tools write — `coverage/`, `reports/` and `.stryker-tmp/` for Node, `target/` for Maven, `build/` and `.gradle/` for Gradle, inside each application folder — to the project's `.gitignore`, once each, so a quality run leaves no untracked file behind; the baseline, `.specgate/quality-baseline.json`, stays outside it, to be committed.
+
+> Amended by quality-front-door: the coverage and mutation tools' own folders were left untracked, then committed and mutated (first-use run, 2026-12-13).
 
 #### Scenario: SCN-258a — A run after init
 
 - GIVEN a project where `specgate quality init` ran and its result is committed
 - WHEN a quality run writes `.specgate/quality/osv.sarif`
 - THEN `.gitignore` lists `.specgate/quality/`, the report is not shown by `git status`, and `.specgate/quality-baseline.json` is not ignored
+
+#### Scenario: SCN-258b — A Node project's coverage and mutation folders
+
+- GIVEN a Node project with Vitest
+- WHEN `specgate quality init` runs
+- THEN `.gitignore` lists `coverage/`, `reports/` and `.stryker-tmp/`
 
 <!-- specgate:trace actor=Developer feature=features/quality/REQ-258.feature kind=functional status=Implemented test=tests/unit/quality-presets.test.ts -->
 
@@ -537,3 +555,285 @@ The system SHALL, on `specgate change validate`, warn `trace_value_cut` for each
 - THEN it warns that `actor=Product owner` is read as `actor=Product`, with `actor="Product owner"` to write, and says nothing once it is quoted
 
 <!-- specgate:trace actor=Developer feature=features/quality/REQ-825.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-911 — With no base branch, what changed is not known
+
+The system SHALL, when the project is a git repository and no base branch is found — no `--base`, no `SPECGATE_BASE`, and none of origin's default branch, `main`, `master` or `develop` sharing history with HEAD — judge the quality checks as if what changed were not known: every SARIF finding not in the baseline counts whatever the check's `scope`, and the changed lines are those of `git diff HEAD` and the untracked files; SHALL report the built-in `commits` check as skipped with the reason and the fix, not as passed; SHALL, under `specgate check --ci`, fail the gate with `quality_base_unknown`, naming the fix (fetch the history with `fetch-depth: 0`, or name the base with `--base` or `SPECGATE_BASE`); and SHALL, outside `--ci`, print the same as a warning and go on.
+
+#### Scenario: SCN-911a — No base in CI fails the gate
+
+- GIVEN a git repository whose only branch is `feature/x`, with no remote and a quality check of stage `attempt`
+- WHEN the developer runs `specgate check --ci`
+- THEN it exits 1 with `quality_base_unknown`, naming `fetch-depth: 0`, `--base` and `SPECGATE_BASE`
+
+#### Scenario: SCN-911b — No base outside CI warns and counts every new finding
+
+- GIVEN the same repository, a SARIF check of `scope: diff` whose tool reports a finding in a file the work did not touch, and an empty baseline
+- WHEN the developer runs `specgate quality run --stage attempt`
+- THEN it warns `quality_base_unknown` and the check fails on that finding
+
+#### Scenario: SCN-911c — The commits check is skipped, not passed
+
+- GIVEN the same repository with a `commits` check
+- WHEN the developer runs `specgate quality run --stage attempt --json`
+- THEN the `commits` outcome is skipped, its reason naming the missing base branch
+
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-911.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-912 — A SARIF check that writes no SARIF did not run
+
+The system SHALL treat a check that names a `sarif:` file and finishes without writing it as a check that could not run, whatever its exit code, naming the file it did not write; and SHALL no longer judge such a check by its exit code.
+
+#### Scenario: SCN-912a — Exit 0 with no SARIF fails
+
+- GIVEN a gating check `scan` whose command exits 0 and whose `sarif:` names `out/scan.sarif`, which it never writes
+- WHEN the developer runs `specgate quality run --stage attempt`
+- THEN it exits 1 and says `scan` exited 0 without writing `out/scan.sarif`
+
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-912.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-913 — An agent check with no agent is skipped, not passed
+
+The system SHALL report `builtin:review` with no review agent, and `builtin:adversary` with no agent or no test command, as skipped with the reason and how to name an agent or profile, not as passed; so that, like any check that cannot run, a gating one fails the gate under `--ci`.
+
+#### Scenario: SCN-913a — A review with no agent is skipped
+
+- GIVEN a harness gate whose quality stage has `builtin:review` with `gate: true`, and no agent or review profile configured
+- WHEN its agent checks run
+- THEN the review outcome is skipped, its reason naming `profile:` and the harness's agent, and it is not ok
+
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-913.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-914 — Nothing changed to mutate is said, not run
+
+The system SHALL, for a check whose `run` names `{changed_classes}` or `{changed_src}` (or a folder form of them) and whose every such placeholder expands to nothing, not run the command — PIT and Stryker mutate the whole project when given no target — and SHALL report the check as passed with `nothing changed to mutate`, its measure empty.
+
+#### Scenario: SCN-914a — No changed class, no PIT run
+
+- GIVEN a mutation check whose `run` names `{changed_classes}`, and a change that touches no `src/main/java` file
+- WHEN the developer runs `specgate quality run --stage end`
+- THEN the tool is not run and the check passes, saying `nothing changed to mutate`
+
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-914.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-930 — A volume is a named volume on every platform
+
+The system SHALL accept, in a check's `volumes`, only `name:/path`, optionally followed by `:ro` or `:rw`, where `name` is a Docker volume name of at least two characters — a letter or digit, then letters, digits, `_`, `.` or `-` — and SHALL refuse anything else as a host folder with `config_value_invalid` from `config set` and as a problem of the file when it is read, so that a Windows drive path such as `c:/Users:/data` is not mounted as a host folder.
+
+#### Scenario: SCN-930a — Windows drive paths are refused
+
+- GIVEN checks whose `volumes` list, one each, `c:/Users:/data`, `C:\x:/y`, `/host:/y` and `cc:/x:/y`
+- WHEN the configuration is read
+- THEN each is refused as a host folder, and `specgate-m2:/root/.m2` and `cache:/data:ro` are accepted
+
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-930.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-931 — SonarQube's credentials never reach a command line
+
+The system SHALL pass the login and the token it uses to talk to the local SonarQube to its HTTP helper through the standard input, never as an argument, so no other process can read them from the process list.
+
+#### Scenario: SCN-931a — The helper's arguments hold no credential
+
+- GIVEN a call to the local SonarQube with the login `admin:admin`
+- WHEN the helper process is prepared
+- THEN no argument contains `admin:admin`, and its standard input does
+
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-931.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-932 — SonarQube's token is kept outside the project
+
+The system SHALL keep the analysis token it creates in the person's home folder (`~/.specgate/sonar/`, one file per project), outside the project that every check container mounts, and SHALL move a token kept in the project's `.specgate/sonar.local` by an earlier version there the first time it reads it, deleting the old file.
+
+#### Scenario: SCN-932a — A token kept in the project moves out
+
+- GIVEN a project whose `.specgate/sonar.local` holds the token `t-1`
+- WHEN the kept token is read
+- THEN it is `t-1`, the project's `.specgate/sonar.local` is gone, and the token is kept in a file outside the project
+
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-932.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-940 — A baseline only shrinks unless a check is accepted
+
+The system SHALL, when `specgate quality baseline` runs without `--accept` on a check whose list the baseline already holds, keep in that list only the findings still found, never add one, and say for each check how many it kept, how many it dropped as fixed and how many new ones it did not record, naming `specgate quality baseline --accept <check>` to record them; a check with no list yet SHALL have its current findings recorded, and `--accept <check>` SHALL record that check's current findings whole.
+
+#### Scenario: SCN-940a — A new finding is not recorded by a plain re-take
+
+- GIVEN a baseline whose list for `semgrep` holds the findings A and B, and a SARIF now reporting B and C
+- WHEN `specgate quality baseline` runs
+- THEN the list for `semgrep` holds only B, and the output says one kept, one fixed and one new not recorded, naming `--accept semgrep`
+
+#### Scenario: SCN-940b — Accepting a check records it whole
+
+- GIVEN the same baseline and SARIF
+- WHEN `specgate quality baseline --accept semgrep` runs
+- THEN the list for `semgrep` holds B and C
+
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-940.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-941 — A finding keeps its fingerprint when its file is renamed
+
+The system SHALL read a SARIF result's `fingerprints` as well as its `partialFingerprints`, and SHALL count a finding in a file renamed since the base as debt when the baseline holds its fingerprint under the file's old path.
+
+#### Scenario: SCN-941a — A renamed file's debt passes
+
+- GIVEN a baseline holding a finding of src/old.js, and src/old.js renamed to src/new.js since the base with the flagged line unchanged
+- WHEN the check runs
+- THEN the finding in src/new.js is in the baseline and the check passes
+
+#### Scenario: SCN-941b — A tool's `fingerprints` are read
+
+- GIVEN a SARIF result with `fingerprints` and no `partialFingerprints`
+- WHEN it is read
+- THEN its fingerprint is built from the tool's `fingerprints`, not from the line's text
+
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-941.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-942 — A coverage report is matched by full path
+
+The system SHALL match a coverage report's entry to a changed file by its repository-relative path, by an absolute path inside the project, or by a path one of them ends with only when no other changed file or report entry matches it, so two files with the same name are measured apart; and SHALL name, beside the measure and without failing the check, each changed file with changed lines that the report does not hold, since a file with no executable code is left out of reports on purpose.
+
+#### Scenario: SCN-942a — Two files named alike are measured apart
+
+- GIVEN a change to src/a/index.ts and src/b/index.ts and an LCOV report of both where only src/a/index.ts's changed lines ran
+- WHEN coverage is measured
+- THEN src/b/index.ts's lines are named uncovered and src/a/index.ts's are not
+
+#### Scenario: SCN-942b — An ambiguous entry is not guessed
+
+- GIVEN a change to src/a/index.ts and src/b/index.ts and a Cobertura report with one entry named index.ts
+- WHEN coverage is measured
+- THEN neither file takes that entry, and both are named as not in the report
+
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-942.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-943 — A Gradle project gets the checks a Maven one gets
+
+The system SHALL give a Gradle project SpotBugs at both levels and PMD and PIT mutation at strict, at the same moments as a Maven project's, each through its Gradle plugin — `com.github.spotbugs` with a SARIF report, `pmd` with a SARIF report, `info.solidsoft.pitest` with the changed classes as its targets — and SHALL write each commented, naming what to add, when the build lacks its plugin or, for PMD, when the project's Gradle is older than 9.4; Gradle SHALL run through the project's wrapper when it has one.
+
+#### Scenario: SCN-943a — Strict for a Gradle project with the plugins
+
+- GIVEN a build.gradle applying java, jacoco, pmd, com.github.spotbugs and info.solidsoft.pitest, and no wrapper
+- WHEN `specgate quality init --level strict` runs
+- THEN coverage, spotbugs, pmd and mutation run in `gradle:9.9.4-jdk21`, spotbugs and pmd reading their SARIF and mutation PIT's report
+
+#### Scenario: SCN-943b — A plugin the build lacks is written commented
+
+- GIVEN a build.gradle applying java and jacoco only, with a wrapper on Gradle 8.14
+- WHEN `specgate quality init --level strict` runs
+- THEN spotbugs, pmd and mutation are written commented, each naming its plugin and pmd naming Gradle 9.4, and coverage runs `./gradlew`
+
+#### Scenario: SCN-943c — A Gradle change judged by the strict preset in Docker
+
+- GIVEN a Gradle fixture with the plugins and a baseline taken, and a change adding Discount.java with a String compared with ==
+- WHEN `specgate quality run` runs
+- THEN spotbugs fails on Discount.java:5 only, and mutation scores only Discount's mutants
+
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-943.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-944 — Every image a preset writes has an exact version
+
+The system SHALL write every image of a preset with an exact version tag — `maven:3.9.16-eclipse-temurin-<jdk>`, `gradle:9.9.4-jdk<jdk>`, `node:22.24.0` — so a laptop and CI run the same tools.
+
+#### Scenario: SCN-944a — No image floats
+
+- GIVEN a Maven, a Gradle and a Node project
+- WHEN `specgate quality init --level strict` runs in each
+- THEN every `image:` written names an exact version, never only a major one
+
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-944.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-945 — SonarQube's check runs in Docker unless told otherwise
+
+The system SHALL run a check whose `run` is `builtin:sonar` with the docker runner when its `runner` is not set, since it needs Docker and nothing else.
+
+#### Scenario: SCN-945a — builtin:sonar alone runs in Docker
+
+- GIVEN a check with `run: builtin:sonar` and no runner
+- WHEN the configuration is read
+- THEN its runner is docker
+
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-945.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-946 — `config` sets a check's volumes
+
+The system SHALL list `checks.<name>.volumes` in `specgate config keys` and let `config set` write it as a comma-separated list, refusing a value that is not named volumes as REQ-930 says.
+
+#### Scenario: SCN-946a — Volumes are set, a host folder refused
+
+- GIVEN a check named `coverage`
+- WHEN `specgate config set checks.coverage.volumes specgate-m2:/root/.m2` runs, then with `/home/me:/data`
+- THEN the first writes the list, the second is refused and changes nothing
+
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-946.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-947 — Kotlin classes are changed classes
+
+The system SHALL expand `{changed_classes}` to the classes of changed files under `src/main/kotlin` as well as under `src/main/java`.
+
+#### Scenario: SCN-947a — A Kotlin file is mutated
+
+- GIVEN changed files src/main/java/com/shop/Order.java and src/main/kotlin/com/shop/Cart.kt
+- WHEN `{changed_classes}` is expanded
+- THEN it gives com.shop.Order and com.shop.Cart
+
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-947.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-950 — A generated file is never mutated
+
+The system SHALL leave out of `{changed_src}` and `{changed_classes}` every file under a folder a tool generates — `coverage/`, `reports/`, `.stryker-tmp/`, `node_modules/`, `dist/`, `build/` and `target/`, at any depth — so a coverage report left from an earlier run is not handed to the mutation tool as code.
+
+#### Scenario: SCN-950a — A coverage report left behind is not mutated
+
+- GIVEN changed files src/shipping.ts, coverage/lcov-report/sorter.js and apps/web/dist/main.js
+- WHEN `{changed_src}` is expanded
+- THEN it gives src/shipping.ts only
+
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-950.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-951 — Stryker runs with the project's test runner
+
+The system SHALL, in the strict Node preset, pass Stryker `--testRunner vitest` or `--testRunner jest` by the runner plugin the project declares, and SHALL write the mutation check commented, naming `@stryker-mutator/core` and the runner plugin its test runner needs, when either is missing.
+
+#### Scenario: SCN-951a — Vitest with its Stryker runner
+
+- GIVEN a package.json with vitest, @stryker-mutator/core and @stryker-mutator/vitest-runner
+- WHEN `specgate quality init --level strict` runs
+- THEN the mutation check runs `stryker run` with `--testRunner vitest`
+
+#### Scenario: SCN-951b — The runner plugin is missing
+
+- GIVEN a package.json with vitest and @stryker-mutator/core only
+- WHEN `specgate quality init --level strict` runs
+- THEN the mutation check is written commented, naming @stryker-mutator/vitest-runner
+
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-951.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-952 — A failed install says why
+
+The system SHALL install a Node project's dependencies in its checks with the package manager printing errors and nothing else, never silenced, so a check whose install fails shows the reason.
+
+#### Scenario: SCN-952a — The install keeps its errors
+
+- GIVEN a Node project with a package-lock.json, one with a pnpm-lock.yaml and one with a yarn.lock
+- WHEN `specgate quality init` runs in each
+- THEN no install command carries `--silent` or `--reporter=silent`, and npm and pnpm print errors only
+
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-952.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-959 — A check's mark says what happened to it
+
+The system SHALL draw each quality check, in `specgate quality run` and `specgate check`, with `✔` only when it ran and passed, `✖` when it failed and gates — or did not run under the ci stage — `▲` when it failed and only advises, and `·` when it did not run outside the ci stage, and SHALL end `quality run` by counting the checks that passed, advised and did not run instead of calling them all passed.
+
+#### Scenario: SCN-959a — An agent check outside the harness
+
+- GIVEN a project whose checks are one that passes and `builtin:review`, which runs inside the harness only
+- WHEN the developer runs `specgate quality run`
+- THEN the passing check is drawn with `✔`, `review` with `·`, and the last line says 1 passed and 1 did not run
+
+#### Scenario: SCN-959b — An advisory check that fails
+
+- GIVEN a project whose only check fails and has `gate: false`
+- WHEN the developer runs `specgate quality run`
+- THEN the check is drawn with `▲`, the command exits 0, and the last line says 1 advised
+
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-959.feature kind=functional status=Implemented -->
