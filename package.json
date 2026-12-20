@@ -1,6 +1,6 @@
 {
   "name": "@rsaglobaltech/specgate",
-  "version": "1.11.0",
+  "version": "1.11.0-rc.1",
   "description": "Your agent can't say done without a test that proves it — and a test that proves nothing fails.",
   "license": "MIT",
   "type": "commonjs",
