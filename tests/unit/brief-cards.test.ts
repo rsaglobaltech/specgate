@@ -17,6 +17,7 @@ const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 import type { TestContext } from "node:test";
 import type { CliResult } from "../helpers/cli";
+import { QUALITY, WHY } from "../helpers/required-tier";
 const { checkBrief } = require("../../scripts/draft/brief-check");
 const { keepsEveryLine } = require("../../scripts/draft/brief-setup");
 const { readBriefBody, cardValues } = require("../../packages/core/src/domain/BriefCards");
@@ -58,7 +59,9 @@ const brief = (
   rules.map((r) => `- ${r}\n`).join("") +
   (examples.length ? "\nExamples\n" + examples.map((e) => `- ${e}\n`).join("") : "") +
   (questions.length ? "\nQuestions\n" + questions.map((q) => `- ${q}\n`).join("") : "") +
-  '\n## Module: lessons\n\nRules\n- A lesson belongs to one course.\n\nExamples\n- The one where a Teacher adds "Greetings" to "Spanish A2".\n';
+  '\n## Module: lessons\n\nRules\n- A lesson belongs to one course.\n\nExamples\n- The one where a Teacher adds "Greetings" to "Spanish A2".\n' +
+  WHY +
+  QUALITY;
 
 const COURSES = brief(
   [
@@ -793,6 +796,14 @@ Rules
 
 Examples
 - El caso en que Ana se apunta a "Español A2", que tiene 11 alumnos.
+
+## Por qué
+
+Un alumno encuentra la clase de hoy en menos de 10 segundos.
+
+## Calidad
+
+- fiabilidad: Disponible el 99,5 % de cada mes.
 `;
   const { dir, cli } = project(t, ES);
   const r = cli("propose", "--from-brief", "cursos");

@@ -113,6 +113,14 @@ const BRIEF = [
   "",
   "- The one where Ana pays 55 euros for Tuesday.",
   "",
+  "## Why",
+  "",
+  "A learner books a slot in under 30 seconds.",
+  "",
+  "## Quality",
+  "",
+  "- reliability: Available 99.5% of each month.",
+  "",
 ].join("\n");
 
 /** A specgate project with the brief above, its profiles, and a first commit. */

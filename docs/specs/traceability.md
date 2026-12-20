@@ -163,7 +163,7 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-907 | SCN-907a | `features/brief-cards/REQ-907.feature` | - | - | - | - | `packages/core/src/domain/BriefCards.ts` | tests/unit/brief-context.test.ts | Implemented |
 | REQ-908 | SCN-908a | `features/brief-cards/REQ-908.feature` | - | - | - | - | `packages/core/src/domain/BriefCards.ts` | tests/unit/brief-checks.test.ts | Implemented |
 | REQ-909 | SCN-909a | `features/brief-cards/REQ-909.feature` | - | - | - | - | `packages/core/src/domain/BriefCards.ts` | tests/unit/brief-checks.test.ts | Implemented |
-| REQ-910 | SCN-910a | `features/brief-cards/REQ-910.feature` | - | - | - | - | `packages/core/src/domain/BriefCards.ts` | tests/unit/brief-checks.test.ts | Implemented |
+| REQ-910 | SCN-910a | `features/brief-cards/REQ-910.feature` | - | - | - | - | `packages/core/src/domain/BriefCards.ts` | tests/helpers/required-tier.ts, tests/unit/brief-checks.test.ts | Implemented |
 | REQ-667 | SCN-667a | `features/brief-drafting/REQ-667.feature` | - | - | - | - | `scripts/cli/commands/spec/DraftCommand.ts, scripts/draft/workshop-import.ts` | tests/unit/brief-cards.test.ts | Implemented |
 | REQ-668 | SCN-668a | `features/brief-drafting/REQ-668.feature` | - | - | - | - | `packages/core/src/domain/DraftChecklist.ts, scripts/cli/commands/spec/DraftCommand.ts` | tests/unit/draft-checklist.test.ts | Implemented |
 | REQ-799 | SCN-799a | `features/brief-drafting/REQ-799.feature` | - | - | - | - | `packages/core/src/domain/DraftChecklist.ts` | tests/unit/draft-checklist.test.ts | Implemented |

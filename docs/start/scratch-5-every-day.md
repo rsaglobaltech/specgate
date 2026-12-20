@@ -115,8 +115,6 @@ $ specgate propose free-courts
 
     + docs/specs/changes/free-courts/change.yaml
     + docs/specs/changes/free-courts/discover.md
-    + docs/specs/changes/free-courts/design.md
-    + docs/specs/changes/free-courts/tasks.md
     + docs/specs/changes/free-courts/specs/free-courts/spec.md
 
   Next ───────────────────────────────────────────────────

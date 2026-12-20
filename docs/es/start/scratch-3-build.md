@@ -145,7 +145,7 @@ You are a coding agent working inside a spec-driven project. Implement exactly o
 The system SHALL refuse a booking for a court and hour that is already booked.
 
 > Brief: "A court cannot be booked twice for the same hour."
-… 74 more lines
+… 75 more lines
 ```
 <!-- specgate:out-scratch-harness-prompt:end -->
 
