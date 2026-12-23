@@ -1,3 +1,4 @@
+@change:honest-delivery
 Feature: New, adopted and migrated projects run their scenarios
 
   @REQ-663 @SCN-663c
@@ -20,6 +21,12 @@ Feature: New, adopted and migrated projects run their scenarios
 
   @REQ-663 @SCN-663a
   Scenario: A web project migrated
-    Given a project with `apps/web/package.json` depending on `@playwright/test` and no `bdd` in its gate.yaml
+    Given a project with `apps/web/package.json` depending on `playwright-bdd` and no `bdd` in its gate.yaml
     When the Developer runs `specgate migrate bdd`
     Then gate.yaml says `bdd: required` and harness.config.yaml's `bdd_cmd` is `npx bddgen && npx playwright test --grep "{tags}"`
+
+  @REQ-663 @SCN-663e
+  Scenario: Playwright or Maven with no Gherkin runner
+    Given a project that depends on `@playwright/test` and not on playwright-bdd, and another with a `pom.xml` that names no Cucumber
+    When the Developer runs `specgate init` in each
+    Then neither gate.yaml says `bdd: required` and neither harness.config.yaml has a `bdd_cmd`

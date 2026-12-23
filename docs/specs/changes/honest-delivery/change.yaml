@@ -6,3 +6,4 @@ skip_specs: false
 retire_capabilities: false
 req_range: [REQ-977, REQ-982]
 based_on: [REQ-663@b24267f6effc]
+approved: 2026-12-23
