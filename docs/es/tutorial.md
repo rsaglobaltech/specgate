@@ -351,6 +351,8 @@ El bucle de cada requisito son siempre los mismos cuatro movimientos:
    especificación ejecutable, la fuente de verdad del comportamiento.
 2. **Escribe primero el test**, y **nombra el requisito en él**:
    `REQ-001` en el nombre del test o en un comentario. Esa mención es el enlace.
+   Nombra también cada uno de sus escenarios (`SCN-001`): `apply` se niega
+   mientras alguno no tenga test.
 3. **Escribe el código de producción** hasta que el test pase.
 4. **Entrégalo** con `apply`, que primero ejecuta el gate.
 

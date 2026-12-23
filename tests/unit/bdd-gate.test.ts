@@ -247,7 +247,7 @@ test("REQ-663 SCN-663a: a web project migrated — bdd: required, playwright-bdd
   w(
     p.dir,
     "apps/web/package.json",
-    JSON.stringify({ devDependencies: { "@playwright/test": "~1.63.0" } })
+    JSON.stringify({ devDependencies: { "@playwright/test": "~1.63.0", "playwright-bdd": "^8" } })
   );
   p.approve();
   fs.rmSync(path.join(p.dir, "features"), { recursive: true, force: true });
@@ -302,7 +302,11 @@ test("REQ-663 SCN-663c: a new project with no runner — bdd left unset, the gat
       .replace("<the action under test>", "the total is shown")
       .replace("<the observable outcome>", "it reads 10.01")
   );
-  w(dir, "test/total.test.js", `// ${id}\nrequire("node:test")("${id} totals", () => {});\n`);
+  w(
+    dir,
+    "test/total.test.js",
+    `// ${id}\nrequire("node:test")("${added.requirement.scenarioId} totals", () => {});\n`
+  );
   sg("config", "set", "test_cmd", "node --test");
   const r = sg("apply", id);
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -615,7 +619,7 @@ test("REQ-822: an adoption whose gate requires the scenarios writes the baseline
   w(
     dir,
     "package.json",
-    JSON.stringify({ name: "app", devDependencies: { "@playwright/test": "~1.63.0" } })
+    JSON.stringify({ name: "app", devDependencies: { "playwright-bdd": "~8.4.0" } })
   );
   git(dir, "init", "-q");
   const r = spawnSync(process.execPath, [CLI, "adopt", "--no-capabilities", "--yes"], {

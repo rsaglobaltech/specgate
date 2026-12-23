@@ -13,6 +13,7 @@ import type { Diagnostic } from "../../packages/core/src/domain/Diagnostic";
 import { error, warning } from "./diagnostics";
 import { GATE_POLICY_FILE, readGatePolicy } from "./gate-policy";
 import { changeApprovals } from "./approvals";
+import { projectHasGherkinRunner } from "./gherkin-runner";
 
 const CHANGES = path.join("docs", "specs", "changes");
 
@@ -229,15 +230,10 @@ export function bddCommandFor(projectDir: string): string | null {
   } catch {
     // not JSON: the stack decides
   }
-  if (packages.some((p) => /"@playwright\/test"|"playwright-bdd"/.test(read(p))))
+  // honest-delivery REQ-663: Playwright alone, or a pom.xml alone, runs no feature file.
+  if (packages.some((p) => /"playwright-bdd"/.test(read(p))))
     return 'npx bddgen && npx playwright test --grep "{tags}"';
-  if (
-    read("pom.xml") ||
-    (fs.existsSync(path.join(projectDir, "apps")) &&
-      fs
-        .readdirSync(path.join(projectDir, "apps"))
-        .some((d) => read(path.join("apps", d, "pom.xml"))))
-  )
+  if (projectHasGherkinRunner(projectDir, ["pom.xml"]))
     return 'mvn -q test -Dcucumber.filter.tags="{tags}"';
   return null;
 }

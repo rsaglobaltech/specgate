@@ -11,6 +11,7 @@ import * as path from "node:path";
 import { readHarnessConfig } from "../../packages/core/src/infrastructure/HarnessConfigFile";
 import { readGatePolicy } from "./gate-policy";
 import { forShell } from "./shell-command";
+import { projectHasGherkinRunner } from "./gherkin-runner";
 import { placed, type CommandPlace } from "./command-place";
 import { scenariosOf } from "../cli/commands/spec/ScenariosCommand";
 
@@ -21,6 +22,47 @@ export const scenariosRequired = (projectDir: string): boolean =>
 /** The command that runs the feature files, or "" when the project has none. */
 export const scenarioCommand = (projectDir: string): string =>
   (readHarnessConfig(projectDir)?.bddCmd || "").trim();
+
+/** Whether a scenario ran: it did, none did, or neither the command nor its output says. */
+export type ScenarioRunKind = "ran" | "none" | "unknown";
+
+const NONE_RAN =
+  /(^|\s)0 scenarios?\b|\bNo tests found\b|\bno tests (?:to run|were executed)\b|\bNo scenarios\b/i;
+const SOME_RAN =
+  /\b[1-9]\d* scenarios? \(|\b[1-9]\d* (?:passed|failed|flaky)\b|\bTests run: [1-9]/i;
+/** Tools that run feature files only through a Gherkin runner the project depends on. */
+const NEEDS_RUNNER =
+  /(^|[\s;&|/"'])(?:mvnw?|mvnd|gradlew?|playwright|bddgen|cucumber(?:-js)?|behave|pytest)(?:\.cmd|\.bat)?(?=$|[\s;&|"'])/;
+
+/**
+ * honest-delivery REQ-979: did a scenario run? Five deliveries of the exam were
+ * proved by a Maven run that ignored the scenario tags: its exit code says the
+ * project's tests pass, not that a scenario did.
+ */
+export function scenarioRunKind(run: {
+  command: string;
+  output: string;
+  exitCode: number;
+  /** The project depends on a Gherkin runner. */
+  runner: boolean;
+}): ScenarioRunKind {
+  const known = NEEDS_RUNNER.test(run.command);
+  if (known && !run.runner) return "none";
+  // eslint-disable-next-line no-control-regex
+  const output = run.output.replace(/\u001b\[[0-9;]*m/g, "");
+  // Counts first: a build with several modules prints a zero for those without scenarios.
+  if (SOME_RAN.test(output)) return "ran";
+  if (NONE_RAN.test(output) || /\bTests run: 0\b/.test(output)) return "none";
+  if (!known) return "unknown";
+  // A runner that passes quietly (`mvn -q`) ran them; one that fails before any count started none.
+  return run.exitCode === 0 ? "ran" : "none";
+}
+
+/** The same, asked of a project's run. */
+export const ranScenarios = (
+  projectDir: string,
+  run: { command: string; output: string; exitCode: number }
+): ScenarioRunKind => scenarioRunKind({ ...run, runner: projectHasGherkinRunner(projectDir) });
 
 export interface ScenarioVerdict {
   ok: boolean;
@@ -100,7 +142,7 @@ export function runScenariosTogether(
   projectDir: string,
   requirements: readonly string[],
   bddCmd = scenarioCommand(projectDir)
-): { ok: boolean; command: string } | null {
+): { ok: boolean; command: string; output: string } | null {
   if (requirements.length < 2 || !bddCmd.includes("{tags}")) return null;
   const command = withTag(bddCmd, requirements.map((r) => `@${r}`).join(" or "));
   const run = spawnSync(forShell(command), {
@@ -109,5 +151,5 @@ export function runScenariosTogether(
     shell: true,
     maxBuffer: 64 * 1024 * 1024,
   });
-  return { ok: run.status === 0, command };
+  return { ok: run.status === 0, command, output: `${run.stdout || ""}${run.stderr || ""}` };
 }

@@ -349,7 +349,8 @@ The loop for every requirement is the same four moves:
 1. **Read** the requirement in `spec.md` and its `.feature` file — the
    executable spec, the source of truth for behaviour.
 2. **Write the test first**, and **name the requirement in it** —
-   `REQ-001` in the test name or a comment. That mention is the link.
+   `REQ-001` in the test name or a comment. That mention is the link. Name
+   each of its scenarios (`SCN-001`) too: `apply` refuses while one has no test.
 3. **Write the production code** until the test passes.
 4. **Deliver it** with `apply`, which runs the gate first.
 

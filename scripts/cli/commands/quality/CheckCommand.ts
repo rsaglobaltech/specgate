@@ -13,6 +13,7 @@ import {
 } from "../../../../packages/core/src/domain/DoneVerification";
 import { readHarnessConfig } from "../../../../packages/core/src/infrastructure/HarnessConfigFile";
 import {
+  ranScenarios,
   runRequirementScenarios,
   runScenariosTogether,
   scenarioCommand,
@@ -31,6 +32,8 @@ import {
 } from "../../../lib/acceptance";
 import { checkIdsAgainstBase } from "../../../lib/base-ids";
 import { branchControls } from "../../../lib/controls";
+import { resolveBaseBranch } from "../../../lib/base-branch";
+import { deliveredSince, unprovedCases, unprovedRefusal } from "../../../lib/scenario-proof";
 import type { BaseIdCheck } from "../../../lib/base-ids";
 import { ticketKeyFindings } from "../../../lib/ticket-keys";
 import { changeOverlaps } from "../../../lib/change-overlap";
@@ -939,6 +942,10 @@ export class CheckCommand extends BaseCommand {
     // gate-runs-scenarios REQ-734: with executable scenarios required, those of
     // every delivered requirement — code changed after its delivery is judged too.
     const scenariosCmd = scenariosRequired(projectDir) ? scenarioCommand(projectDir) : "";
+    // honest-delivery REQ-979: the requirements whose scenarios ran, not only ended well.
+    const provedByRun = new Set<string>();
+    const kindOf = (command: string, output: string) =>
+      ranScenarios(projectDir, { command, output, exitCode: 0 });
     if (scenariosCmd && noScenarios) {
       gate.set("scenarios", "skipped", [
         info("check_scenarios_skipped", "The scenarios were not run: --no-scenarios.", {
@@ -961,11 +968,14 @@ export class CheckCommand extends BaseCommand {
       const cachedScenarios =
         !!scenarioKey && suitePassed(projectDir, scenarioKey, SCENARIO_CACHE_FILE);
       const together = cachedScenarios
-        ? { ok: true }
+        ? { ok: true, output: "" }
         : runScenariosTogether(projectDir, delivered, scenariosCmd);
       for (const id of together?.ok ? [] : delivered) {
         const v = runRequirementScenarios(projectDir, id, scenariosCmd);
-        if (v.ok) continue;
+        if (v.ok) {
+          if (kindOf(v.command, v.output) === "ran") provedByRun.add(id);
+          continue;
+        }
         broken.push(
           error(
             "check_scenarios_failed",
@@ -977,6 +987,8 @@ export class CheckCommand extends BaseCommand {
           )
         );
       }
+      if (together?.ok && kindOf(scenariosCmd, together.output) === "ran")
+        for (const id of delivered) provedByRun.add(id);
       const ms = Date.now() - startedScenarios;
       if (scenarioKey && !cachedScenarios) {
         recordSuite(projectDir, scenarioKey, broken.length === 0, SCENARIO_CACHE_FILE);
@@ -1006,6 +1018,35 @@ export class CheckCommand extends BaseCommand {
             `Scenarios       ${ui.muted(`${delivered.length} delivered requirement(s)${cachedScenarios ? " — cached, passed before on the same code" : ""}`)}`
           )
         );
+    }
+
+    // honest-delivery REQ-977: what the branch says it delivered is asked what
+    // `apply` asks — a status written by hand is no way round it. Without the
+    // scenarios' run (--no-scenarios) it is left to the gate that runs them.
+    if (ids.state === "checked" && !(scenariosCmd && noScenarios)) {
+      const met = resolveBaseBranch(projectDir, baseFlag || "");
+      const since = met.commit ? deliveredSince(projectDir, met.commit) : [];
+      const judged = view ? view.dir : projectDir;
+      const unproved = since
+        .filter((id) => !provedByRun.has(id))
+        .map((id) => ({ id, ...unprovedCases(projectDir, judged, id) }))
+        .filter((u) => u.scenarios.length > 0 && !u.excusedBy)
+        .map((u) => {
+          const no = unprovedRefusal(judged, u.id, u.scenarios, "specgate check");
+          return error("scenario_not_proved", `${u.id} is delivered and ${no.message}.`, {
+            target: u.id,
+            fix: no.fix,
+          });
+        });
+      if (unproved.length > 0) {
+        const before = gate.list().find((s) => s.stage === "validate");
+        gate.set("validate", "failed", [...(before?.findings || []), ...unproved], {
+          ms: before?.ms ?? null,
+        });
+        if (!json)
+          for (const d of unproved) process.stdout.write(ui.fail(d.message) + ui.fix(d.fix ?? ""));
+        fail(NULL_SHAPE, [...ticketKeys, ...unproved]);
+      }
     }
 
     // sealed-acceptance REQ-759: the acceptance tests a person approved, run

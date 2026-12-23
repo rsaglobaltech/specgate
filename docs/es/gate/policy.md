@@ -66,6 +66,11 @@ que nunca escribe una política conserva el gate que tenía.
 | `controls` | Lo que la rama cambia en los controles —el guard, la política del gate, las aprobaciones, la evidencia—, nombrado para quien la revisa (`check --base`) | — |
 | `acceptance` | Un test de aceptación que una persona aprobó y que ya no es como se aprobó, o que no pasa con `acceptance_cmd` | — |
 
+`coverage` como warning es para lo que se entregó antes. Un requisito que se
+entrega debe tener demostrado cada escenario: si no, `apply` lo rechaza, y
+`check --base` falla con los que entrega la rama, salvo que `coverage` sea
+`off`. Un test omitido no demuestra nada con ninguna regla.
+
 Un flag individual siempre falla con su regla, diga lo que diga la política:
 un archivo de CI que ejecuta `validate --strict-tdd` sigue significando lo que
 significaba.

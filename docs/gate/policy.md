@@ -64,6 +64,11 @@ it had.
 | `controls` | What the branch changes in the controls — the guard, the gate's policy, approvals, evidence — named for the person who reviews it (`check --base`) | — |
 | `acceptance` | An acceptance test a person approved that is not as it was approved, or does not pass with `acceptance_cmd` | — |
 
+`coverage` as a warning is for what was delivered before. A requirement being
+delivered must have every scenario proved: `apply` refuses it otherwise, and
+`check --base` fails for the ones the branch delivers, unless `coverage` is
+`off`. A skipped test proves nothing under any rule.
+
 An individual flag always fails on its rule, whatever the policy says: a CI
 file that runs `validate --strict-tdd` keeps meaning what it meant.
 

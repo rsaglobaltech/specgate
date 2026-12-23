@@ -93,7 +93,7 @@ function adopted(): string {
     "test/total.test.js":
       'const test = require("node:test");\nconst assert = require("node:assert");\n' +
       'const { total } = require("../src/total");\n' +
-      'test("REQ-002: a total adds its lines", () => assert.equal(total(1, 2), 3));\n',
+      'test("REQ-002 SCN-002: a total adds its lines", () => assert.equal(total(1, 2), 3));\n',
   });
   assert.equal(run(dir, "adopt").status, 0);
   return dir;

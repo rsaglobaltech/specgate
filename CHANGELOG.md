@@ -9,6 +9,18 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 
 ## [Unreleased]
 
+### Changed
+
+- **A delivery proves every scenario**: `apply` refuses naming those no test names, and `check --base` fails for what the branch delivers (REQ-977).
+- A skipped test proves nothing and links nothing (REQ-978).
+- A scenarios' command that ran no scenario is no proof: `apply_no_scenario_ran` (REQ-979).
+- Approving a change gives an id to every scenario without one (REQ-980).
+
+### Fixed
+
+- Approving a change already approved says so and exits 0 (REQ-981).
+- Playwright without playwright-bdd, or Maven without Cucumber, no longer sets `bdd: required` (REQ-663).
+
 ## [1.11.0] — 2026-12-20
 
 ### Added

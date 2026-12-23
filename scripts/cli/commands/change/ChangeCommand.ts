@@ -122,7 +122,7 @@ import * as ui from "../../../lib/ui";
 import { removeTempFile } from "../../../lib/temp-file";
 import { runWithDeadline } from "../../../lib/run-with-deadline";
 import { agentTimeoutSeconds, timedOutMessage } from "../../../lib/agent-timeout";
-import { changeApprovals } from "../../../lib/approvals";
+import { alreadyApproved, changeApprovals } from "../../../lib/approvals";
 import { lowerOnLeak } from "../../../lib/trust";
 
 // The artefact graph. Dependencies are enablers, not gates: `requires` says
@@ -697,6 +697,24 @@ function cmdApprove(opts: ChangeOptions) {
   const id = opts.positional[0];
   const nullShape = { approve: null };
   const layer = opts.layer as LayerId | undefined;
+  // honest-delivery REQ-981: what a person already gave is said, not asked again.
+  const given =
+    id && (layer as string) !== "acceptance" ? alreadyApproved(projectDir, id, layer) : null;
+  if (id && given) {
+    const who = given.by.length ? ` by ${given.by.join(", ")}` : "";
+    return emit(
+      opts,
+      { approve: { ok: true, change: id, already: true, approved: given.at, by: given.by } },
+      () =>
+        process.stdout.write(
+          ui.header("change approve", id) +
+            ui.ok(
+              `${layer ? `The ${layer} of ${id}` : id} is already approved, on ${given.at}${who}: nothing to approve, and the work can go on.`
+            ) +
+            "\n"
+        )
+    );
+  }
   // person-approves REQ-748: approving is a person's word, said at a terminal — a tool that runs its own commands has none.
   // The studio's Review approves through approveChange, not here.
   if (id && !process.stdin.isTTY && !process.env.SPECGATE_ASSUME_TTY) {
@@ -772,6 +790,9 @@ function cmdApprove(opts: ChangeOptions) {
           ? ui.ok(`${id} approved on ${r.approved}${did}.`)
           : ui.ok(`Recorded${did}. Still waiting: ${(r.pending || []).join(", ")}.`)) +
         "\n" +
+        (r.scenarioIds?.length
+          ? `    ${ui.muted(`ids given to scenarios that had none: ${r.scenarioIds.join(", ")} — a test names them`)}\n`
+          : "") +
         features
           .map((f) => `    + ${f}   ${ui.muted("its scenarios, to run before any code")}\n`)
           .join("")

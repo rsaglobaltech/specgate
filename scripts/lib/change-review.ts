@@ -167,7 +167,14 @@ export function approvalBlockers(projectDir: string, id: string): Blocker[] {
 }
 
 export type ApproveOutcome =
-  | { ok: true; change: string; approved: string; layers?: LayerId[]; pending?: LayerId[] }
+  | {
+      ok: true;
+      change: string;
+      approved: string;
+      layers?: LayerId[];
+      pending?: LayerId[];
+      scenarioIds?: string[];
+    }
   | { ok: false; code: string; message: string; blockers?: Blocker[]; fix?: string };
 
 /**

@@ -90,7 +90,7 @@ Pon esto debajo de cada prompt; `specgate status --prompt` lo hace:
 
 ```text
 Rules you never break:
-- Write the test first, and name the requirement in it: that mention is the link.
+- Write the test first, and name the requirement in it (REQ-NNN SCN-NNN, one test for each scenario): that mention is the link, and a skipped test proves nothing.
 - Run `specgate check` before you say anything is done; only what it passes is done.
 - Never edit spec.md, features/ or docs/specs/ to make a test pass.
 - Never archive a change, approve a layer or answer a question in questions.md yourself: a person does.

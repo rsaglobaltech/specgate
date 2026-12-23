@@ -246,6 +246,14 @@ Ningún test menciona todavía el requisito. Nómbralo en el test que lo cubre
 (`REQ-007`, y su escenario `SCN-007a`), y vuelve a ejecutar `specgate apply
 REQ-007`.
 
+### `apply_scenario_not_proved`
+
+Un escenario del requisito no tiene ningún test que lo nombre, o su único test
+está omitido. Nombrar solo `REQ-007` no demuestra ningún escenario. Escribe un
+test para cada uno de los que lista el mensaje, que compruebe lo que dice su
+_Then_, y nómbralo (`SCN-007a`). En CI, `check --base` falla igual
+(`scenario_not_proved`) con lo que la rama entrega.
+
 ### `done_validate_failed`
 
 `apply` ejecutó el gate y falló; la salida de encima dice por qué. No se

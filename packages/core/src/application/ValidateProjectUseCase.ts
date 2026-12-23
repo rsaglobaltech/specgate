@@ -208,7 +208,7 @@ export class ValidateProjectUseCase {
       if (testArtifact.toUpperCase() === "TBD" && owesTdd) {
         report.addError(
           "strict_tdd_violation",
-          `[TDD-1] Test artifact is TBD but status is '${judged}' (scenario: ${scenarioId || "(no id)"})`,
+          `[TDD-1] Test artifact is TBD but status is '${judged}' (${requirementId ? `${requirementId}, ` : ""}scenario: ${scenarioId || "(no id)"})`,
           { target: "TDD-1", requirement: requirementId || scenarioId || undefined }
         );
       }

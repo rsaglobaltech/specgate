@@ -242,6 +242,14 @@ No test mentions the requirement yet. Name it in the test that covers it
 (`REQ-007`, and its scenario `SCN-007a`), then run `specgate apply REQ-007`
 again.
 
+### `apply_scenario_not_proved`
+
+A scenario of the requirement has no test that names it, or its only test is
+skipped. Naming `REQ-007` alone proves no scenario. Write a test for each one
+the message lists, checking what its _Then_ says, and name it (`SCN-007a`). In
+CI, `check --base` fails the same way (`scenario_not_proved`) for what the
+branch delivers.
+
 ### `done_validate_failed`
 
 `apply` ran the gate and it failed; the output above it says why. Nothing was
