@@ -1,0 +1,24 @@
+[
+  {
+    "layer": "discover",
+    "by": {
+      "name": "Full Stack Engineer | Oracle Certified Java Programmer",
+      "email": "alejandrosalas0891@gmail.com"
+    },
+    "role": "product",
+    "hash": "sha256:1f454a69fb576786a36cd3bdfd2068f0c4bc99e5c289822a69983de628b1ccf6",
+    "at": "2026-12-24"
+  },
+  {
+    "layer": "requirements",
+    "seals": {
+      "REQ-1000": "sha256:aa4fc3f2f85e750663012210a5961e0680a3d22241764163b4e0e34dadd8a1bd",
+      "REQ-1001": "sha256:5321da716ad4664caf1267e76704a5cd8dfeaf58e4bcc255012fda05fc0681a8"
+    },
+    "by": {
+      "name": "Full Stack Engineer | Oracle Certified Java Programmer",
+      "email": "alejandrosalas0891@gmail.com"
+    },
+    "at": "2026-12-24"
+  }
+]
