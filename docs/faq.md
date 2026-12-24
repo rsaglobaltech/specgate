@@ -8,7 +8,7 @@ long one lives.
 ### Does it work on a repository that already exists?
 
 Yes, and that is the common case. `specgate init` sees the code
-(`pom.xml`, `package.json`, `go.mod`, `pyproject.toml`, `Cargo.toml`, …),
+(`pom.xml`, `package.json`, `go.mod`, `requirements.txt`, …, or source files alone),
 adopts the repository in place and touches no source file. The gate is green
 the same day because a `Draft` requirement owes nothing yet.
 → [Getting started](getting-started.md)

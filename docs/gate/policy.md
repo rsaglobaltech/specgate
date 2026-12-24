@@ -116,8 +116,8 @@ rule `controls`, names each change to:
   specification or in `features/` (`contract_changed_on_branch`);
 - **the controls** (`controls_changed_on_branch`) — the guard, this policy,
   evidence; the commands, checks and thresholds of `harness.config.yaml`; the
-  debt accepted in a baseline; and how the tests run: the test script, the
-  runner's configuration, `node-options` in `.npmrc`.
+  debt accepted in a baseline; how the tests run: the test script, the
+  runner's configuration, `node-options` in `.npmrc`; and the gate in the CI.
 
 Under `weakened` these fail, and the rest is reported:
 
@@ -126,7 +126,11 @@ Under `weakened` these fail, and the rest is reported:
   approver added, evidence removed;
 - a check or a command removed, a threshold turned down, a secret accepted as
   debt;
-- a test script that runs nothing, or an option that leaves tests out.
+- a test script that runs nothing, or an option that leaves tests out;
+- a gate that no longer stops the CI: `continue-on-error`, `allow_failure`,
+  `catchError`, `|| true`, a condition never met, or no gate at all. That job
+  goes on by design, so in the CI itself you may only read it in the log: make
+  the CI files code-owned too.
 
 **An approved change of the branch allows it.** For a requirement, the change
 modifies or removes it and, once archived, the specification says what its

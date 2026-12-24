@@ -1,4 +1,4 @@
-<!-- translation-of: 90c3fdf0e395 -->
+<!-- translation-of: 7a8ce862c662 -->
 <!-- specgate:allow-placeholders -->
 
 # Un test que no prueba nada falla
@@ -99,7 +99,7 @@ imágenes exactas: [la referencia](quality-reference.md#what-init-writes).
 | `dependencies` | osv-scanner sobre el lockfile o la lista de materiales | al final | cada intento |
 | `types`, `lint` | `tsc --noEmit`, ESLint (Node) | cada intento | cada intento |
 | `spotbugs`, `pmd` | SpotBugs, PMD (Java) | SpotBugs al final | cada intento |
-| `semgrep` | Las reglas de Semgrep para Java o TypeScript/React | — | al final |
+| `semgrep` | Las reglas de Semgrep para los lenguajes de tu código: Java, Kotlin, TypeScript, JavaScript, Python, Go, C#, PHP, Ruby, Rust | — | al final |
 | `commits` | Conventional Commits 1.0.0 | cada intento | cada intento |
 | `review` | un segundo agente lee el change frente al requisito | — | al final, aconseja |
 | `sonar` | SonarQube Community, local | — | comentado: unos 2 GB |

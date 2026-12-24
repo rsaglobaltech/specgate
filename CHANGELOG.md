@@ -42,6 +42,8 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 - Approving a change gives an id to every scenario without one (REQ-980).
 - `quality init` lists the checks it left off and why, coverage and mutation above all: `quality.off` with `--json` (REQ-1021).
 - `apply` says `Implemented` only of what it delivered: its heading carries no status (REQ-1022).
+- `quality init --level strict` writes Semgrep's rules for the languages of your source files, and says so when it has none (REQ-1024).
+- A branch that keeps the gate from stopping the CI — `continue-on-error`, `|| true`, no gate — weakens a control (REQ-1026).
 
 ### Fixed
 
@@ -50,6 +52,7 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 - An agent that commits its own work in the harness is judged as one that did not: right work is delivered, a protected file is refused (REQ-1000).
 - A session that changes git's hooks, excludes or `core.*`/`filter.*` settings stops the run: `git_settings_changed` (REQ-1001).
 - `check` no longer crashes on another git repository inside the project.
+- `init --yes` adopts a folder with a `requirements.txt`, or with source files and no build file (REQ-1025).
 - Playwright without playwright-bdd, or Maven without Cucumber, no longer sets `bdd: required` (REQ-663).
 
 ## [1.11.0] — 2026-12-20

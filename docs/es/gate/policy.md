@@ -1,4 +1,4 @@
-<!-- translation-of: 28418ba97dc7 -->
+<!-- translation-of: 78b15d112b71 -->
 
 # Configurar el gate
 
@@ -120,8 +120,8 @@ regla `controls`, nombra cada cambio en:
   especificación o en `features/`— (`contract_changed_on_branch`);
 - **los controles** (`controls_changed_on_branch`): el guard, esta política, la
   evidencia; los comandos, checks y umbrales de `harness.config.yaml`; la deuda
-  aceptada en un baseline; y cómo se ejecutan los tests: el script de test, la
-  configuración del runner, `node-options` en `.npmrc`.
+  aceptada en un baseline; cómo se ejecutan los tests: el script de test, la
+  configuración del runner, `node-options` en `.npmrc`; y el gate en el CI.
 
 Con `weakened` falla lo siguiente, y el resto se reporta:
 
@@ -131,7 +131,11 @@ Con `weakened` falla lo siguiente, y el resto se reporta:
   añadido, evidencia eliminada;
 - un check o un comando eliminado, un umbral rebajado, un secreto aceptado como
   deuda;
-- un script de test que no ejecuta nada, o una opción que deja tests fuera.
+- un script de test que no ejecuta nada, o una opción que deja tests fuera;
+- un gate que ya no detiene el CI: `continue-on-error`, `allow_failure`,
+  `catchError`, `|| true`, una condición que nunca se cumple, o ningún gate. Ese
+  job continúa por diseño, así que en el propio CI quizá solo lo leas en el log:
+  haz que los archivos de CI también tengan code owners.
 
 **Un change aprobado de la rama lo permite.** Para un requisito, el change lo
 modifica o lo elimina y, una vez archivado, la especificación dice lo que dice

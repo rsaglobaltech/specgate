@@ -1,4 +1,4 @@
-<!-- translation-of: 5888ffceb891 -->
+<!-- translation-of: e6d609123b01 -->
 # El gate en CI
 
 Un gate que solo se ejecuta en portátiles es una sugerencia. Al final de esta
@@ -168,10 +168,10 @@ Un job que falla no detiene un merge por sí solo:
 
 Con `--base`, el log del job también nombra lo que la rama cambia en los
 controles —el guard, `.specgate/gate.yaml`, la evidencia, los ajustes de
-calidad, cómo se ejecutan los tests— y en los requisitos ya entregados, y falla
+calidad, cómo se ejecutan los tests, el gate en los archivos de CI— y en los requisitos ya entregados, y falla
 con lo que deja pasar más sin un change aprobado
-([Política](policy.md#lo-que-una-rama-no-puede-cambiar-sola)). Además, haz que `.specgate/` y
-`docs/specs/changes/*/approvals.json` tengan code owners, para que un cambio
+([Política](policy.md#lo-que-una-rama-no-puede-cambiar-sola)). Además, haz que `.specgate/`,
+`docs/specs/changes/*/approvals.json` y los archivos de CI tengan code owners, para que un cambio
 en ellos necesite su revisión.
 
 Protege también `develop` si haces merge de features en ella.

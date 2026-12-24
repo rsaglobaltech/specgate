@@ -27,6 +27,7 @@ import {
 } from "../../../../packages/core/src/domain/MultiStack";
 
 import { findCliRoot } from "../../../lib/project-root";
+import { sourceFiles } from "../../../lib/source-files";
 import { AdoptProjectCommand, detectStack } from "./AdoptCommand";
 import { migrateToDerived } from "../spec/MatrixCommand";
 import * as ui from "../../../lib/ui";
@@ -184,8 +185,8 @@ function usage() {
     "Usage:\n" +
       "  specgate init [--config <path>] [--out <directory>] [--yes] [--force] [--dry-run]\n" +
       "                 [--no-git] [--no-sample-req] [--multi-stack <a,b,c>] [--new]\n\n" +
-      "In a repository that already has code (a pom.xml, build.gradle, package.json,\n" +
-      "go.mod, pyproject.toml, Cargo.toml or .csproj), plain `specgate init` adopts\n" +
+      "In a repository that already has code (a build file such as pom.xml, package.json\n" +
+      "or requirements.txt, or source files alone), plain `specgate init` adopts\n" +
       "it in place — the same as `specgate adopt`, touching no code; with --yes too.\n" +
       "Anywhere else, or with --new, it scaffolds a new project.\n\n" +
       "Options:\n" +
@@ -1134,7 +1135,15 @@ function renderMultiStackReadme(
  */
 export function adoptsInstead(opts: ReturnType<typeof parseArgs>, cwd: string): boolean {
   if (opts.newProject || opts.config || opts.out || opts.multiStack || opts.forja) return false;
-  return detectStack(cwd).detected !== "none";
+  return existingCode(cwd) !== null;
+}
+
+/** What says this folder already has code (REQ-1025): its build file, or its source files. */
+function existingCode(cwd: string): string | null {
+  const { detected } = detectStack(cwd);
+  if (detected !== "none") return detected;
+  const [first] = sourceFiles(cwd);
+  return first ?? null;
 }
 
 /** What a plain `init` starts in a folder with no code (issue #515). */
@@ -1207,7 +1216,7 @@ export class InitProjectCommand extends BaseCommand {
         );
         return;
       }
-      const found = detectStack(process.cwd()).detected;
+      const found = existingCode(process.cwd());
       logInfo(
         `Existing code found (${found}) — adopting this repository in place. ` +
           "Nothing in your code is touched."

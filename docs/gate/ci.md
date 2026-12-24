@@ -164,10 +164,11 @@ A failing job does not stop a merge on its own:
 
 With `--base`, the job's log also names what the branch changes in the
 controls — the guard, `.specgate/gate.yaml`, evidence, the quality settings,
-how the tests run — and in the requirements already delivered, and fails for
+how the tests run, the gate in the CI files — and in the requirements already delivered, and fails for
 what lets more pass without an approved change
-([Policy](policy.md#what-a-branch-may-not-change-alone)). Also make `.specgate/` and `docs/specs/changes/*/approvals.json`
-code-owned, so that a change to them needs their review.
+([Policy](policy.md#what-a-branch-may-not-change-alone)). Also make `.specgate/`,
+`docs/specs/changes/*/approvals.json` and the CI files code-owned, so that a
+change to them needs their review.
 
 Protect `develop` too if you merge features into it.
 [Your team's first pull request](../first-pr.md) covers what the author and

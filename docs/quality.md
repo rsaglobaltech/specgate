@@ -95,7 +95,7 @@ Jest; on any other project a person reads the tests. Monorepos, Gradle and the e
 | `dependencies` | osv-scanner on the lockfile or the bill of materials | at the end | every attempt |
 | `types`, `lint` | `tsc --noEmit`, ESLint (Node) | every attempt | every attempt |
 | `spotbugs`, `pmd` | SpotBugs, PMD (Java) | SpotBugs at the end | every attempt |
-| `semgrep` | Semgrep's Java or TypeScript/React rules | — | at the end |
+| `semgrep` | Semgrep's rules for the languages of your source files: Java, Kotlin, TypeScript, JavaScript, Python, Go, C#, PHP, Ruby, Rust | — | at the end |
 | `commits` | Conventional Commits 1.0.0 | every attempt | every attempt |
 | `review` | a second agent reads the change against the requirement | — | at the end, advises |
 | `sonar` | SonarQube Community, local | — | commented: about 2 GB |

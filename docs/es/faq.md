@@ -1,4 +1,4 @@
-<!-- translation-of: 5456e684086a -->
+<!-- translation-of: c97e7cac3f2d -->
 # Preguntas frecuentes
 
 Las preguntas que hacen los equipos la primera semana, con la respuesta corta y
@@ -9,7 +9,7 @@ dónde está la larga.
 ### ¿Funciona en un repositorio que ya existe?
 
 Sí, y es el caso habitual. `specgate init` ve el código
-(`pom.xml`, `package.json`, `go.mod`, `pyproject.toml`, `Cargo.toml`, …),
+(`pom.xml`, `package.json`, `go.mod`, `requirements.txt`, …, o solo archivos de código),
 adopta el repositorio en su sitio y no toca ningún archivo de código. El gate
 está en verde el mismo día porque un requisito `Draft` todavía no debe nada.
 → [Primeros pasos](getting-started.md)

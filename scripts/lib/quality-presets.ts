@@ -1,5 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { sourceLanguages } from "./source-files";
 
 /**
  * The checks of a level for the stack a project uses (REQ-225, ADR-0040).
@@ -218,8 +219,29 @@ const SEMGREP_RULES: Record<Stack, string[]> = {
   ],
 };
 
+/** And for the languages of the source files, whatever builds them (REQ-1024). */
+const LANGUAGE_RULES: Record<string, string[]> = {
+  Java: ["p/java"],
+  Kotlin: ["p/kotlin"],
+  TypeScript: SEMGREP_RULES.node,
+  JavaScript: SEMGREP_RULES.node,
+  Python: ["p/python"],
+  Go: ["p/golang"],
+  "C#": ["p/csharp"],
+  PHP: ["p/php"],
+  Ruby: ["p/ruby"],
+  Rust: ["p/rust"],
+};
+
 function semgrep(rules: string[]): PresetCheck {
   return {
+    // With no rules it would read nothing and pass: said to be off instead.
+    ...(rules.length
+      ? {}
+      : {
+          missing: `Semgrep does not exist for this project's language: Specgate has its rules for ${Object.keys(LANGUAGE_RULES).join(", ")}`,
+          unwritten: true,
+        }),
     name: "semgrep",
     run: `semgrep scan ${rules.map((r) => `--config ${r}`).join(" ")} --sarif --output .specgate/quality/semgrep.sarif --metrics off --quiet`,
     when: "end",
@@ -551,12 +573,17 @@ export function toolOutputs(projectDir: string): string[] {
 function presetChecks(projectDir: string, level: Level): PresetCheck[] {
   const found = detectApps(projectDir);
   // One Semgrep scan of the repository, with the rules of every stack in it.
-  const stacks: Stack[] = found.length ? found.map((a) => a.stack) : ["node"];
-  const rules = [...new Set(stacks.flatMap((s) => SEMGREP_RULES[s]))];
+  const rules = [
+    ...new Set([
+      ...found.flatMap((a) => SEMGREP_RULES[a.stack]),
+      ...sourceLanguages(projectDir).flatMap((l) => LANGUAGE_RULES[l] ?? []),
+    ]),
+  ];
   const seen = new Set<string>(["commits"]);
   const out: PresetCheck[] = [];
   const add = (checks: PresetCheck[], stack: string, dir: string) => {
-    for (const c of checks) {
+    for (const one of checks) {
+      const c = one.name === "semgrep" ? semgrep(rules) : one;
       // One secrets and one Semgrep scan for the whole repository; per-app
       // checks get the stack's name, then the folder's when a stack repeats.
       if (seen.has(c.name) && (c.name === "secrets" || c.name === "semgrep")) continue;
@@ -569,7 +596,7 @@ function presetChecks(projectDir: string, level: Level): PresetCheck[] {
       if (seen.has(name)) name = `${c.name}-${stack}`;
       if (seen.has(name) && dir) name = `${c.name}-${path.basename(dir)}`;
       seen.add(name);
-      let check = c.name === "semgrep" ? { ...semgrep(rules), name } : { ...c, name };
+      let check = { ...c, name };
       // A renamed check writes its own report: `osv.sarif` → `dependencies-node.sarif`.
       if (name !== c.name && check.sarif && check.sarif.startsWith(".specgate/quality/")) {
         const own = `.specgate/quality/${name}.sarif`;

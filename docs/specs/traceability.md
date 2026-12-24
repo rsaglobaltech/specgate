@@ -445,7 +445,7 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-476 | SCN-476a | `features/project-setup/REQ-476.feature` | - | - | - | - | `scripts/cli/commands/project/OnboardCommand.ts` | tests/unit/technical-folders.test.ts | Implemented |
 | REQ-477 | SCN-477a | `features/project-setup/REQ-477.feature` | - | - | - | - | `scripts/cli/commands/project/OnboardCommand.ts` | tests/unit/onboard.test.ts, tests/unit/technical-folders.test.ts | Implemented |
 | REQ-478 | SCN-478a | `features/project-setup/REQ-478.feature` | - | - | - | - | `scripts/harness/run/levels.ts` | tests/unit/technical-folders.test.ts | Implemented |
-| REQ-608 | SCN-608a | `features/project-setup/REQ-608.feature` | - | - | - | - | - | tests/unit/adopt-no-code.test.ts | Implemented |
+| REQ-608 | SCN-608a | `features/project-setup/REQ-608.feature` | - | - | - | - | - | tests/unit/adopt-no-code.test.ts, tests/unit/promises-kept.test.ts | Implemented |
 | REQ-609 | SCN-609a | `features/project-setup/REQ-609.feature` | - | - | - | - | - | tests/unit/init-wizard.test.ts, tests/unit/proven-packs.test.ts | Implemented |
 | REQ-607 | SCN-607a | `features/project-setup/REQ-607.feature` | - | - | - | - | - | tests/unit/undecided-stack.test.ts | Implemented |
 | REQ-651 | SCN-651a | `features/project-setup/REQ-651.feature` | - | - | - | - | `scripts/cli/commands/project/Forja.ts, scripts/cli/commands/project/InitProjectCommand.ts` | tests/unit/forja-front-door.test.ts | Implemented |

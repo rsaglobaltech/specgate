@@ -11,6 +11,7 @@ import {
   isContractFile,
   saysTheSame,
 } from "../../packages/core/src/domain/ContractChange";
+import { ciGateChanges, isCiFile } from "../../packages/core/src/domain/CiGateControls";
 import {
   controlChanges,
   controlsChanged,
@@ -222,7 +223,7 @@ const gateDebt = (dir: string): GateBaseline => {
 };
 
 /**
- * reviewed-controls REQ-754, REQ-983 … REQ-985: what a branch changes in the
+ * reviewed-controls REQ-754, REQ-983 … REQ-985, REQ-1026: what a branch changes in the
  * requirements already delivered and in the controls, against where it left
  * its base, each judged by the base's own policy. The base is read from git
  * into a folder of the check's own; an approval that left with its change into
@@ -248,7 +249,7 @@ export function branchControls(
   // An archived change's approvals too: the tests it sealed stay sealed (REQ-779).
   const wanted =
     /^(\.specgate\/(gate\.yaml|config\.json|quality-baseline\.json|evidence\/[^/]+\/evidence\.json)|harness\.config\.yaml|docs\/specs\/gate-baseline\.json|docs\/specs\/changes\/(?!archive\/)[^/]+\/(change\.yaml|approvals\.json)|docs\/specs\/changes\/archive\/[^/]+\/approvals\.json)$/;
-  const compared = (f: string) => isContractFile(f) || isTestRunFile(f);
+  const compared = (f: string) => isContractFile(f) || isTestRunFile(f) || isCiFile(f);
   const there = fs.mkdtempSync(path.join(os.tmpdir(), "specgate-base-controls-"));
   const keep = (files: string[]) => {
     const found = filesAt(projectDir, at, prefix, files);
@@ -432,6 +433,7 @@ function controlsChangedBy(
       { file: BASELINE_FILE, before: gateDebt(there), after: gateDebt(projectDir) }
     ),
     ...testRunChanges(read_.before, read_.after, { before: commands(was), after: commands(is) }),
+    ...ciGateChanges(read_.before, read_.after),
   ];
 }
 
