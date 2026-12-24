@@ -24,4 +24,4 @@ The system SHALL, on `specgate archive`, run the whole suite, all the scenarios,
 - WHEN a person runs `specgate archive`
 - THEN it warns with `e2e_not_run`, and the change is archived
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
