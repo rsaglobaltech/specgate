@@ -36,7 +36,7 @@ The system SHALL, in every command, when a step has run for more than one second
 - WHEN the person presses Ctrl-C
 - THEN the lines are erased, the cursor is visible, and nothing the command started is left running
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
 
 ### Requirement: REQ-993 — The time left is an estimate from the last run
 
@@ -60,7 +60,7 @@ The system SHALL keep on the machine, for each project and each command it runs 
 - WHEN the live lines are drawn
 - THEN they show `longer than last time (3m)` and no bar
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
 
 ### Requirement: REQ-994 — What the step is on
 
@@ -78,4 +78,4 @@ The system SHALL show, under a step that runs a command, the last line that comm
 - WHEN the live lines are drawn on a terminal 80 wide
 - THEN one line of at most 80 characters is shown, without either
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->

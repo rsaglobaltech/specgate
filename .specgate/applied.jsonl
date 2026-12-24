@@ -318,3 +318,6 @@
 {"req":"REQ-989","capability":"trusted-gate","at":"2026-12-24T06:14:46.252Z"}
 {"req":"REQ-990","capability":"trusted-gate","at":"2026-12-24T06:14:46.600Z"}
 {"req":"REQ-991","capability":"trusted-gate","at":"2026-12-24T06:14:47.175Z"}
+{"req":"REQ-992","capability":"daily-surface","at":"2026-12-24T06:54:28.798Z"}
+{"req":"REQ-993","capability":"daily-surface","at":"2026-12-24T06:54:29.122Z"}
+{"req":"REQ-994","capability":"daily-surface","at":"2026-12-24T06:54:29.439Z"}
