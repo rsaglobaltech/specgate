@@ -1,0 +1,12 @@
+▶ dist/tests/unit/hostile-text.test.js
+✔ REQ-1012 SCN-1012a: a principle's pattern that does not end is stopped and named (10231.037125ms)
+✔ REQ-1012 SCN-1012b: names with many wildcards are matched at once (2.873041ms)
+✔ REQ-1012 SCN-1012c: the names of the guides match what they matched (0.439667ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10291.658167

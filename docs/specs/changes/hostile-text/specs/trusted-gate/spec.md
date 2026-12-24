@@ -20,7 +20,7 @@ The system SHALL judge with `specgate check` a project whose `spec.md` or featur
 - WHEN the Developer runs `specgate check`
 - THEN it fails and says how to migrate, as before
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
 
 ### Requirement: REQ-1012 — A pattern of the project that does not end is said
 
@@ -46,4 +46,4 @@ The system SHALL stop the `forbid` pattern of a principle that takes over 5 seco
 - WHEN each is matched with paths and branches
 - THEN each gives the answer it gave before
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->

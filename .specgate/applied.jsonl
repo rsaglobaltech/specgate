@@ -336,3 +336,8 @@
 {"req":"REQ-1008","capability":"quality","at":"2026-12-24T10:24:49.003Z"}
 {"req":"REQ-1009","capability":"quality","at":"2026-12-24T10:24:49.221Z"}
 {"req":"REQ-1010","capability":"quality","at":"2026-12-24T10:24:49.438Z"}
+{"req":"REQ-1011","capability":"trusted-gate","at":"2026-12-24T10:59:29.289Z"}
+{"req":"REQ-1012","capability":"trusted-gate","at":"2026-12-24T10:59:29.577Z"}
+{"req":"REQ-1014","capability":"brief-cards","at":"2026-12-24T10:59:29.824Z"}
+{"req":"REQ-1015","capability":"brief-cards","at":"2026-12-24T10:59:30.053Z"}
+{"req":"REQ-1016","capability":"brief-cards","at":"2026-12-24T10:59:30.277Z"}

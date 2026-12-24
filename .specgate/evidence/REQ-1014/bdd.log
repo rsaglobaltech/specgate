@@ -1,0 +1,11 @@
+▶ dist/tests/unit/propose-from-model.test.js
+✔ REQ-1014 SCN-1014a: propose --help names the workshop's boards, and so does what an agent gets (172.919084ms)
+✔ REQ-1014 SCN-1014b: propose --from-model --help explains itself and writes nothing (364.984625ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 593.407834

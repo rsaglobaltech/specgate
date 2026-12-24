@@ -20,7 +20,7 @@ The system SHALL name `specgate propose --from-model` in the help of `propose`, 
 - WHEN the Developer runs `specgate propose --from-model --help`
 - THEN it explains `specgate propose --from-model`, its `--agent` and the pages it leads to, and writes nothing
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
 
 ### Requirement: REQ-1015 — The boards by their folder, and by an agent
 
@@ -38,7 +38,7 @@ The system SHALL take, on `specgate propose --from-model` and `specgate brief im
 - WHEN the Developer runs `specgate propose --from-model` with the boards and `--agent`
 - THEN that agent is called with the drafting guide of siniestros
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
 
 ### Requirement: REQ-1016 — Every answer of propose --from-model is readable
 
@@ -64,4 +64,4 @@ The system SHALL answer `specgate propose --from-model --json` with one document
 - WHEN the Developer runs `specgate propose --from-model` with the boards again, with `--json` and without
 - THEN it says the models were written again and names `specgate propose --from-brief` as the next step, and the draft is untouched
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
