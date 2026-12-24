@@ -1,0 +1,27 @@
+▶ dist/packages/core/test/unit/test-run-controls.test.js
+✔ REQ-985: a command that cannot fail is told from one that can (2.0075ms)
+✔ REQ-985: the options that leave tests out, by runner (8.276333ms)
+✔ REQ-985: the part of a pom and of a Gradle file that says how the tests run (42.181125ms)
+✔ REQ-985: the scripts a command calls, and theirs (1.188625ms)
+✔ REQ-983 REQ-985: text made to keep a reader busy is read at once (281.898833ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 476.28775
+▶ dist/tests/unit/reviewed-controls.test.js
+✔ REQ-985 SCN-985a: the test script replaced by one that runs nothing fails (4391.700917ms)
+✔ REQ-985 SCN-985b: tests left out by .npmrc fail (1171.4695ms)
+✔ REQ-985 SCN-985d: the runner's configuration changed for the work warns (1718.835042ms)
+✔ REQ-985 SCN-985c: a dependency added says nothing (1656.100208ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9000.611958

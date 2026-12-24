@@ -56,7 +56,7 @@ The system SHALL, when `specgate check` compares the project with a base, fail w
 - WHEN CI runs `specgate check --base main`
 - THEN the gate says nothing of REQ-040
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
 
 ### Requirement: REQ-984 — The quality settings and the accepted debt are controls
 
@@ -88,7 +88,7 @@ The system SHALL count among the controls of REQ-754 the settings of `harness.co
 - WHEN CI runs `specgate check --base main`
 - THEN the gate says nothing of the baseline
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
 
 ### Requirement: REQ-985 — How the tests run is a control
 
@@ -120,7 +120,7 @@ The system SHALL count among the controls of REQ-754 what decides which tests ru
 - WHEN CI runs `specgate check --base main`
 - THEN the gate says nothing of either file
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
 
 ## MODIFIED Requirements
 
@@ -173,4 +173,4 @@ The system SHALL, when `specgate check` compares the project with a base, name w
 - WHEN `specgate check --base main` runs
 - THEN it is not told of `controls_changed_on_branch`
 
-<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-754.feature kind=functional status=Draft -->
+<!-- specgate:trace status=Implemented feature=features/trusted-gate/REQ-754.feature actor=Developer kind=functional -->

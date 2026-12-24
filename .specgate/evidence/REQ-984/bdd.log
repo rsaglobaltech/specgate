@@ -1,0 +1,13 @@
+▶ dist/tests/unit/reviewed-controls.test.js
+✔ REQ-984 SCN-984a SCN-984d: a threshold turned down fails, one turned up warns (3270.16125ms)
+✔ REQ-984: a check or a command removed fails, a command replaced by another warns (5291.03125ms)
+✔ REQ-984 SCN-984b: a secret accepted as debt fails (1113.956333ms)
+✔ REQ-984 SCN-984c: debt paid says nothing, and other debt accepted warns (3935.076709ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13680.028666
