@@ -29,6 +29,8 @@
  * default profile applies, exactly as before this existed.
  */
 
+import { globMatches } from "./Glob";
+
 export interface ProfileRule {
   readonly name: string;
   /** `{ bounded_context: "Platform" }`, or `"*"` for any. Empty matches nothing. */
@@ -63,12 +65,7 @@ export const MATCHABLE_KEYS = Object.freeze(Object.keys(FACT_BY_KEY));
  * it looks.
  */
 function matchesPattern(value: string, pattern: string): boolean {
-  if (pattern === "*") return true;
-  const source = pattern
-    .split("*")
-    .map((part) => part.replace(/[.+^${}()|[\]\\?]/g, "\\$&"))
-    .join(".*");
-  return new RegExp(`^${source}$`, "i").test(value);
+  return pattern === "*" || globMatches(pattern, value, { flat: true, ignoreCase: true });
 }
 
 /** Does this rule match, and did it actually test anything? */

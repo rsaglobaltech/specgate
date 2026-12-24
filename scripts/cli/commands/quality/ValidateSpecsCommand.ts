@@ -264,7 +264,7 @@ export class ValidateSpecsCommand extends BaseCommand {
   private failOnOldFormat(targetDir: string) {
     const OLD = "csda";
     // A marker starts its line; prose that quotes one (an ADR, say) does not.
-    const marker = new RegExp(`^\\s*(<!--|#)\\s*${OLD}:`, "m");
+    const marker = new RegExp(`^[ \\t]*(<!--|#)\\s*${OLD}:`, "m");
     const roots = ["spec.md", "docs/specs", "features"].map((r) => path.join(targetDir, r));
     const files: string[] = [];
     const walk = (p: string) => {

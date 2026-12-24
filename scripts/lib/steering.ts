@@ -7,13 +7,14 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { spawnSync } from "node:child_process";
+import * as vm from "node:vm";
 import { error, warning, type Diagnostic } from "./diagnostics";
 import { forShell } from "./shell-command";
 import { placed, type CommandPlace } from "./command-place";
 import {
   PRINCIPLES_FILE,
   compareVersions,
-  globToRegExp,
+  inPrinciple,
   parsePrinciples,
   type PrinciplesDoc,
 } from "../../packages/core/src/domain/Principles";
@@ -91,6 +92,29 @@ function projectFiles(projectDir: string): string[] {
   return out;
 }
 
+/** How long the pattern of one principle reads the project (REQ-1012). */
+const PATTERN_MS = 5000;
+const FIND = new vm.Script(
+  "(() => { const out = []; for (let i = 0; i < lines.length; i++) if (pattern.test(lines[i])) out.push(i); return out; })()"
+);
+
+/** The lines a pattern matches, or null when it does not end in time: a pattern alone cannot be stopped. */
+function linesWith(
+  pattern: RegExp,
+  lines: string[],
+  timeout: number
+): { found: number[]; ms: number } | null {
+  if (timeout < 1) return null;
+  const started = Date.now();
+  try {
+    const found = FIND.runInNewContext({ pattern, lines }, { timeout: Math.ceil(timeout) });
+    return { found: [...found], ms: Date.now() - started };
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ERR_SCRIPT_EXECUTION_TIMEOUT") return null;
+    throw err;
+  }
+}
+
 export function steering(projectDir: string): SteeringResult {
   const file = path.join(projectDir, PRINCIPLES_FILE);
   if (!fs.existsSync(file)) return { principles: null, findings: [] };
@@ -151,19 +175,37 @@ export function steering(projectDir: string): SteeringResult {
         continue;
       }
       files = files || projectFiles(projectDir);
-      const scope = p.in ? globToRegExp(p.in) : null;
       const hits: string[] = [];
+      let left = PATTERN_MS;
+      let slow = "";
       for (const f of files) {
-        if (f === PRINCIPLES_FILE || (scope && !scope.test(f))) continue;
+        if (f === PRINCIPLES_FILE || (p.in && !inPrinciple(p.in, f))) continue;
         let text: string;
         try {
           text = fs.readFileSync(path.join(projectDir, f), "utf8");
         } catch {
           continue;
         }
-        text.split(/\r?\n/).forEach((line, i) => {
-          if (pattern.test(line)) hits.push(`${f}:${i + 1}`);
-        });
+        const lines = linesWith(pattern, text.split(/\r?\n/), left);
+        if (!lines) {
+          slow = f;
+          break;
+        }
+        left -= lines.ms;
+        hits.push(...lines.found.map((i) => `${f}:${i + 1}`));
+      }
+      if (slow) {
+        findings.push(
+          make(
+            "principle_too_slow",
+            `Principle ${p.id} (${p.title}): its pattern took over ${PATTERN_MS / 1000} seconds, and was stopped in ${slow}.`,
+            {
+              target: p.id,
+              fix: `Write the forbid of ${p.id} in ${PRINCIPLES_FILE} without a repetition inside another, as (a+)+, or read fewer files with in="…".`,
+            }
+          )
+        );
+        continue;
       }
       if (hits.length > 0) {
         findings.push(

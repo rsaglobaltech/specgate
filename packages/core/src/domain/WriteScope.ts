@@ -39,6 +39,8 @@
  * case below be tested without a repository, an agent, or twenty minutes.
  */
 
+import { globMatches } from "./Glob";
+
 /**
  * The CI file `specgate ci init` writes for each provider (REQ-973): it runs
  * the gate that judges the agent, so each is protected, from this one list.
@@ -154,21 +156,7 @@ export function matchesGlob(filePath: string, pattern: string): boolean {
   const target = normalise(filePath);
   const glob = normalise(pattern);
 
-  const source = glob.split("").reduce<{ out: string; i: number }>(
-    (acc, _ch, i, chars) => {
-      if (i < acc.i) return acc;
-      const rest = chars.slice(i).join("");
-      if (rest.startsWith("**/")) return { out: acc.out + "(?:.*/)?", i: i + 3 };
-      if (rest.startsWith("**")) return { out: acc.out + ".*", i: i + 2 };
-      const ch = chars[i];
-      if (ch === "*") return { out: acc.out + "[^/]*", i: i + 1 };
-      if (ch === "?") return { out: acc.out + "[^/]", i: i + 1 };
-      return { out: acc.out + ch.replace(/[.+^${}()|[\]\\]/g, "\\$&"), i: i + 1 };
-    },
-    { out: "", i: 0 }
-  ).out;
-
-  if (new RegExp(`^${source}$`).test(target)) return true;
+  if (globMatches(glob, target, { oneChar: true, slash: "folders" })) return true;
 
   // `docs/specs/**` means the subtree, and a person writing it means the
   // directory too. Without this, `docs/specs` itself slips through.
