@@ -54,7 +54,7 @@ const LEAVES_OUT: RegExp[] = [
   /<(exclude|groups|excludedGroups|test|include)>[^<]*</g,
   /["']?\b(?:passWithNoTests|testFailureIgnore|ignoreFailures|skipTests|forbidNoTests)\b["']?\s*[:=]\s*true\b/g,
   /["']?\b(?:failIfNoTests|failOnNoDiscoveredTests)\b["']?\s*[:=>]\s*false\b/g,
-  /["']?\b(?:testNamePattern|grepInvert|grep|tags)\b["']?\s*[:=]\s*(?:"[^"]*"|'[^']*'|\/(?:\\.|[^/\n])+\/\w*)/g,
+  /["']?\b(?:testNamePattern|grepInvert|grep|tags)\b["']?\s*[:=]\s*(?:"[^"]*"|'[^']*'|\/(?:\\.|[^/\\\n])+\/\w*)/g,
   /\b(?:excludeTags|includeTags|excludeTestsMatching|includeTestsMatching|excludeCategories|exclude)\s*\(?\s*(?:"[^"]*"|'[^']*')/g,
   /\benabled\s*=\s*false\b|\bonlyIf\s*\{[^}]{0,400}\}/g,
 ];
@@ -88,7 +88,9 @@ export function leftOut(text: string): Set<string> {
     if (from < read) continue;
     read = uncommented.indexOf("]", from);
     if (read < 0) break;
-    for (const e of uncommented.slice(from, read).matchAll(/"[^"]*"|'[^']*'|\/(?:\\.|[^/\n])+\//g))
+    for (const e of uncommented
+      .slice(from, read)
+      .matchAll(/"[^"]*"|'[^']*'|\/(?:\\.|[^/\\\n])+\//g))
       out.add(`${m[1]} ${e[0].replace(/'/g, '"')}`);
   }
   return out;

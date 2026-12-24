@@ -79,7 +79,7 @@ export default [
       t.fails(early, "archive before its requirement is delivered");
       t.expect(/archive_requirements_pending/.test(t.out(early)), "says what is pending", early);
 
-      t.write(dir, "test/coupons.test.js", "// REQ-002\n");
+      t.writeTest(dir, "test/coupons.test.js", "REQ-002 SCN-002a: a coupon is applied");
       t.ok(t.sg(dir, "change", "approve", "add-coupons"), "a person approves the change");
       t.ok(t.sg(dir, "done", "REQ-002", "--strict"), "done --strict while the change is open");
       t.expect(

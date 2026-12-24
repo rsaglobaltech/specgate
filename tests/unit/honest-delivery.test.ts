@@ -259,6 +259,8 @@ function bddProject(
   for (const [name, script] of Object.entries(tools)) {
     write(dir, `tools/${name}`, `#!/bin/sh\n${script}\n`);
     fs.chmodSync(path.join(bin, name), 0o755);
+    // Windows finds a command by its extension, and would run the real tool otherwise.
+    write(dir, `tools/${name}.cmd`, `@sh "%~dp0${name}" %*\r\n`);
   }
   const run = (...args: string[]) =>
     runCli([...args, "--project-dir", dir], {

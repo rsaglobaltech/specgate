@@ -93,6 +93,12 @@ test("REQ-983 REQ-985: text made to keep a reader busy is read at once", () => {
     ["npmrc", of(".npmrc"), "\n".repeat(n)],
     ["npm flags", (s) => void scriptsCalled(s, {}), `npm${" --a".repeat(n)} !`],
     ["echo and spaces", (s) => void alwaysSucceeds(s), `x; echo${" ".repeat(n)}&`],
+    ["a pattern never closed", of("jest.config.js"), "grep: /" + "\\a".repeat(40)],
+    [
+      "a pattern never closed in a list",
+      of("jest.config.js"),
+      "exclude: [/" + "\\a".repeat(40) + "]",
+    ],
   ];
   for (const [name, run, text] of hostile) {
     const from = performance.now();

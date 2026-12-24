@@ -45,7 +45,7 @@ const isTest = (rel: string, text: string) => isTestByName(rel) || testCount(tex
 export function nameInCode(dir: string, files: Iterable<string>): (name: string) => boolean {
   const code = [...files].filter((f) => !isTestFile(f) && !besideTests(f) && isText(f));
   return (name) => {
-    const word = new RegExp(`(?<![\\w$])${name.replace(/\$/g, "\\$")}(?![\\w$])`);
+    const word = new RegExp(`(?<![\\w$])${name.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")}(?![\\w$])`);
     return code.some((f) => {
       try {
         const at = path.join(dir, f);

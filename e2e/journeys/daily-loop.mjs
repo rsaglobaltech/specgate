@@ -220,7 +220,11 @@ export default [
         "it is refunded",
         "the refund is logged",
       ]);
-      t.write(dir, "test/refund.test.js", `// ${req.id}\n`);
+      t.writeTest(
+        dir,
+        "test/refund.test.js",
+        `${req.id} ${req.id.replace("REQ", "SCN")}: the refund is logged`
+      );
       t.ok(t.sg(dir, "done", req.id, "--strict"), "done --strict");
       // Pin the link explicitly, then delete the file: a rotted link.
       t.ok(t.sg(dir, "req", "link", req.id, "--test", "test/refund.test.js"), "req link");

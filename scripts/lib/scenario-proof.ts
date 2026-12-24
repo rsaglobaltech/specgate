@@ -11,6 +11,7 @@ import { requirementsIn } from "../../packages/core/src/domain/DerivedMatrix";
 import { withoutFences } from "../../packages/core/src/domain/QuotedText";
 import { unprovedScenarios } from "../../packages/core/src/domain/ScenarioProof";
 import type { UnprovedScenario } from "../../packages/core/src/domain/ScenarioProof";
+import { replaceBetween } from "../../packages/core/src/domain/TextBetween";
 import { skippedTestNaming } from "../../packages/core/src/domain/SkippedTests";
 import { artifactFile, declaredPaths } from "../../packages/core/src/domain/DeclaredArtifacts";
 import { readDerivationSources } from "../../packages/core/src/infrastructure/DerivedMatrixSources";
@@ -110,11 +111,8 @@ function delivered(files: Iterable<[rel: string, text: string]>): Map<string, Se
     for (const section of text.split(/^(?=#{2,4}\s+(?:Requirement:\s*)?REQ-)/m)) {
       const req = requirementsIn(section)[0];
       if (!req || !DELIVERED.test(req.trace.status || "")) continue;
-      const said = section
-        .split(/^## /m)
-        .slice(section.startsWith("## ") ? 1 : 0)[0]
-        .replace(/^#+\s+/, "")
-        .replace(/<!--[\s\S]*?-->/g, "")
+      const own = section.split(/^## /m).slice(section.startsWith("## ") ? 1 : 0)[0];
+      const said = replaceBetween(own.replace(/^#+\s+/, ""), "<!--", "-->")
         .replace(/\s+/g, " ")
         .trim();
       out.set(req.id, (out.get(req.id) || new Set()).add(said));

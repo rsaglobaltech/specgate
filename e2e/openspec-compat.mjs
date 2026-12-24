@@ -108,7 +108,10 @@ try {
   }
   ok("verify fails the archived scenario that no test names");
   fs.mkdirSync(path.join(app, "test"));
-  fs.writeFileSync(path.join(app, "test", "clock.test.js"), `// ${id}\n`);
+  fs.writeFileSync(
+    path.join(app, "test", "clock.test.js"),
+    `// ${id}\nrequire("node:test")("a fix inside is accepted", () => {});\n`
+  );
   const green = verify(app);
   if (green.status !== 0) fail("verify must pass once a test names the scenario", green.raw);
   ok("verify passes once a test names it");

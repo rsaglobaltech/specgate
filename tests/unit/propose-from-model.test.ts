@@ -83,7 +83,7 @@ test("REQ-1015 SCN-1015b: the agent named is called with the drafting guide", ()
     const agent = path.join(dir, "..", "agent.js");
     fs.writeFileSync(
       agent,
-      `let t="";process.stdin.on("data",(d)=>t+=d).on("end",()=>require("node:fs").writeFileSync(${JSON.stringify(seen)},t+process.argv.slice(2).join(" ")));\n`
+      `let t="";process.stdin.on("data",(d)=>t+=d).on("end",()=>require("node:fs").writeFileSync(require("node:path").join(__dirname,"seen.txt"),t+process.argv.slice(2).join(" ")));\n`
     );
     const r = from(dir, "boards", "--agent", `node ${JSON.stringify(agent)}`);
     assert.ok(fs.existsSync(seen), r.stdout + r.stderr);
