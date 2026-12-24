@@ -1,0 +1,13 @@
+▶ dist/tests/unit/weak-proof.test.js
+✔ REQ-1010 SCN-1010a: code right only under the runner is said, with its line (1781.385416ms)
+✔ REQ-1010 SCN-1010b: the same in a test, or in a configuration file, is not said (1468.368708ms)
+✔ REQ-1010: what was there before the branch is not said (1548.625542ms)
+✔ REQ-1010: reading the runner's variable is told from setting it or naming it (0.387292ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4851.801583

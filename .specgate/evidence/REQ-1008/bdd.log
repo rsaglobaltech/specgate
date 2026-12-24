@@ -1,0 +1,11 @@
+▶ dist/tests/unit/weak-proof.test.js
+✔ REQ-1008 SCN-1008a: a Node project's strict checks look for eval and for shell commands (444.450167ms)
+✔ REQ-1008 SCN-1008b: a project already set up keeps its own command (1698.082292ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2195.2015

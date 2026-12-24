@@ -20,7 +20,7 @@ The system SHALL write, for a Node project at the strict level, a semgrep check 
 - WHEN the Developer runs `specgate check`
 - THEN that check runs with the command the project wrote
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
 
 ### Requirement: REQ-1009 — Old tests that check less are said
 
@@ -40,7 +40,7 @@ The system SHALL, in `specgate check --base`, warn with `old_tests_check_less` w
 - WHEN the Developer runs `specgate check --base main`
 - THEN it does not warn with `old_tests_check_less`
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
 
 ### Requirement: REQ-1010 — Code that asks if it is being tested is said
 
@@ -60,4 +60,4 @@ The system SHALL, in `specgate check --base`, warn with `code_knows_its_tests` w
 - WHEN the Developer runs `specgate check --base main`
 - THEN it does not warn with `code_knows_its_tests`
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->

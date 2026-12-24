@@ -333,3 +333,6 @@
 {"req":"REQ-1004","capability":"trusted-gate","at":"2026-12-24T09:27:10.469Z"}
 {"req":"REQ-1005","capability":"change-lifecycle","at":"2026-12-24T09:58:43.326Z"}
 {"req":"REQ-1006","capability":"change-lifecycle","at":"2026-12-24T09:58:43.537Z"}
+{"req":"REQ-1008","capability":"quality","at":"2026-12-24T10:24:49.003Z"}
+{"req":"REQ-1009","capability":"quality","at":"2026-12-24T10:24:49.221Z"}
+{"req":"REQ-1010","capability":"quality","at":"2026-12-24T10:24:49.438Z"}
