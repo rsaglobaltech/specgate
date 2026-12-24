@@ -4,7 +4,7 @@
 
 ### Requirement: REQ-1005 — A proposal says what the request leaves open
 
-The system SHALL give the discover.md of a new change a section `## Open points`, which asks for what the request does not say — a rule or an exception that exists already and meets this one, what happens when it is repeated, expires or reaches a limit, and who else is affected —, one line each: `- Q: <question> → <answer>`, answered by the person, or `- Assumed: <what>`, decided by the author; or `- None: <why>`. It SHALL refuse the approval of a change whose section is there and holds none of these with `open_points_unwritten`, and SHALL warn with it when the section is missing. `specgate change validate` SHALL say the same.
+The system SHALL give the discover.md of a new change a section `## Open points`, which asks for what the request does not say — a rule or an exception that exists already and meets this one, what happens when it is repeated, expires or reaches a limit, and who else is affected —, one line each: `- Q: <question> → <answer>`, answered by the person, or `- Assumed: <what>`, decided by the author; or `- None: <why>`. It SHALL refuse the approval of a change whose section is there and holds none of these with `open_points_unwritten`, and SHALL warn with it, and approve, when the section is missing or the whole discover.md is still as `propose` wrote it. `specgate change validate` SHALL say the same.
 
 > In the exam, Codex was told "What the request leaves open is a question here" in three tasks, asked in none, and filled in every section of the template in all three (SG-25).
 
@@ -17,6 +17,12 @@ The system SHALL give the discover.md of a new change a section `## Open points`
 #### Scenario: SCN-1005b — A change opened before this
 
 - GIVEN an open change whose discover.md has no such section
+- WHEN the Developer runs `specgate change approve`
+- THEN it is approved, with the warning `open_points_unwritten`
+
+#### Scenario: SCN-1005c — A discover.md nobody wrote
+
+- GIVEN a new change with its delta written and its discover.md as `propose` left it
 - WHEN the Developer runs `specgate change approve`
 - THEN it is approved, with the warning `open_points_unwritten`
 

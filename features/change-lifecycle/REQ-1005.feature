@@ -12,3 +12,9 @@ Feature: A proposal says what the request leaves open
     Given an open change whose discover.md has no such section
     When the Developer runs `specgate change approve`
     Then it is approved, with the warning `open_points_unwritten`
+
+  @REQ-1005 @SCN-1005c
+  Scenario: A discover.md nobody wrote
+    Given a new change with its delta written and its discover.md as `propose` left it
+    When the Developer runs `specgate change approve`
+    Then it is approved, with the warning `open_points_unwritten`
