@@ -8,10 +8,10 @@ Feature: The tests that reach the change, by what knows it best
     Then those two test files run, and no other
 
   @REQ-995 @SCN-995b
-  Scenario: A module and the ones that depend on it
-    Given a Maven build whose module `web` depends on `core`, and a module `mail` on none, and a branch that changes a class of `core`
-    When the Developer runs `specgate check`
-    Then the tests of `core` and `web` run, and those of `mail` do not
+  Scenario: What every test loads first
+    Given a Jest project whose `setupFilesAfterEnv` file imports `src/clock.ts` through another file, and one test file that imports it
+    When the Developer runs `specgate check` on a branch that changed `src/clock.ts`
+    Then the whole suite runs, and it says that every test loads that file
 
   @REQ-995 @SCN-995c
   Scenario: Shared code
