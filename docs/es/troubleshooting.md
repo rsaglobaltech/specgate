@@ -1,4 +1,4 @@
-<!-- translation-of: 64b09079c03a -->
+<!-- translation-of: b678a3c5bd62 -->
 <!-- specgate:allow-placeholders — this guide quotes the {{VAR}} template syntax. -->
 
 # Resolución de problemas
@@ -78,7 +78,7 @@ a mano; corrige la fuente y deja que `specgate check` la regenere.
 | --- | --- | --- |
 | `apply_no_test` | Ningún test nombra aún el requisito | Escribe primero el test y nombra `REQ-007` en él |
 | `apply_scenario_not_proved` | Un escenario no tiene test que lo nombre, o solo uno omitido | Escribe un test para cada escenario de la lista, nombrando `SCN-007a` |
-| `apply_no_scenario_ran` | El comando de los escenarios pasó sin ejecutar ninguno | Corrige `bdd_cmd`, o etiqueta los escenarios con su requisito |
+| `apply_no_scenario_ran` | El comando de los escenarios no ejecutó ninguno, o el proyecto no tiene runner | Corrige `bdd_cmd`, o etiqueta los escenarios con su requisito |
 | `done_validate_failed` | `apply` ejecutó el gate y falló; no se escribió nada | Corrige lo que se lista encima y vuelve a ejecutar `apply` |
 | `done_tests_failed` | Los tests fallaron durante `apply` | Corrígelos; `apply` no marca nada hasta que pasan |
 | `done_needs_clarification` | El requisito espera la respuesta a una pregunta abierta | Respóndela en `questions.md` y quita `Needs Clarification` de su trace |

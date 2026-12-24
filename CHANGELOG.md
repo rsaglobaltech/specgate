@@ -14,6 +14,9 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 - **A delivery proves every scenario**: `apply` refuses naming those no test names, and `check --base` fails for what the branch delivers (REQ-977).
 - A skipped test proves nothing and links nothing (REQ-978).
 - A scenarios' command that ran no scenario is no proof: `apply_no_scenario_ran` (REQ-979).
+- **`apply` and `check` share the suite that passed**: the same tests on the same code run once; `apply --no-cache` runs them (REQ-989).
+- `apply` refuses before running anything when no run is needed to know it: no approval, no scenario runner (REQ-990).
+- Agents are told to deliver the finished requirements of a change with one `apply` (REQ-991).
 - Approving a change gives an id to every scenario without one (REQ-980).
 
 ### Fixed

@@ -19,7 +19,7 @@ specgate apply <REQ-NNN> --json
 
 ## Guidance
 
-- One requirement at a time — `status` is the queue.
+- Write one requirement at a time — `status` is the queue —, running only the tests it touches; then deliver the finished ones of the change with one `specgate apply REQ-007 REQ-008`, not a `check` after each: the whole suite runs once.
 - Write the test first and **name the requirement in it** (`REQ-007` in the test's name; a comment counts only while `.specgate/gate.yaml` does not say `link: strict`). That mention is the link: no `req link`, no matrix edit.
 - Every scenario of the requirement needs a test that names it (`SCN-007a`) and runs: `apply` refuses naming the ones left. A test that names only `REQ-007`, or is skipped, proves none.
 - With `bdd: required`, once the test is written and before the code, run `specgate evidence before REQ-NNN`: what the flow did before the change, kept beside what `apply` keeps after.

@@ -16,14 +16,14 @@ specgate doctor
 
 ## Index by code
 
-| Codes                                                                                                                                                                                                                                                                                                              | Section                                 |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
+| Codes                                                                                                                                                                                                                                                                                                                                     | Section                                 |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
 | `tests_not_configured`, `check_tests_failed`, `check_arch_failed`, `check_validate_failed`, `check_change_invalid`, `scenario_steps_unwritten`, `scenario_placeholder_step`, `scenario_not_covered`, `scenario_not_proved`, `[TDD-1]`, `declared_artifact_missing`, `requirement_template_obligation`, `id_taken_on_base`, `matrix_stale` | [The gate](#the-gate)                   |
-| `apply_no_test`, `apply_scenario_not_proved`, `apply_no_scenario_ran`, `done_validate_failed`, `done_tests_failed`, `done_needs_clarification`, `archive_requirements_pending`, `archive_draft_not_ready`                                                                                                                                                                | [Apply and archive](#apply-and-archive) |
-| `D1`–`D12`, `draft_no_brief`, `draft_module_not_in_brief`, `draft_agent_failed`, `draft_agent_needs_git`, `draft_brief_text_lost`, `draft_brief_body_changed`                                                                                                                                                      | [Drafting](#drafting)                   |
-| `T1`–`T9`, `ticket_*`, `pr_failed`, `change_overlap`, `change_id_clash`, `change_base_moved`                                                                                                                                                                                                                       | [Tickets](#tickets)                     |
-| `requirement_scenario_unrunnable`, `agent_rewrote_gate_command`                                                                                                                                                                                                                                                    | [Harness](#harness)                     |
-| `alm_config_unread_key`                                                                                                                                                                                                                                                                                            | [Tickets](#tickets)                     |
+| `apply_no_test`, `apply_scenario_not_proved`, `apply_no_scenario_ran`, `done_validate_failed`, `done_tests_failed`, `done_needs_clarification`, `archive_requirements_pending`, `archive_draft_not_ready`                                                                                                                                 | [Apply and archive](#apply-and-archive) |
+| `D1`–`D12`, `draft_no_brief`, `draft_module_not_in_brief`, `draft_agent_failed`, `draft_agent_needs_git`, `draft_brief_text_lost`, `draft_brief_body_changed`                                                                                                                                                                             | [Drafting](#drafting)                   |
+| `T1`–`T9`, `ticket_*`, `pr_failed`, `change_overlap`, `change_id_clash`, `change_base_moved`                                                                                                                                                                                                                                              | [Tickets](#tickets)                     |
+| `requirement_scenario_unrunnable`, `agent_rewrote_gate_command`                                                                                                                                                                                                                                                                           | [Harness](#harness)                     |
+| `alm_config_unread_key`                                                                                                                                                                                                                                                                                                                   | [Tickets](#tickets)                     |
 
 ## Installation
 
@@ -77,7 +77,7 @@ hand; fix the source and let `specgate check` regenerate it.
 | ------------------------------ | -------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | `apply_no_test`                | No test names the requirement yet                                    | Write the test first and name `REQ-007` in it                                 |
 | `apply_scenario_not_proved`    | A scenario has no test that names it, or only a skipped one          | Write a test for each scenario it lists, naming `SCN-007a`                    |
-| `apply_no_scenario_ran`        | The scenarios' command passed and ran none of them                   | Fix `bdd_cmd`, or tag the scenarios with their requirement                    |
+| `apply_no_scenario_ran`        | The scenarios' command ran none, or the project has no runner for it | Fix `bdd_cmd`, or tag the scenarios with their requirement                    |
 | `done_validate_failed`         | `apply` ran the gate and it failed; nothing was written              | Fix what is listed above it and run `apply` again                             |
 | `done_tests_failed`            | The tests failed during `apply`                                      | Fix them; `apply` marks nothing until they pass                               |
 | `done_needs_clarification`     | The requirement waits for an answer to an open question              | Answer it in `questions.md`, then remove `Needs Clarification` from its trace |
@@ -92,20 +92,20 @@ A draft is a change opened from a brief or a ticket. The **D-rules** are the
 drafting checklist that runs on it, D1 to D12; each is explained in
 [From a client brief](from-a-brief.md#3-check-the-draft).
 
-| Code or symptom                                     | Cause                                                       | Fix                                                                   |
-| --------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------- |
-| `draft_no_brief`                                    | No `docs/brief.md`                                          | `specgate propose --from-brief --new-brief` writes one to fill in     |
-| `draft_module_not_in_brief`                         | The module is not listed under `modules:` in the brief      | Add it there                                                          |
-| `draft_guide_no_modules`                            | `--guide cards` on a brief whose front matter lists no module | `specgate propose --from-brief --guide setup` first                 |
-| D6: a value is not in the brief                     | The draft uses a number or a name its source does not state | Ask the client, or record it in `assumptions.md`                      |
-| D17: a quote is not in the brief                    | A requirement's `> Brief:` line quotes words the brief does not have | Quote the brief's own sentence, or drop the requirement        |
-| D7: an open question                                | A question no requirement waits for                         | Make the requirement it blocks wait for it, or answer it              |
-| `draft_agent_failed`                                | The agent command did not run or failed                     | Run the command on its own first; or paste the prompt into your agent |
-| Studio: an answer said "Saved" and nothing changed (0.27 and earlier) | `questions.md` had no `Answer` column | Upgrade to 0.28.1, or add `Answer` and `Status` columns to the table |
-| Studio: **Approve the draft** never enables | A question is open, or answered while its requirement still waits | 0.28.1 lists each blocker with its action; on 0.27, remove `status="Needs Clarification"` and write the answer into the requirement |
-| `draft_agent_needs_git`                             | `--agent` works only in a git repository                    | `git init`, or paste the prompt into your agent                       |
-| "Undone — the agent wrote outside the draft"        | The agent changed files outside the change                  | Nothing to do: Specgate reverted them                                 |
-| `draft_brief_text_lost`, `draft_brief_body_changed` | The agent changed the brief's own text                      | Nothing to do: Specgate restored it; try again, or write it yourself  |
+| Code or symptom                                                       | Cause                                                                | Fix                                                                                                                                 |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `draft_no_brief`                                                      | No `docs/brief.md`                                                   | `specgate propose --from-brief --new-brief` writes one to fill in                                                                   |
+| `draft_module_not_in_brief`                                           | The module is not listed under `modules:` in the brief               | Add it there                                                                                                                        |
+| `draft_guide_no_modules`                                              | `--guide cards` on a brief whose front matter lists no module        | `specgate propose --from-brief --guide setup` first                                                                                 |
+| D6: a value is not in the brief                                       | The draft uses a number or a name its source does not state          | Ask the client, or record it in `assumptions.md`                                                                                    |
+| D17: a quote is not in the brief                                      | A requirement's `> Brief:` line quotes words the brief does not have | Quote the brief's own sentence, or drop the requirement                                                                             |
+| D7: an open question                                                  | A question no requirement waits for                                  | Make the requirement it blocks wait for it, or answer it                                                                            |
+| `draft_agent_failed`                                                  | The agent command did not run or failed                              | Run the command on its own first; or paste the prompt into your agent                                                               |
+| Studio: an answer said "Saved" and nothing changed (0.27 and earlier) | `questions.md` had no `Answer` column                                | Upgrade to 0.28.1, or add `Answer` and `Status` columns to the table                                                                |
+| Studio: **Approve the draft** never enables                           | A question is open, or answered while its requirement still waits    | 0.28.1 lists each blocker with its action; on 0.27, remove `status="Needs Clarification"` and write the answer into the requirement |
+| `draft_agent_needs_git`                                               | `--agent` works only in a git repository                             | `git init`, or paste the prompt into your agent                                                                                     |
+| "Undone — the agent wrote outside the draft"                          | The agent changed files outside the change                           | Nothing to do: Specgate reverted them                                                                                               |
+| `draft_brief_text_lost`, `draft_brief_body_changed`                   | The agent changed the brief's own text                               | Nothing to do: Specgate restored it; try again, or write it yourself                                                                |
 
 ## Tickets
 
@@ -158,19 +158,19 @@ does not read. The message names the provider that would; see
 The **harness** (`specgate harness run`) builds requirements with an agent,
 unattended, one git worktree per requirement. See [The harness](harness.md).
 
-| Code or symptom                                    | Cause                                                   | Fix                                                                 |
-| -------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------- |
-| `requirement_scenario_unrunnable`                  | The requirement's scenario cannot run yet               | Write its feature file and steps first                              |
-| The attempt ended at `write-scope`                 | The agent edited the specification it is judged against | Nothing to do: the attempt is refused; fix the prompt if it repeats |
-| The attempt ended at `no-op`                       | The agent wrote no file                                 | Check the agent's write permissions and its command                 |
-| `agent_rewrote_gate_command`                       | The agent changed the script your test command runs     | Refused; the gate command is part of the contract                   |
-| The first attempt is spent installing dependencies | A new worktree has no `node_modules`                    | Leave the default `--setup-cmd`, or set your install command        |
-| A `harness/REQ-…` branch already exists            | An earlier run                                          | `--resume` to continue it, or `--force` to start over               |
-| `quality check: <name>` failed                     | A [quality check](quality.md) found something new       | Read its findings; take the baseline if it is old debt              |
-| `Docker is not running here`                       | A quality check runs in Docker, or the tests use Testcontainers; `harness run` and the studio's Build stop before any agent | Start Docker Desktop, or the daemon                                 |
-| `the tests need Docker, which they could not reach` | Docker stopped while the tests ran                      | Start Docker Desktop and run it again: the agent is not asked       |
-| The studio's Build says files are uncommitted      | Work in progress outside the specification              | Commit or stash it; the studio commits only the specification       |
-| The studio says the folder holds files             | Its new-project step only uses an empty folder          | `specgate init` adopts the folder, keeping its files                |
+| Code or symptom                                     | Cause                                                                                                                       | Fix                                                                 |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `requirement_scenario_unrunnable`                   | The requirement's scenario cannot run yet                                                                                   | Write its feature file and steps first                              |
+| The attempt ended at `write-scope`                  | The agent edited the specification it is judged against                                                                     | Nothing to do: the attempt is refused; fix the prompt if it repeats |
+| The attempt ended at `no-op`                        | The agent wrote no file                                                                                                     | Check the agent's write permissions and its command                 |
+| `agent_rewrote_gate_command`                        | The agent changed the script your test command runs                                                                         | Refused; the gate command is part of the contract                   |
+| The first attempt is spent installing dependencies  | A new worktree has no `node_modules`                                                                                        | Leave the default `--setup-cmd`, or set your install command        |
+| A `harness/REQ-…` branch already exists             | An earlier run                                                                                                              | `--resume` to continue it, or `--force` to start over               |
+| `quality check: <name>` failed                      | A [quality check](quality.md) found something new                                                                           | Read its findings; take the baseline if it is old debt              |
+| `Docker is not running here`                        | A quality check runs in Docker, or the tests use Testcontainers; `harness run` and the studio's Build stop before any agent | Start Docker Desktop, or the daemon                                 |
+| `the tests need Docker, which they could not reach` | Docker stopped while the tests ran                                                                                          | Start Docker Desktop and run it again: the agent is not asked       |
+| The studio's Build says files are uncommitted       | Work in progress outside the specification                                                                                  | Commit or stash it; the studio commits only the specification       |
+| The studio says the folder holds files              | Its new-project step only uses an empty folder                                                                              | `specgate init` adopts the folder, keeping its files                |
 
 ### When another attempt cannot help
 
@@ -184,23 +184,23 @@ tests with a broken build do not count as delivered.
 
 ## CI
 
-| Symptom                                          | Cause                                                  | Fix                                                                                      |
-| ------------------------------------------------ | ------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| A pull request was merged while the gate was red | The CI job is not a required check                     | Protect the base branch: [require the check](first-pr.md#make-the-gate-a-required-check) |
-| CI changed behaviour after a Specgate release    | It should not: `specgate ci init` pins the version     | After upgrading the package, run `specgate ci init --force` to move the pin              |
-| CI "runs no tests"                               | No test command is configured yet                      | `specgate config set test_cmd "<command>"` — the gate reads it, no change to the CI file  |
-| `matrix_stale` only in CI                        | The regenerated matrix was not committed               | Run `specgate check` locally and commit `traceability.md`                                |
+| Symptom                                          | Cause                                              | Fix                                                                                      |
+| ------------------------------------------------ | -------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| A pull request was merged while the gate was red | The CI job is not a required check                 | Protect the base branch: [require the check](first-pr.md#make-the-gate-a-required-check) |
+| CI changed behaviour after a Specgate release    | It should not: `specgate ci init` pins the version | After upgrading the package, run `specgate ci init --force` to move the pin              |
+| CI "runs no tests"                               | No test command is configured yet                  | `specgate config set test_cmd "<command>"` — the gate reads it, no change to the CI file |
+| `matrix_stale` only in CI                        | The regenerated matrix was not committed           | Run `specgate check` locally and commit `traceability.md`                                |
 
 ## Agents
 
-| Symptom                                            | Cause                                 | Fix                                                                 |
-| -------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------- |
-| The agent does not know the `/specgate:*` commands | They were not installed for that tool | `specgate agents init --tool <name>`                                |
-| `agents init` left a file as it was                | Existing files are never overwritten  | `specgate agents init --force`, after checking what you would lose  |
+| Symptom                                                     | Cause                                                                      | Fix                                                                                                                      |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| The agent does not know the `/specgate:*` commands          | They were not installed for that tool                                      | `specgate agents init --tool <name>`                                                                                     |
+| `agents init` left a file as it was                         | Existing files are never overwritten                                       | `specgate agents init --force`, after checking what you would lose                                                       |
 | The agent stops: "the stack is TBD and I may not choose it" | `adopt` found no build manifest, so `AGENTS.md` leaves the stack undecided | `specgate config set stack "<yours>"` and `config set testing "<yours>"`; for a new application, `specgate init --forja` |
-| The agent edits the spec or a test to get to green | It treats the contract as code        | Point it at `AGENTS.md`; the harness refuses such an attempt anyway |
-| Studio Build: "The assistant is not configured" | No `agent` in `harness.config.yaml` | Choose one in Build (0.28.1), or `specgate config set agent "claude -p < {prompt_file}"` |
-| The agent cannot read the prompt on Windows | A temp folder with a space (0.27) | 0.28.1 quotes such a path; or set `TEMP` to a folder without spaces |
+| The agent edits the spec or a test to get to green          | It treats the contract as code                                             | Point it at `AGENTS.md`; the harness refuses such an attempt anyway                                                      |
+| Studio Build: "The assistant is not configured"             | No `agent` in `harness.config.yaml`                                        | Choose one in Build (0.28.1), or `specgate config set agent "claude -p < {prompt_file}"`                                 |
+| The agent cannot read the prompt on Windows                 | A temp folder with a space (0.27)                                          | 0.28.1 quotes such a path; or set `TEMP` to a folder without spaces                                                      |
 
 See [Agents](agents.md) and [Choosing and wiring your agent](agent-setup.md).
 

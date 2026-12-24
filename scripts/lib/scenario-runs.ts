@@ -58,6 +58,10 @@ export function scenarioRunKind(run: {
   return run.exitCode === 0 ? "ran" : "none";
 }
 
+/** tests-run-once REQ-990: `command` needs a Gherkin runner the project does not depend on — known without running it. */
+export const runnerMissing = (projectDir: string, command: string): boolean =>
+  NEEDS_RUNNER.test(command) && !projectHasGherkinRunner(projectDir);
+
 /** The same, asked of a project's run. */
 export const ranScenarios = (
   projectDir: string,

@@ -1,4 +1,4 @@
-<!-- translation-of: b2f54e94351b -->
+<!-- translation-of: b5122e00073f -->
 # Un gate más rápido
 
 El gate cuesta lo que cuesta tu suite de tests, y la suite crece con cada
@@ -70,6 +70,12 @@ ejecución que falla olvida lo que ejecutó.
 lo hace —también con `--affected`, que ignora (`affected_ignored_ci`)— y nunca
 usa la caché. `apply` rellena `{files}` con los archivos de test del requisito
 que entrega.
+
+`check` y `apply` comparten lo que pasó: si la suite completa pasó en uno y nada
+ha cambiado desde entonces, el otro no la repite y lo dice. `--no-cache` la
+ejecuta. Una entrega que solo ejecutó sus propios tests no cuenta como la suite
+completa. Entrega juntos los requisitos que terminaste —`specgate apply REQ-007
+REQ-008`— y la suite se ejecuta una vez para todos.
 
 Un test que llega al código arrancando un proceso o un navegador lo selecciona
 la matriz, a través de su requisito, no de sus imports. Nombra el requisito en

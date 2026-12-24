@@ -49,7 +49,7 @@ export function sessionContext(cwd: string): string {
     }
     lines.push(
       "",
-      "Rules: one requirement at a time; write the test first, naming its REQ-NNN; `specgate check` before saying it is done; never edit the specs to make a test pass; never archive a change without the person who reviews it."
+      "Rules: write one requirement at a time, its test first, naming its REQ-NNN; deliver the finished ones with one `specgate apply`; `specgate check` before saying it is done; never edit the specs to make a test pass; never archive a change without the person who reviews it."
     );
     const text = lines.join("\n");
     return text.length < MAX ? text : `${text.slice(0, MAX - 2)}…`;

@@ -75,9 +75,9 @@ This project uses specgate. Read AGENTS.md first.
 Build the next requirement:
 1. Run `specgate status` and take the next requirement it names.
 2. Write its test first, naming the requirement (REQ-NNN); see it fail.
-3. Write the code until `specgate check` passes.
-4. Run `specgate apply <REQ>`.
-Repeat one requirement at a time. Stop when status names a step for a person.
+3. Write the code until its tests pass. Repeat for the other requirements of the change.
+4. Deliver them with one `specgate apply <REQ> <REQ>`.
+Repeat from 1. Stop when status names a step for a person.
 ```
 
 Or leave it to the harness: `specgate harness run` gives each requirement to the

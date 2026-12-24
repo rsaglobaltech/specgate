@@ -68,6 +68,12 @@ does — with `--affected` too, which it ignores (`affected_ignored_ci`) — and
 never uses the cache. `apply` fills `{files}` with the test files of the
 requirement it delivers.
 
+`check` and `apply` share what passed: when the whole suite passed in one and
+nothing changed since, the other does not run it again and says so.
+`--no-cache` runs it. A delivery that ran only its own tests does not count as
+the whole suite. Deliver the requirements you finished together —
+`specgate apply REQ-007 REQ-008` — and the suite runs once for all.
+
 A test that reaches code by starting a process or a browser is selected by
 the matrix, through its requirement — not by its imports. Name the
 requirement in it, and `--affected` finds it.

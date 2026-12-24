@@ -157,10 +157,10 @@ export const STAGES: Record<string, Stage> = {
     summary: "Implement the change: write the tests first, then the code.",
     rules: [
       "Only once a person approved the change: before that, write no test and no code — what the request leaves open is a question in the delta or discover.md, never a decision in the code.",
-      "Work one requirement at a time. `specgate status` is the queue.",
+      "Write one requirement at a time — its test, then its code — running only the tests it touches. `specgate status` is the queue.",
       "The scenario in the delta is the acceptance criterion — implement to it, not around it.",
       "Write the test first and mention the requirement's REQ-NNN in it — that mention is the link.",
-      "Close each requirement with `specgate apply REQ-NNN`: it runs the gate first and writes nothing while it fails.",
+      "Once the change's requirements are written, deliver them together: `specgate apply REQ-NNN` takes several, as in `specgate apply REQ-031 REQ-032 REQ-033`. It runs the gate and the whole suite once for all, and writes nothing of one that fails — not a `check` after each.",
       "Do not edit `docs/specs/traceability.md` by hand — it is generated (`specgate matrix`, and `specgate check` refreshes it).",
     ],
     nextCommand: "specgate check",

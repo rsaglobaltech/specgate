@@ -60,9 +60,9 @@ export function agentPrompt(kind: PromptKind, state: PromptState, module?: strin
       "Build the next requirement:",
       "1. Run `specgate status`. Take the next requirement it names.",
       "2. Write its test first, naming the requirement; see it fail.",
-      "3. Write the code until `specgate check` passes.",
-      "4. Run `specgate apply <REQ>`: it is refused unless the gate passes.",
-      "5. Repeat from 1, one requirement at a time. Stop when status names a step for a person (a review, an answer, an archive).",
+      "3. Write the code until its tests pass, running only the tests it touches. Repeat for the other requirements of the change.",
+      "4. Deliver them with one `specgate apply <REQ> <REQ>`: it runs the gate and the whole suite once, and refuses what does not pass.",
+      "5. Repeat from 1. Stop when status names a step for a person (a review, an answer, an archive).",
       ""
     );
   } else {
