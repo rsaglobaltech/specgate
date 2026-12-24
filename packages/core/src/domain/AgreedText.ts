@@ -4,7 +4,7 @@
  * `openspec/` files in, the differences out.
  */
 import type { Diagnostic } from "./Diagnostic";
-import { error } from "./Diagnostic";
+import { error, warning } from "./Diagnostic";
 import { slug, type SourceText } from "./ForeignSpec";
 import { DELTA_SPEC, MAIN_SPEC, requirementBlocks } from "./OpenSpecReader";
 
@@ -17,16 +17,12 @@ interface Said {
   line: number;
 }
 type Texts = Map<string, Said>;
+type Blocks = ReturnType<typeof requirementBlocks>;
 
 const flat = (lines: readonly string[]) => lines.join(" ").replace(/\s+/g, " ").trim();
 
 /** Each requirement and each scenario of some blocks, by its id. */
-function add(
-  out: Texts,
-  capability: string,
-  file: string,
-  blocks: ReturnType<typeof requirementBlocks>
-) {
+function add(out: Texts, capability: string, file: string, blocks: Blocks) {
   const put = (id: string, requirement: string, title: string, line: number, body: string[]) => {
     const said = out.get(id) ?? { title, texts: new Set<string>(), requirement, file, line };
     said.texts.add(flat(body));
@@ -66,24 +62,37 @@ interface ArchivedDeltas {
 const RENAMED_FROM = /^\s*[-*]?\s*FROM:\s*`?(?:###\s+)?Requirement:\s*([^`\n]+?)`?\s*$/i;
 const RENAMED_TO = /^\s*[-*]?\s*TO:\s*`?(?:###\s+)?Requirement:\s*([^`\n]+?)`?\s*$/i;
 
-/** The deltas of the changes archived now that were not at the base. */
+/**
+ * The deltas of the changes archived now that were not at the base, and what an
+ * open change says that the specification already does: OpenSpec can write a
+ * change into it before the archive.
+ */
 export function archivedSince(
   before: readonly SourceText[],
   after: readonly SourceText[]
 ): ArchivedDeltas {
   const archive = (f: SourceText) => {
     const m = DELTA_SPEC.exec(f.path);
-    return m && m[1] ? { change: m[2], capability: m[3] } : null;
+    return m ? { archived: Boolean(m[1]), change: m[2], capability: m[3] } : null;
   };
-  const known = new Set(before.map((f) => archive(f)?.change));
+  const known = new Set(before.map(archive).flatMap((c) => (c?.archived ? [c.change] : [])));
+  const now = agreedTexts(after);
   const says: Texts = new Map();
   const [modified, removed] = [new Set<string>(), new Set<string>()];
   const renamed = new Map<string, string>();
   for (const f of after) {
     const at = archive(f);
-    if (!at || known.has(at.change)) continue;
+    if (!at || (at.archived && known.has(at.change))) continue;
     const id = (name: string) => `openspec:${at.capability}/${slug(name)}`;
-    const blocks = requirementBlocks(f.source);
+    /** The specification says it as this block does. */
+    const written = (b: Blocks[number]) => {
+      const block: Texts = new Map();
+      add(block, at.capability, f.path, [b]);
+      return b.section === "REMOVED"
+        ? !now.has(id(b.name))
+        : [...block].every(([k, s]) => [...s.texts].every((t) => now.get(k)?.texts.has(t)));
+    };
+    const blocks = requirementBlocks(f.source).filter((b) => at.archived || written(b));
     for (const b of blocks) {
       if (b.section === "REMOVED") removed.add(id(b.name));
       if (b.section === "MODIFIED") modified.add(id(b.name));
@@ -98,7 +107,8 @@ export function archivedSince(
     for (const line of f.source.split(/\r?\n/)) {
       from = RENAMED_FROM.exec(line)?.[1] ?? from;
       const to = RENAMED_TO.exec(line)?.[1];
-      if (from && to) renamed.set(id(from), id(to));
+      if (from && to && (at.archived || (now.has(id(to)) && !now.has(id(from)))))
+        renamed.set(id(from), id(to));
       if (to) from = "";
     }
   }
@@ -119,16 +129,16 @@ export function agreedTextChanged(
   const now = agreedTexts(after);
   const { says, removed, renamed } = archivedSince(before, after);
   const out: Diagnostic[] = [];
-  const said = (id: string, was: Said, message: string) =>
+  const said = (id: string, was: Said, message: string, lost: boolean) =>
     out.push(
-      error(
+      (lost ? error : warning)(
         "V8_agreed_text_changed",
-        `${message} — against ${since}, and no change archived on this branch says so.`,
+        `${message} — against ${since}, and no change of OpenSpec on this branch says so.`,
         {
           target: id,
           file: now.get(id)?.file ?? was.file,
           line: now.get(id)?.line ?? was.line,
-          fix: "Put it back as it was, or change it through OpenSpec: a change that modifies it, archived on this branch.",
+          fix: "Put it back as it was, or change it through OpenSpec: a change that modifies or removes it, archived on this branch.",
         }
       )
     );
@@ -146,13 +156,14 @@ export function agreedTextChanged(
       // Its requirement gone says it for all its scenarios; a delta that leaves one out removes it.
       const whole = id !== was.requirement && !now.has(requirement);
       const dropped = id !== was.requirement && says.has(requirement) && !agreed;
-      if (!whole && !dropped) said(id, was, `${what} is gone`);
+      if (!whole && !dropped) said(id, was, `${what} is gone`, true);
       continue;
     }
     const known = [...is.texts].every((t) => was.texts.has(t) || agreed?.texts.has(t));
     const kept = Boolean(agreed) || [...was.texts].every((t) => is.texts.has(t));
-    if (!known || !kept)
-      said(id, was, `${what} was ${quoted(was.texts)} and is ${quoted(is.texts)}`);
+    if (known && kept) continue;
+    const lost = [...is.texts].every((t) => !t) && [...was.texts].some(Boolean);
+    said(id, was, `${what} was ${quoted(was.texts)} and is ${quoted(is.texts)}`, lost);
   }
   return out;
 }

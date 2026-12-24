@@ -1,11 +1,11 @@
-<!-- translation-of: 50073199685e -->
+<!-- translation-of: c83a6210b697 -->
 # Ya usas OpenSpec
 
 Sigue escribiendo tus especificaciones con [OpenSpec](https://github.com/Fission-AI/OpenSpec).
 Specgate comprueba que lo que OpenSpec llama terminado está terminado: cada
 escenario que reclama un change archivado tiene un test que lo nombra, y que lo
-acordado solo cambia mediante un change de OpenSpec. Lee `openspec/` en su sitio
-y nunca escribe en él.
+acordado no cambia sin que se note. Lee `openspec/` en su sitio y nunca escribe
+en él.
 
 ```bash
 npx @rsaglobaltech/specgate@latest verify          # the check
@@ -42,7 +42,8 @@ it("a refund over the limit needs approval", () => { … });
 | `V5_unreadable`         | un archivo de especificación o de tareas no se puede parsear      | falla    |
 | `V6_orphan_name`        | un test nombra un id que no existe                                | se informa |
 | `V7_unclaimed_coverage` | escenarios sin reclamación y sin test, como porcentaje            | se informa |
-| `V8_agreed_text_changed` | con `--since`, un requisito o escenario cambió o desapareció, y ningún change archivado en la rama lo dice | falla |
+| `V8_agreed_text_changed` | con `--since`, ningún change de OpenSpec de la rama explica un requisito o escenario que desapareció o se quedó sin texto | falla |
+| `V8_agreed_text_changed` | lo mismo, para uno cuyo texto se editó            | se informa |
 | `old_test_bent`         | con `--run --since`, un test antiguo que la rama cambió pasaba con el código anterior y, tal como estaba, falla con el nuevo | falla |
 | `old_test_not_tried`    | ese test antiguo no puede cargarse con el código nuevo, por ejemplo porque se movió un archivo, o tampoco pasaba con el anterior | se informa |
 | `controls_changed_on_branch` | con `--since`, cambió la forma de ejecutar los tests         | se informa |
@@ -68,14 +69,15 @@ verificarse (V3).
 
 Con `--since`, la rama se compara con el punto en el que se separó de esa ref:
 
-- **Lo acordado.** Si editas un requisito a mano, `verify` falla y muestra el
-  texto de antes y el de después. Si archivas un change de OpenSpec que lo
-  modifica, renombra o elimina, con las mismas palabras, pasa. OpenSpec no
-  registra quién aprueba, así que aprueba quien revisa el pull request.
+- **Lo acordado.** Si eliminas a mano un requisito o un escenario, `verify` falla.
+  Si editas su texto a mano, avisa y muestra el de antes y el de después. Un change
+  de OpenSpec que lo modifica, renombra o elimina, con las mismas palabras, resuelve
+  ambos casos: archivado en la rama, o abierto y ya escrito con `/opsx:sync`.
+  OpenSpec no registra quién aprueba, así que aprueba quien revisa el pull request.
 - **Los tests antiguos.** Con `--run`, cuando la rama cambia un test de un
   requisito ya acordado, o los datos o ayudas que usa, ese test se ejecuta otra
   vez tal como estaba, en una copia, con el código nuevo. Tus archivos no se
-  tocan. Si un change archivado modifica el requisito, no se pide que su test
+  tocan. Si un change así modifica el requisito, no se pide que su test
   antiguo pase.
 
 No detecta un test nuevo que nombra su escenario y comprueba demasiado poco:

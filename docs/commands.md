@@ -173,7 +173,7 @@ you pick one per project: see [From a Jira ticket](from-a-ticket.md) and
 | `specgate check --baseline`             | Records today's findings in `docs/specs/gate-baseline.json`: only new ones fail. | [Specify a system that already runs](reverse.md#4-turn-the-gate-on-without-a-red-build) |
 | `specgate check --last`                 | The last gate result, its commit and stages, without running the gate.      | [Validating](validating.md#the-stages-and-the-last-result) |
 | `specgate check --affected`             | Only the tests of what changed since the base; the whole suite when it cannot say. `--no-cache`. | [A faster gate](fast-gate.md) |
-| `specgate verify`                       | For OpenSpec projects: fails while a done scenario has no test, or what was agreed changes by hand. | [Already on OpenSpec](openspec.md)             |
+| `specgate verify`                       | For OpenSpec projects: fails while a done scenario has no test, or something agreed is gone.    | [Already on OpenSpec](openspec.md)             |
 | `specgate report`                       | A spec-coverage dashboard as one HTML file; `--format json`, `--capability`. | `specgate report --help`                       |
 | `specgate doctor`                       | Diagnoses the project and the environment, with a fix per finding.          | [Troubleshooting](troubleshooting.md)          |
 | `specgate check --base <branch>`        | Also fails when the branch weakens a control or a delivered requirement without an approved change. | [Agents](agents.md#the-guards) |

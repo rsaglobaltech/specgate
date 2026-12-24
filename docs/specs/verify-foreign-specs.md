@@ -75,7 +75,7 @@ the same.
 | `V5_unreadable` | a spec or task file does not parse as its format | gate — never "zero criteria" |
 | `V6_orphan_name` | a test names an id that does not exist | report |
 | `V7_unclaimed_coverage` | criteria with no claim and no test | report (percentage) |
-| `V8_agreed_text_changed` | with `--since`, a requirement or scenario differs from the merge base and no change archived on the branch says so (REQ-1018) | gate |
+| `V8_agreed_text_changed` | with `--since`, a requirement or scenario differs from the merge base and no change of the branch, archived or already synced, says so (REQ-1018) | gate when it is gone or empty; report when its text changed |
 | `old_test_bent` | with `--run --since`, an old test the branch changed fails, as it was, on the new code (REQ-1019) | gate |
 | `controls_changed_on_branch`, `code_knows_its_tests` | with `--since`, how the tests run changed, or code asks if it is tested (REQ-1020) | report |
 

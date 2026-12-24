@@ -14,7 +14,7 @@
  * | V5 | a spec file does not read as its format | gate |
  * | V6 | a test names an id that does not exist | report |
  * | V7 | criteria no claim covers and no test names | report |
- * | V8 | what was agreed changed with no archived change (`AgreedText`) | gate |
+ * | V8 | what was agreed changed with no change that says so (`AgreedText`) | gate when it is gone; report when its text changed |
  *
  * A claim is gated when it is finished and, under `--since`, new. An
  * unfinished claim, or one older than `--since`, is reported: adopting the
@@ -72,14 +72,19 @@ export function verifyClaims(facts: VerifyFacts): VerifyResult {
 
   const criteria = new Map(spec.requirements.flatMap((r) => r.criteria.map((c) => [c.id, c])));
   // REQ-1017: a file proves what it names once a test in it runs.
-  const running = tests
+  const naming = tests.filter((t) => /(?:openspec|speckit):/i.test(t.source));
+  const running = naming
     .map((t) => ({ path: t.path, source: withoutSkippedTests(t.path, t.source) }))
     .filter((t) => holdsTest(t.source, t.path));
-  const testsNaming = (id: string) =>
-    running.filter((t) => namesId(t.source, id)).map((t) => t.path);
+  const found = new Map<string, string[]>();
+  const testsNaming = (id: string) => {
+    const paths = found.get(id) ?? running.filter((t) => namesId(t.source, id)).map((t) => t.path);
+    found.set(id, paths);
+    return paths;
+  };
   /** Why the files that name `id` do not prove it; "" when none names it. */
   const unproved = (id: string): string => {
-    const t = tests.find((x) => namesId(x.source, id));
+    const t = naming.find((x) => namesId(x.source, id));
     if (!t) return "";
     const line = skippedTestNaming(t.path, t.source, id);
     return line
@@ -151,7 +156,7 @@ export function verifyClaims(facts: VerifyFacts): VerifyResult {
   const prefix = `${spec.format === "spec-kit" ? "speckit" : spec.format}:`;
   const known = new Set([...criteria.keys(), ...spec.requirements.map((r) => r.id)]);
   for (const c of spec.claims) c.criteria.forEach((id) => known.add(id));
-  for (const t of tests) {
+  for (const t of naming) {
     for (const id of idsNamedIn(t.source)) {
       if (id.startsWith(prefix) && !known.has(id)) {
         status.push(

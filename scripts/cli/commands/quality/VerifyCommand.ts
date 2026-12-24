@@ -61,7 +61,7 @@ function usage(): string {
     "                    the old tests the branch changed also run as they were, in a copy.\n" +
     "  --test-cmd <cmd>  The suite to run (default: `npm test` when package.json has one).\n" +
     "  --since <ref>     Gate only claims made after this git ref; older ones are reported. What was\n" +
-    "                    agreed there changes only through a change archived on the branch.\n" +
+    "                    agreed there and is gone fails, and an edit by hand is reported.\n" +
     "  --record          After a green run, record the verified criteria in .specgate/verify.lock.\n" +
     "  --ids             Print every criterion id, to name in tests.\n" +
     "  --format github   GitHub Actions annotations on the spec lines.\n"
@@ -184,12 +184,18 @@ function git(projectDir: string, args: string[]) {
 function freshClaims(projectDir: string, spec: ForeignSpec, ref: string): Set<string> {
   const ok = git(projectDir, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]);
   if (ok.status !== 0) throw new Error(`--since ${ref}: not a commit in this repository`);
-  const fresh = new Set<string>();
-  for (const c of spec.claims) {
-    const tree = git(projectDir, ["ls-tree", ref, "--", c.datedBy]);
-    if ((tree.stdout || "").trim() === "") fresh.add(c.datedBy);
-  }
-  return fresh;
+  const dated = [...new Set(spec.claims.map((c) => c.datedBy))];
+  // One git for all of them: one each took seconds with a long archive.
+  const there = spawnSync("git", ["cat-file", "--batch-check=%(objecttype)"], {
+    cwd: projectDir,
+    encoding: "utf8",
+    input: dated.map((p) => `${ref}:./${p}\n`).join(""),
+    maxBuffer: 1 << 28,
+  });
+  const lines = (there.stdout || "").split("\n");
+  if (there.status !== 0 || lines.length <= dated.length)
+    throw new Error(`--since ${ref}: git could not read what was there`);
+  return new Set(dated.filter((_, i) => lines[i].endsWith(" missing")));
 }
 
 export function hashCriterion(text: string): string {

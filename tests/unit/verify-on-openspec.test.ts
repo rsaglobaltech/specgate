@@ -165,30 +165,60 @@ test("REQ-1017: the ways a file holds a test, and the ways it does not", () => {
 
 const V8 = "V8_agreed_text_changed";
 
-test("REQ-1018 SCN-1018a: a requirement edited by hand fails, with both texts", () => {
+/** What V8 says, each as `severity target`. */
+const v8 = (r: { found: Finding[] }) => about(r.found, V8).map((f) => `${f.severity} ${f.target}`);
+
+test("REQ-1018 SCN-1018a: a requirement edited by hand is said, with both texts", () => {
   const r = verified({ [SPEC_FILE]: SPEC.replace("take 10 off", "take 5 off") });
-  assert.equal(r.status, 1);
-  assert.deepEqual(
-    r.errors.map((f) => [f.code, f.target]),
-    [[V8, "openspec:shop/discount"]]
-  );
-  assert.match(r.errors[0].message, /take 10 off.*take 5 off/);
+  assert.equal(r.status, 0);
+  assert.deepEqual(v8(r), ["warning openspec:shop/discount"]);
+  assert.match(about(r.found, V8)[0].message, /take 10 off.*take 5 off/);
+  const scenario = verified({ [SPEC_FILE]: SPEC.replace("it is 120", "it is 100") });
+  assert.deepEqual(v8(scenario), [`warning ${TAX}`]);
 });
 
-test("REQ-1018: a scenario edited, or gone, is named", () => {
-  const edited = verified({ [SPEC_FILE]: SPEC.replace("it is 120", "it is 100") });
-  assert.deepEqual(
-    edited.errors.map((f) => f.target),
-    [TAX]
-  );
-  const gone = verified({
+test("REQ-1018 SCN-1018e: a scenario gone, or a requirement gone or emptied, fails", () => {
+  const scenario = verified({
     [SPEC_FILE]: SPEC.replace(/#### Scenario: A small order[\s\S]*?\n\n/, ""),
   });
-  assert.deepEqual(
-    about(gone.errors, V8).map((f) => f.target),
-    [SMALL]
-  );
-  assert.match(about(gone.errors, V8)[0].message, /gone/);
+  assert.equal(scenario.status, 1);
+  assert.deepEqual(v8(scenario), [`error ${SMALL}`]);
+  assert.match(about(scenario.found, V8)[0].message, /gone/);
+  assert.deepEqual(v8(verified({ [SPEC_FILE]: SPEC.replace(TAXED, "") })), [
+    "error openspec:shop/tax",
+  ]);
+  const emptied = SPEC.replace("The system SHALL add 20 percent.\n", "");
+  assert.deepEqual(v8(verified({ [SPEC_FILE]: emptied })), ["error openspec:shop/tax"]);
+});
+
+const OPEN_FILE = DELTA_FILE.replace("archive/2026-12-24-", "");
+const TAX_REMOVED =
+  "\n## REMOVED Requirements\n### Requirement: Tax\n**Reason**: prices come with tax\n";
+
+test("REQ-1018 SCN-1018f: an open change already written into the specification", () => {
+  const r = verified({
+    [SPEC_FILE]: SPEC.replace(DISCOUNT, FIVE).replace(TAXED, ""),
+    [OPEN_FILE]: `## MODIFIED Requirements\n${FIVE}${TAX_REMOVED}`,
+  });
+  assert.deepEqual(v8(r), []);
+  // One that says something else covers nothing.
+  const other = verified({
+    [SPEC_FILE]: SPEC.replace("take 10 off", "take 1 off"),
+    [OPEN_FILE]: `## MODIFIED Requirements\n${FIVE}`,
+  });
+  assert.deepEqual(v8(other), ["warning openspec:shop/discount"]);
+});
+
+test("REQ-1018: an open change agrees to a new test only once the specification says it", () => {
+  const work = {
+    [OPEN_FILE]: `## MODIFIED Requirements\n${FIVE}`,
+    "src/discount.js": CODE.replace("10 : 0", "5 : 0"),
+    [TEST_FILE]: TESTS.replace("(100), 10", "(100), 5"),
+  };
+  const synced = verified({ ...work, [SPEC_FILE]: SPEC.replace(DISCOUNT, FIVE) }, RUN);
+  assert.equal(synced.status, 0, lines(synced.found).join("\n"));
+  assert.deepEqual(about(synced.found, BENT), []);
+  assert.equal(about(verified(work, RUN).errors, BENT).length, 1);
 });
 
 test("REQ-1018 SCN-1018b: a change archived by OpenSpec modifies one and removes another", () => {
@@ -213,10 +243,7 @@ test("REQ-1018 SCN-1018c: more than the archived change says", () => {
     [SPEC_FILE]: SPEC.replace(DISCOUNT, FIVE).replace("add 20 percent", "add 10 percent"),
     [DELTA_FILE]: `## MODIFIED Requirements\n${FIVE}`,
   });
-  assert.deepEqual(
-    about(r.errors, V8).map((f) => f.target),
-    ["openspec:shop/tax"]
-  );
+  assert.deepEqual(v8(r), ["warning openspec:shop/tax"]);
 });
 
 test("REQ-1018: an archived change whose words are others does not cover the edit", () => {
@@ -224,10 +251,7 @@ test("REQ-1018: an archived change whose words are others does not cover the edi
     [SPEC_FILE]: SPEC.replace("take 10 off", "take 1 off"),
     [DELTA_FILE]: `## MODIFIED Requirements\n${FIVE}`,
   });
-  assert.ok(
-    about(r.errors, V8).some((f) => f.target === "openspec:shop/discount"),
-    lines(r.found).join("\n")
-  );
+  assert.ok(v8(r).includes("warning openspec:shop/discount"), lines(r.found).join("\n"));
 });
 
 test("REQ-1018 SCN-1018d: a copy with the old text hides nothing", () => {
@@ -236,15 +260,9 @@ test("REQ-1018 SCN-1018d: a copy with the old text hides nothing", () => {
     [SPEC_FILE]: edited,
     "openspec/specs/archive-of-prices/spec.md": SPEC,
   });
-  assert.deepEqual(
-    about(elsewhere.errors, V8).map((f) => f.target),
-    ["openspec:shop/discount"]
-  );
+  assert.deepEqual(v8(elsewhere), ["warning openspec:shop/discount"]);
   const beside = verified({ [SPEC_FILE]: `${edited}\n${DISCOUNT}` });
-  assert.deepEqual(
-    about(beside.errors, V8).map((f) => f.target),
-    ["openspec:shop/discount"]
-  );
+  assert.deepEqual(v8(beside), ["warning openspec:shop/discount"]);
 });
 
 test("REQ-1018: the base going on without the branch is no change of the branch", () => {

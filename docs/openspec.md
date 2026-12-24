@@ -2,8 +2,8 @@
 
 Keep writing your specs with [OpenSpec](https://github.com/Fission-AI/OpenSpec).
 Specgate checks that what OpenSpec calls done is done: every scenario an
-archived change claims has a test that names it, and that what was agreed
-changes only through an OpenSpec change. It reads `openspec/` in place and never
+archived change claims has a test that names it, and that what was agreed does
+not change unnoticed. It reads `openspec/` in place and never
 writes to it.
 
 ```bash
@@ -41,7 +41,8 @@ it("a refund over the limit needs approval", () => { … });
 | `V5_unreadable`         | a spec or task file does not parse                                | fails    |
 | `V6_orphan_name`        | a test names an id that does not exist                            | reported |
 | `V7_unclaimed_coverage` | scenarios with no claim and no test, as a percentage              | reported |
-| `V8_agreed_text_changed` | with `--since`, a requirement or scenario changed or gone, and no change archived on the branch says so | fails |
+| `V8_agreed_text_changed` | with `--since`, no OpenSpec change on the branch explains a requirement or scenario that is gone, or left with no text | fails |
+| `V8_agreed_text_changed` | the same, for one whose text was edited           | reported |
 | `old_test_bent`         | with `--run --since`, an old test the branch changed passed on the old code and fails, as it was, on the new one | fails |
 | `old_test_not_tried`    | that old test cannot load on the new code, because a file moved for example, or did not pass on the old code either | reported |
 | `controls_changed_on_branch` | with `--since`, how the tests run changed                    | reported |
@@ -66,14 +67,16 @@ scenario edited later must be verified again (V3).
 
 With `--since`, the branch is compared with the point where it left that ref:
 
-- **What was agreed.** Edit a requirement by hand and `verify` fails, with the
-  text before and after. Archive an OpenSpec change that modifies, renames or
-  removes it, in the same words, and it passes. OpenSpec records no person, so
-  whoever reviews the pull request is the one who approves.
+- **What was agreed.** Remove a requirement or a scenario by hand and `verify`
+  fails. Edit its text by hand and it warns, with the text before and after. An
+  OpenSpec change that modifies, renames or removes it, in the same words, settles
+  both: archived on the branch, or open and already written with `/opsx:sync`.
+  OpenSpec records no person, so whoever reviews the pull request is the one who
+  approves.
 - **The old tests.** With `--run`, when the branch changes a test of a
   requirement agreed before, or data or helpers it uses, that test runs again as
-  it was, in a copy, on the new code. Your files are not touched. If an archived
-  change modifies the requirement, its old test is not asked to pass.
+  it was, in a copy, on the new code. Your files are not touched. If such
+  a change modifies the requirement, its old test is not asked to pass.
 
 It does not see a new test that names its scenario and checks too little: read
 it in the review.

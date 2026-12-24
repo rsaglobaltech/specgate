@@ -1,4 +1,4 @@
-<!-- translation-of: cc97d172e679 -->
+<!-- translation-of: 3e644ca35f5b -->
 # Referencia de comandos
 
 Cada comando de Specgate, una línea cada uno, agrupados por la tarea que estás
@@ -174,7 +174,7 @@ consulta [Desde un ticket de Jira](from-a-ticket.md) y
 | `specgate check --baseline` | Registra los hallazgos de hoy en `docs/specs/gate-baseline.json`: solo fallan los nuevos. | [Especificar un sistema que ya funciona](reverse.md) |
 | `specgate check --last` | El último resultado del gate, su commit y sus etapas, sin ejecutar el gate. | [Validar](validating.md) |
 | `specgate check --affected` | Solo los tests de lo que cambió desde la base; la suite completa cuando no puede saberlo. `--no-cache`. | [Un gate más rápido](fast-gate.md) |
-| `specgate verify` | Para proyectos OpenSpec: falla mientras un escenario hecho no tenga un test, o si lo acordado cambia a mano. | [Ya en OpenSpec](openspec.md) |
+| `specgate verify` | Para proyectos OpenSpec: falla mientras un escenario hecho no tenga un test, o si desaparece algo acordado. | [Ya en OpenSpec](openspec.md) |
 | `specgate report` | Un panel de cobertura del spec como un único archivo HTML; `--format json`, `--capability`. | `specgate report --help` |
 | `specgate doctor` | Diagnostica el proyecto y el entorno, con una corrección por hallazgo. | [Resolución de problemas](troubleshooting.md) |
 | `specgate check --base <branch>` | También falla si la rama debilita un control o un requisito entregado sin un change aprobado. | [Agentes](agents.md#los-guards) |
