@@ -24,6 +24,7 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 - **A branch does not change what a delivered requirement says without an approved change**: `contract_changed_on_branch` (REQ-983).
 - **Nor weaken what judges it**: rule `controls` is `weakened` in `standard` and `error` in `strict`, read from the base's policy (REQ-754).
 - The quality settings, accepted debt and how the tests run are controls (REQ-984, REQ-985).
+- **No change is closed without the whole suite**: `archive` runs every test, the scenarios and the CI checks, unless they passed on the same code: `archive_suite_failed`, `e2e_not_run` (REQ-996).
 - Approving a change gives an id to every scenario without one (REQ-980).
 
 ### Fixed

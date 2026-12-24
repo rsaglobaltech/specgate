@@ -1,4 +1,4 @@
-<!-- translation-of: f3fb79e9c067 -->
+<!-- translation-of: d83df42c7f29 -->
 # Un gate más rápido
 
 El gate cuesta lo que cuesta tu suite de tests, y la suite crece con cada
@@ -80,6 +80,29 @@ REQ-008`— y la suite se ejecuta una vez para todos.
 Un test que llega al código arrancando un proceso o un navegador lo selecciona
 la matriz, a través de su requisito, no de sus imports. Nombra el requisito en
 él y `--affected` lo encuentra.
+
+## Antes de cerrar un cambio
+
+`specgate archive` ejecuta la suite completa, los escenarios de lo entregado (con
+`bdd: required`) y los checks de calidad con `when: ci`. Lo que ya pasó sobre el
+mismo código no se repite, así que después de un `specgate check` en verde es
+rápido. Si algo falla, el cambio sigue abierto: `archive_suite_failed`, con
+`--force` o sin él. Un check de CI cuya herramienta no está en la máquina se dice
+(`archive_check_not_run`).
+
+También se dice, con `e2e_not_run`, cuando hay una configuración de Playwright o
+Cypress que ningún comando del proyecto ejecuta. Para ejecutar esos tests ahí y en
+CI:
+
+```yaml
+checks:
+  - name: e2e
+    run: npx playwright test
+    when: ci
+```
+
+Por MCP cada comando tiene 60 segundos: con una suite más larga, ejecuta antes
+`specgate check` en una terminal.
 
 ## El check de arquitectura junto a los tests
 

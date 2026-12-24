@@ -34,6 +34,7 @@ import {
 } from "../../../lib/diagnostics";
 import type { Diagnostic } from "../../../lib/diagnostics";
 import { archiveBaseMoved, recordBases } from "../../../lib/change-base";
+import { closingChecks } from "../../../lib/closing-checks";
 import { buildInstructions } from "../../../change/instructions";
 import type { Instructions } from "../../../change/instructions";
 import { readHarnessConfig } from "../../../../packages/core/src/infrastructure/HarnessConfigFile";
@@ -1695,6 +1696,14 @@ function cmdArchive(opts: ChangeOptions) {
       process.stdout.write("\n");
     });
   }
+
+  // affected-by-default REQ-996: last, when nothing cheaper refuses it. Not --force-able.
+  const closing = closingChecks(projectDir, changeId);
+  if (closing.errors.length > 0) {
+    if (closing.output && !opts.json) process.stderr.write(`${closing.output}\n\n`);
+    return fail(opts, nullShape, [...closing.errors, ...closing.warnings]);
+  }
+  summary.warnings.push(...closing.warnings);
 
   if (evidenceOn) {
     try {

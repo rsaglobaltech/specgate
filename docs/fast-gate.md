@@ -78,6 +78,27 @@ A test that reaches code by starting a process or a browser is selected by
 the matrix, through its requirement — not by its imports. Name the
 requirement in it, and `--affected` finds it.
 
+## Before a change is closed
+
+`specgate archive` runs the whole suite, the scenarios of what is delivered (with
+`bdd: required`) and the quality checks with `when: ci`. What already passed on
+the same code does not run again, so after a green `specgate check` it is quick.
+One that fails keeps the change open: `archive_suite_failed`, `--force` or not. A
+CI check whose tool is not on the machine is said (`archive_check_not_run`).
+
+A Playwright or Cypress configuration that none of the project's commands runs
+is said too, with `e2e_not_run`. To run those tests there and in CI:
+
+```yaml
+checks:
+  - name: e2e
+    run: npx playwright test
+    when: ci
+```
+
+Over MCP every command has 60 seconds: with a longer suite, run `specgate check`
+in a terminal first.
+
 ## The architecture check beside the tests
 
 After `validate --strict`, which runs alone because it fails fast, `arch_cmd`
