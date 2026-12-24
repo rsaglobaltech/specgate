@@ -1,0 +1,23 @@
+▶ dist/tests/unit/verify-on-openspec.test.js
+✔ REQ-1017 SCN-1017a: a scenario named only in a comment, in a file with no test (325.38675ms)
+✔ REQ-1017 SCN-1017b: a scenario named only on a skipped test (312.084125ms)
+✔ REQ-1017 SCN-1017c: the name in a comment above a test that runs (308.328625ms)
+✔ REQ-1017: the ways a file holds a test, and the ways it does not (1.032791ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1023.806709
+▶ dist/tests/unit/verify-openspec.test.js
+✔ dist/tests/unit/verify-openspec.test.js (69.651209ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76.810042

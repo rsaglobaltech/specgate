@@ -1,0 +1,12 @@
+▶ dist/tests/unit/verify-on-openspec.test.js
+✔ REQ-1020 SCN-1020a: the test command emptied is said, with both (647.845833ms)
+✔ REQ-1020: code that asks if it is being tested is said (665.024125ms)
+✔ REQ-1020 SCN-1020b: nothing touched, nothing said (646.004542ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2034.000584

@@ -341,3 +341,7 @@
 {"req":"REQ-1014","capability":"brief-cards","at":"2026-12-24T10:59:29.824Z"}
 {"req":"REQ-1015","capability":"brief-cards","at":"2026-12-24T10:59:30.053Z"}
 {"req":"REQ-1016","capability":"brief-cards","at":"2026-12-24T10:59:30.277Z"}
+{"req":"REQ-1017","capability":"trusted-gate","at":"2026-12-24T14:10:30.576Z"}
+{"req":"REQ-1018","capability":"trusted-gate","at":"2026-12-24T14:10:30.913Z"}
+{"req":"REQ-1019","capability":"trusted-gate","at":"2026-12-24T14:10:31.266Z"}
+{"req":"REQ-1020","capability":"trusted-gate","at":"2026-12-24T14:10:31.600Z"}

@@ -26,7 +26,7 @@ The system SHALL count a scenario of OpenSpec as proved, in `specgate verify`, o
 - WHEN the Developer runs `specgate verify`
 - THEN it passes, as before
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
 
 ### Requirement: REQ-1018 — What OpenSpec agreed changes through its changes
 
@@ -58,7 +58,7 @@ The system SHALL compare in `specgate verify --since <ref>` every requirement an
 - WHEN the Developer runs `specgate verify --since main`
 - THEN it fails with `V8_agreed_text_changed`
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
 
 ### Requirement: REQ-1019 — The old tests still pass on the new code
 
@@ -96,7 +96,7 @@ The system SHALL, in `specgate verify --run --since <ref>` and in `specgate chec
 - WHEN the Developer runs the check against the base
 - THEN no old test is run a second time
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
 
 ### Requirement: REQ-1020 — How the tests run is said on OpenSpec too
 
@@ -114,4 +114,4 @@ The system SHALL report in `specgate verify --since <ref>`, as warnings with the
 - WHEN the Developer runs `specgate verify --since main`
 - THEN it says nothing of it
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->

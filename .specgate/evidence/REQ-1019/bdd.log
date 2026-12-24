@@ -1,0 +1,35 @@
+▶ dist/tests/unit/old-tests-stand.test.js
+✔ REQ-1019 SCN-1019d: an old test that cannot load on the moved code is said, and delivered (2648.713167ms)
+✔ REQ-1019: one that cannot load does not hide another bent by the agent (3048.934208ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5809.61825
+▶ dist/tests/unit/verify-on-openspec.test.js
+✔ REQ-1019 SCN-1019a: on OpenSpec, a test bent to agree with wrong code (1862.792917ms)
+✔ REQ-1019: a test bent over right code passes; the old one does too (1447.134958ms)
+✔ REQ-1019 SCN-1019b: on OpenSpec, the data of the tests emptied (1765.770125ms)
+✔ REQ-1019: a helper that stops checking, and a new test that needs the new one (3261.766875ms)
+✔ REQ-1019 SCN-1019c: on OpenSpec, a behaviour changed as an archived change says (1098.463584ms)
+✔ REQ-1019 SCN-1019d: on OpenSpec, a source file moved (1461.884625ms)
+✔ REQ-1019: one old test that cannot load does not hide another that fails (2409.136459ms)
+✔ REQ-1019: an old test that did not pass at the base is not asked to (1777.2905ms)
+✔ REQ-1019 SCN-1019e: on OpenSpec, no test touched, nothing run twice; and the project is left as it was (4435.932458ms)
+✔ REQ-1019: what says that a test could not load, and what does not (0.908916ms)
+✔ REQ-1019 SCN-1019a: with Specgate's files, a test bent to agree with wrong code (3417.112042ms)
+✔ REQ-1019 SCN-1019b: with Specgate's files, the data of the tests emptied (3023.671542ms)
+✔ REQ-1019 SCN-1019c: with Specgate's files, a behaviour an approved change modifies (6003.21ms)
+✔ REQ-1019 SCN-1019d: with Specgate's files, a source file moved (2901.12ms)
+✔ REQ-1019 SCN-1019e: with Specgate's files, no test touched (2384.587291ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37332.514958
