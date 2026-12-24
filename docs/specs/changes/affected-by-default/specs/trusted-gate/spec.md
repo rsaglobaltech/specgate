@@ -4,9 +4,10 @@
 
 ### Requirement: REQ-995 — The tests that reach the change, by what knows it best
 
-The system SHALL select the tests of what changed since the base by the first of these the project has: `test_cmd_affected`, when a person set it; the runner's own answer, where `test_cmd` runs Jest, Vitest or Nx; the imports of REQ-510, where it runs Mocha or `node --test`; and, for a Maven or Gradle build with modules, the changed modules and those that depend on them, dependencies of test scope included. It SHALL add the tests the matrix links to the touched requirements and the changed test files; SHALL select none that `test_cmd` would not run; and SHALL run the whole suite, saying why, when `test_cmd` is none of those, when REQ-511 or REQ-512 says so, or when more than 30 % of the suite's test files are selected.
+The system SHALL select the tests of what changed since the base by the first of these the project has: `test_cmd_affected`, when a person set it; the runner's own answer, where `test_cmd` runs Jest, Vitest or Nx; the imports of REQ-510, where it runs Mocha or `node --test`. It SHALL add the tests the matrix links to the touched requirements and the changed test files; SHALL select none that `test_cmd` would not run; and SHALL run the whole suite, saying why, when `test_cmd` is none of those, when REQ-511 or REQ-512 says so, when what changed is reached by a file the runner loads before every test — `setupFiles`, `setupFilesAfterEnv`, `globalSetup`, `--import` or `--require` —, or when more than 30 % of the suite's test files are selected.
 
-> `jest --findRelatedTests`, `vitest related` and `nx affected` already know the aliases and the configuration of the project.
+> `jest --findRelatedTests`, `vitest related` and `nx affected` already know the aliases and the configuration of the project. But Jest leaves its setup files out of the answer: in Bitwarden a fault in a file its `test.setup.ts` reaches failed 262 of 262 test files, and Jest named 9.
+> Maven and Gradle run the whole suite, as today: by modules, 97 % of the source files of RuoYi and 47 % of Spring Modulith reach more than 30 % of the tests.
 
 #### Scenario: SCN-995a — Jest knows
 
@@ -14,11 +15,11 @@ The system SHALL select the tests of what changed since the base by the first of
 - WHEN the Developer runs `specgate check`
 - THEN those two test files run, and no other
 
-#### Scenario: SCN-995b — A module and the ones that depend on it
+#### Scenario: SCN-995b — What every test loads first
 
-- GIVEN a Maven build whose module `web` depends on `core`, and a module `mail` on none, and a branch that changes a class of `core`
-- WHEN the Developer runs `specgate check`
-- THEN the tests of `core` and `web` run, and those of `mail` do not
+- GIVEN a Jest project whose `setupFilesAfterEnv` file imports `src/clock.ts` through another file, and one test file that imports it
+- WHEN the Developer runs `specgate check` on a branch that changed `src/clock.ts`
+- THEN the whole suite runs, and it says that every test loads that file
 
 #### Scenario: SCN-995c — Shared code
 

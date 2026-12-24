@@ -37,7 +37,7 @@ features share can break them, and nobody sees it until later.
 ## Limits
 
 - Tests that reach the code from outside, as a person or another system does, cannot
-  be told from what they import: they run by module, or all of them.
+  be told from what they import: they run whole, as today.
 - A failure far from the change may be seen when the change is closed or in CI,
   and not at its delivery.
 - The machine's memory of what passed can be edited by whoever works there: only
