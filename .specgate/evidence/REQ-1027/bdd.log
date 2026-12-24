@@ -1,0 +1,19 @@
+▶ dist/tests/unit/reviewed-controls.test.js
+✔ REQ-1027 SCN-1027a: a changed requirement is named though its old text is in another file (1864.2925ms)
+✔ REQ-1027: nor does a copy above it in the same file, or below it, hide it (3011.810708ms)
+✔ REQ-1027: the level is the one of the same change with no copy (2389.705083ms)
+✔ REQ-1027 SCN-1027b: a requirement emptied is named though its old text is kept elsewhere (1517.471208ms)
+✔ REQ-1027 SCN-1027c: a changed scenario is named though the old one is above it (1515.039833ms)
+✔ REQ-1027 SCN-1027d: moved, or said twice in the same words, is nothing to say (4743.79425ms)
+✔ REQ-1027 SCN-1027e: one identifier on several scenarios of main is nothing to say (2343.933417ms)
+✔ REQ-1027: of several scenarios under one identifier, the one changed or gone is named (3010.859584ms)
+✔ REQ-1027: an approved change is held to every place that says it (3911.976458ms)
+✔ REQ-1027: of two definitions on main, the one with the text gone is named (1575.804958ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25967.256875

@@ -38,4 +38,4 @@ The system SHALL, when it compares the requirements delivered at the merge base 
 - WHEN the Developer runs `specgate check --base main`
 - THEN the gate says nothing of SCN-031a
 
-<!-- specgate:trace actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
