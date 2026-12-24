@@ -328,3 +328,6 @@
 {"req":"REQ-1000","capability":"harness","at":"2026-12-24T08:19:26.551Z"}
 {"req":"REQ-1001","capability":"harness","at":"2026-12-24T08:19:26.893Z"}
 {"req":"REQ-996","capability":"trusted-gate","at":"2026-12-24T09:06:42.812Z"}
+{"req":"REQ-1002","capability":"harness","at":"2026-12-24T09:27:09.992Z"}
+{"req":"REQ-1003","capability":"harness","at":"2026-12-24T09:27:10.239Z"}
+{"req":"REQ-1004","capability":"trusted-gate","at":"2026-12-24T09:27:10.469Z"}

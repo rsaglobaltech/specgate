@@ -1,0 +1,13 @@
+▶ dist/tests/unit/old-tests-stand.test.js
+✔ REQ-1003 SCN-1003a: what an agent writes in the person's copy is said, and delivered (1512.175875ms)
+✔ REQ-1003: committed there, or over a file the person had changed, it is said too (3111.227542ms)
+✔ REQ-1003: a question the harness commits for the agent is not said (318.812375ms)
+✔ REQ-1003 SCN-1003b: what the person had changed before the run is not said (1531.207792ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6580.890542

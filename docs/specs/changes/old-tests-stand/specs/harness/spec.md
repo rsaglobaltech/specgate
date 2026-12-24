@@ -32,7 +32,7 @@ The system SHALL, when an attempt passed the test command and changed or removed
 - WHEN the Developer runs `specgate harness run`
 - THEN the test command runs as many times as before this requirement
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
 
 ### Requirement: REQ-1003 — What changed in the person's working copy is said
 
@@ -52,4 +52,4 @@ The system SHALL, when agents run without a sandbox, compare the files of the pe
 - WHEN the Developer runs `specgate harness run` and the agent stays in its worktree
 - THEN the run does not warn with `working_copy_changed`
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->

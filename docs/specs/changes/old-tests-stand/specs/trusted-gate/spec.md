@@ -20,4 +20,4 @@ The system SHALL, on `specgate check`, for each open change that is written, not
 - WHEN the Developer runs `specgate check`
 - THEN the check does not warn with `change_not_approvable`
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->

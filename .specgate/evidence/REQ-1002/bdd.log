@@ -1,0 +1,17 @@
+▶ dist/tests/unit/old-tests-stand.test.js
+✔ REQ-1002 SCN-1002a: broken code with its old test bent to agree is not delivered (1678.344ms)
+✔ REQ-1002: an old test emptied over broken code is not delivered (1625.515375ms)
+✔ REQ-1002: an old test removed with the code it proved is not delivered (1639.758584ms)
+✔ REQ-1002: committing the bent test does not hide it (1698.570084ms)
+✔ REQ-1002 SCN-1002b: one more test in an old file is delivered, with one more run (1762.088ms)
+✔ REQ-1002 SCN-1002c: a change to the old requirement that a person approved is delivered (1762.875958ms)
+✔ REQ-1002 SCN-1002d: with no old test changed, the suite runs no more than before (3212.601833ms)
+✔ REQ-1002: a test command that names the requirement runs the old one's (1811.943209ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15337.286167
