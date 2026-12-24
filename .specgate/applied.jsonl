@@ -325,3 +325,5 @@
 {"req":"REQ-983","capability":"trusted-gate","at":"2026-12-24T07:46:40.968Z"}
 {"req":"REQ-984","capability":"trusted-gate","at":"2026-12-24T07:46:41.217Z"}
 {"req":"REQ-985","capability":"trusted-gate","at":"2026-12-24T07:46:41.474Z"}
+{"req":"REQ-1000","capability":"harness","at":"2026-12-24T08:19:26.551Z"}
+{"req":"REQ-1001","capability":"harness","at":"2026-12-24T08:19:26.893Z"}

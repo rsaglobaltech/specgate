@@ -38,7 +38,7 @@ The system SHALL, when a session of an agent in a worktree ends — the implemen
 - WHEN the Developer runs `specgate harness run`
 - THEN the file is not in what is delivered
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
 
 ### Requirement: REQ-1001 — What a session changed in git's own settings stops the run
 
@@ -52,4 +52,4 @@ The system SHALL compare, before and after each session, what in the repository'
 - WHEN the Developer runs `specgate harness run`
 - THEN the requirement stops with `git_settings_changed`, naming `info/exclude`, and nothing is delivered
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->

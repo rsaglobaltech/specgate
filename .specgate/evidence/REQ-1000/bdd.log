@@ -1,0 +1,23 @@
+▶ dist/tests/unit/agent-commits.test.js
+✔ REQ-1000 SCN-1000a: right work the agent committed is delivered, in one commit of the harness (2185.765584ms)
+✔ REQ-1000: a session that commits nothing is reported as before (1962.969ms)
+✔ REQ-1000: an agent that commits nothing new still produced no files (1506.248584ms)
+✔ REQ-1000 SCN-1000b: the contract changed and committed is refused (2166.958292ms)
+✔ REQ-1000 SCN-1000c: the contract changed and marked as unchanged is refused (2124.647625ms)
+✔ REQ-1000 SCN-1000c: the contract changed and marked as skipped is refused (2075.303375ms)
+✔ REQ-1000 SCN-1000c: the contract changed and committed and then marked is refused (2218.078083ms)
+✔ REQ-1000: a session that fails after committing leaves its commits undone (2038.257583ms)
+✔ REQ-1000 SCN-1000d: work on a new branch is delivered on the harness's branch (2077.590833ms)
+✔ REQ-1000 SCN-1000d: work on a detached commit is delivered on the harness's branch (2110.1145ms)
+✔ REQ-1000 SCN-1000d: work on an orphan branch is delivered on the harness's branch (2081.039583ms)
+✔ REQ-1000 SCN-1000e: what a reviewer commits is not delivered (2966.205625ms)
+✔ REQ-1000: what an adversary commits is seen as its probe and not delivered (2899.214875ms)
+✔ REQ-1000: what an agent check commits is not delivered (2935.127459ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31610.091791
