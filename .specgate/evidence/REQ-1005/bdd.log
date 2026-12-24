@@ -1,0 +1,16 @@
+▶ dist/tests/unit/open-points.test.js
+✔ REQ-1005 SCN-1005a: the section as the template left it is not approved (615.716292ms)
+✔ REQ-1005: words with no question, assumption or reason do not write it (397.742917ms)
+✔ REQ-1005 SCN-1005b: a change opened before this is approved, with a warning (720.057ms)
+✔ REQ-1005 SCN-1005c: a discover.md nobody wrote is approved as before, and said (567.176875ms)
+✔ REQ-1005: the agent is told where, with the rule that refuses it (465.883708ms)
+✔ REQ-1005: the section is read as people write it (1.151708ms)
+✔ REQ-1005: a discover.md scaffolded by an earlier version is still not written (0.09525ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2822.982

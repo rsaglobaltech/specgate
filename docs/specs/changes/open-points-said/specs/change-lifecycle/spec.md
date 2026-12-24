@@ -26,7 +26,7 @@ The system SHALL give the discover.md of a new change a section `## Open points`
 - WHEN the Developer runs `specgate change approve`
 - THEN it is approved, with the warning `open_points_unwritten`
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
 
 ### Requirement: REQ-1006 — Whoever approves sees what was assumed
 
@@ -46,4 +46,4 @@ The system SHALL refuse the approval of a change with a `- Q:` line that has no 
 - WHEN the Developer runs `specgate change approve`
 - THEN the assumption is shown, and the change is approved
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->

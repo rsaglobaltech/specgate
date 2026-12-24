@@ -331,3 +331,5 @@
 {"req":"REQ-1002","capability":"harness","at":"2026-12-24T09:27:09.992Z"}
 {"req":"REQ-1003","capability":"harness","at":"2026-12-24T09:27:10.239Z"}
 {"req":"REQ-1004","capability":"trusted-gate","at":"2026-12-24T09:27:10.469Z"}
+{"req":"REQ-1005","capability":"change-lifecycle","at":"2026-12-24T09:58:43.326Z"}
+{"req":"REQ-1006","capability":"change-lifecycle","at":"2026-12-24T09:58:43.537Z"}

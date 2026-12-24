@@ -1,0 +1,14 @@
+{
+  "requirement": "REQ-1006",
+  "at": "2026-12-24T09:58:43.543Z",
+  "scenarios": {
+    "command": "node scripts/scenarios.mjs @REQ-1006",
+    "exitCode": 0,
+    "ms": 1613,
+    "tags": [
+      "@REQ-1006"
+    ],
+    "ran": "unknown"
+  },
+  "artifacts": []
+}
