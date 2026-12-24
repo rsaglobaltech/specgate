@@ -5,7 +5,6 @@
  * say which. Whoever gates a requirement runs them here: the harness gate and
  * `specgate check`, besides `apply`.
  */
-import { spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { readHarnessConfig } from "../../packages/core/src/infrastructure/HarnessConfigFile";
@@ -14,6 +13,7 @@ import { forShell } from "./shell-command";
 import { projectHasGherkinRunner } from "./gherkin-runner";
 import { placed, type CommandPlace } from "./command-place";
 import { scenariosOf } from "../cli/commands/spec/ScenariosCommand";
+import { liveSpawn } from "./live";
 
 /** The project's gate requires executable scenarios (REQ-661). */
 export const scenariosRequired = (projectDir: string): boolean =>
@@ -91,22 +91,30 @@ export function runRequirementScenarios(
 ): ScenarioVerdict {
   const command = withTag(bddCmd, `@${requirement}`);
   const started = Date.now();
-  const run = spawnSync(forShell(placed(command, place)), {
-    cwd: projectDir,
-    encoding: "utf8",
-    shell: true,
-    maxBuffer: 64 * 1024 * 1024,
-  });
+  const run = liveSpawn(
+    forShell(placed(command, place)),
+    null,
+    {
+      cwd: projectDir,
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+    },
+    { label: "Scenarios" }
+  );
   const output = `${run.stdout || ""}${run.stderr || ""}`.trim().split("\n").slice(-40).join("\n");
   if (run.status === 0) return { ok: true, command, ms: Date.now() - started, output, failed: [] };
   const failed: string[] = [];
   for (const s of scenariosOf(projectDir, requirement)) {
-    const one = spawnSync(forShell(placed(withTag(bddCmd, `@${s.id}`), place)), {
-      cwd: projectDir,
-      encoding: "utf8",
-      shell: true,
-      maxBuffer: 64 * 1024 * 1024,
-    });
+    const one = liveSpawn(
+      forShell(placed(withTag(bddCmd, `@${s.id}`), place)),
+      null,
+      {
+        cwd: projectDir,
+        encoding: "utf8",
+        maxBuffer: 64 * 1024 * 1024,
+      },
+      { label: "Scenarios" }
+    );
     if (one.status !== 0) failed.push(s.id);
   }
   return { ok: false, command, ms: Date.now() - started, output, failed };
@@ -149,11 +157,15 @@ export function runScenariosTogether(
 ): { ok: boolean; command: string; output: string } | null {
   if (requirements.length < 2 || !bddCmd.includes("{tags}")) return null;
   const command = withTag(bddCmd, requirements.map((r) => `@${r}`).join(" or "));
-  const run = spawnSync(forShell(command), {
-    cwd: projectDir,
-    encoding: "utf8",
-    shell: true,
-    maxBuffer: 64 * 1024 * 1024,
-  });
+  const run = liveSpawn(
+    forShell(command),
+    null,
+    {
+      cwd: projectDir,
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+    },
+    { label: "Scenarios" }
+  );
   return { ok: run.status === 0, command, output: `${run.stdout || ""}${run.stderr || ""}` };
 }

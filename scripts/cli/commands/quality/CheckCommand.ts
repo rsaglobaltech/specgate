@@ -84,6 +84,7 @@ import {
   RULES,
 } from "../../../lib/gate-policy";
 import { approvalReviewFindings } from "../../../lib/approval-review";
+import { liveSpawn, liveStep, liveStop } from "../../../lib/live";
 
 const NULL_SHAPE = { check: null };
 
@@ -711,7 +712,7 @@ export class CheckCommand extends BaseCommand {
     }
 
     const validateRun = (asJson: boolean) =>
-      spawnSync(
+      liveSpawn(
         process.execPath,
         [
           path.join(findCliRoot(__dirname), "bin", "specgate.js"),
@@ -719,7 +720,8 @@ export class CheckCommand extends BaseCommand {
           ...plan.steps[0].argv,
           ...(asJson ? ["--json"] : []),
         ],
-        { encoding: "utf8" }
+        { encoding: "utf8" },
+        { label: "Specification" }
       );
     /** Validate's own findings, with the in-flight copy's paths as the project's. */
     const findingsOf = (stdout: string) =>
@@ -861,11 +863,13 @@ export class CheckCommand extends BaseCommand {
         process.stdout.write(
           `  ${c.brand}${ui.ASCII ? "*" : "◌"}${c.reset}  Architecture and tests ${ui.muted("side by side…")}`
         );
+        liveStep(null);
       }
       // The tests first: they are the long one, and they write to files.
       const testsRun = runTests(testCommand);
       const archRunning = runArch(archStep.argv[0]);
       [archResult, testsResult] = await Promise.all([archRunning, testsRun]);
+      liveStop();
       if (live) process.stdout.write("\r\x1b[2K");
       if (!json) {
         process.stdout.write(

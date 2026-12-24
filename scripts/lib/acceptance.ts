@@ -12,7 +12,7 @@
  */
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { parseYamlLite } from "../../packages/core/src/domain/YamlLite";
 import type { Identity } from "../../packages/core/src/domain/Approvals";
@@ -20,6 +20,7 @@ import { error, warning, type Diagnostic } from "./diagnostics";
 import { changeApprovals, gitIdentity, APPROVALS_FILE } from "./approvals";
 import { levelOf, readGatePolicy } from "./gate-policy";
 import { forShell } from "./shell-command";
+import { liveSpawn } from "./live";
 
 export const ACCEPTANCE_LAYER = "acceptance";
 export const ACCEPTANCE_FILE = "acceptance-tests.md";
@@ -375,12 +376,16 @@ export function acceptanceRun(projectDir: string): AcceptanceVerdict {
     ? cmd.split("{files}").join(files.map(quote).join(" "))
     : cmd;
   const started = Date.now();
-  const run = spawnSync(forShell(command), {
-    cwd: projectDir,
-    encoding: "utf8",
-    shell: true,
-    maxBuffer: 64 * 1024 * 1024,
-  });
+  const run = liveSpawn(
+    forShell(command),
+    null,
+    {
+      cwd: projectDir,
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+    },
+    { label: "Acceptance tests" }
+  );
   const ms = Date.now() - started;
   if (run.status === 0) return { ran: true, command, ms, errors: [], warnings: [] };
   const output = `${run.stdout || ""}${run.stderr || ""}`.trim().split("\n").slice(-30).join("\n");
@@ -416,13 +421,17 @@ export function firstAcceptanceRun(
 ): { command: string; passed: boolean; output: string } | null {
   const command = firstRunCommand(projectDir, files);
   if (!command) return null;
-  const run = spawnSync(forShell(command), {
-    cwd: projectDir,
-    encoding: "utf8",
-    shell: true,
-    timeout: 300_000,
-    maxBuffer: 64 * 1024 * 1024,
-  });
+  const run = liveSpawn(
+    forShell(command),
+    null,
+    {
+      cwd: projectDir,
+      encoding: "utf8",
+      timeout: 300_000,
+      maxBuffer: 64 * 1024 * 1024,
+    },
+    { label: "Acceptance tests" }
+  );
   return {
     command,
     passed: run.status === 0,

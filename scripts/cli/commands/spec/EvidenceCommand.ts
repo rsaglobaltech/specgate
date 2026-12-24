@@ -1,6 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { changeEvidence, writeEvidencePage } from "../../../lib/evidence-page";
 import { writeEvidenceHtml } from "../../../lib/evidence-html";
 import { BaseCommand } from "../../../lib/command";
@@ -12,6 +12,7 @@ import { forShell } from "../../../lib/shell-command";
 import { keepBefore, scenarioCommand, scenarioEnv } from "../../../lib/evidence";
 import { ranScenarios } from "../../../lib/scenario-runs";
 import { readHarnessConfig } from "../../../../packages/core/src/infrastructure/HarnessConfigFile";
+import { liveSpawn } from "../../../lib/live";
 
 const NULL_SHAPE = { evidence: null };
 const REQ = /^REQ-[A-Za-z0-9.]+$/;
@@ -181,12 +182,16 @@ export class EvidenceCommand extends BaseCommand {
     const kept = ids.map((id) => {
       const command = scenarioCommand(bddCmd, id);
       const startedAt = Date.now();
-      const r = spawnSync(forShell(command), {
-        cwd: dir,
-        encoding: "utf8",
-        shell: true,
-        env: scenarioEnv(dir),
-      });
+      const r = liveSpawn(
+        forShell(command),
+        null,
+        {
+          cwd: dir,
+          encoding: "utf8",
+          env: scenarioEnv(dir),
+        },
+        { label: `Scenarios of ${id}` }
+      );
       const run = {
         command,
         exitCode: r.status ?? 1,

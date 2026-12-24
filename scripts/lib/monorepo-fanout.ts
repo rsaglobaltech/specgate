@@ -23,9 +23,9 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { spawnSync } from "node:child_process";
 import { parseYamlLite } from "../../packages/core/src/domain/YamlLite";
 import { findCliRoot } from "./project-root";
+import { liveSpawn } from "./live";
 
 export interface MonorepoFanoutResult {
   failures: number;
@@ -79,7 +79,7 @@ export function runMonorepoFanout(
       ? path.join(root, "dist", "scripts", scriptName)
       : path.join(root, "scripts", scriptName);
     const args = [scriptPath, ...extraArgs, "--project-dir", subDir];
-    const r = spawnSync(process.execPath, args, { encoding: "utf8" });
+    const r = liveSpawn(process.execPath, args, { encoding: "utf8" }, { label: rel });
     process.stdout.write(r.stdout || "");
     process.stderr.write(r.stderr || "");
     results.push({ project: rel, ok: r.status === 0 });

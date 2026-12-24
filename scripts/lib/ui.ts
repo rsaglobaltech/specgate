@@ -314,11 +314,15 @@ export function duration(ms: number): string {
   return `${m}m ${String(s).padStart(2, "0")}s`;
 }
 
+/** What is drawn under a running task: filled by `live.ts`, which needs this file's colours. */
+export const underTask = { open: (): void => undefined, close: (): void => undefined };
+
 /**
  * A line that says what is running, then is replaced by how it ended.
  *
  * The work it waits on is synchronous (`spawnSync`), so there is no event loop
- * to animate a spinner: on a terminal the line is drawn once and overwritten
+ * to animate a spinner: on a terminal the line is drawn once, what changes is
+ * drawn under it by a process of its own (`live.ts`), and both are overwritten
  * when the work is done; anywhere else only the outcome is printed, so logs
  * and recordings carry no half-lines.
  */
@@ -332,7 +336,14 @@ export function task<T>(
   const started = Date.now();
   if (live)
     stream.write(`  ${c.brand}${ASCII ? "*" : "◌"}${c.reset}  ${label}${c.muted}…${c.reset}`);
-  const result = work();
+  // live-progress REQ-992: under that line, how long it has run and what it is on.
+  if (live && stream === process.stdout) underTask.open();
+  let result: T;
+  try {
+    result = work();
+  } finally {
+    underTask.close();
+  }
   const { ok: good, text, mark } = outcome(result);
   // Time only on a terminal: in a log or a recording it would make two runs of
   // the same thing differ.

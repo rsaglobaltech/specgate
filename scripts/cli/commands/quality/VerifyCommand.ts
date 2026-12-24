@@ -24,6 +24,7 @@ import {
 } from "../../../../packages/core/src/domain/OpenSpecReader";
 import { verifyClaims, type VerifyResult } from "../../../../packages/core/src/domain/VerifyClaims";
 import { forShell } from "../../../lib/shell-command";
+import { liveOn, liveSpawn } from "../../../lib/live";
 
 const LOCK = path.join(".specgate", "verify.lock");
 const FORMATS = ["openspec"] as const;
@@ -290,11 +291,21 @@ export class VerifyCommand extends BaseCommand {
           })
         );
       } else {
-        const r = spawnSync(forShell(cmd), {
-          cwd: projectDir,
-          shell: true,
-          stdio: io.json ? "pipe" : "inherit",
-        });
+        // live-progress REQ-992: with the live lines, what it says is shown once it ends.
+        const live = liveOn();
+        const r = live
+          ? liveSpawn(
+              forShell(cmd),
+              null,
+              { cwd: projectDir, encoding: "utf8" },
+              { label: `Tests           ${cmd}`, merged: true }
+            )
+          : spawnSync(forShell(cmd), {
+              cwd: projectDir,
+              shell: true,
+              stdio: io.json ? "pipe" : "inherit",
+            });
+        if (live) process.stdout.write(String(r.stdout));
         if (r.status !== 0) {
           result.status.push(
             error(

@@ -35,6 +35,7 @@ import { findCliRoot } from "./project-root";
 import { citedOperation, conformanceWarnings, memberCitations } from "./contracts";
 import { error, warning } from "./diagnostics";
 import type { Diagnostic } from "./diagnostics";
+import { liveSpawn } from "./live";
 
 /**
  * The repositories of a workspace, read from disk (ADR-0043). Every member is
@@ -89,11 +90,12 @@ export function loadWorkspace(dir: string): { ws: LoadedWorkspace | null; proble
 const CLI = () => path.join(findCliRoot(__dirname), "bin", "specgate.js");
 
 function cli(args: string[]): { status: number | null; stdout: string; stderr: string } {
-  const r = spawnSync(process.execPath, [CLI(), ...args], {
-    encoding: "utf8",
-    maxBuffer: 64 * 1024 * 1024,
-    env: { ...process.env, NO_COLOR: "1" },
-  });
+  const r = liveSpawn(
+    process.execPath,
+    [CLI(), ...args],
+    { encoding: "utf8", env: { ...process.env, NO_COLOR: "1" } },
+    { label: `specgate ${args.join(" ")}` }
+  );
   return { status: r.status, stdout: r.stdout || "", stderr: r.stderr || "" };
 }
 

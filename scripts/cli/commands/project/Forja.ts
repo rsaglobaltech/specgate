@@ -2,6 +2,7 @@ import { quoteArg } from "../../../lib/escape";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { spawnSync } from "node:child_process";
+import { liveStop } from "../../../lib/live";
 
 /**
  * forja, the project generator Specgate calls (ADR-0033).
@@ -101,6 +102,7 @@ function forjaEnv(): NodeJS.ProcessEnv {
 /** Runs forja with its own terminal: it has prompts and a spinner of its own. */
 export function runForja(args: string[], cwd: string): number {
   const line = [forjaCommand(), ...args.map(quote)].join(" ");
+  liveStop();
   const run = spawnSync(line, { cwd, shell: true, stdio: "inherit", env: forjaEnv() });
   if (run.error) return 127;
   return run.status ?? 1;

@@ -45,6 +45,7 @@ import { partRequirements, readWorkspaceLive } from "../../../lib/workspace-live
 import { baselineProblem } from "../harness/RunCommand";
 import { spawn, spawnSync } from "node:child_process";
 import { findCliRoot } from "../../../lib/project-root";
+import { liveStop } from "../../../lib/live";
 
 const NULL_SHAPE = { workspace: null };
 
@@ -593,6 +594,7 @@ function runLiveOrHarness(argv: string[], json: boolean, io: ReturnType<typeof a
     }
     // The studio serves the workspace's /live when it runs in its repository.
     const port = flag(own, "--port");
+    liveStop();
     const r = spawnSync(
       process.execPath,
       [cli, "studio", "--project-dir", ws!.dir, ...(port ? ["--port", port] : [])],

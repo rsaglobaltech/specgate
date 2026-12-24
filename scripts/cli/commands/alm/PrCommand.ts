@@ -12,6 +12,7 @@ import { findCliRoot, resolveProjectDir } from "../../../lib/project-root";
 import * as ui from "../../../lib/ui";
 import { readAlmConfig } from "../../../alm/core";
 import { openOrUpdatePr, prConfig } from "../../../vcs/github-pr";
+import { liveSpawn } from "../../../lib/live";
 
 const CHANGES = "docs/specs/changes";
 const NULL_SHAPE = { pr: null };
@@ -95,10 +96,11 @@ function requirements(changeDir: string): Requirement[] {
 
 function gate(projectDir: string, run: boolean): { line: string; ok: boolean | null } {
   if (!run) return { line: "`specgate check` was not run for this update.", ok: null };
-  const r = spawnSync(
+  const r = liveSpawn(
     process.execPath,
     [path.join(findCliRoot(__dirname), "bin", "specgate.js"), "check", projectDir, "--json"],
-    { encoding: "utf8" }
+    { encoding: "utf8" },
+    { label: "The gate        specgate check" }
   );
   return r.status === 0
     ? { line: "✔ `specgate check` passes on this branch.", ok: true }

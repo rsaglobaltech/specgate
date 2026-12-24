@@ -37,6 +37,7 @@ import {
   readPit,
   readStryker,
 } from "../../packages/core/src/domain/ChangeMeasures";
+import { liveSpawn } from "./live";
 
 /**
  * Runs the quality and security checks of a stage (ADR-0040): each in its
@@ -637,19 +638,28 @@ export function runCheck(
   const r = sonar
     ? runSonar(projectDir, check.timeout * 1000)
     : how.runner === "docker"
-      ? spawnSync("docker", dockerArgs(check, projectDir, base.command, container), {
-          cwd: projectDir,
-          encoding: "utf8",
-          timeout: check.timeout * 1000,
-          maxBuffer: 64 * 1024 * 1024,
-        })
-      : spawnSync(forShell(placed(base.command, place, inside)), {
-          cwd: projectDir,
-          encoding: "utf8",
-          shell: true,
-          timeout: check.timeout * 1000,
-          maxBuffer: 64 * 1024 * 1024,
-        });
+      ? liveSpawn(
+          "docker",
+          dockerArgs(check, projectDir, base.command, container),
+          {
+            cwd: projectDir,
+            encoding: "utf8",
+            timeout: check.timeout * 1000,
+            maxBuffer: 64 * 1024 * 1024,
+          },
+          { label: check.name, key: `docker ${base.command}` }
+        )
+      : liveSpawn(
+          forShell(placed(base.command, place, inside)),
+          null,
+          {
+            cwd: projectDir,
+            encoding: "utf8",
+            timeout: check.timeout * 1000,
+            maxBuffer: 64 * 1024 * 1024,
+          },
+          { label: check.name }
+        );
   const ms = Date.now() - started;
   const timedOut = r.error && (r.error as NodeJS.ErrnoException).code === "ETIMEDOUT";
   if (timedOut && how.runner === "docker") spawnSync("docker", ["rm", "-f", container]);

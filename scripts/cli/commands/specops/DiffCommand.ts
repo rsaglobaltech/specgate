@@ -14,7 +14,6 @@
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { spawnSync } from "node:child_process";
 import { BaseCommand } from "../../../lib/command";
 
 import { readLock } from "../../../specops/lock";
@@ -28,6 +27,7 @@ import type { FileChangeSet } from "../../../../packages/core/src/domain/FileCha
 import type { Diagnostic } from "../../../lib/diagnostics";
 import { agentIo, AgentIo } from "../../../lib/agent";
 import * as ui from "../../../lib/ui";
+import { liveSpawn } from "../../../lib/live";
 
 // Three levels up from dist/scripts/cli/commands/specops is dist/scripts.
 const EXPAND_SCRIPT = path.join(__dirname, "..", "..", "..", "expand_domain_pack.js");
@@ -384,9 +384,12 @@ export class DiffCommand extends BaseCommand {
         const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "specops-diff-"));
         try {
           const expandArgs = buildExpandArgs(entry, version, tmpDir, args.cacheDir, args.vars);
-          const result = spawnSync(process.execPath, [EXPAND_SCRIPT, ...expandArgs], {
-            encoding: "utf8",
-          });
+          const result = liveSpawn(
+            process.execPath,
+            [EXPAND_SCRIPT, ...expandArgs],
+            { encoding: "utf8" },
+            { label: `Expanding ${entry.pack_id}` }
+          );
           if (result.status !== 0) {
             if (args.format === "json") {
               jsonOut.diffs.push({

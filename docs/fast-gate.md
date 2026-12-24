@@ -89,6 +89,23 @@ Maven runs on `target/`, say — run them one after the other:
 specgate config set gate_parallel false
 ```
 
+## While it runs
+
+On a terminal, a step that takes more than a second shows how long it has run
+and, under it, the last line its command printed:
+
+```text
+  ◌  Tests           npx jest…
+     ██████░░░░░░░░░░░░░░  1m 00s · ~2m left
+     PASS src/orders/cancel.spec.ts
+```
+
+The time left comes from the last run of the same command that passed on this
+machine, so the first run has none, and a slower one says `longer than last
+time`. Every command shows it, not only `check` and `apply`. When the step ends
+the lines go and its result stays. They are never drawn in CI, with `--json`,
+with `NO_COLOR`, or when the output is not a terminal.
+
 ## What it says
 
 Every `check --json` answer has `selection`: `mode` (`affected` or `full`),

@@ -6,6 +6,7 @@ import { agentIo, wantsJson, EXIT, AgentIo } from "../../../lib/agent";
 import { BaseCommand } from "../../../lib/command";
 
 import { findCliRoot } from "../../../lib/project-root";
+import { liveStop } from "../../../lib/live";
 
 const CLI = path.join(findCliRoot(__dirname), "bin", "specgate.js");
 
@@ -16,6 +17,7 @@ export function parseReference(reference: string) {
 }
 
 function run(args: string[], cwd?: string) {
+  liveStop();
   return spawnSync(process.execPath, [CLI, ...args], {
     stdio: "inherit",
     cwd: cwd || process.cwd(),

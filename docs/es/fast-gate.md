@@ -1,4 +1,4 @@
-<!-- translation-of: b5122e00073f -->
+<!-- translation-of: f3fb79e9c067 -->
 # Un gate más rápido
 
 El gate cuesta lo que cuesta tu suite de tests, y la suite crece con cada
@@ -92,6 +92,23 @@ ejecútalos uno detrás de otro:
 ```bash
 specgate config set gate_parallel false
 ```
+
+## Mientras se ejecuta
+
+En una terminal, un paso que tarda más de un segundo muestra cuánto lleva y,
+debajo, la última línea que imprimió su comando:
+
+```text
+  ◌  Tests           npx jest…
+     ██████░░░░░░░░░░░░░░  1m 00s · ~2m left
+     PASS src/orders/cancel.spec.ts
+```
+
+El tiempo que falta sale de la última ejecución del mismo comando que pasó en
+esta máquina: la primera vez no aparece, y si tarda más dice `longer than last
+time`. Lo muestran todos los comandos, no solo `check` y `apply`. Cuando el paso
+termina, las líneas desaparecen y queda su resultado. No aparecen nunca en CI,
+con `--json`, con `NO_COLOR` ni cuando la salida no es una terminal.
 
 ## Qué dice
 

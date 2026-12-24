@@ -19,6 +19,7 @@ import {
 } from "../../packages/core/src/domain/Principles";
 import { parseYamlLite } from "../../packages/core/src/domain/YamlLite";
 import { readLock } from "../specops/lock";
+import { liveSpawn } from "./live";
 
 export interface SteeringResult {
   /** Null when the repository has no principles file. */
@@ -113,7 +114,12 @@ export function steering(projectDir: string): SteeringResult {
     const make = p.level === "warn" ? warning : error;
     if (p.run) {
       checked++;
-      const r = spawnSync(forShell(p.run), { cwd: projectDir, shell: true, encoding: "utf8" });
+      const r = liveSpawn(
+        forShell(p.run),
+        null,
+        { cwd: projectDir, encoding: "utf8" },
+        { label: `Principle ${p.id}` }
+      );
       if (r.status !== 0) {
         findings.push(
           make(
@@ -206,11 +212,15 @@ export function runPrinciples(
   for (const p of doc.principles) {
     if (!p.run) continue;
     ran++;
-    const r = spawnSync(forShell(placed(p.run, place)), {
-      cwd: dir,
-      shell: true,
-      encoding: "utf8",
-    });
+    const r = liveSpawn(
+      forShell(placed(p.run, place)),
+      null,
+      {
+        cwd: dir,
+        encoding: "utf8",
+      },
+      { label: `Principle ${p.id}` }
+    );
     if (r.status !== 0) {
       failed.push({
         id: p.id,

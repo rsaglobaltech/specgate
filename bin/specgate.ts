@@ -220,12 +220,24 @@ function ensureExecutable(scriptPath: string): void {
 // Every command runs with blocking stdio, so `process.exit()` in it cannot
 // truncate output piped to another program (golden_app finding #33).
 const BLOCKING_STDIO = path.join(rootDir, "dist", "scripts", "lib", "blocking-stdio.js");
+const LIVE_COMMAND = path.join(rootDir, "dist", "scripts", "lib", "live-command.js");
+
+/** The command as it was asked for, without its options: `change validate`. */
+function commandWords(): string {
+  const args = process.argv.slice(2);
+  const end = args.findIndex((a) => a.startsWith("-"));
+  return args.slice(0, end < 0 ? 2 : Math.min(end, 2)).join(" ");
+}
 
 function runNodeScript(scriptPath: string, args: string[]): void {
   const preload = fs.existsSync(BLOCKING_STDIO) ? ["--require", BLOCKING_STDIO] : [];
+  // live-progress REQ-992: for a person at the terminal, or when another
+  // specgate shows this one's work; everywhere else nothing is loaded.
+  const shows = process.stdout.isTTY || process.env.SPECGATE_LIVE_NOTE;
+  if (shows && fs.existsSync(LIVE_COMMAND)) preload.push("--require", LIVE_COMMAND);
   const result = spawnSync(process.execPath, [...preload, scriptPath, ...args], {
     stdio: "inherit",
-    env: process.env,
+    env: shows ? { ...process.env, SPECGATE_LIVE_COMMAND: commandWords() } : process.env,
   });
 
   if (result.error) {

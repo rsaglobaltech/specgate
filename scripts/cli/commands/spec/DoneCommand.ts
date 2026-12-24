@@ -43,7 +43,6 @@ import {
   HarnessSettings,
   readHarnessConfig,
 } from "../../../../packages/core/src/infrastructure/HarnessConfigFile";
-import { spawnSync } from "node:child_process";
 import { progress, runLogged } from "../../../lib/progress";
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -62,6 +61,7 @@ import { c } from "../../../lib/ui";
 import * as ui from "../../../lib/ui";
 import { forShell } from "../../../lib/shell-command";
 import { applyTestCommand, requirementTestFiles, suiteMemory } from "../../../lib/test-selection";
+import { liveSpawn } from "../../../lib/live";
 
 /** A row of the generated matrix, as far as `done` reads it. Core returns them untyped. */
 interface DerivedRow {
@@ -451,7 +451,7 @@ export class DoneCommand extends BaseCommand {
       const exec = () =>
         step.stage === "validate"
           ? (progress({ stage: "validate", state: "running" }),
-            spawnSync(
+            liveSpawn(
               process.execPath,
               [
                 path.join(findCliRoot(__dirname), "bin", "specgate.js"),
@@ -459,7 +459,8 @@ export class DoneCommand extends BaseCommand {
                 ...step.argv,
                 ...(opts.json ? ["--json"] : []),
               ],
-              { encoding: "utf8" }
+              { encoding: "utf8" },
+              { label: "Specification" }
             ))
           : runLogged(stageName, forShell(step.argv[0]), projectDir);
       const label =
@@ -722,10 +723,11 @@ export class DoneCommand extends BaseCommand {
       });
       const validate = plan.steps.find((s) => s.stage === "validate");
       if (validate) {
-        const run = spawnSync(
+        const run = liveSpawn(
           process.execPath,
           [path.join(findCliRoot(__dirname), "bin", "specgate.js"), "validate", ...validate.argv],
-          { encoding: "utf8" }
+          { encoding: "utf8" },
+          { label: `Specification   the gate, for ${id}` }
         );
         if (run.status !== 0) {
           results.set(id, {
@@ -755,7 +757,12 @@ export class DoneCommand extends BaseCommand {
     if (passing.length > 0 && opts.check && archCmd) {
       const run = harness.archSarif
         ? archRun(projectDir, archCmd, harness.archSarif)
-        : spawnSync(forShell(archCmd), { cwd: projectDir, encoding: "utf8", shell: true });
+        : liveSpawn(
+            forShell(archCmd),
+            null,
+            { cwd: projectDir, encoding: "utf8" },
+            { label: `Architecture    ${archCmd}` }
+          );
       if (run.status !== 0) {
         const detail = `${run.stdout || ""}${run.stderr || ""}`.trim();
         if (detail && !opts.json) process.stderr.write(indent(detail) + "\n\n");
@@ -787,7 +794,12 @@ export class DoneCommand extends BaseCommand {
       } else if (memory.passed) {
         testsCached = true;
       } else {
-        const run = spawnSync(forShell(cmd), { cwd: projectDir, encoding: "utf8", shell: true });
+        const run = liveSpawn(
+          forShell(cmd),
+          null,
+          { cwd: projectDir, encoding: "utf8" },
+          { label: `Tests           ${cmd}` }
+        );
         memory.keep(run.status === 0);
         if (run.status !== 0) {
           const detail = `${run.stdout || ""}${run.stderr || ""}`.trim();
@@ -1181,12 +1193,12 @@ function bddRefusal(
     : `${bddCmd} @${id}`;
   const startedAt = Date.now();
   const exec = () =>
-    spawnSync(forShell(cmd), {
-      cwd: projectDir,
-      encoding: "utf8",
-      shell: true,
-      env: scenarioEnv(projectDir),
-    });
+    liveSpawn(
+      forShell(cmd),
+      null,
+      { cwd: projectDir, encoding: "utf8", env: scenarioEnv(projectDir) },
+      { label: `Scenarios       ${cmd}` }
+    );
   // REQ-823: the scenarios are a stage like the others, on the screen too.
   const run = json
     ? exec()

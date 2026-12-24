@@ -9,6 +9,10 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 
 ## [Unreleased]
 
+### Added
+
+- On a terminal, every command that takes time shows how long it has run, about how long is left and what it is on (REQ-992, REQ-993, REQ-994).
+
 ### Changed
 
 - **A delivery proves every scenario**: `apply` refuses naming those no test names, and `check --base` fails for what the branch delivers (REQ-977).
@@ -22,6 +26,7 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 ### Fixed
 
 - Approving a change already approved says so and exits 0 (REQ-981).
+- `check` and `apply` no longer fail tests that pass and print more than 1 MB.
 - Playwright without playwright-bdd, or Maven without Cucumber, no longer sets `bdd: required` (REQ-663).
 
 ## [1.11.0] — 2026-12-20
