@@ -1,0 +1,14 @@
+▶ dist/tests/unit/promises-kept.test.js
+✔ REQ-1025 SCN-1025a: a Python project with requirements.txt is adopted in place (317.33275ms)
+✔ REQ-1025 SCN-1025b: source files with no build file are code (625.9125ms)
+✔ REQ-1025: PHP and Ruby are recognised by their build file (418.679167ms)
+✔ REQ-1025 SCN-1025c: --new asks for a new project, and gets it (169.29125ms)
+✔ REQ-1025 SCN-1025d: a folder with no code gets the project it gets today (383.145375ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2035.426125

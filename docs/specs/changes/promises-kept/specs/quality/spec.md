@@ -32,4 +32,4 @@ The system SHALL, on `specgate quality init --level strict`, write the semgrep c
 - WHEN the Developer runs `specgate quality init --level strict`
 - THEN the command of its semgrep check is the one of REQ-1008
 
-<!-- specgate:trace actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->

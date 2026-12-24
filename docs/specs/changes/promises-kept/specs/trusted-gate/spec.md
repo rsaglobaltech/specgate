@@ -38,4 +38,4 @@ The system SHALL count among the controls of REQ-754 each job that runs `specgat
 - WHEN the Developer runs `specgate check --base main`
 - THEN it is reported as a warning, and the gate passes
 
-<!-- specgate:trace actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->

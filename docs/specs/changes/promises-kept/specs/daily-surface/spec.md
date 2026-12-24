@@ -32,4 +32,4 @@ The system SHALL take a folder as one that already has code, for REQ-249, when i
 - WHEN `specgate init --yes` runs
 - THEN it creates the project it creates today
 
-<!-- specgate:trace actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->

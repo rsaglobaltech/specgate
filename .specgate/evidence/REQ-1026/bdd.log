@@ -1,0 +1,19 @@
+▶ dist/tests/unit/promises-kept.test.js
+✔ REQ-1026: each way a CI has of going on when the gate fails is one weakened control (6.460166ms)
+✔ REQ-1026: a change that leaves the gate blocking is not named (1.800333ms)
+✔ REQ-1026: the gate gone from CI is named with the file that ran it (0.303958ms)
+✔ REQ-1026: moved to another file where it no longer blocks (0.175583ms)
+✔ REQ-1026: a file made to be slow is read in a moment (43.503958ms)
+✔ REQ-1026 SCN-1026a: the gate's step goes on when it fails (1618.9525ms)
+✔ REQ-1026 SCN-1026b: a command that always succeeds (1607.792541ms)
+✔ REQ-1026 SCN-1026c: the gate removed from CI (1607.968917ms)
+✔ REQ-1026 SCN-1026d: ordinary work on CI (2451.104208ms)
+✔ REQ-1026 SCN-1026e: an approved change names the file (1844.374458ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9330.494125
