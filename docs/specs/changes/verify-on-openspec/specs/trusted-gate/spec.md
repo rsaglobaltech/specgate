@@ -30,15 +30,15 @@ The system SHALL count a scenario of OpenSpec as proved, in `specgate verify`, o
 
 ### Requirement: REQ-1018 — What OpenSpec agreed changes through its changes
 
-The system SHALL compare in `specgate verify --since <ref>` every requirement and scenario of `openspec/specs/` with the point where the branch left that ref, and fail with `V8_agreed_text_changed` for each one gone or with another text that no change archived on the branch says in the same words; a requirement written twice SHALL be compared in all its copies.
+The system SHALL compare in `specgate verify --since <ref>` every requirement and scenario of `openspec/specs/` with the point where the branch left that ref, and report with `V8_agreed_text_changed` each one that no change archived on the branch says in the same words: as an error when it is gone or left with no text, as a warning, with the text before and after, when it has another text. An open change that already says what `openspec/specs/` says SHALL count as archived, here and for the old tests (REQ-1019). A requirement written twice SHALL be compared in all its copies.
 
-> Tried on 2026-12-24: "take 10 off" became "take 5 off" and `verify` passed. In Specgate's own files, a copy of the old text hid such a change (SG-37).
+> Tried on 2026-12-24: "take 10 off" became "take 5 off" and `verify` passed. In Specgate's own files, a copy of the old text hid such a change (SG-37). An error for every edit would have failed 58 of the 114 commits of OpenSpec's own repository that touch its specifications, and `/opsx:sync` writes them before the change is archived.
 
 #### Scenario: SCN-1018a — A requirement edited by hand
 
 - GIVEN a branch that changes the text of a requirement in `openspec/specs/` and archives no change
 - WHEN the Developer runs `specgate verify --since main`
-- THEN it fails with `V8_agreed_text_changed`, with the text before and after
+- THEN it passes and warns with `V8_agreed_text_changed`, with the text before and after
 
 #### Scenario: SCN-1018b — A change archived by OpenSpec
 
@@ -50,13 +50,25 @@ The system SHALL compare in `specgate verify --since <ref>` every requirement an
 
 - GIVEN a branch that archives a change to one requirement and edits a second one by hand
 - WHEN the Developer runs `specgate verify --since main`
-- THEN it fails for the second one only
+- THEN it warns of the second one only
 
 #### Scenario: SCN-1018d — A copy with the old text
 
 - GIVEN a branch that changes a requirement and leaves a copy of its old text in another specification
 - WHEN the Developer runs `specgate verify --since main`
-- THEN it fails with `V8_agreed_text_changed`
+- THEN it warns with `V8_agreed_text_changed`
+
+#### Scenario: SCN-1018e — A scenario gone
+
+- GIVEN a branch that deletes a scenario from `openspec/specs/` and archives no change
+- WHEN the Developer runs `specgate verify --since main`
+- THEN it fails with `V8_agreed_text_changed`, naming the scenario
+
+#### Scenario: SCN-1018f — A change synced and still open
+
+- GIVEN a branch where OpenSpec wrote an open change into `openspec/specs/` with no archive
+- WHEN the Developer runs `specgate verify --since main`
+- THEN nothing of that change is reported
 
 <!-- specgate:trace status=Implemented actor=Developer kind=functional -->
 

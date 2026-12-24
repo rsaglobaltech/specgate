@@ -20,14 +20,14 @@ Specgate keeps working alone, as today. This is for who prefers OpenSpec.
 
 1. The team works with OpenSpec as always and archives its change.
 2. In the pull request, Specgate compares the branch with its base.
-3. It fails when what was agreed changed with no archived change that says so, or
-   when an old test had to change for the code to pass; and it names what a person
-   should look at.
+3. It fails when something agreed is gone with no change that says so, or when an
+   old test had to change for the code to pass; and it names what a person should
+   look at, a text edited by hand among it.
 
 ## Acceptance criteria
 
 - AC-1: A scenario called done is proved by a test that runs, not by a comment.
-- AC-2: What was agreed changes only through OpenSpec's own changes.
+- AC-2: What was agreed does not change unnoticed: gone, it fails; edited by hand, it is said.
 - AC-3: Code that breaks what an old test proved does not pass by changing the
   test, with OpenSpec or with Specgate's own files.
 - AC-4: A change in how the tests run is said.
