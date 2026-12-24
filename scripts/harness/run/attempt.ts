@@ -11,7 +11,7 @@ import * as path from "node:path";
 import * as crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { harnessCommitMessage } from "../../lib/ticket-keys";
-import { runWithDeadline } from "../../lib/run-with-deadline";
+import { runWithDeadline, wasInterrupted } from "../../lib/run-with-deadline";
 import { buildPrompt } from "../prompt";
 import { packagesFor } from "../../lib/role-packages";
 import {
@@ -22,7 +22,7 @@ import {
   keepPrompt,
 } from "../../lib/harness-events";
 import { onScreen } from "../../lib/screen-requirements";
-import { waitAtPause } from "../../lib/harness-guard";
+import { requestStop, waitAtPause } from "../../lib/harness-guard";
 import {
   EVENTS_ATTEMPT_VAR,
   EVENTS_FILE_VAR,
@@ -66,6 +66,7 @@ import {
   SUBPROCESS_MAX_BUFFER,
 } from "./shared";
 import { runStateOf } from "./state";
+import { gitIsUnsafe, GitSettingsChanged, guardSession, takeSessionCommits } from "./session-guard";
 import {
   limitFor,
   agentLine,
@@ -173,6 +174,17 @@ type Decision =
     };
 
 const PROCEED: Decision = { kind: "proceed" };
+
+/**
+ * REQ-1001: what a session changed in git's settings ends the requirement, and
+ * no other starts on them. Anything else thrown goes on its way.
+ */
+function gitSettingsStop(error: unknown, { req, ctx }: AttemptEnv): Decision {
+  if (!(error instanceof GitSettingsChanged)) throw error;
+  warn(`${req.requirement}: ${error.message.split("\n")[0]}`);
+  requestStop(ctx.projectDir || ctx.worktreeDir);
+  return stop("git-settings", error.message);
+}
 
 /** Another attempt may change the outcome. */
 const retry = (
@@ -332,6 +344,21 @@ interface AgentRun {
   used: StepUsage | null;
   /** REQ-533: put back what it wrote outside its lane, and say so. */
   keepToLane: () => void;
+  /** REQ-1001: the session changed git's own settings: nothing else is read. */
+  gitSettings: GitSettingsChanged | null;
+}
+
+/** Settle the session; what it changed in git's settings, if anything (REQ-1001). */
+function settled(settle: () => void, requirement: string): GitSettingsChanged | null {
+  try {
+    settle();
+    return null;
+  } catch (e) {
+    if (!(e instanceof GitSettingsChanged)) throw e;
+    // An interrupted session returns nothing that could say it later.
+    if (wasInterrupted()) warn(`${requirement}: ${e.message}`);
+    return e;
+  }
 }
 
 /**
@@ -380,28 +407,36 @@ function runAgent(
   const eventsBefore = eventsLineCount(eventsFile);
   // REQ-533: what is outside this role's lane, to put back after it.
   const lane = step.role ? laneGuard(worktreeDir, step.role) : null;
+  const settle = guardSession(worktreeDir, req.requirement);
+  let gitSettings: GitSettingsChanged | null = null;
   streamEvent({ type: "agent-start", role }, req.requirement, attempt);
-  const agent = runWithDeadline(command, {
-    cwd: worktreeDir,
-    timeoutMs: limitFor(settings, "agent", timeoutMs),
-    ...(settings.agentEnv ? { envAllow: settings.agentEnv } : {}),
-    maxBuffer: SUBPROCESS_MAX_BUFFER,
-    // A question it asks is written into the project at once (REQ-494),
-    // and its output streamed while this process waits (REQ-496).
-    projectDir: ctx.projectDir || undefined,
-    streamFd: streamFdOf(),
-    // Which requirement and attempt this is, for agents and the wrappers
-    // around them (ADR-0036).
-    env: {
-      ...cacheEnv,
-      SPECGATE_REQ: req.requirement,
-      SPECGATE_ATTEMPT: String(attempt),
-      ...(step.role ? { SPECGATE_LANE: step.role } : {}),
-      [EVENTS_FILE_VAR]: eventsFile,
-      [EVENTS_REQ_VAR]: req.requirement,
-      [EVENTS_ATTEMPT_VAR]: String(attempt),
-    },
-  });
+  let agent: ReturnType<typeof runWithDeadline>;
+  try {
+    agent = runWithDeadline(command, {
+      cwd: worktreeDir,
+      timeoutMs: limitFor(settings, "agent", timeoutMs),
+      ...(settings.agentEnv ? { envAllow: settings.agentEnv } : {}),
+      maxBuffer: SUBPROCESS_MAX_BUFFER,
+      // A question it asks is written into the project at once (REQ-494),
+      // and its output streamed while this process waits (REQ-496).
+      projectDir: ctx.projectDir || undefined,
+      streamFd: streamFdOf(),
+      // Which requirement and attempt this is, for agents and the wrappers
+      // around them (ADR-0036).
+      env: {
+        ...cacheEnv,
+        SPECGATE_REQ: req.requirement,
+        SPECGATE_ATTEMPT: String(attempt),
+        ...(step.role ? { SPECGATE_LANE: step.role } : {}),
+        [EVENTS_FILE_VAR]: eventsFile,
+        [EVENTS_REQ_VAR]: req.requirement,
+        [EVENTS_ATTEMPT_VAR]: String(attempt),
+      },
+    });
+  } finally {
+    // REQ-1000: an interrupted session too, for --resume judges what it left.
+    gitSettings = settled(settle, req.requirement);
+  }
   // Node reports a timeout as an errno-carrying Error; the base `Error`
   // type the spawnSync signature declares does not have `code`.
   const agentError = agent.error as NodeJS.ErrnoException | undefined;
@@ -421,6 +456,7 @@ function runAgent(
     output: `${agent.stdout || ""}${agent.stderr || ""}`,
     timedOut,
     used,
+    gitSettings,
     keepToLane: () => {
       for (const rel of lane ? lane() : []) {
         warn(`${req.requirement}: lane_crossed — ${step.role} wrote ${rel}; reverted`);
@@ -544,6 +580,7 @@ function runSession(
     removeTempFile(promptFile);
   }
   const counted = countSession(env, state, run);
+  if (run.gitSettings) return gitSettingsStop(run.gitSettings, env);
   if (counted.kind !== "proceed") return counted;
   run.keepToLane();
   return sessionEnding(step, env, state, attempt, run);
@@ -908,6 +945,7 @@ export function attemptRequirement(req: HarnessRequirement, ctx: AttemptContext)
     // How many attempts it has: a run the studio did not start says so only here.
     tally.event({ type: "attempt", state: "start", max: settings.maxAttempts });
     const record = (stage: AttemptRecord["endedAt"], gateStage?: string) => {
+      const agentCommits = takeSessionCommits(worktreeDir);
       tally.event({
         type: "attempt",
         state: "end",
@@ -921,10 +959,12 @@ export function attemptRequirement(req: HarnessRequirement, ctx: AttemptContext)
         totalMs: Date.now() - attemptStart,
         profiles: [...tally.profilesUsed],
         ...(gateStage ? { gateStage } : {}),
+        ...(agentCommits > 0 ? { agentCommits } : {}),
         ...(tally.usageUsed.length > 0 ? { usage: [...tally.usageUsed] } : {}),
       });
       runStateOf(ctx).ledgerAttempts(attemptLog);
     };
+    takeSessionCommits(worktreeDir);
 
     const steps = planAttempt(attempt, {
       attemptProfiles: settings.attemptProfiles,
@@ -959,7 +999,13 @@ export function attemptRequirement(req: HarnessRequirement, ctx: AttemptContext)
 
     let gate: GateResult | null = null;
     if (decision.kind === "proceed") decision = checksBeforeGate(env, state, attempt);
-    if (decision.kind === "proceed") ({ decision, gate } = judgeAtGate(env, attempt));
+    if (decision.kind === "proceed") {
+      try {
+        ({ decision, gate } = judgeAtGate(env, attempt));
+      } catch (e) {
+        decision = gitSettingsStop(e, env);
+      }
+    }
     // REQ-649: a gate with no test command proved nothing about the code. The
     // work is kept on the branch for a person to see, the requirement is not
     // marked delivered, and another attempt would meet the same missing command.
@@ -980,6 +1026,16 @@ export function attemptRequirement(req: HarnessRequirement, ctx: AttemptContext)
     }
     if (decision.kind === "proceed") decision = checksAfterGate(env);
     if (decision.kind === "proceed") decision = closeAttempt(env, attempt);
+    // Once per requirement, not once per attempt: probing an implementation that
+    // already failed tells you nothing, and probing every retry multiplies the
+    // cost of the one step in the loop that is pure insurance.
+    if (decision.kind === "proceed") {
+      try {
+        probe = probeAfterCommit(env, probe);
+      } catch (e) {
+        decision = gitSettingsStop(e, env);
+      }
+    }
 
     if (decision.kind !== "proceed") {
       state.previousFailure = decision.failure;
@@ -992,11 +1048,6 @@ export function attemptRequirement(req: HarnessRequirement, ctx: AttemptContext)
       if (decision.skipTo && decision.skipTo > attempt + 1) attempt = decision.skipTo - 1;
       continue;
     }
-
-    // Once per requirement, not once per attempt: probing an implementation that
-    // already failed tells you nothing, and probing every retry multiplies the
-    // cost of the one step in the loop that is pure insurance.
-    probe = probeAfterCommit(env, probe);
 
     record("pass");
     return {
@@ -1101,6 +1152,8 @@ export function preserveFailedAttempt(
   /** What the subject says of the attempt: it FAILED the gate, or it is UNVERIFIED (REQ-649). */
   verdict = "FAILED the gate"
 ): boolean {
+  // REQ-1001: the worktree is kept instead, for the person to look at.
+  if (gitIsUnsafe(worktreeDir)) return false;
   if (isGitClean(worktreeDir)) return false;
 
   git(worktreeDir, ["add", "-A"]);

@@ -186,7 +186,18 @@ test(
     assert.ok(!screen(out).some((l) => /PASS one|^\s+\d+s$/.test(l)), screen(out).join("\n"));
     assert.ok(!out.includes("\x1b[?25l"), "the cursor is never hidden");
     const pid = Number(fs.readFileSync(path.join(dir, "pid"), "utf8"));
-    assert.throws(() => process.kill(pid, 0));
+    // Ended, and given the moment the system takes to say so on a busy machine.
+    const gone = () => {
+      try {
+        process.kill(pid, 0);
+        return false;
+      } catch {
+        return true;
+      }
+    };
+    for (let i = 0; i < 50 && !gone(); i += 1)
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+    assert.ok(gone(), `process ${pid} is still running`);
   }
 );
 

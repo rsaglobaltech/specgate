@@ -1,4 +1,4 @@
-<!-- translation-of: d1d65babe282 -->
+<!-- translation-of: db4df8c361d3 -->
 
 # Carriles, roles y límites
 
@@ -95,6 +95,14 @@ agente dirige la siguiente sesión tanto como uno editado.
 `protected_paths_extra:` añade rutas a la lista, `protected_paths:` la
 sustituye —`specgate harness doctor` nombra las que deja fuera— y
 `allow_paths:` nombra excepciones.
+
+Un agente puede hacer commit de su trabajo o no: al terminar su sesión, el harness
+deshace sus commits, conserva los archivos y juzga todo lo que cambió. Lo que pasa es
+un solo commit del harness. Una sesión que cambia lo que git ve o ejecuta — hooks,
+`info/exclude`, ajustes `core.*` o `filter.*` — detiene la ejecución con
+`git_settings_changed`: tu copia de trabajo los comparte, así que se dejan como están
+para que los mires, y también el worktree. Instala los hooks de git en `setup_cmd:`,
+no en la sesión.
 
 **Su entorno.** El agente hereda las variables de la shell, credenciales
 incluidas; cada ejecución nombra las que parecen secretos. `agent_env:` lista

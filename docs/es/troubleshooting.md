@@ -1,4 +1,4 @@
-<!-- translation-of: b678a3c5bd62 -->
+<!-- translation-of: 12f0f9ceddce -->
 <!-- specgate:allow-placeholders — this guide quotes the {{VAR}} template syntax. -->
 
 # Resolución de problemas
@@ -164,6 +164,7 @@ supervisión, un worktree de git por requisito. Consulta [El harness](harness.md
 | `requirement_scenario_unrunnable` | El escenario del requisito aún no puede ejecutarse | Escribe antes su archivo feature y sus pasos |
 | El intento terminó en `write-scope` | El agente editó la especificación con la que se le juzga | Nada que hacer: el intento se rechaza; corrige el prompt si se repite |
 | El intento terminó en `no-op` | El agente no escribió ningún archivo | Revisa los permisos de escritura del agente y su comando |
+| `git_settings_changed` | Una sesión cambió los hooks de git, `info/exclude` o ajustes `core.*`/`filter.*` | Míralos y restáuralos, y ejecuta de nuevo; instala los hooks en `setup_cmd:` |
 | `agent_rewrote_gate_command` | El agente cambió el script que ejecuta tu comando de tests | Rechazado; el comando del gate es parte del contrato |
 | El primer intento se gasta instalando dependencias | Un worktree nuevo no tiene `node_modules` | Deja el `--setup-cmd` por defecto, o fija tu comando de instalación |
 | Ya existe una rama `harness/REQ-…` | Una ejecución anterior | `--resume` para continuarla, o `--force` para empezar de nuevo |

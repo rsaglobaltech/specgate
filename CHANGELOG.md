@@ -30,6 +30,8 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 
 - Approving a change already approved says so and exits 0 (REQ-981).
 - `check` and `apply` no longer fail tests that pass and print more than 1 MB.
+- An agent that commits its own work in the harness is judged as one that did not: right work is delivered, a protected file is refused (REQ-1000).
+- A session that changes git's hooks, excludes or `core.*`/`filter.*` settings stops the run: `git_settings_changed` (REQ-1001).
 - Playwright without playwright-bdd, or Maven without Cucumber, no longer sets `bdd: required` (REQ-663).
 
 ## [1.11.0] — 2026-12-20

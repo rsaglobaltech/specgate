@@ -134,9 +134,15 @@ export function printReport(
       }
       if (r.workPreserved) {
         sub(ui.muted(`↳ the attempt is committed on ${r.branch} — review it`));
-      } else if (r.result === "fail") {
+      } else if (r.result === "fail" && r.attemptLog?.at(-1)?.endedAt !== "git-settings") {
         sub(ui.muted("↳ the agent produced no files"));
       }
+    }
+    const commits = (r.attemptLog || []).reduce((n, a) => n + (a.agentCommits || 0), 0);
+    if (commits > 0) {
+      sub(
+        ui.muted(`the agent made ${commits} commit${commits === 1 ? "" : "s"}, undone and judged`)
+      );
     }
     if (r.pushed) {
       sub(

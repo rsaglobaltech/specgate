@@ -36,6 +36,7 @@ import {
 import type { TimeoutKind } from "../../../packages/core/src/domain/HarnessConfig";
 import { PROMPT_ARCHIVE_DIR } from "../../../packages/core/src/domain/EmptyAttempt";
 import { writeFeedback } from "./feedback";
+import { gitIsUnsafe, GitSettingsChanged, guardSession } from "./session-guard";
 import { NO_PROBE, ProbeOutcome } from "../../../packages/core/src/domain/AdversarialProbe";
 import {
   checkGateRun,
@@ -574,6 +575,7 @@ function judge(
  */
 
 export function discardWorktreeChanges(worktreeDir: string): void {
+  if (gitIsUnsafe(worktreeDir)) return;
   git(worktreeDir, ["checkout", "--", "."]);
   // The prompt archive is untracked, so an unqualified `clean -fd` deletes it —
   // taking with it the record of what the reviewer and every earlier attempt
@@ -600,6 +602,7 @@ export function snapshotWorktree(worktreeDir: string): () => void {
     untracked.map((rel) => [rel, fs.readFileSync(path.join(worktreeDir, rel))] as [string, Buffer])
   );
   return () => {
+    if (gitIsUnsafe(worktreeDir)) return;
     git(worktreeDir, ["checkout", stash || "HEAD", "--", "."]);
     const now = (
       git(worktreeDir, ["ls-files", "--others", "--exclude-standard", "-z"]).stdout || ""
@@ -668,6 +671,8 @@ export function runAgentOnce(
   /** REQ-587, REQ-588: \`agent_env:\` and \`sandbox:\`, when the project sets them. */
   settings?: Partial<HarnessSettings>
 ): string {
+  // REQ-1000: what it commits is put back in sight, however it ends.
+  const settle = guardSession(worktreeDir, `the ${tag}`);
   const agentEnv = settings?.agentEnv;
   const promptFile = path.join(
     os.tmpdir(),
@@ -684,6 +689,7 @@ export function runAgentOnce(
     return `${r.stdout || ""}${r.stderr || ""}`.trim();
   } finally {
     removeTempFile(promptFile);
+    settle();
   }
 }
 
@@ -901,12 +907,18 @@ export function runAdversarialProbe(
 
   try {
     fs.writeFileSync(promptFile, promptFor(instruction), { encoding: "utf8", mode: 0o600 });
-    const agent = runWithDeadline(agentLine(command, promptFile, worktreeDir, settings), {
-      cwd: worktreeDir,
-      ...(settings.agentEnv ? { envAllow: settings.agentEnv } : {}),
-      timeoutMs: limitFor(settings, "review", timeoutMs),
-      maxBuffer: SUBPROCESS_MAX_BUFFER,
-    });
+    const settle = guardSession(worktreeDir, req.requirement);
+    let agent: ReturnType<typeof runWithDeadline>;
+    try {
+      agent = runWithDeadline(agentLine(command, promptFile, worktreeDir, settings), {
+        cwd: worktreeDir,
+        ...(settings.agentEnv ? { envAllow: settings.agentEnv } : {}),
+        timeoutMs: limitFor(settings, "review", timeoutMs),
+        maxBuffer: SUBPROCESS_MAX_BUFFER,
+      });
+    } finally {
+      settle();
+    }
 
     const wrote = git(worktreeDir, ["status", "--porcelain"])
       .stdout.split("\n")
@@ -934,7 +946,7 @@ export function runAdversarialProbe(
     };
   } catch (e) {
     // REQ-573: an interrupted run stops here too.
-    if (e instanceof HarnessInterrupted) throw e;
+    if (e instanceof HarnessInterrupted || e instanceof GitSettingsChanged) throw e;
     // Insurance that fails is still only insurance; it must not take the run.
     return NO_PROBE;
   } finally {

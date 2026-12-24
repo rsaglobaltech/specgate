@@ -94,6 +94,14 @@ creates steers the next session as surely as an edited one.
 it — `specgate harness doctor` names the defaults it leaves out — and
 `allow_paths:` names exceptions.
 
+An agent may commit its own work or not: when its session ends the harness undoes
+its commits, keeps the files, and judges everything that changed. What passes is
+one commit of the harness. A session that changes what git sees or runs — hooks,
+`info/exclude`, `core.*` or `filter.*` settings — stops the run with
+`git_settings_changed`: your working copy shares them, so they are left for you to
+look at, and so is the worktree. Install git hooks in `setup_cmd:`, not in the
+session.
+
 **Its environment.** The agent inherits the shell's variables, credentials
 included; each run names the ones that look like secrets. `agent_env:` lists
 what it gets instead — those, plus `PATH`, the home and temp folders, the locale

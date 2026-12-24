@@ -171,6 +171,7 @@ export const STAGE_LABELS: Readonly<Record<string, string>> = Object.freeze({
   "agent-error": "agent exited non-zero",
   "write-scope": "agent edited protected files",
   "decision-right": "agent took a decision kept for a person",
+  "git-settings": "agent changed git's own settings",
   "agent-unavailable": "agent out of quota or rate-limited",
   spec: "the specification fails the gate",
   gate: "gate rejected the work",
