@@ -107,6 +107,22 @@ drafting checklist that runs on it, D1 to D12; each is explained in
 | "Undone — the agent wrote outside the draft"                          | The agent changed files outside the change                           | Nothing to do: Specgate reverted them                                                                                               |
 | `draft_brief_text_lost`, `draft_brief_body_changed`                   | The agent changed the brief's own text                               | Nothing to do: Specgate restored it; try again, or write it yourself                                                                |
 
+### Open points
+
+`open_points_unwritten`: the `## Open points` of discover.md is empty, and the
+change is not approved until it says what the request does not, one line each:
+
+```markdown
+- Q: Does asking again extend how long the code is valid? → Yes, from each message.
+- Assumed: a repeated code keeps its wrong attempts.
+- None: the request names every case.
+```
+
+A question needs the person's answer after the arrow (`approve_question_open`).
+`change approve` shows the rest to whoever approves. Specgate cannot tell whether
+the list is complete. A change without the section, or with a discover.md nobody
+wrote, is approved with a warning.
+
 ## Tickets
 
 Ticket problems, from a scoped Jira token to a ticket that never moves on the

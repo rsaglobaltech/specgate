@@ -56,6 +56,16 @@ export const layer = (id: LayerId): ChangeLayer => LAYERS.find((l) => l.id === i
 
 // ── Templates ────────────────────────────────────────────────────────────────
 
+export const OPEN_POINTS_TEMPLATE = `
+## Open points
+
+<!-- What the request does not say: a rule or exception that exists already and
+meets this one; what happens when it is repeated, expires or reaches a limit;
+who else is affected. One line each, or the change is not approved:
+"- Q: <question>" for the person, who answers "→ <answer>";
+"- Assumed: <what you decided>"; or "- None: <why nothing is open>". -->
+`;
+
 export function templateDiscover(changeId: string): string {
   return `# Discover: ${changeId}
 
@@ -74,7 +84,7 @@ export function templateDiscover(changeId: string): string {
 
 <!-- One line each, numbered: the design must answer every one. -->
 - AC-1:
-`;
+${OPEN_POINTS_TEMPLATE}`;
 }
 
 export function templateLayeredDesign(changeId: string): string {
@@ -142,6 +152,8 @@ export function isUntouchedLayer(id: LayerId, content: string, changeId: string)
         ? templateLayeredDesign(changeId)
         : templateLayeredTasks();
   if (id === "tasks" && normal(content) === normal(templateDraftTasks())) return true;
+  // A discover.md written by a version before the open points (REQ-1005).
+  if (normal(content) === normal(template.replace(OPEN_POINTS_TEMPLATE, ""))) return true;
   return normal(content) === normal(template);
 }
 

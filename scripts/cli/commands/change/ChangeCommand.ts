@@ -34,6 +34,7 @@ import {
 } from "../../../lib/diagnostics";
 import type { Diagnostic } from "../../../lib/diagnostics";
 import { archiveBaseMoved, recordBases } from "../../../lib/change-base";
+import type { OpenPoints } from "../../../../packages/core/src/domain/OpenPoints";
 import { closingChecks } from "../../../lib/closing-checks";
 import { buildInstructions } from "../../../change/instructions";
 import type { Instructions } from "../../../change/instructions";
@@ -91,7 +92,14 @@ import { ValidateChangeUseCase } from "../../../../packages/core/src/application
 import { readCapabilityRequirements } from "../../../lib/capability-specs";
 import { impactOf } from "../../../lib/change-impact";
 import { parseUseCaseDelta } from "../../../../packages/core/src/domain/UseCaseDelta";
-import { approvalBlockers, approveChange, noteChange, reviewOf } from "../../../lib/change-review";
+import {
+  approvalBlockers,
+  approveChange,
+  changeOpenPoints,
+  openPointsMissing,
+  noteChange,
+  reviewOf,
+} from "../../../lib/change-review";
 import { sealAcceptance, firstAcceptanceRun } from "../../../lib/acceptance";
 import type { LayerId } from "../../../../packages/core/src/domain/ChangeLayers";
 import {
@@ -783,10 +791,23 @@ function cmdApprove(opts: ChangeOptions) {
   }
   // REQ-660: approved, its scenarios are feature files before any code.
   const features = r.approved ? syncIfApproved(projectDir, id!) : [];
-  emit(opts, { approve: { ...r, features } }, () => {
+  // REQ-1006: what was decided for the person, where they approve it.
+  const points = changeOpenPoints(projectDir, id!);
+  const warnings = openPointsMissing(projectDir, id!);
+  const openPoints = points?.present
+    ? {
+        questions: points.questions,
+        assumed: points.assumed,
+        none: points.none,
+        other: points.other,
+      }
+    : null;
+  emit(opts, { approve: { ...r, features, openPoints, warnings } }, () => {
     const did = r.layers && r.layers.length ? ` — ${r.layers.join(", ")}` : "";
     process.stdout.write(
       ui.header("change approve", id) +
+        (openPoints ? openPointsText(openPoints) : "") +
+        warnings.map((w) => ui.warn(`${w.message}  [${w.code}]`) + ui.fix(w.fix ?? "")).join("") +
         (r.approved
           ? ui.ok(`${id} approved on ${r.approved}${did}.`)
           : ui.ok(`Recorded${did}. Still waiting: ${(r.pending || []).join(", ")}.`)) +
@@ -799,6 +820,17 @@ function cmdApprove(opts: ChangeOptions) {
           .join("")
     );
   });
+}
+
+/** The open points as whoever approves reads them. */
+function openPointsText(p: Omit<OpenPoints, "present">): string {
+  const lines = [
+    ...p.questions.map((q) => `Asked: ${q.text} → ${q.answer}`),
+    ...p.assumed.map((a) => `Assumed: ${a}`),
+    ...(p.none ? [`Nothing open: ${p.none}`] : []),
+    ...p.other,
+  ];
+  return ui.section("Open points") + lines.map((l) => `    ${l}\n`).join("") + "\n";
 }
 
 /** `change features <id>` — an approved change's scenarios written again as feature files (REQ-660). */
@@ -1405,13 +1437,15 @@ function notApprovable(projectDir: string, id: string): Diagnostic[] {
           ].includes(b.code)
       )
       .map((b) =>
-        error("change_not_approvable", b.message, {
-          target: id,
-          // REQ-971: what to change, when the rule that found it knows.
-          fix:
-            b.fix ||
-            `Fix it before review: \`specgate change approve ${id}\` refuses the change until then.`,
-        })
+        b.code === "open_points_unwritten"
+          ? error("open_points_unwritten", b.message, { target: id, fix: b.fix })
+          : error("change_not_approvable", b.message, {
+              target: id,
+              // REQ-971: what to change, when the rule that found it knows.
+              fix:
+                b.fix ||
+                `Fix it before review: \`specgate change approve ${id}\` refuses the change until then.`,
+            })
       )
   );
 }
@@ -1501,6 +1535,8 @@ function cmdValidate(opts: ChangeOptions) {
       ...contractCitationWarnings(projectDir, id)
     );
     const failed = opts.strict ? result.diagnostics.length > 0 : hasErrors(result.diagnostics);
+    // REQ-1005: after the verdict, for a change opened before it stays as valid as it was.
+    result.diagnostics.push(...openPointsMissing(projectDir, id));
     // What each delta rewrites, as it reads now: on first sight, or on
     // --rebased once the delta was rewritten over a requirement that moved (REQ-168).
     if (!failed) recordBases(projectDir, { changeId: id, rebased: opts.rebased });

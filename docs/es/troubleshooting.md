@@ -1,4 +1,4 @@
-<!-- translation-of: 977afcd5ced9 -->
+<!-- translation-of: daa85b606b65 -->
 <!-- specgate:allow-placeholders — this guide quotes the {{VAR}} template syntax. -->
 
 # Resolución de problemas
@@ -107,6 +107,24 @@ cada una se explica en [Desde el brief de un cliente](from-a-brief.md#3-comprueb
 | `draft_agent_needs_git` | `--agent` solo funciona en un repositorio git | `git init`, o pega el prompt en tu agente |
 | "Undone — the agent wrote outside the draft" | El agente cambió archivos fuera del change | Nada que hacer: Specgate los revirtió |
 | `draft_brief_text_lost`, `draft_brief_body_changed` | El agente cambió el propio texto del brief | Nada que hacer: Specgate lo restauró; inténtalo de nuevo, o escríbelo tú |
+
+<a id="open-points"></a>
+
+### Puntos abiertos
+
+`open_points_unwritten`: la sección `## Open points` de discover.md está vacía, y el
+change no se aprueba hasta que diga lo que el encargo no dice, una línea por punto:
+
+```markdown
+- Q: Does asking again extend how long the code is valid? → Yes, from each message.
+- Assumed: a repeated code keeps its wrong attempts.
+- None: the request names every case.
+```
+
+Una pregunta necesita la respuesta de la persona tras la flecha
+(`approve_question_open`). `change approve` muestra lo demás a quien aprueba.
+Specgate no puede saber si la lista está completa. Un change sin la sección, o con un
+discover.md que nadie escribió, se aprueba con un aviso.
 
 ## Tickets
 

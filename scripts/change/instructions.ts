@@ -106,7 +106,7 @@ const DISCOVER_RULES = [
   "Number each criterion `- AC-1: …` under `## Acceptance criteria`: the design must answer every one.",
   "No technology: frameworks, databases, APIs and queues belong in design.md (`layer_discover_technical`).",
   "Once agreed, the story stays put: rewriting it during the design is reported (`layer_discover_rewritten`).",
-  "What the request leaves open is a question here, for the person who approves: never a decision you make in the code.",
+  "What the request leaves open goes under `## Open points`: `- Q: …` for the person who approves, or `- Assumed: …`, which they are shown — never a decision you make in the code. Left empty, `change approve` refuses the change (`open_points_unwritten`).",
 ];
 
 const LAYERED_DESIGN_RULES = [

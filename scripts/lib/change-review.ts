@@ -3,13 +3,20 @@ import { applyLearnedRule, applyPromotion } from "./trust";
 import * as path from "node:path";
 import { namedBy, questionTable } from "../../packages/core/src/domain/Clarification";
 import { draftReport } from "../cli/commands/spec/DraftCommand";
-import type { LayerId } from "../../packages/core/src/domain/ChangeLayers";
+import { isUntouchedLayer, type LayerId } from "../../packages/core/src/domain/ChangeLayers";
+import {
+  OPEN_POINTS_FIX,
+  openPointsOf,
+  openPointsWritten,
+  type OpenPoints,
+} from "../../packages/core/src/domain/OpenPoints";
 import { listChangeIds } from "../../packages/core/src/infrastructure/ChangeWorkspace";
 import { approveLayers, changeApprovals, isApproved } from "./approvals";
 import { type Diagnostic, warning } from "./diagnostics";
 import { unwrittenChanges } from "./in-flight";
 import type { Identity } from "../../packages/core/src/domain/Approvals";
 import { contractCitationWarnings } from "./story-part";
+import { STORY_LINK } from "./workspace";
 import {
   parseReviewNotes,
   withNoteAdded,
@@ -71,6 +78,33 @@ export interface Blocker {
 
 /** Does a message name this question — `Q1`, and not `Q10`? */
 const names = (message: string, id: string) => namedBy(id).test(message);
+
+/** The open points of a layered change's discover.md; null when it has no such file. */
+export function changeOpenPoints(projectDir: string, id: string): OpenPoints | null {
+  const discover = read(path.join(changeDir(projectDir, id), "discover.md"));
+  if (discover === undefined) return null;
+  // Nobody wrote the story: nothing says what is open, as with no section.
+  return openPointsOf(isUntouchedLayer("discover", discover, id) ? "" : discover);
+}
+
+/**
+ * REQ-1005: said and not refused — a change opened before the section, or a
+ * story nobody wrote. A draft says what is open in its questions.md, and a part
+ * of a workspace story in the story's.
+ */
+export function openPointsMissing(projectDir: string, id: string): Diagnostic[] {
+  const points = changeOpenPoints(projectDir, id);
+  if (!points || points.present) return [];
+  const elsewhere = ["questions.md", STORY_LINK];
+  if (elsewhere.some((f) => fs.existsSync(path.join(changeDir(projectDir, id), f)))) return [];
+  return [
+    warning(
+      "open_points_unwritten",
+      `discover.md of ${id} does not say what the request leaves open.`,
+      { target: id, fix: OPEN_POINTS_FIX }
+    ),
+  ];
+}
 
 /** What stops a change from being approved: checklist errors and open questions, each with its action. */
 /** `skip_specs: true` in the change's change.yaml. */
@@ -155,6 +189,25 @@ export function approvalBlockers(projectDir: string, id: string): Blocker[] {
       ...(d.fix ? { fix: d.fix } : {}),
       ...(d.target ? { target: d.target } : {}),
     });
+  }
+  // REQ-1005, REQ-1006: the section is there to be written, and a question to be answered.
+  const points = changeOpenPoints(projectDir, id);
+  if (points?.present) {
+    if (!openPointsWritten(points)) {
+      out.push({
+        code: "open_points_unwritten",
+        message: `discover.md of ${id} has its open points empty.`,
+        fix: OPEN_POINTS_FIX,
+      });
+    }
+    for (const q of points.questions) {
+      if (q.answer) continue;
+      out.push({
+        code: "approve_question_open",
+        message: `discover.md asks: ${q.text}`,
+        fix: "Write the person's answer after it: `- Q: <question> → <answer>`.",
+      });
+    }
   }
   for (const q of questions) {
     if (!q.answered && !questionWaits(q) && !out.some((b) => names(b.message, q.id))) {

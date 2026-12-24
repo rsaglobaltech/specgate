@@ -28,6 +28,8 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 - **In the harness, the test of a delivered requirement stands as it was**: one bent to broken code fails the attempt, `old_test_bent` (REQ-1002).
 - Files of your working copy that change during an agent's session are said: `working_copy_changed` (REQ-1003).
 - `check` says when an open change cannot be approved yet: `change_not_approvable` (REQ-1004).
+- **A proposal says what the request leaves open**: `## Open points` in discover.md; left empty it is not approved, `open_points_unwritten` (REQ-1005).
+- `change approve` shows what was assumed, and refuses a question with no answer (REQ-1006).
 - Approving a change gives an id to every scenario without one (REQ-980).
 
 ### Fixed
