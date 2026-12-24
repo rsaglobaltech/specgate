@@ -3,9 +3,9 @@
 Every tool on this page helps an agent build from a specification. They differ
 in what happens after the agent says it is done. **OpenSpec**, GitHub
 `spec-kit` and **Kiro** make sure a change is written down and planned;
-Specgate's difference is that delivery is checked from outside the agent's
-reach: a test must name each requirement, the gate must pass, and a test that
-runs the code without checking it fails.
+Specgate's difference is that delivery is checked by fixed rules, in your CI: a
+test must name each requirement, the gate must pass, and, at the strict level, a
+test that runs the code without checking it fails.
 
 > **Bias disclosure.** This is written by the maintainers of `specgate`. Where
 > we lose, we say so. The other columns come from each tool's own
@@ -19,15 +19,15 @@ runs the code without checking it fails.
 | Change lifecycle (propose → apply → archive) | ✅ | ✅ **their idea first** | ⚠️ specify → plan → tasks → implement | ⚠️ requirements → design → tasks | ❌ |
 | A person approves before the agent delivers | ✅ `change approve`, at a terminal only | ❌ | ❌ | ⚠️ approval between phases, in the IDE | ❌ |
 | Delivery refused until a test names the requirement and passes | ✅ `apply`, `check` in CI | ❌ unchecked tasks ask, `--yes` skips | ❌ | ⚠️ with your own hook | ❌ |
-| **A test that tests nothing fails** (mutation on the changed lines) | ✅ PIT, Stryker, scored per change | ❌ | ❌ | ⚠️ with your own hook | ❌ |
+| **A test that tests nothing fails** (mutation on the changed lines) | ✅ at the strict level: PIT, Stryker, scored per change | ❌ | ❌ | ⚠️ with your own hook | ❌ |
 | Coverage of the changed lines, with a threshold | ✅ | ❌ | ❌ | ⚠️ with your own hook | ❌ |
 | Existing debt as a baseline that only shrinks | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Guards the agent cannot switch off; sealed acceptance tests | ✅ plugin hooks, sealed by hash | ❌ | ❌ | ⚠️ hooks, editable by the agent's user | ❌ |
+| Guards on the agent's session; sealed acceptance tests | ⚠️ plugin hooks, sealed by hash; not a barrier: [the attacks](index.html#second-exam) | ❌ | ❌ | ⚠️ hooks, editable by the agent's user | ❌ |
 | Traceability matrix generated from the tests | ✅ | ❌ | ❌ | ❌ | ❌ |
 | From a Jira ticket or a client brief | ✅ `propose --from-ticket`, `--from-brief` | ❌ | ❌ | ❌ | ❌ |
 | Quality and security checks in Docker, no account | ✅ secrets, dependencies, SpotBugs, Semgrep, SonarQube | ❌ | ❌ | ❌ | ❌ |
 | Works with any agent | ✅ Claude Code, Codex, Cursor, Copilot, OpenCode and more | ✅ 30+ assistants | ✅ | ❌ Kiro's own IDE and CLI | ✅ |
-| Measured against agents working on their own | ✅ 16 → 33 of 36 jobs ([the exam](index.html#evidence)) | ❌ | ❌ | ❌ | ❌ |
+| Results its maintainers publish | ⚠️ mixed: 16 → 33 of 36 against agents given only the task; 17 → 15 of 30 against agents with good written instructions ([both exams](index.html#evidence)) | none found | none found | none found | — |
 | Commands to learn before the first pull request | ⚠️ 7 | ✅ a few slash commands | ✅ a few slash commands | ✅ none: it is the IDE | ✅ none |
 
 ✅ supported · ⚠️ partial, or possible with your own work · ❌ not provided
@@ -36,12 +36,12 @@ runs the code without checking it fails.
 
 ### `specgate` wins when…
 
-- an agent writes most of the code and you need proof, not its word, that a
+- an agent writes most of the code and you need more than its word that a
   requirement is delivered;
 - green builds have hidden tests that check nothing, and you want the gate to
   catch them on the lines each change touched;
-- a person must approve scope before delivery, and the agent must not be able
-  to approve, edit the gate or rewrite a sealed test;
+- a person must approve scope before delivery, and whoever reviews the pull
+  request should be told when an approval or a control changed;
 - work arrives as Jira tickets or client briefs, and you need a traceability
   matrix or an audit trail.
 

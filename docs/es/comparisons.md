@@ -1,13 +1,13 @@
-<!-- translation-of: b10937651981 -->
+<!-- translation-of: 9fc45a813c4b -->
 # Comparación: `specgate` frente a las alternativas
 
 Todas las herramientas de esta página ayudan a un agente a construir a partir
 de una especificación. Se diferencian en lo que pasa cuando el agente dice que
 ha terminado. **OpenSpec**, GitHub `spec-kit` y **Kiro** se aseguran de que un
 change quede escrito y planificado; la diferencia de Specgate es que la entrega
-se comprueba fuera del alcance del agente: un test tiene que nombrar cada
-requisito, el gate tiene que pasar, y un test que ejecuta el código sin
-comprobarlo falla.
+se comprueba con reglas fijas, en tu CI: un test tiene que nombrar cada
+requisito, el gate tiene que pasar y, en el nivel strict, un test que ejecuta el
+código sin comprobarlo falla.
 
 > **Aviso de sesgo.** Esto lo escriben los mantenedores de `specgate`. Donde
 > perdemos, lo decimos. Las demás columnas salen de la documentación de cada
@@ -21,15 +21,15 @@ comprobarlo falla.
 | Ciclo de un change (propose → apply → archive) | ✅ | ✅ **la idea fue suya** | ⚠️ specify → plan → tasks → implement | ⚠️ requirements → design → tasks | ❌ |
 | Una persona aprueba antes de que el agente entregue | ✅ `change approve`, solo en una terminal | ❌ | ❌ | ⚠️ aprobación entre fases, en el IDE | ❌ |
 | Entrega rechazada hasta que un test nombra el requisito y pasa | ✅ `apply`, `check` en CI | ❌ las tareas sin marcar preguntan, `--yes` se las salta | ❌ | ⚠️ con tu propio hook | ❌ |
-| **Un test que no prueba nada falla** (mutación en las líneas cambiadas) | ✅ PIT, Stryker, puntuado por change | ❌ | ❌ | ⚠️ con tu propio hook | ❌ |
+| **Un test que no prueba nada falla** (mutación en las líneas cambiadas) | ✅ en el nivel strict: PIT, Stryker, puntuado por change | ❌ | ❌ | ⚠️ con tu propio hook | ❌ |
 | Cobertura de las líneas cambiadas, con umbral | ✅ | ❌ | ❌ | ⚠️ con tu propio hook | ❌ |
 | La deuda existente como baseline que solo encoge | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Guards que el agente no puede desactivar; tests de aceptación sellados | ✅ hooks del plugin, sellados por hash | ❌ | ❌ | ⚠️ hooks, editables por quien usa el agente | ❌ |
+| Guards en la sesión del agente; tests de aceptación sellados | ⚠️ hooks del plugin, sellados por hash; no son una barrera: [los ataques](index.html#second-exam) | ❌ | ❌ | ⚠️ hooks, editables por quien usa el agente | ❌ |
 | Matriz de trazabilidad generada a partir de los tests | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Desde un ticket de Jira o el brief de un cliente | ✅ `propose --from-ticket`, `--from-brief` | ❌ | ❌ | ❌ | ❌ |
 | Checks de calidad y seguridad en Docker, sin cuenta | ✅ secretos, dependencias, SpotBugs, Semgrep, SonarQube | ❌ | ❌ | ❌ | ❌ |
 | Funciona con cualquier agente | ✅ Claude Code, Codex, Cursor, Copilot, OpenCode y más | ✅ más de 30 asistentes | ✅ | ❌ el IDE y la CLI de Kiro | ✅ |
-| Medido frente a agentes trabajando solos | ✅ 16 → 33 de 36 trabajos ([el examen](index.html#evidence)) | ❌ | ❌ | ❌ | ❌ |
+| Resultados que publican sus autores | ⚠️ mixtos: 16 → 33 de 36 frente a agentes que solo recibieron la tarea; 17 → 15 de 30 frente a agentes con buenas instrucciones escritas ([los dos exámenes](index.html#evidence)) | no encontrados | no encontrados | no encontrados | — |
 | Comandos que aprender antes del primer pull request | ⚠️ 7 | ✅ unos pocos comandos slash | ✅ unos pocos comandos slash | ✅ ninguno: es el IDE | ✅ ninguno |
 
 ✅ soportado · ⚠️ parcial, o posible con trabajo propio · ❌ no lo ofrece
@@ -38,12 +38,12 @@ comprobarlo falla.
 
 ### `specgate` gana cuando…
 
-- un agente escribe la mayor parte del código y necesitas una prueba, no su
-  palabra, de que un requisito está entregado;
+- un agente escribe la mayor parte del código y necesitas algo más que su
+  palabra de que un requisito está entregado;
 - los builds en verde han escondido tests que no comprueban nada, y quieres que
   el gate los cace en las líneas que toca cada change;
-- una persona tiene que aprobar el alcance antes de la entrega, y el agente no
-  debe poder aprobar, editar el gate ni reescribir un test sellado;
+- una persona tiene que aprobar el alcance antes de la entrega, y quien revisa el
+  pull request debe saber si cambió una aprobación o un control;
 - el trabajo llega como tickets de Jira o briefs de clientes, y necesitas una
   matriz de trazabilidad o un rastro de auditoría.
 

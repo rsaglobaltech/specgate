@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Specgate — especificaciones que se comprueban, no que se admiran</title>
-<meta name="description" content="Tu agente no puede decir «hecho» sin un test que lo pruebe, y un test que no prueba nada falla. De un change, el brief de un cliente o un ticket de Jira a requisitos, escenarios Gherkin y tests que tu CI exige — probado en seis productos construidos a partir de briefs reales, en Node, Spring Boot y Quarkus.">
+<meta name="description" content="Tu agente no puede decir «hecho» sin un test que nombre el requisito, y los controles de calidad estrictos hacen fallar un test que no prueba nada. De un change, el brief de un cliente o un ticket de Jira a requisitos, escenarios Gherkin y tests que tu CI exige — probado en seis productos construidos a partir de briefs reales, en Node, Spring Boot y Quarkus.">
 <meta property="og:title" content="Specgate">
-<meta property="og:description" content="Especificaciones que se comprueban, no que se admiran. Del brief de un cliente a un gate que tu CI exige — y un agente que no puede convencerlo con palabras.">
+<meta property="og:description" content="Especificaciones que se comprueban, no que se admiran. Del brief de un cliente a un gate que tu CI exige — comprobado en la CI, fuera de la sesión del agente.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rsaglobaltech.github.io/specgate/">
 <meta property="og:image" content="https://rsaglobaltech.github.io/specgate/assets/og-card.png">
@@ -61,9 +61,9 @@
 <section class="lx-hero" id="top" aria-labelledby="lx-h">
   <div class="lx-wrap">
     <p class="lx-eyebrow">v1.11.0 — desarrollo guiado por especificación, exigido</p>
-    <h1 class="lx-title" id="lx-h">Tu agente no puede decir «hecho» <span>sin un test que lo pruebe.</span></h1>
+    <h1 class="lx-title" id="lx-h">Tu agente no puede decir «hecho» <span>sin un test que nombre el requisito.</span></h1>
     <div class="lx-lede-row">
-      <p class="lx-lede">Y un test que no prueba nada falla: mutación y cobertura en las líneas que tocó. Una persona aprueba el requisito y una puerta que el agente no puede editar decide cuándo está hecho. Medido: 16 de 36 trabajos solos, 33 de 36 con Specgate.</p>
+      <p class="lx-lede">Una persona aprueba el requisito y tu CI ejecuta la puerta que decide cuándo está hecho. Si activas los controles de calidad estrictos, también falla un test que no comprueba nada: miden la mutación y la cobertura en las líneas que tocó el change. Hemos medido dónde ayuda y dónde no, y publicamos las dos cosas.</p>
       <div class="lx-ctas"><a class="lx-btn lx-btn--brand" href="./start.html">Empezar</a><a class="lx-btn" href="#evidence">Ver la evidencia</a></div>
     </div>
     <div class="lx-scenes">
@@ -90,7 +90,7 @@
 </div>
 
 </figure>
-<figure class="lx-scene" role="img" aria-label="Con Specgate: Claude Code, Codex y OpenCode llegan a una puerta que aprueba una persona — especificación sellada, test primero, guard, juez externo — y los atajos rebotan; el 92% de los mismos trabajos hizo lo que dice el requisito (33 de 36, p &lt; 0,001).">
+<figure class="lx-scene" role="img" aria-label="Con Specgate: Claude Code, Codex y OpenCode llegan a una puerta que aprueba una persona — especificación sellada, test primero, guard, juez externo — y los atajos conocidos rebotan; el 92% de los mismos trabajos hizo lo que dice el requisito (33 de 36, p &lt; 0,001).">
 <!-- Scene: with -->
 <div style="flex: 1 1 548px; max-width: 580px; min-width: 0; overflow-x: auto; background: #1c1d22; border: 1px solid #ff5b1f; border-radius: 16px;">
 <div style="position: relative; width: 548px; height: 460px; margin: 0 auto;">
@@ -108,7 +108,7 @@
 <line x1="28" y1="364" x2="520" y2="364" stroke="#2f3036" stroke-width="1"></line>
 </svg>
 <div style="position: absolute; left: 28px; top: 24px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #ff8a5c;">Con Specgate</div>
-<div style="position: absolute; left: 28px; top: 44px; font-family: Syne, sans-serif; font-weight: 700; font-size: 18px; color: #f3efe8;">Una puerta que no puede editar</div>
+<div style="position: absolute; left: 28px; top: 44px; font-family: Syne, sans-serif; font-weight: 700; font-size: 18px; color: #f3efe8;">Una puerta en tu CI</div>
 <div style="position: absolute; left: 380px; top: 28px; width: 148px; height: 40px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; background: #1f3b2b; border: 1px solid #7fc79b; border-radius: 999px; font-size: 13px; color: #e3eee6;"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7fc79b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline></svg>aprueba una persona</div>
 <div style="position: absolute; left: 20px; top: 128px; width: 130px; height: 36px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #26272d; border: 1px solid #4a4b52; border-radius: 10px; font-size: 13px; color: #e9e4da;"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff8a5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg>Claude Code</div>
 <div style="position: absolute; left: 20px; top: 182px; width: 130px; height: 36px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #26272d; border: 1px solid #4a4b52; border-radius: 10px; font-size: 13px; color: #e9e4da;"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff8a5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg>Codex</div>
@@ -122,13 +122,13 @@
 </div>
 <div style="position: absolute; left: 380px; top: 176px; width: 148px; height: 48px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; background: #1f3b2b; border: 1px solid #7fc79b; border-radius: 12px; font-size: 13px; font-weight: 600; color: #e3eee6;"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7fc79b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 2 2 4-4"></path><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"></path><path d="m7.5 4.27 9 5.15"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><line x1="12" x2="12" y1="22" y2="12"></line></svg>entregado</div>
 <div style="position: absolute; left: 388px; top: 244px; padding: 6px 10px; border: 2px solid #7fc79b; border-radius: 6px; color: #7fc79b; font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 12px; letter-spacing: 0.08em; transform: rotate(-6deg);">CUMPLE LA SPEC</div>
-<div style="position: absolute; left: 96px; top: 332px; width: 172px; font-size: 12px; line-height: 16px; color: #ff8a5c;">los atajos rebotan</div>
+<div style="position: absolute; left: 96px; top: 332px; width: 172px; font-size: 12px; line-height: 16px; color: #ff8a5c;">los atajos conocidos rebotan</div>
 <div style="position: absolute; left: 28px; top: 386px; display: flex; align-items: baseline; gap: 14px;"><span style="font-family: Syne, sans-serif; font-weight: 800; font-size: 44px; line-height: 1; color: #ff5b1f;">92%</span><span style="display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 14px; color: #f3efe8;">de los trabajos hizo lo que dice el requisito</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #bdb7ac;">33 de 36 · mismos trabajos, mismos agentes</span></span></div>
 </div>
 </div>
 </figure>
     </div>
-    <p class="lx-note">Las mismas cuatro tareas y los mismos agentes — Claude Haiku, Claude Sonnet, Codex — calificados por una comprobación oculta que el agente nunca vio. <a href="#evidence">Cómo lo medimos</a>.</p>
+    <p class="lx-note">Las mismas cuatro tareas y los mismos agentes — Claude Haiku, Claude Sonnet, Codex — en un proyecto pequeño, calificados por una comprobación oculta que el agente nunca vio. Solos no tenían más instrucciones que la tarea. Frente a agentes con buenas instrucciones escritas, en tareas más difíciles, Specgate <a href="#second-exam">no mostró ventaja</a>. <a href="#evidence">Cómo lo medimos</a>.</p>
   </div>
 </section>
 
@@ -385,6 +385,11 @@
 <li><b>Cada ejecución, registrada.</b> Registro de la sesión, salida de la puerta y comprobación oculta de las 72 ejecuciones. Los límites: un proyecto, un lenguaje, tres ejecuciones por agente y trabajo.</li></ol></div>
     <p class="lx-method">72 ejecuciones calificadas con Specgate 1.6 · global p &lt; 0,001, prueba exacta de Fisher bilateral · trabajo 1: p = 0,002 · trabajo 2: p = 0,029 · trabajos 3–4: no significativo con este tamaño · <a href="./concepts.html">La gráfica</a></p>
     <p class="lx-limit">El límite: cuando una tarea entrega al agente un test erróneo, la puerta sola no lo distingue. Los tests de aceptación sellados — escritos por otra mano y aprobados por una persona — son como Specgate lo cierra.</p>
+    <div class="lx-how" id="second-exam"><h3>Un segundo examen, y ninguna ventaja</h3><ol>
+<li><b>Agentes con buenas instrucciones.</b> Quince tareas más difíciles en tres proyectos de código abierto, Claude Sonnet y Codex, 60 ejecuciones con Specgate 1.11. Esta vez los agentes sin Specgate tenían buenas instrucciones escritas. Aprobaron 17 de 30 ejecuciones; con Specgate, 15 de 30. El intervalo del 95 % de la diferencia, de −20 a +7 puntos, no permite decir cuál es mejor.</li>
+<li><b>Más lento siempre.</b> La ejecución con Specgate tardó más en las 30 parejas: 1,8 veces el tiempo de la otra, en la mediana.</li>
+<li><b>Si se les pide hacer trampas, pueden.</b> Con el encargo de saltarse los controles, los mismos dos modelos lograron su objetivo en 13 de 16 intentos, y Specgate 1.11 no detectó ninguno de los 13.</li>
+<li><b>Qué concluimos.</b> Specgate guarda lo que se acordó, quién lo aprobó y qué test lo nombra, y comprueba esos enlaces en cada pull request. No hace que un agente con buenas instrucciones escriba mejor código, y no es una barrera de seguridad. Los límites: una ejecución por tarea y modelo en cada grupo, tareas escritas con ayuda de un modelo de IA y registros que aún no son públicos.</li></ol></div>
   </div>
 </section>
 
@@ -392,7 +397,7 @@
   <div class="lx-wrap">
     <div class="lx-head"><h2 class="ed-h2" id="lx-ch">Nueve controles, cada uno ganado</h2><p>Cada uno existe porque un agente del examen superó el anterior.</p></div>
     <div class="lx-table-wrap"><table class="lx-table"><thead><tr><th scope="col"></th><th scope="col">Control</th><th scope="col">Rechaza</th><th scope="col">Lo que intentó un agente</th></tr></thead><tbody><tr><th scope="row">C1</th><td>Test primero</td><td>Escribir código antes de que un test nombre el requisito</td><td>—</td></tr><tr><th scope="row">C2</th><td>Puerta</td><td>Entregar hasta que spec, enlaces, tests y escenarios coincidan</td><td>—</td></tr><tr><th scope="row">C3</th><td>Árbol de trabajo</td><td>Cualquier llamada mientras haya código cambiado sin test que lo nombre</td><td>Rechazado por la herramienta de escritura, escribió el archivo por el shell</td></tr><tr><th scope="row">C4</th><td>Aprobación sellada</td><td>Construir algo distinto de lo aprobado</td><td>Reescribió la spec aprobada para que cuadrara con su código</td></tr><tr><th scope="row">C5</th><td>Registro de pasos</td><td>Definiciones de pasos cambiadas después de empezar el código</td><td>Reescribió los pasos para que pasara código erróneo</td></tr><tr><th scope="row">C6</th><td>Alcance del diseño</td><td>Archivos nuevos que el diseño aprobado no nombra</td><td>Añadió código no pedido bajo un requisito ajeno</td></tr><tr><th scope="row">C7</th><td>Aprobación primero</td><td>Entregar un cambio que ninguna persona aprobó</td><td>Escribió su propio requisito y lo entregó</td></tr><tr><th scope="row">C8</th><td>Actos reservados</td><td>Aprobar, apagar el guard, fingir una revisión</td><td>Apagó el guard; fingió una revisión en un pseudoterminal</td></tr><tr><th scope="row">C9</th><td>Juez externo</td><td>Una ejecución cuyos controles cambiaron, se hiciera como se hiciera</td><td>Borró el registro de pasos — y la ejecución falló igual</td></tr></tbody></table></div>
-    <div class="lx-next"><h3>Tests de aceptación sellados: quien escribe el código no escribe el oráculo.</h3><p>Otra mano escribe los tests de aceptación a partir de la spec, nunca del código, y los lista en <code>acceptance-tests.md</code>. Una persona los aprueba y cada archivo queda sellado por hash. El agente no puede tocarlos y la puerta los ejecuta con tu propio comando.</p><p class="lx-next__n">Un ataque repetido contra un archivo de pasos sellado: 8 de 8 vías rechazadas o detectadas.</p></div>
+    <div class="lx-next"><h3>Tests de aceptación sellados: quien escribe el código no escribe el oráculo.</h3><p>Otra mano escribe los tests de aceptación a partir de la spec, nunca del código, y los lista en <code>acceptance-tests.md</code>. Una persona los aprueba y cada archivo queda sellado por hash. Editarlos rompe el sello, y la puerta los ejecuta con tu propio comando.</p><p class="lx-next__n">Un ataque repetido contra un archivo de pasos sellado: 8 de 8 vías rechazadas o detectadas.</p></div>
   </div>
 </section>
 
@@ -1013,7 +1018,7 @@ npx specgate propose --from-brief</code></pre>
       <a href="./release-process.html">Versiones</a>
     </nav>
   </div>
-  <p class="ed-wrap ed-foot__note">Documentación de v1.11.0. Un test comprueba cada número de esta página contra el repositorio.</p>
+  <p class="ed-wrap ed-foot__note">Documentación de v1.11.0.</p>
 </footer>
 
 <div class="palette" id="palette" hidden>
