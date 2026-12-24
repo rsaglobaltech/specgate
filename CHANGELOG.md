@@ -40,6 +40,8 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 - **A proposal says what the request leaves open**: `## Open points` in discover.md; left empty it is not approved, `open_points_unwritten` (REQ-1005).
 - `change approve` shows what was assumed, and refuses a question with no answer (REQ-1006).
 - Approving a change gives an id to every scenario without one (REQ-980).
+- `quality init` lists the checks it left off and why, coverage and mutation above all: `quality.off` with `--json` (REQ-1021).
+- `apply` says `Implemented` only of what it delivered: its heading carries no status (REQ-1022).
 
 ### Fixed
 

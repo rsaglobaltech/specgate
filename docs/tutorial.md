@@ -363,7 +363,7 @@ specgate apply REQ-001
 ```
 
 ```text
-  ◆ specgate · apply REQ-001   Implemented
+  ◆ specgate · apply REQ-001
 
   ✖  REQ-001  REQ-001 has no test that names it yet (TDD-1).  [apply_no_test]
      fix: write a test that names REQ-001 (and its scenario SCN-001), then run specgate apply REQ-001

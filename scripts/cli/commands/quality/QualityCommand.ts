@@ -3,6 +3,7 @@ import * as path from "node:path";
 import { BaseCommand } from "../../../lib/command";
 import {
   detectStacks,
+  offChecks,
   presetYaml,
   toolOutputs,
   withPreset,
@@ -152,12 +153,24 @@ export class QualityCommand extends BaseCommand {
       for (const entry of toolOutputs(projectDir)) ensureIgnored(projectDir, entry);
       const written = readHarnessConfig(projectDir) || {};
       const checks = written.quality ? written.quality.checks.map((c) => c.name) : [];
-      io.emit({ quality: { level, stacks, checks, file: HARNESS_CONFIG_FILE } }, () => {
+      const off = offChecks(projectDir, level as Level);
+      io.emit({ quality: { level, stacks, checks, off, file: HARNESS_CONFIG_FILE } }, () => {
+        process.stdout.write(ui.header("quality init", [level, ...stacks].join(" · ")));
+        process.stdout.write(`  ${checks.join(", ")}\n\n`);
+        if (off.length > 0) {
+          // REQ-1021: a check left off is said here, not only in a comment of the file.
+          const pad = Math.max(...off.map((o) => o.check.length)) + 2;
+          process.stdout.write(ui.section("Not on"));
+          for (const o of off) process.stdout.write(`  ${o.check.padEnd(pad)}${o.reason}\n`);
+          process.stdout.write("\n");
+          if (off.some((o) => /^(coverage|mutation)\b/.test(o.check)))
+            process.stdout.write(
+              ui.warn("Until they are on, a test that checks nothing is not found.")
+            );
+          process.stdout.write("\n");
+        }
         process.stdout.write(
-          ui.header("quality init", `${level} · ${stacks.join(", ") || "node"}`)
-        );
-        process.stdout.write(
-          `  ${checks.join(", ")}\n\n  ${ui.muted("All in Docker. Next: specgate quality doctor --pull, then specgate quality baseline.")}\n\n`
+          `  ${ui.muted("All in Docker. Next: specgate quality doctor --pull, then specgate quality baseline.")}\n\n`
         );
       });
       return;

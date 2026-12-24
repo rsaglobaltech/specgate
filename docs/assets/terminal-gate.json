@@ -73,7 +73,7 @@
       "omitted": 0,
       "lines": [
         {
-          "t": "  ◆ specgate · apply REQ-002   Implemented",
+          "t": "  ◆ specgate · apply REQ-002",
           "c": "out",
           "s": "out"
         },
@@ -181,7 +181,7 @@
       "omitted": 5,
       "lines": [
         {
-          "t": "  ◆ specgate · apply REQ-002   Implemented",
+          "t": "  ◆ specgate · apply REQ-002",
           "c": "out",
           "s": "out"
         },
@@ -225,7 +225,7 @@
       "omitted": 0,
       "lines": [
         {
-          "t": "  ◆ specgate · apply REQ-004   Implemented",
+          "t": "  ◆ specgate · apply REQ-004",
           "c": "out",
           "s": "out"
         },

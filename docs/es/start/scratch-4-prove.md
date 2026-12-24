@@ -1,4 +1,4 @@
-<!-- translation-of: 33e9556c2ea0 -->
+<!-- translation-of: 330270cad80d -->
 # Desde cero · 4 — Demuéstralo
 
 > **La versión corta** de un proyecto nuevo, en seis comandos: [Empezar](../start.md). Esta página es el mismo paso en detalle, con la salida grabada.
@@ -27,7 +27,7 @@ specgate apply REQ-002
 <!-- specgate:out-scratch-apply:begin — generated; edit the source, not this block -->
 ```text
 $ specgate apply REQ-002
-  ◆ specgate · apply REQ-002   Implemented
+  ◆ specgate · apply REQ-002
 
   ✔  Specification   the gate, for REQ-002
   ✔  Tests           node --test
@@ -57,7 +57,7 @@ specgate apply REQ-004
 <!-- specgate:out-scratch-apply-blocked:begin — generated; edit the source, not this block -->
 ```text
 $ specgate apply REQ-004
-  ◆ specgate · apply REQ-004   Implemented
+  ◆ specgate · apply REQ-004
 
   ✖  REQ-004  not marked Implemented: REQ-004 is waiting for an answer (Needs Clarification).  [done_needs_clarification]
      fix: Answer the question that blocks it in its change's questions.md, remove `status="Needs Clarification"` from its `specgate:trace`, write its test, then run `specgate apply`.

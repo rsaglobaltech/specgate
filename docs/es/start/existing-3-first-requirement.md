@@ -1,4 +1,4 @@
-<!-- translation-of: 97d0f21ded66 -->
+<!-- translation-of: f6e5a9892eb1 -->
 # Proyecto existente · 3 — Cierra el primer requisito
 
 > **La versión corta** de un proyecto existente, en seis comandos: [Empezar](../start.md). Esta página es el mismo paso en detalle, con la salida grabada.
@@ -49,7 +49,7 @@ specgate apply REQ-004
 <!-- specgate:out-existing-apply-refused:begin — generated; edit the source, not this block -->
 ```text
 $ specgate apply REQ-004
-  ◆ specgate · apply REQ-004   Implemented
+  ◆ specgate · apply REQ-004
 
   ✖  REQ-004  REQ-004 has no test that names it yet (TDD-1).  [apply_no_test]
      fix: write a test that names REQ-004 (and its scenario SCN-002), then run specgate apply REQ-004
@@ -96,7 +96,7 @@ specgate apply REQ-004
 <!-- specgate:out-existing-apply:begin — generated; edit the source, not this block -->
 ```text
 $ specgate apply REQ-004
-  ◆ specgate · apply REQ-004   Implemented
+  ◆ specgate · apply REQ-004
 
   ✔  Specification   the gate, for REQ-004
   ✔  Tests           node --test

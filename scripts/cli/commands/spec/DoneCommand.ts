@@ -340,7 +340,7 @@ export class DoneCommand extends BaseCommand {
       ]);
     }
 
-    if (!opts.json) process.stdout.write(ui.header(`${verb} ${id}`, opts.status));
+    if (!opts.json) process.stdout.write(ui.header(`${verb} ${id}`));
 
     // Before the suite: a requirement waiting for an answer is refused in a
     // second, with the reason, instead of after the slowest step (#72).
@@ -867,7 +867,7 @@ export class DoneCommand extends BaseCommand {
     if (opts.json) {
       process.stdout.write(`${JSON.stringify(doc, null, 2)}\n`);
     } else {
-      process.stdout.write(ui.header(`${this.verb} ${ids.join(" ")}`, opts.status));
+      process.stdout.write(ui.header(`${this.verb} ${ids.join(" ")}`));
       for (const id of ids) {
         const r = results.get(id)!;
         if (r.ok) {

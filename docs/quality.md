@@ -80,7 +80,9 @@ git commit -m "chore: quality checks"
 `quality init` reads `pom.xml`, `build.gradle` or `package.json` and writes the
 checks into `harness.config.yaml`. A check whose tool your build lacks is
 written commented, naming what to add — Stryker's runner, PIT's JUnit 5 plugin,
-Vitest's coverage provider. Monorepos, Gradle and the exact images:
+Vitest's coverage provider — and its answer lists every check left off under
+`Not on`. Coverage and mutation exist for Maven, Gradle and Node with Vitest or
+Jest; on any other project a person reads the tests. Monorepos, Gradle and the exact images:
 [the reference](quality-reference.md#what-init-writes).
 
 ## What it catches

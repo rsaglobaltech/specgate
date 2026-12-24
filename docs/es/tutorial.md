@@ -1,4 +1,4 @@
-<!-- translation-of: ce799ee5446b -->
+<!-- translation-of: 197dfe19d8a9 -->
 <!-- specgate:allow-placeholders — this file documents the {{VAR}} template syntax. -->
 # 🚗 Tutorial de principio a fin — construyendo **Smart Parking**
 
@@ -365,7 +365,7 @@ specgate apply REQ-001
 ```
 
 ```text
-  ◆ specgate · apply REQ-001   Implemented
+  ◆ specgate · apply REQ-001
 
   ✖  REQ-001  REQ-001 has no test that names it yet (TDD-1).  [apply_no_test]
      fix: write a test that names REQ-001 (and its scenario SCN-001), then run specgate apply REQ-001

@@ -1,4 +1,4 @@
-<!-- translation-of: f80a93ea03a2 -->
+<!-- translation-of: 90c3fdf0e395 -->
 <!-- specgate:allow-placeholders -->
 
 # Un test que no prueba nada falla
@@ -83,7 +83,10 @@ git commit -m "chore: quality checks"
 `quality init` lee `pom.xml`, `build.gradle` o `package.json` y escribe los
 checks en `harness.config.yaml`. Un check cuya herramienta le falta a tu build se
 escribe comentado, con lo que hay que añadir —el runner de Stryker, el plugin de
-JUnit 5 de PIT, el provider de cobertura de Vitest—. Monorepos, Gradle y las
+JUnit 5 de PIT, el provider de cobertura de Vitest—, y su respuesta
+lista cada check apagado bajo `Not on`. La cobertura y la mutación existen para
+Maven, Gradle y Node con Vitest o Jest; en cualquier otro proyecto los tests los
+lee una persona. Monorepos, Gradle y las
 imágenes exactas: [la referencia](quality-reference.md#what-init-writes).
 
 ## Qué caza
