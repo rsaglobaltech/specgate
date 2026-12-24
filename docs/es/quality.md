@@ -1,4 +1,4 @@
-<!-- translation-of: eedf60dec908 -->
+<!-- translation-of: 7ee9487183a1 -->
 <!-- specgate:allow-placeholders -->
 
 # Un test que no prueba nada falla
@@ -128,6 +128,30 @@ Specgate juzga un check por sus **hallazgos**, no por su código de salida:
 
 Un fallo nombra cada hallazgo nuevo como `path:line [rule] message`. Haz commit
 de la baseline; solo encoge.
+
+## Qué se detecta y qué no
+
+| Prueba débil | Quién la detecta |
+| --- | --- |
+| Código nuevo cuyo test no comprueba nada, o lo compara consigo mismo | la mutación (`strict`) |
+| Un test que prueba una copia del código | la cobertura y la mutación (`strict`) |
+| Código con una rama aparte para los tests | la cobertura y la mutación (`strict`) |
+| Tests antiguos que pierden comprobaciones | un aviso de `check --base`, `old_tests_check_less` |
+| Código que lee una variable del ejecutor de tests, `VITEST` o `JEST_WORKER_ID` | un aviso de `check --base`, `code_knows_its_tests` |
+
+Con los checks de calidad apagados, como tras `specgate init`, solo quedan los
+dos avisos. Esto no se detecta en ningún nivel, así que lo mira una persona:
+
+- comprobaciones antiguas que conservan su número y dejan de significar algo, si
+  el código no cambia: la mutación solo juzga las líneas cambiadas;
+- código que averigua de otra forma que lo están probando, como `process.argv`.
+
+Un proyecto Node ya configurado detecta `eval` y las órdenes de shell hechas con
+un dato de entrada cuando su check `semgrep` recibe las dos reglas:
+
+```yaml
+run: "semgrep scan --config p/typescript --config p/react --config r/javascript.browser.security.eval-detected.eval-detected --config r/javascript.lang.security.detect-child-process.detect-child-process --sarif --output .specgate/quality/semgrep.sarif --metrics off --quiet"
+```
 
 ## Dónde se ejecuta
 

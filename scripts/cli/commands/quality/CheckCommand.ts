@@ -33,6 +33,7 @@ import {
 } from "../../../lib/acceptance";
 import { checkIdsAgainstBase } from "../../../lib/base-ids";
 import { branchFindings } from "../../../lib/branch-findings";
+import { weakProof } from "../../../lib/weak-proof";
 import { resolveBaseBranch } from "../../../lib/base-branch";
 import { deliveredSince, unprovedCases, unprovedRefusal } from "../../../lib/scenario-proof";
 import type { BaseIdCheck } from "../../../lib/base-ids";
@@ -529,6 +530,9 @@ export class CheckCommand extends BaseCommand {
       compared.state === "checked"
         ? branchFindings(projectDir, compared.base, testCmd || "")
         : { errors: [], warnings: [] };
+    // REQ-1009, REQ-1010: what a green suite does not show is said, never failed.
+    if (compared.state === "checked")
+      onBranch.warnings.push(...weakProof(projectDir, compared.base));
     idWarnings.push(...onBranch.warnings);
     if (!json) {
       for (const w of onBranch.warnings) process.stdout.write(ui.warn(`${w.message}  [${w.code}]`));

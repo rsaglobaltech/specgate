@@ -179,7 +179,7 @@ function names(text: string, file: string): boolean {
 }
 
 /** `git cat-file --batch`: many files of one commit in one process. */
-function filesAt(projectDir: string, at: string, prefix: string, files: string[]) {
+export function filesAt(projectDir: string, at: string, prefix: string, files: string[]) {
   const out = new Map<string, Buffer>();
   if (!files.length) return out;
   const r = spawnSync("git", ["cat-file", "--batch"], {

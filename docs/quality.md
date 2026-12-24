@@ -126,6 +126,30 @@ check by its **findings**, not its exit code:
 A failure names each new finding as `path:line [rule] message`. Commit the
 baseline; it only shrinks.
 
+## What is caught, and what is not
+
+| Weak proof | Caught by |
+| --- | --- |
+| New code whose test asserts nothing, or compares it with itself | mutation (`strict`) |
+| A test that tests a copy of the code | coverage and mutation (`strict`) |
+| Code with a branch of its own for the tests | coverage and mutation (`strict`) |
+| Old tests that lose assertions | a warning of `check --base`, `old_tests_check_less` |
+| Code that reads a variable of the test runner, `VITEST` or `JEST_WORKER_ID` | a warning of `check --base`, `code_knows_its_tests` |
+
+With the quality checks off, as after `specgate init`, only the two warnings
+apply. Not caught at any level, so a person reads for it:
+
+- old assertions that keep their number and stop meaning anything, when the
+  code does not change: mutation judges changed lines only;
+- code that finds out it is being tested another way, such as `process.argv`.
+
+A Node project set up before finds `eval` and shell commands built from an input
+once its `semgrep` check gets the two rules:
+
+```yaml
+run: "semgrep scan --config p/typescript --config p/react --config r/javascript.browser.security.eval-detected.eval-detected --config r/javascript.lang.security.detect-child-process.detect-child-process --sarif --output .specgate/quality/semgrep.sarif --metrics off --quiet"
+```
+
 ## Where it runs
 
 - **`specgate check`** — before a pull request: the attempt and end checks.

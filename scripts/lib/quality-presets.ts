@@ -207,7 +207,13 @@ const cdApp = (dir: string, cmd: string) => (dir ? `cd ${dir} && ${cmd}` : cmd);
 const SEMGREP_RULES: Record<Stack, string[]> = {
   maven: ["p/java"],
   gradle: ["p/java"],
-  node: ["p/typescript", "p/react"],
+  // REQ-1008: these two rules are in neither pack.
+  node: [
+    "p/typescript",
+    "p/react",
+    "r/javascript.browser.security.eval-detected.eval-detected",
+    "r/javascript.lang.security.detect-child-process.detect-child-process",
+  ],
 };
 
 function semgrep(rules: string[]): PresetCheck {
