@@ -26,4 +26,4 @@ The system SHALL, on `specgate apply`, with one requirement or several, print th
 - WHEN the Developer runs `specgate apply REQ-003 REQ-004`
 - THEN the heading names no status, and "Implemented" is the result of REQ-003 only
 
-<!-- specgate:trace actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->

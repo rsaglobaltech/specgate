@@ -346,3 +346,5 @@
 {"req":"REQ-1019","capability":"trusted-gate","at":"2026-12-24T14:10:31.266Z"}
 {"req":"REQ-1020","capability":"trusted-gate","at":"2026-12-24T14:10:31.600Z"}
 {"req":"REQ-1018","capability":"trusted-gate","at":"2026-12-24T15:55:42.898Z"}
+{"req":"REQ-1021","capability":"quality","at":"2026-12-24T18:59:22.261Z"}
+{"req":"REQ-1022","capability":"daily-surface","at":"2026-12-24T18:59:22.489Z"}

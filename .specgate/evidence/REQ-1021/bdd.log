@@ -1,0 +1,15 @@
+▶ dist/tests/unit/clear-results.test.js
+✔ REQ-1021 SCN-1021a: a project tested with node --test is told what is not on (85.952125ms)
+✔ REQ-1021 SCN-1021b: in another language the two checks do not exist, and no npm package is named (83.219ms)
+✔ REQ-1021 SCN-1021c: with their tools installed, neither is named (171.807875ms)
+✔ REQ-1021 SCN-1021d: a program reads the same list, with each reason (83.336333ms)
+✔ REQ-1021: a Maven project without PIT is told what mutation needs (85.010625ms)
+✔ REQ-1021: in a monorepo each folder is said, and what is written keeps its names (85.615958ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 646.746833

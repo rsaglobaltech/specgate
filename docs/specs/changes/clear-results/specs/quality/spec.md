@@ -32,4 +32,4 @@ The system SHALL, on `specgate quality init`, name in its answer each check of t
 - WHEN the Developer runs `specgate quality init --level strict --json`
 - THEN `quality.off` lists coverage and mutation, each with its reason
 
-<!-- specgate:trace actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
