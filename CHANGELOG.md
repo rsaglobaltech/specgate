@@ -22,6 +22,7 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 - `apply` refuses before running anything when no run is needed to know it: no approval, no scenario runner (REQ-990).
 - Agents are told to deliver the finished requirements of a change with one `apply` (REQ-991).
 - **A branch does not change what a delivered requirement says without an approved change**: `contract_changed_on_branch` (REQ-983).
+- A copy of the old text, in any file, does not hide that change, and the message names the file (REQ-1027).
 - **Nor weaken what judges it**: rule `controls` is `weakened` in `standard` and `error` in `strict`, read from the base's policy (REQ-754).
 - The quality settings, accepted debt and how the tests run are controls (REQ-984, REQ-985).
 - **No change is closed without the whole suite**: `archive` runs every test, the scenarios and the CI checks, unless they passed on the same code: `archive_suite_failed`, `e2e_not_run` (REQ-996).
@@ -29,7 +30,7 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 - Files of your working copy that change during an agent's session are said: `working_copy_changed` (REQ-1003).
 - `check` says when an open change cannot be approved yet: `change_not_approvable` (REQ-1004).
 - **From a DDD workshop to a draft**: `propose --from-model <boards folder>` is in the help and the guides, takes a folder and `--agent`, and says what is wrong (REQ-1014 to REQ-1016).
-- Thousands of empty lines, a principle's endless pattern or a name full of wildcards no longer hang `check` (REQ-1011, REQ-1012).
+- Thousands of empty lines, a principle's endless pattern, a test configuration's one or a name full of wildcards no longer hang `check` (REQ-1011, REQ-1012).
 - `check --base` says when old tests check less, `old_tests_check_less`, and when code asks if it is being tested, `code_knows_its_tests` (REQ-1009, REQ-1010).
 - **On OpenSpec, `verify --since` fails when something agreed is gone and no change says so**, and warns when its text was edited by hand: `V8_agreed_text_changed` (REQ-1018).
 - **`verify --since` is about six times faster on a large OpenSpec project**: 1.9 seconds instead of 11 on OpenSpec's own repository.

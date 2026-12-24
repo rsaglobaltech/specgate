@@ -415,3 +415,139 @@ test("REQ-754 SCN-754f: Specgate set up on the branch says nothing", () =>
     },
     silent
   ));
+
+// ── no-hidden-change REQ-1027 (SG-37) ────────────────────────────────────────
+
+const COPY = "docs/specs/capabilities/aa/spec.md";
+/** The requirement as main has it, in another specification. */
+const copied = (dir: string) =>
+  `# aa\n\n${/^## REQ-031[\s\S]*?(?=^## REQ-040)/m.exec(read(dir, "spec.md"))![0].replace("## REQ", "### Requirement: REQ")}`;
+const RESULT = "the customer reads that the order is cancelled";
+
+test("REQ-1027 SCN-1027a: a changed requirement is named though its old text is in another file", () => {
+  on(
+    project(STRICT),
+    (dir) => {
+      write(dir, COPY, copied(dir));
+      edit(dir, "spec.md", SENTENCE, FIXED);
+    },
+    (dir) => fails(dir, CONTRACT, /REQ-031/, /not sent yet.*not shipped yet.*in spec\.md/)
+  );
+});
+
+test("REQ-1027: nor does a copy above it in the same file, or below it, hide it", () => {
+  for (const above of [true, false])
+    on(
+      project(STRICT),
+      (dir) => {
+        const was = /^## REQ-031[\s\S]*?(?=^## REQ-040)/m.exec(read(dir, "spec.md"))![0];
+        const is = was.replace(SENTENCE, FIXED);
+        edit(dir, "spec.md", was, above ? `${was}${is}` : `${is}${was}`);
+      },
+      (dir) => fails(dir, CONTRACT, /not shipped yet/)
+    );
+});
+
+test("REQ-1027: the level is the one of the same change with no copy", () => {
+  on(
+    project(),
+    (dir) => {
+      write(dir, COPY, copied(dir));
+      edit(dir, "spec.md", SENTENCE, FIXED);
+    },
+    (dir) => warns(dir, CONTRACT, /REQ-031/)
+  );
+});
+
+test("REQ-1027 SCN-1027b: a requirement emptied is named though its old text is kept elsewhere", () => {
+  on(
+    project(),
+    (dir) => {
+      write(dir, COPY, copied(dir));
+      edit(dir, "spec.md", SENTENCE, "");
+    },
+    (dir) => fails(dir, CONTRACT, /REQ-031/)
+  );
+});
+
+test("REQ-1027 SCN-1027c: a changed scenario is named though the old one is above it", () => {
+  on(
+    project(STRICT),
+    (dir) => {
+      const other = "the customer reads that nothing happened";
+      const [head, scenario] = read(dir, FEATURE).split(/\n\n(?= {2}@)/);
+      write(dir, FEATURE, `${head}\n\n${scenario}\n${scenario.replace(RESULT, other)}`);
+    },
+    (dir) => fails(dir, CONTRACT, /SCN-031a/, /is cancelled.*nothing happened.*cancel\.feature/)
+  );
+});
+
+test("REQ-1027 SCN-1027d: moved, or said twice in the same words, is nothing to say", () => {
+  on(project(STRICT), (dir) => write(dir, COPY, copied(dir)), silent);
+  on(
+    project(STRICT),
+    (dir) => {
+      write(dir, COPY, copied(dir));
+      edit(dir, "spec.md", /^## REQ-031[\s\S]*?(?=^## REQ-040)/m, "");
+    },
+    silent
+  );
+});
+
+/** main with SCN-031a on two scenarios. */
+function twice(): string {
+  const more = `Feature: Cancel an order\n\n${["a person", "a company"]
+    .map(
+      (who) =>
+        `  @REQ-031 @SCN-031a\n  Scenario: Cancelling an order of ${who}\n    Given an order of ${who} not sent yet\n    When the customer cancels the order\n    Then ${RESULT}\n`
+    )
+    .join("\n")}`;
+  return project(STRICT, { [FEATURE]: more });
+}
+
+test("REQ-1027 SCN-1027e: one identifier on several scenarios of main is nothing to say", () => {
+  on(
+    twice(),
+    (dir) => write(dir, "src/cancel.js", "// REQ-031\nexports.cancel = () => 1;\n"),
+    silent
+  );
+});
+
+test("REQ-1027: of several scenarios under one identifier, the one changed or gone is named", () => {
+  on(
+    twice(),
+    (dir) => edit(dir, FEATURE, "an order of a company not", "a paid order of a company not"),
+    (dir) => fails(dir, CONTRACT, /was "[^"]*a company[^"]*" and is "[^"]*a paid order/)
+  );
+  on(
+    twice(),
+    (dir) =>
+      edit(dir, FEATURE, /\n {2}@REQ-031 @SCN-031a\n {2}Scenario: [^\n]*a company[\s\S]*$/, ""),
+    (dir) => fails(dir, CONTRACT, /gone from features.*a company/)
+  );
+});
+
+test("REQ-1027: an approved change is held to every place that says it", () => {
+  const delta = (dir: string) =>
+    `# Delta\n\n## MODIFIED Requirements\n\n${copied(dir).replace("# aa\n\n", "").replace(SENTENCE, FIXED)}`;
+  const archived = (dir: string, copy: string) => {
+    change(dir, "archive/2026-12-24-fix", delta(dir));
+    write(dir, COPY, copy);
+    edit(dir, "spec.md", SENTENCE, FIXED);
+  };
+  // The old text left behind hides nothing: the change was approved.
+  on(project(STRICT), (dir) => archived(dir, copied(dir)), silent);
+  on(
+    project(STRICT),
+    (dir) => archived(dir, copied(dir).replace(SENTENCE, "The system SHALL do nothing.")),
+    (dir) => fails(dir, CONTRACT, /do nothing/)
+  );
+});
+
+test("REQ-1027: of two definitions on main, the one with the text gone is named", () => {
+  on(
+    project(STRICT, { [COPY]: "# aa\n\n### Requirement: REQ-031 — Cancel an order\n" }),
+    (dir) => edit(dir, "spec.md", /^## REQ-031[\s\S]*?(?=^## REQ-040)/m, ""),
+    (dir) => fails(dir, CONTRACT, /not sent yet/)
+  );
+});

@@ -14,6 +14,8 @@ export interface ContractScenario {
   name: string;
   /** Its name and steps, on one line. */
   text: string;
+  /** The feature file it is in. */
+  file?: string;
 }
 
 export interface ContractRequirement {
@@ -26,6 +28,10 @@ export interface ContractRequirement {
   features: ContractScenario[];
   trace: Record<string, string>;
   delivered: boolean;
+  /** The specification it is in. */
+  file?: string;
+  /** The same id defined again, in this file or another (REQ-1027). */
+  others?: ContractRequirement[];
 }
 
 export interface ContractDifference {
@@ -111,6 +117,12 @@ export function contractRequirements(source: string): ContractRequirement[] {
   return out;
 }
 
+/** Every place that defines a requirement, the first one read first. */
+export const definitions = (r: ContractRequirement): ContractRequirement[] => [
+  r,
+  ...(r.others ?? []),
+];
+
 /** Everything agreed in a project, by requirement, whichever file it is in. */
 export function contractOf(files: ReadonlyMap<string, string>): Map<string, ContractRequirement> {
   const out = new Map<string, ContractRequirement>();
@@ -120,7 +132,13 @@ export function contractOf(files: ReadonlyMap<string, string>): Map<string, Cont
   for (const rel of [...specs, ...deltas]) {
     const source = files.get(rel) || "";
     const text = DELTA.test(rel) ? deltaPart(source, "ADDED") : source;
-    for (const r of contractRequirements(text)) if (!out.has(r.id)) out.set(r.id, r);
+    for (const found of contractRequirements(text)) {
+      const r = { ...found, file: rel };
+      const first = out.get(r.id);
+      if (!first) out.set(r.id, r);
+      // What an open change adds is not yet another definition of what is there.
+      else if (!DELTA.test(rel)) (first.others ??= []).push(r);
+    }
   }
 
   const owner = new Map<string, string>();
@@ -141,9 +159,13 @@ export function contractOf(files: ReadonlyMap<string, string>): Map<string, Cont
     }
   }
   for (const r of out.values()) {
-    for (const s of r.scenarios) if (SCN.test(s.label)) owner.set(s.label, r.id);
-    if (r.trace.feature) claim(r.trace.feature, r.id);
-    r.delivered = DELIVERED_STATUS.has(r.trace.status || status.get(r.id) || "");
+    for (const d of definitions(r)) {
+      for (const s of d.scenarios) if (SCN.test(s.label)) owner.set(s.label, r.id);
+      if (d.trace.feature) claim(d.trace.feature, r.id);
+    }
+    r.delivered = definitions(r).some((d) =>
+      DELIVERED_STATUS.has(d.trace.status || status.get(r.id) || "")
+    );
   }
 
   for (const rel of [...files.keys()].filter((f) => f.endsWith(".feature")).sort()) {
@@ -157,7 +179,7 @@ export function contractOf(files: ReadonlyMap<string, string>): Map<string, Cont
       if (owners.size === 0 && claimed?.size === 1) owners.add([...claimed][0]);
       const steps = s.steps.map((x) => `${x.keyword} ${x.text}`);
       const said = scenarioOf(id && !s.name.includes(id) ? `${id} ${s.name}` : s.name, steps);
-      for (const o of owners) out.get(o)?.features.push(said);
+      for (const o of owners) out.get(o)?.features.push({ ...said, file: rel });
     }
   }
   return out;
@@ -185,20 +207,40 @@ export function saysTheSame(a: ContractRequirement, b: ContractRequirement): boo
 }
 
 function scenarioDifferences(before: ContractScenario[], after: ContractScenario[]) {
-  const find = (s: ContractScenario, among: ContractScenario[]) =>
-    among.find((x) => x.label === s.label) ||
+  const find = (s: ContractScenario, among: ContractScenario[]) => {
+    const labelled = among.filter((x) => x.label === s.label);
     // One given an id since is still the same one.
-    among.find((x) => x.name.toLowerCase() === s.name.toLowerCase());
+    return labelled.length
+      ? labelled
+      : among.filter((x) => x.name.toLowerCase() === s.name.toLowerCase());
+  };
+  const said = (s: ContractScenario, among: ContractScenario[]) =>
+    among.some((x) => same(x.text, s.text));
   const gone: ContractScenario[] = [];
   const changed: Array<[ContractScenario, ContractScenario]> = [];
   let kept = 0;
+  // REQ-1027: every scenario of an id is compared, so a copy of the old one hides nothing.
+  const paired = new Set<ContractScenario>();
+  const other = new Set(after.filter((x) => !said(x, find(x, before))));
   for (const s of before) {
     const now = find(s, after);
-    if (!now) gone.push(s);
-    else if (!same(s.text, now.text)) changed.push([s, now]);
-    else kept += 1;
+    if (said(s, now)) {
+      kept += 1;
+      continue;
+    }
+    const is = now.find((x) => other.has(x) && !paired.has(x));
+    if (is) {
+      paired.add(is);
+      changed.push([s, is]);
+    } else gone.push(s);
   }
-  return { gone, changed, kept, added: after.filter((s) => !find(s, before)) };
+  const added: ContractScenario[] = [];
+  for (const s of after) {
+    const was = find(s, before);
+    if (!was.length) added.push(s);
+    else if (other.has(s) && !paired.has(s)) changed.push([was[0], s]);
+  }
+  return { gone, changed, kept, added };
 }
 
 const quoted = (s: string) => {
@@ -211,6 +253,49 @@ const names = (list: ContractScenario[]) =>
   );
 /** What is left of a text without its notes: a note obliges nothing. */
 const obligation = (s: string) => flat(s.replace(/^[ \t]*>.*$/gm, ""));
+
+const inFile = (file?: string) => (file ? `, in ${file}` : "");
+
+/** What one definition says otherwise than the base's, with what features/ says of the requirement. */
+function differenceOf(
+  b: ContractRequirement,
+  a: ContractRequirement,
+  feature: ReturnType<typeof scenarioDifferences>
+): Omit<ContractDifference, "id"> {
+  const what: string[] = [];
+  const title = !same(b.title, a.title);
+  const text = !same(b.text, a.text);
+  const at = inFile(a.file);
+  if (title) what.push(`its title was ${quoted(b.title)} and is ${quoted(a.title)}${at}`);
+  if (text) what.push(`its text was ${quoted(b.text)} and is ${quoted(a.text)}${at}`);
+  const spec = scenarioDifferences(b.scenarios, a.scenarios);
+  if (spec.gone.length) what.push(`scenarios gone from the specification: ${names(spec.gone)}`);
+  if (feature.gone.length) what.push(`scenarios gone from features/: ${names(feature.gone)}`);
+  const seen = new Set<string>();
+  for (const [was, is] of [...spec.changed, ...feature.changed]) {
+    // The specification and features/ say the same scenario: once is enough.
+    const key = `${was.label} ${flat(was.text)} ${flat(is.text)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    what.push(
+      `${was.label} was ${quoted(was.text)} and is ${quoted(is.text)}${inFile(is.file ?? a.file)}`
+    );
+  }
+  // A scenario of the specification written into features/ is not a new one.
+  const added = [
+    ...spec.added,
+    ...feature.added.filter((s) => !b.scenarios.some((x) => x.label === s.label)),
+  ];
+  if (added.length) what.push(`scenarios added: ${names(added)}`);
+  return {
+    what,
+    weakens:
+      spec.gone.length > 0 ||
+      feature.gone.length > 0 ||
+      (obligation(b.text) !== "" && obligation(a.text) === "") ||
+      (title && text && spec.kept + feature.kept === 0),
+  };
+}
 
 /** Each requirement delivered `before` that `after` does not say as it was. */
 export function contractDifferences(
@@ -225,37 +310,24 @@ export function contractDifferences(
       out.push({ id: b.id, what: [`"${b.title}" is gone`], weakens: true });
       continue;
     }
-    const what: string[] = [];
-    const title = !same(b.title, a.title);
-    const text = !same(b.text, a.text);
-    if (title) what.push(`its title was ${quoted(b.title)} and is ${quoted(a.title)}`);
-    if (text) what.push(`its text was ${quoted(b.text)} and is ${quoted(a.text)}`);
-    const spec = scenarioDifferences(b.scenarios, a.scenarios);
     const feature = scenarioDifferences(b.features, a.features);
-    if (spec.gone.length) what.push(`scenarios gone from the specification: ${names(spec.gone)}`);
-    if (feature.gone.length) what.push(`scenarios gone from features/: ${names(feature.gone)}`);
-    const seen = new Set<string>();
-    for (const [was, is] of [...spec.changed, ...feature.changed]) {
-      if (seen.has(was.label)) continue;
-      seen.add(was.label);
-      what.push(`${was.label} was ${quoted(was.text)} and is ${quoted(is.text)}`);
+    const was = definitions(b);
+    // REQ-1027: each place that says something else than the base did, not only the first.
+    const differ = definitions(a).filter((d) => !was.some((w) => saysTheSame(w, d)));
+    const what: string[] = [];
+    let weakens = false;
+    const pairs = differ.map((d) => [was.find((w) => w.file === d.file) ?? b, d] as const);
+    // One of several definitions gone, and what is left does not say it.
+    if (!pairs.length)
+      for (const w of was)
+        if (!definitions(a).some((d) => saysTheSame(w, d))) pairs.push([w, a] as const);
+    if (!pairs.length) pairs.push([a, a] as const);
+    for (const [from, to] of pairs) {
+      const one = differenceOf(from, to, feature);
+      what.push(...one.what.filter((w) => !what.includes(w)));
+      weakens ||= one.weakens;
     }
-    // A scenario of the specification written into features/ is not a new one.
-    const added = [
-      ...spec.added,
-      ...feature.added.filter((s) => !b.scenarios.some((x) => x.label === s.label)),
-    ];
-    if (added.length) what.push(`scenarios added: ${names(added)}`);
-    if (what.length === 0) continue;
-    out.push({
-      id: b.id,
-      what,
-      weakens:
-        spec.gone.length > 0 ||
-        feature.gone.length > 0 ||
-        (obligation(b.text) !== "" && obligation(a.text) === "") ||
-        (title && text && spec.kept + feature.kept === 0),
-    });
+    if (what.length) out.push({ id: b.id, what, weakens });
   }
   return out;
 }

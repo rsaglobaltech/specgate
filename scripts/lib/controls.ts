@@ -7,6 +7,7 @@ import {
   contractDifferences,
   contractOf,
   contractRequirements,
+  definitions,
   deltaPart,
   isContractFile,
   saysTheSame,
@@ -377,6 +378,7 @@ function contractChanged(
   level: Level
 ): BranchChange[] {
   const now = contractOf(after);
+  const was = contractOf(before);
   const agreed = (id: string) =>
     approved.some((c) => {
       const is = now.get(id);
@@ -385,9 +387,20 @@ function contractChanged(
       );
       const removed = contractRequirements(deltaPart(c.delta, "REMOVED")).some((r) => r.id === id);
       if (!c.archived) return Boolean(modified) || removed;
-      return is ? Boolean(modified && saysTheSame(modified, is)) : removed;
+      if (!is) return removed;
+      if (!modified) return false;
+      // REQ-1027: every place that says it says what was approved, or still what the base did.
+      const base = was.get(id);
+      const all = definitions(is);
+      return (
+        all.some((d) => saysTheSame(modified, d)) &&
+        all.every(
+          (d) =>
+            saysTheSame(modified, d) || (base && definitions(base).some((w) => saysTheSame(w, d)))
+        )
+      );
     });
-  return contractDifferences(contractOf(before), now)
+  return contractDifferences(was, now)
     .filter((d) => !agreed(d.id))
     .map((d) => ({
       code: "contract_changed_on_branch" as const,
