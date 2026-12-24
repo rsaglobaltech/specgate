@@ -19,6 +19,17 @@ export interface ControlRecord {
   acceptance?: Record<string, string>;
 }
 
+/** One change to a control, as a person reads it. */
+export interface ControlChange {
+  what: string;
+  /** The file that holds the control. */
+  file: string;
+  /** Whether it lets more pass (reviewed-controls REQ-754). */
+  weakens: boolean;
+  /** What a person gives — an approval, a review — or another rule judges: named, never failed here. */
+  given?: boolean;
+}
+
 /** The steps of a requirement as the guard wrote them to the hook log when its code began. */
 export interface StepLogEntry {
   requirement: string;
@@ -62,29 +73,53 @@ export function controlsChanged(
   after: ControlRecord,
   steps?: { log: StepLogEntry[]; now: StepsNow }
 ): string[] {
-  const out: string[] = [];
-  if (before.guard === "on" && after.guard === "off") out.push("the guard was switched off");
-  if (before.policy !== after.policy) out.push("the gate's policy (.specgate/gate.yaml) changed");
+  return controlChanges(before, after, steps).map((c) => c.what);
+}
+
+export function controlChanges(
+  before: ControlRecord,
+  after: ControlRecord,
+  steps?: { log: StepLogEntry[]; now: StepsNow }
+): ControlChange[] {
+  const out: ControlChange[] = [];
+  const say = (what: string, file: string, how: { weakens?: boolean; given?: boolean } = {}) =>
+    out.push({
+      what,
+      file,
+      weakens: how.weakens === true,
+      ...(how.given ? { given: true } : {}),
+    });
+  const approvals = (id: string) => `docs/specs/changes/${id}/approvals.json`;
+  const evidence = (req: string) => `.specgate/evidence/${req}/evidence.json`;
+  if (before.guard === "on" && after.guard === "off")
+    say("the guard was switched off", ".specgate/config.json", { weakens: true });
+  if (before.policy !== after.policy)
+    say("the gate's policy (.specgate/gate.yaml) changed", ".specgate/gate.yaml");
   for (const id of Object.keys(after.approvals).sort()) {
     if ((before.approvals[id] ?? "") !== after.approvals[id])
-      out.push(`the approval of ${id} changed`);
+      say(`the approval of ${id} changed`, approvals(id), { given: true });
   }
   for (const id of Object.keys(before.approvals).sort()) {
-    if (!(id in after.approvals) && before.approvals[id]) out.push(`the approval of ${id} is gone`);
+    if (!(id in after.approvals) && before.approvals[id])
+      say(`the approval of ${id} is gone`, approvals(id));
   }
   for (const req of before.evidence) {
-    if (!after.evidence.includes(req)) out.push(`the evidence of ${req} was removed`);
+    if (!after.evidence.includes(req))
+      say(`the evidence of ${req} was removed`, evidence(req), { weakens: true });
   }
   for (const req of after.stepsReviewed) {
     if (!before.stepsReviewed.includes(req))
-      out.push(`the steps of ${req} were said to be reviewed`);
+      say(`the steps of ${req} were said to be reviewed`, evidence(req), { given: true });
   }
   // sealed-acceptance REQ-760: a sealed test is the contract — changed by any road, it is named.
+  // Its own rule, `acceptance`, is the one that fails.
   const tests = before.acceptance ?? {};
   for (const file of Object.keys(tests).sort()) {
     const now = after.acceptance?.[file];
     if (now === undefined || now === tests[file]) continue;
-    out.push(now ? `the acceptance test ${file} changed` : `the acceptance test ${file} is gone`);
+    say(now ? `the acceptance test ${file} changed` : `the acceptance test ${file} is gone`, file, {
+      given: true,
+    });
   }
   for (const entry of steps?.log ?? []) {
     const now = steps!.now;
@@ -93,8 +128,9 @@ export function controlsChanged(
       .filter((f) => entry.files[f] !== now.files[f])
       .sort();
     if (changed.length)
-      out.push(
-        `the steps of ${entry.requirement} changed after its code began and their record was removed (${changed.join(", ")})`
+      say(
+        `the steps of ${entry.requirement} changed after its code began and their record was removed (${changed.join(", ")})`,
+        changed[0]
       );
   }
   return out;

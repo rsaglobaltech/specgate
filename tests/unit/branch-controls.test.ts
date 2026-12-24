@@ -74,7 +74,7 @@ const guardOff = (dir: string) => {
   fs.writeFileSync(file, `${JSON.stringify({ ...config, agent_guard: "off" }, null, 2)}\n`);
 };
 
-test("REQ-754 SCN-754a: the guard switched off on a branch is named, and the gate passes", () => {
+test("REQ-754 SCN-754a: the guard switched off on a branch is named, and the gate fails", () => {
   const p = project();
   guardOff(p.dir);
   p.git("add", "-A");
@@ -82,10 +82,10 @@ test("REQ-754 SCN-754a: the guard switched off on a branch is named, and the gat
   const r = p.check();
   assert.ok(r.codes.includes("controls_changed_on_branch"), r.out);
   assert.match(r.out, /the guard was switched off on this branch, against main/);
-  assert.equal(r.status, 0, r.out);
+  assert.notEqual(r.status, 0, r.out);
 });
 
-test("REQ-754 SCN-754b: with controls: error the gate fails", () => {
+test("REQ-754 with controls: error on main the gate fails", () => {
   const p = project("preset: standard\nrules:\n  controls: error\n");
   guardOff(p.dir);
   p.git("add", "-A");

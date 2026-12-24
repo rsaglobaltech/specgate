@@ -264,7 +264,7 @@ export function sealAcceptance(
 }
 
 /** The gate's rule `acceptance`, as the policy says; `error` where the policy cannot be read. */
-function ruleLevel(projectDir: string): "error" | "warning" | "off" {
+function ruleLevel(projectDir: string): string {
   try {
     return levelOf(readGatePolicy(projectDir), "acceptance");
   } catch {

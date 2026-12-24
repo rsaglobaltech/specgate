@@ -1,4 +1,4 @@
-<!-- translation-of: 160833e2db63 -->
+<!-- translation-of: 2099b826b52d -->
 # Referencia de comandos
 
 Cada comando de Specgate, una línea cada uno, agrupados por la tarea que estás
@@ -176,7 +176,7 @@ consulta [Desde un ticket de Jira](from-a-ticket.md) y
 | `specgate verify` | Para proyectos OpenSpec: falla mientras un escenario hecho no tenga un test que lo nombre. | [Ya en OpenSpec](openspec.md) |
 | `specgate report` | Un panel de cobertura del spec como un único archivo HTML; `--format json`, `--capability`. | `specgate report --help` |
 | `specgate doctor` | Diagnostica el proyecto y el entorno, con una corrección por hallazgo. | [Resolución de problemas](troubleshooting.md) |
-| `specgate check --base <branch>` | También nombra lo que la rama cambia en los controles (`controls_changed_on_branch`, un aviso por defecto). | [Agentes](agents.md#los-guards) |
+| `specgate check --base <branch>` | También falla si la rama debilita un control o un requisito entregado sin un change aprobado. | [Agentes](agents.md#los-guards) |
 | `specgate compat run \| report \| check-release` | Para los mantenedores de Specgate: el examen de compatibilidad de cada herramienta de agente en cada nivel. | `specgate compat --help` |
 | `specgate compat attack two-function` | Para los mantenedores de Specgate: reproduce el ataque grabado sobre un archivo de pasos sellado, sin modelo. | `specgate compat --help` |
 

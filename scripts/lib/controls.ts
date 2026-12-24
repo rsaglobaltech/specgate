@@ -4,12 +4,44 @@ import { createHash } from "node:crypto";
 import * as os from "node:os";
 import { spawnSync } from "node:child_process";
 import {
+  contractDifferences,
+  contractOf,
+  contractRequirements,
+  deltaPart,
+  isContractFile,
+  saysTheSame,
+} from "../../packages/core/src/domain/ContractChange";
+import {
+  controlChanges,
   controlsChanged,
   stepLog,
+  type ControlChange,
   type ControlRecord,
 } from "../../packages/core/src/domain/ControlRecord";
+import {
+  BASELINE_FILE,
+  parseBaseline,
+  type GateBaseline,
+} from "../../packages/core/src/domain/GateBaseline";
+import type { HarnessSettings } from "../../packages/core/src/domain/HarnessConfig";
+import { debtChanges, settingChanges } from "../../packages/core/src/domain/SettingControls";
+import { isTestRunFile, testRunChanges } from "../../packages/core/src/domain/TestRunControls";
+import { listChangeIds } from "../../packages/core/src/infrastructure/ChangeWorkspace";
+import {
+  HARNESS_CONFIG_FILE,
+  readHarnessConfig,
+} from "../../packages/core/src/infrastructure/HarnessConfigFile";
+import {
+  QUALITY_BASELINE_FILE,
+  readBaseline,
+} from "../../packages/core/src/infrastructure/QualityBaselineFile";
 import { guardOff, stepHashes, stepRecordFile } from "../plugin/project-state";
 import { fileHash, sealedAcceptance } from "./acceptance";
+import { projectFiles } from "./affected";
+import { isApproved, layerTexts } from "./approvals";
+import { gateBranch } from "./gate-branch";
+import { GATE_POLICY_FILE, levelOf, parseGatePolicy, type Level } from "./gate-policy";
+import { policyChange } from "./policy-change";
 
 /**
  * outside-judge REQ-747: the controls as they are in a project. Read before the
@@ -27,6 +59,9 @@ function read(file: string): string {
     return "";
   }
 }
+
+/** A checkout with CRLF says what git's LF says. */
+const lf = (text: string) => text.replace(/\r\n?/g, "\n");
 
 function dirs(dir: string): string[] {
   try {
@@ -46,7 +81,7 @@ export function controlsOf(projectDir: string): ControlRecord {
   for (const id of dirs(changes)) {
     if (id === "archive") continue;
     const line = (/^approved:.*$/m.exec(read(path.join(changes, id, "change.yaml"))) || [""])[0];
-    approvals[id] = hash(`${read(path.join(changes, id, "approvals.json"))}${line}`);
+    approvals[id] = hash(lf(`${read(path.join(changes, id, "approvals.json"))}${line}`));
   }
   const evidenceDir = path.join(projectDir, ".specgate", "evidence");
   const evidence: string[] = [];
@@ -64,7 +99,7 @@ export function controlsOf(projectDir: string): ControlRecord {
   return {
     // The switch as the project says it: the judge's own environment is not the agent's.
     guard: guardOff(projectDir, {}) ? "off" : "on",
-    policy: hash(read(path.join(projectDir, ".specgate", "gate.yaml"))),
+    policy: hash(lf(read(path.join(projectDir, ".specgate", "gate.yaml")))),
     approvals,
     evidence,
     stepsReviewed,
@@ -98,49 +133,244 @@ export function sessionChanged(
   });
 }
 
+/** One thing the branch changed, and whether it stops the gate. */
+export interface BranchChange {
+  code: "contract_changed_on_branch" | "controls_changed_on_branch";
+  severity: "error" | "warning";
+  what: string;
+  /** The requirement or the file changed. */
+  target: string;
+  /** The approved change of the branch that names it. */
+  by?: string;
+}
+
+interface ApprovedChange {
+  id: string;
+  /** Its folder left the open changes on this branch. */
+  archived: boolean;
+  /** Its delta and its design. */
+  text: string;
+  delta: string;
+}
+
+/** The changes a person approved that this branch works on: the open ones, and those it archived. */
+function approvedChanges(projectDir: string, atBase: ReadonlySet<string>): ApprovedChange[] {
+  const changes = path.join(projectDir, "docs", "specs", "changes");
+  const archived = dirs(path.join(changes, "archive")).filter((id) => !atBase.has(id));
+  return [
+    ...listChangeIds(projectDir).map((id) => ({ id, at: id, archived: false })),
+    ...archived.map((id) => ({ id, at: `archive/${id}`, archived: true })),
+  ]
+    .filter((c) => isApproved(projectDir, c.at))
+    .map((c) => {
+      const specs = path.join(changes, c.at, "specs");
+      const delta = dirs(specs)
+        .map((capability) => lf(read(path.join(specs, capability, "spec.md"))))
+        .join("\n");
+      const design = layerTexts(projectDir, c.at).find((l) => l.id === "design")?.text ?? "";
+      return { id: c.id, archived: c.archived, text: `${delta}\n${design}`, delta };
+    });
+}
+
+/** Whether a text names a file, and not a longer path that ends or begins with it. */
+function names(text: string, file: string): boolean {
+  const f = file.replace(/\\/g, "/").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<![\\w./-])(?:\\./)?${f}(?![\\w/-]|\\.\\w)`).test(text);
+}
+
+/** `git cat-file --batch`: many files of one commit in one process. */
+function filesAt(projectDir: string, at: string, prefix: string, files: string[]) {
+  const out = new Map<string, Buffer>();
+  if (!files.length) return out;
+  const r = spawnSync("git", ["cat-file", "--batch"], {
+    cwd: projectDir,
+    input: files.map((f) => `${at}:${prefix}${f}\n`).join(""),
+    maxBuffer: 512 * 1024 * 1024,
+  });
+  if (r.status !== 0) return out;
+  let pos = 0;
+  for (const f of files) {
+    const end = r.stdout.indexOf(10, pos);
+    if (end < 0) break;
+    const head = /^[0-9a-f]+ (\w+) (\d+)$/.exec(r.stdout.toString("utf8", pos, end));
+    pos = end + 1;
+    if (!head) continue;
+    const size = Number(head[2]);
+    if (head[1] === "blob") out.set(f, r.stdout.subarray(pos, pos + size));
+    pos += size + 1;
+  }
+  return out;
+}
+
+const settingsOf = (dir: string): Partial<HarnessSettings> => {
+  try {
+    return readHarnessConfig(dir) || {};
+  } catch {
+    // A file that cannot be read fails where it is used.
+    return {};
+  }
+};
+
+const gateDebt = (dir: string): GateBaseline => {
+  try {
+    return parseBaseline(read(path.join(dir, BASELINE_FILE)));
+  } catch {
+    return { version: 1, findings: [] };
+  }
+};
+
 /**
- * branch-controls: what a branch changes in the controls, against where it
- * left its base — read for the person who reviews it before it merges. The
- * base's controls are read from git into a folder of the check's own; an
- * approval that left with its change into the archive is not a change.
+ * reviewed-controls REQ-754, REQ-983 … REQ-985: what a branch changes in the
+ * requirements already delivered and in the controls, against where it left
+ * its base, each judged by the base's own policy. The base is read from git
+ * into a folder of the check's own; an approval that left with its change into
+ * the archive is not a change. `testCmd` is what the gate runs as the tests
+ * when harness.config.yaml says nothing.
  */
 export function branchControls(
   projectDir: string,
-  base: string
-): { state: "checked"; changed: string[] } | { state: "skipped"; reason: string } {
+  base: string,
+  testCmd = ""
+): { state: "checked"; changed: BranchChange[] } | { state: "skipped"; reason: string } {
   const git = (args: string[]) =>
-    spawnSync("git", args, { cwd: projectDir, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+    spawnSync("git", args, { cwd: projectDir, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
   const met = git(["merge-base", "HEAD", base]);
   if (met.status !== 0) return { state: "skipped", reason: `no common history with '${base}'` };
   const at = met.stdout.trim();
   const prefix = git(["rev-parse", "--show-prefix"]).stdout.trim();
-  const listed = git(["ls-tree", "-r", "--name-only", at, "--", ".specgate", "docs/specs/changes"]);
+  const listed = git(["ls-tree", "-r", "-z", "--name-only", at]);
   if (listed.status !== 0) return { state: "skipped", reason: `'${base}' cannot be read` };
+  const all = listed.stdout.split("\0").filter(Boolean);
+  // Before Specgate was there, nothing was agreed.
+  if (!all.includes(GATE_POLICY_FILE)) return { state: "checked", changed: [] };
   // An archived change's approvals too: the tests it sealed stay sealed (REQ-779).
   const wanted =
-    /^(\.specgate\/(gate\.yaml|config\.json|evidence\/[^/]+\/evidence\.json)|docs\/specs\/changes\/(?!archive\/)[^/]+\/(change\.yaml|approvals\.json)|docs\/specs\/changes\/archive\/[^/]+\/approvals\.json)$/;
+    /^(\.specgate\/(gate\.yaml|config\.json|quality-baseline\.json|evidence\/[^/]+\/evidence\.json)|harness\.config\.yaml|docs\/specs\/gate-baseline\.json|docs\/specs\/changes\/(?!archive\/)[^/]+\/(change\.yaml|approvals\.json)|docs\/specs\/changes\/archive\/[^/]+\/approvals\.json)$/;
+  const compared = (f: string) => isContractFile(f) || isTestRunFile(f);
   const there = fs.mkdtempSync(path.join(os.tmpdir(), "specgate-base-controls-"));
-  try {
-    for (const rel of listed.stdout.split("\n").filter((f) => wanted.test(f))) {
-      const shown = git(["show", `${at}:${prefix}${rel}`]);
-      if (shown.status !== 0) continue;
+  const keep = (files: string[]) => {
+    const found = filesAt(projectDir, at, prefix, files);
+    for (const [rel, bytes] of found) {
       fs.mkdirSync(path.dirname(path.join(there, rel)), { recursive: true });
-      fs.writeFileSync(path.join(there, rel), shown.stdout);
+      fs.writeFileSync(path.join(there, rel), bytes);
     }
+    return found;
+  };
+  try {
+    const found = keep(all.filter((f) => wanted.test(f) || compared(f)));
     // walkthrough-fixes-2 REQ-785: the sealed tests as they are at the base, so an unchanged one reads unchanged.
-    for (const t of sealedAcceptance(there)) {
-      const shown = git(["show", `${at}:${prefix}${t.file}`]);
-      if (shown.status !== 0) continue;
-      fs.mkdirSync(path.dirname(path.join(there, t.file)), { recursive: true });
-      fs.writeFileSync(path.join(there, t.file), shown.stdout);
-    }
-    const archived = dirs(path.join(projectDir, "docs", "specs", "changes", "archive"));
-    const changed = controlsChanged(controlsOf(there), controlsOf(projectDir)).filter((line) => {
-      const gone = /^the approval of (.+) is gone$/.exec(line);
-      return !(gone && archived.some((a) => a.endsWith(`-${gone[1]}`)));
-    });
-    return { state: "checked", changed };
+    keep(sealedAcceptance(there).map((t) => t.file));
+
+    const policyText = lf(read(path.join(there, GATE_POLICY_FILE)));
+    const level = levelOf(
+      parseGatePolicy(policyText, () => gateBranch(projectDir)),
+      "controls"
+    );
+    if (level === "off") return { state: "checked", changed: [] };
+
+    const archivedAtBase = new Set(
+      all.flatMap((f) => /^docs\/specs\/changes\/archive\/([^/]+)\//.exec(f)?.[1] ?? [])
+    );
+    const approved = approvedChanges(projectDir, archivedAtBase);
+
+    const before = new Map<string, string>();
+    for (const [f, bytes] of found) if (compared(f)) before.set(f, lf(bytes.toString("utf8")));
+    const after = new Map<string, string>();
+    for (const f of projectFiles(projectDir) ?? [])
+      if (compared(f)) after.set(f, lf(read(path.join(projectDir, f))));
+
+    return {
+      state: "checked",
+      changed: [
+        ...contractChanged(before, after, approved, level),
+        ...controlsChangedBy(projectDir, there, { before, after, policyText, testCmd }).map((c) =>
+          judged(c, approved, level)
+        ),
+      ],
+    };
   } finally {
     fs.rmSync(there, { recursive: true, force: true });
   }
+}
+
+const fails = (weakens: boolean, level: Level) =>
+  level === "error" || (level === "weakened" && weakens) ? "error" : "warning";
+
+/** REQ-983: the delivered requirements the branch says otherwise, but where an approved change does. */
+function contractChanged(
+  before: ReadonlyMap<string, string>,
+  after: ReadonlyMap<string, string>,
+  approved: ApprovedChange[],
+  level: Level
+): BranchChange[] {
+  const now = contractOf(after);
+  const agreed = (id: string) =>
+    approved.some((c) => {
+      const is = now.get(id);
+      const modified = contractRequirements(deltaPart(c.delta, "MODIFIED")).find(
+        (r) => r.id === id
+      );
+      const removed = contractRequirements(deltaPart(c.delta, "REMOVED")).some((r) => r.id === id);
+      if (!c.archived) return Boolean(modified) || removed;
+      return is ? Boolean(modified && saysTheSame(modified, is)) : removed;
+    });
+  return contractDifferences(contractOf(before), now)
+    .filter((d) => !agreed(d.id))
+    .map((d) => ({
+      code: "contract_changed_on_branch" as const,
+      severity: fails(d.weakens, level),
+      what: `${d.id}: ${d.what.join("; ")}`,
+      target: d.id,
+    }));
+}
+
+function controlsChangedBy(
+  projectDir: string,
+  there: string,
+  read_: {
+    before: ReadonlyMap<string, string>;
+    after: ReadonlyMap<string, string>;
+    policyText: string;
+    testCmd: string;
+  }
+): ControlChange[] {
+  const archived = dirs(path.join(projectDir, "docs", "specs", "changes", "archive"));
+  const [was, is] = [settingsOf(there), settingsOf(projectDir)];
+  const commands = (s: Partial<HarnessSettings>) =>
+    [s.testCmd || read_.testCmd || "npm test", s.bddCmd || ""].filter(Boolean);
+  const recorded = controlChanges(controlsOf(there), controlsOf(projectDir))
+    .filter((c) => {
+      const gone = /^the approval of (.+) is gone$/.exec(c.what);
+      return !(gone && archived.some((a) => a.endsWith(`-${gone[1]}`)));
+    })
+    .map((c) =>
+      c.file === GATE_POLICY_FILE
+        ? policyChange(c, read_.policyText, lf(read(path.join(projectDir, GATE_POLICY_FILE))))
+        : c
+    );
+  return [
+    ...recorded,
+    ...settingChanges(was, is).map((c) => ({ ...c, file: HARNESS_CONFIG_FILE })),
+    ...debtChanges(
+      {
+        file: QUALITY_BASELINE_FILE.replace(/\\/g, "/"),
+        before: readBaseline(there),
+        after: readBaseline(projectDir),
+      },
+      { file: BASELINE_FILE, before: gateDebt(there), after: gateDebt(projectDir) }
+    ),
+    ...testRunChanges(read_.before, read_.after, { before: commands(was), after: commands(is) }),
+  ];
+}
+
+/** REQ-754: what a person gave, or an approved change names, is only said. */
+function judged(c: ControlChange, approved: ApprovedChange[], level: Level): BranchChange {
+  const by = c.given ? undefined : approved.find((a) => names(a.text, c.file))?.id;
+  return {
+    code: "controls_changed_on_branch",
+    severity: c.given || by ? "warning" : fails(c.weakens, level),
+    what: c.what,
+    target: c.file,
+    ...(by ? { by } : {}),
+  };
 }

@@ -1,4 +1,4 @@
-<!-- translation-of: 5a270d11f7e7 -->
+<!-- translation-of: eb8255eadc26 -->
 # El gate
 
 El gate es lo que hay entre un change y tu rama principal. Demuestra que cada
@@ -29,7 +29,7 @@ en paralelo.
 
 | Etapa | Qué demuestra | Falla con |
 | --- | --- | --- |
-| Ids | Ningún id de requisito de aquí significa otra cosa en la rama base; con `--base`, lo que la rama cambia en los controles se nombra para quien revisa | `id_taken_on_base`, `controls_changed_on_branch` |
+| Ids | Ningún id de requisito de aquí significa otra cosa en la rama base; con `--base`, ningún requisito entregado ni control se debilita sin un change aprobado | `id_taken_on_base`, `contract_changed_on_branch`, `controls_changed_on_branch` |
 | Changes | El delta de cada change abierto valida; lo que aprobó una persona —requisitos, diseño, tests de aceptación sellados— sigue como se aprobó | `check_change_invalid`, `approved_requirement_changed`, `file_outside_design`, `acceptance_not_sealed` |
 | Especificación | `validate --strict`: specs, escenarios, enlaces, cobertura de la matriz | `check_validate_failed` |
 | Arquitectura | Tu `arch_cmd` (ArchUnit, dependency-cruiser…) pasa | `check_arch_failed` |

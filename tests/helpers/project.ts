@@ -28,8 +28,18 @@ export function newProject(prefix = "sg-project-"): string {
   return path.join(parent, "my-spec-driven-app");
 }
 
+/**
+ * Remove a project of `newProject` with the folder made for it. A project made
+ * straight in the system's temporary folder has that one as its parent: it is
+ * refused, for removing it would take every program's temporary files.
+ */
 export function removeProject(dir: string): void {
-  fs.rmSync(path.dirname(dir), { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  const own = path.dirname(path.resolve(dir));
+  const inside = [os.tmpdir(), fs.realpathSync(os.tmpdir())].some((t) =>
+    own.startsWith(path.resolve(t) + path.sep)
+  );
+  if (!inside) throw new Error(`removeProject: ${own} is not a folder made for a test`);
+  fs.rmSync(own, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 }
 
 /** Write a file of the project, its folders made. */

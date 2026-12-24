@@ -107,7 +107,7 @@ test("REQ-604 SCN-604a: a preset and an override", () => {
     use_cases: "warning",
     state_machines: "error",
     scope: "warning",
-    controls: "warning",
+    controls: "weakened",
     // sealed-acceptance REQ-758, REQ-759.
     acceptance: "error",
   });
@@ -118,12 +118,10 @@ test("REQ-604: no file is the strict gate; the template reads as the standard pr
   try {
     const p = readGatePolicy(dir);
     assert.equal(p.source, "default");
-    // Every rule fails it but use_cases, reported until a catalog is written (REQ-627),
-    // and controls, reported for the reviewer in every preset (REQ-754).
-    const { use_cases: useCases, controls, ...rest } = p.rules;
+    // Every rule fails it but use_cases, reported until a catalog is written (REQ-627).
+    const { use_cases: useCases, ...rest } = p.rules;
     assert.ok(Object.values(rest).every((l) => l === "error"));
     assert.equal(useCases, "warning");
-    assert.equal(controls, "warning");
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -131,6 +129,11 @@ test("REQ-604: no file is the strict gate; the template reads as the standard pr
   assert.deepEqual(t.problems, []);
   assert.equal(t.preset, "standard");
   assert.equal(t.rules.coverage, "warning");
+  // reviewed-controls REQ-754: a level of controls alone, and one enforce_from softens.
+  assert.equal(t.rules.controls, "weakened");
+  assert.equal(parseGatePolicy("rules:\n  tdd: weakened\n").problems.length, 1);
+  const later = parseGatePolicy("preset: standard\nenforce_from: 2099-01-01\n");
+  assert.equal(levelOf(later, "controls"), "warning");
 });
 
 test("REQ-604 SCN-604b: a policy that cannot be read fails validate with every problem", (t) => {

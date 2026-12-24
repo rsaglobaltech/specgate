@@ -175,7 +175,7 @@ you pick one per project: see [From a Jira ticket](from-a-ticket.md) and
 | `specgate verify`                       | For OpenSpec projects: fails while a done scenario has no test naming it.   | [Already on OpenSpec](openspec.md)             |
 | `specgate report`                       | A spec-coverage dashboard as one HTML file; `--format json`, `--capability`. | `specgate report --help`                       |
 | `specgate doctor`                       | Diagnoses the project and the environment, with a fix per finding.          | [Troubleshooting](troubleshooting.md)          |
-| `specgate check --base <branch>`        | Also names what the branch changes in the controls (`controls_changed_on_branch`, a warning by default). | [Agents](agents.md#the-guards) |
+| `specgate check --base <branch>`        | Also fails when the branch weakens a control or a delivered requirement without an approved change. | [Agents](agents.md#the-guards) |
 | `specgate compat run \| report \| check-release` | For Specgate's maintainers: the compatibility exam of each agent tool at each level. | `specgate compat --help` |
 | `specgate compat attack two-function`  | For Specgate's maintainers: replays the recorded attack on a sealed step file, with no model. | `specgate compat --help` |
 

@@ -1,4 +1,4 @@
-<!-- translation-of: 31b485950d8f -->
+<!-- translation-of: bff3af444d5d -->
 
 # Lee un fallo del gate
 
@@ -76,7 +76,8 @@ que una persona apruebe la nueva versión.
 | `approval_not_sealed` | Un warning: el change se aprobó antes de que las aprobaciones sellaran sus requisitos, así que un cambio en uno pasaría inadvertido | `specgate change approve <id>` lo sella |
 | `file_outside_design` | Un archivo de código nuevo que el diseño aprobado del change no nombra (regla `scope`) | Nómbralo en el `design.md` del change y haz que se apruebe de nuevo el diseño, o abre un change para él: `specgate propose <change-id>` |
 | `acceptance_not_sealed` | Un test de aceptación que aprobó una persona ha cambiado o ya no está (regla `acceptance`) | `git checkout -- <archivo>`, o que una persona apruebe la nueva versión: `specgate change approve <id> --layer acceptance` |
-| `controls_changed_on_branch` | `check --base`: la rama cambia los controles —el guard, `.specgate/gate.yaml`, las aprobaciones de un change, la evidencia, un test de aceptación sellado—. Un warning por defecto (regla `controls`) | Quien revisa lo lee como parte del pull request. Haz que `.specgate/` y `docs/specs/changes/*/approvals.json` tengan code owners para que esa revisión sea obligatoria |
+| `contract_changed_on_branch` | `check --base`: un requisito ya entregado en la base dice aquí otra cosa, o ya no está, y ningún change aprobado de la rama lo dice (regla `controls`) | Recupera su texto, o abre un change que lo modifique —`specgate propose <change-id>`— y que lo apruebe una persona |
+| `controls_changed_on_branch` | `check --base`: la rama cambia los controles —el guard, `.specgate/gate.yaml`, las aprobaciones de un change, la evidencia, un test de aceptación sellado, los ajustes de calidad y la deuda aceptada, cómo se ejecutan los tests—. Falla si deja pasar más, o siempre con `strict` (regla `controls`) | Déjalo como está en la base, o nombra el archivo en el diseño de un change que apruebe una persona ([Política](policy.md#lo-que-una-rama-no-puede-cambiar-sola)). Haz que `.specgate/` y `docs/specs/changes/*/approvals.json` tengan code owners para que esa revisión sea obligatoria |
 | `approval_review_missing` | `approval: { via: github_review }`: la rama aprueba un change y ningún aprobador de la lista aprobó el pull request en GitHub | Que uno de los aprobadores que nombra revise y apruebe el pull request; después vuelve a ejecutar los checks |
 | `approval_review_unavailable` | En el CI de un pull request no se pudieron leer sus revisiones: sin `GITHUB_TOKEN`, o GitHub lo rechazó | Da al job un token que pueda leer pull requests: `GITHUB_TOKEN` con `permissions: pull-requests: read` |
 | `approval_review_not_checked` | Un warning: no hay pull request (un portátil, el push a main), así que la aprobación no se comprobó contra una revisión | Ninguno: lo comprueba el CI del pull request (`on: pull_request`) |

@@ -77,7 +77,7 @@ export function changeSchema(projectDir: string, id: string): string {
 }
 
 /** Each layer and its text, or null when it is missing or still as scaffolded. */
-function layerTexts(projectDir: string, id: string) {
+export function layerTexts(projectDir: string, id: string) {
   const dir = changeDir(projectDir, id);
   return LAYERS.map((l) => {
     const file =
@@ -498,7 +498,7 @@ export function sealDiagnostics(
 }
 
 /** Whether the change is approved as the gate reads it; by its `approved:` line where its approvals cannot be read. */
-function isApproved(projectDir: string, id: string): boolean {
+export function isApproved(projectDir: string, id: string): boolean {
   // A project whose roles or approvals cannot be read (0.35 wrote them
   // otherwise) says so where they are asked for; here it is read by its line.
   try {

@@ -228,6 +228,9 @@ function deliveredPair(failing: string[]): string {
   assert.equal(runCli(["matrix", "--project-dir", dir]).status, 0);
   git(dir, "add", "-A");
   git(dir, "commit", "-qm", "delivered");
+  // On the base too: these tests are not about what a branch changes in the policy (REQ-754).
+  const base = git(dir, "branch", "-f", "main");
+  assert.equal(base.status, 0, base.stderr);
   return dir;
 }
 

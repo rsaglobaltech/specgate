@@ -31,7 +31,7 @@ import {
   sealedAcceptance,
 } from "../../../lib/acceptance";
 import { checkIdsAgainstBase } from "../../../lib/base-ids";
-import { branchControls } from "../../../lib/controls";
+import { branchFindings } from "../../../lib/branch-findings";
 import { resolveBaseBranch } from "../../../lib/base-branch";
 import { deliveredSince, unprovedCases, unprovedRefusal } from "../../../lib/scenario-proof";
 import type { BaseIdCheck } from "../../../lib/base-ids";
@@ -109,8 +109,10 @@ function usage(): void {
                            --ci adds the ci ones, and a check that cannot run fails
 
   Before them, open changes are judged as approved: a sealed requirement or
-  acceptance test that changed fails. With --base, what the branch changes in
-  the controls (guard, gate policy, approvals, evidence) is named.
+  acceptance test that changed fails. With --base, a delivered requirement
+  or a control (guard, gate policy, evidence, quality settings, how the tests
+  run) the branch changed without an approved change is named, and fails by
+  the rule controls: of the base.
 
   --affected runs the tests of what changed since the base: the matrix's
   tests of each requirement whose spec, feature, code or test changed, the
@@ -515,11 +517,21 @@ export class CheckCommand extends BaseCommand {
     // base as ticket keys: a gitflow project's `pr: base:` (REQ-120).
     const idsStarted = Date.now();
     const idsLevel = levelOf(policy, "ids");
+    const compared = checkIdsAgainstBase(projectDir, baseFlag || undefined);
     const ids: BaseIdCheck =
       idsLevel === "off"
         ? { state: "skipped", reason: `ids is off in ${GATE_POLICY_FILE}` }
-        : checkIdsAgainstBase(projectDir, baseFlag || undefined);
+        : compared;
     const idWarnings: Diagnostic[] = [];
+    // reviewed-controls REQ-754, REQ-983: judged by the base's policy, whatever this branch's says of it or of ids.
+    const onBranch =
+      compared.state === "checked"
+        ? branchFindings(projectDir, compared.base, testCmd || "")
+        : { errors: [], warnings: [] };
+    idWarnings.push(...onBranch.warnings);
+    if (!json) {
+      for (const w of onBranch.warnings) process.stdout.write(ui.warn(`${w.message}  [${w.code}]`));
+    }
     if (ids.state === "checked" && ids.collisions.length > 0 && idsLevel === "warning") {
       // Reported, not failed: the policy sets ids to warning.
       for (const x of ids.collisions) {
@@ -535,7 +547,8 @@ export class CheckCommand extends BaseCommand {
         );
       }
       if (!json) {
-        for (const d of idWarnings) process.stdout.write(ui.warn(`${d.message}  [${d.code}]`));
+        for (const d of idWarnings.filter((w) => w.code === "id_taken_on_base"))
+          process.stdout.write(ui.warn(`${d.message}  [${d.code}]`));
       }
     } else if (ids.state === "checked" && ids.collisions.length > 0) {
       const first = ids.collisions[0];
@@ -554,31 +567,13 @@ export class CheckCommand extends BaseCommand {
           }
         ),
       ];
-      gate.set("ids", "failed", collisions, { ms: since(idsStarted) });
-      fail(NULL_SHAPE, [...ticketKeys, ...collisions]);
+      const failed = [...onBranch.errors, ...collisions];
+      gate.set("ids", "failed", [...idWarnings, ...failed], { ms: since(idsStarted) });
+      fail(NULL_SHAPE, [...ticketKeys, ...idWarnings, ...failed]);
     }
-    // branch-controls REQ-754: what the branch changes in the controls, named for the person who reviews it.
-    const controlsLevel = levelOf(policy, "controls");
-    if (ids.state === "checked" && controlsLevel !== "off") {
-      const ctl = branchControls(projectDir, ids.base);
-      if (ctl.state === "checked" && ctl.changed.length) {
-        const say = (d: string) =>
-          `${d} on this branch, against ${ids.base}: a person who reviews the branch reads it before it merges.`;
-        const fix =
-          "Review it as part of the pull request; make .specgate/ and docs/specs/changes/*/approvals.json code-owned so that review is required.";
-        if (controlsLevel === "error") {
-          const errors = ctl.changed.map((d) =>
-            error("controls_changed_on_branch", say(d), { fix })
-          );
-          gate.set("ids", "failed", errors, { ms: since(idsStarted) });
-          fail(NULL_SHAPE, [...ticketKeys, ...errors]);
-        }
-        for (const d of ctl.changed) {
-          const w = warning("controls_changed_on_branch", say(d), { fix });
-          idWarnings.push(w);
-          if (!json) process.stdout.write(ui.warn(`${w.message}  [${w.code}]`));
-        }
-      }
+    if (onBranch.errors.length) {
+      gate.set("ids", "failed", [...idWarnings, ...onBranch.errors], { ms: since(idsStarted) });
+      fail(NULL_SHAPE, [...ticketKeys, ...idWarnings, ...onBranch.errors]);
     }
     gate.set(
       "ids",
@@ -586,6 +581,7 @@ export class CheckCommand extends BaseCommand {
       ids.state === "checked"
         ? idWarnings
         : [
+            ...idWarnings,
             info(
               "ids_not_compared",
               `Requirement ids were not compared with a base: ${ids.reason}.`,

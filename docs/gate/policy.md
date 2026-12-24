@@ -25,7 +25,7 @@ rules:
   use_cases: warning
   state_machines: error
   scope: warning
-  controls: warning
+  controls: weakened
   acceptance: error
 # enforce_from: 2026-12-31
 # bdd: required
@@ -34,17 +34,18 @@ rules:
 # usage_signal: ...   # off unless written: usage-signal.md
 ```
 
-Each rule is one of three levels:
+Each rule is at one of these levels:
 
 | Level | The gate |
 | --- | --- |
 | `error` | fails on the rule's findings |
 | `warning` | reports them, with `gate_rule_reported`, and passes |
 | `off` | does not run the rule |
+| `weakened` | of `controls` only: fails for a change that lets more pass, reports the rest |
 
 **No file is the `strict` preset**, which is what `validate --strict` always
-meant: every rule `error` except `use_cases` and `controls`, which are
-warnings in `strict` too. A project that never writes a policy keeps the gate
+meant: every rule `error` except `use_cases`, which is a warning in `strict`
+too. A project that never writes a policy keeps the gate
 it had.
 
 ## The rules
@@ -61,7 +62,7 @@ it had.
 | `use_cases` | A requirement that names no use case of `docs/specs/use-cases.md`, or a use case nothing delivers | `--strict-use-cases` |
 | `state_machines` | A state machine of `docs/specs/state-machines/` with no start, a state or requirement that does not exist, or a forbidden transition | — |
 | `scope` | A new source file that the design of an approved change does not name, where a design names files | — |
-| `controls` | What the branch changes in the controls — the guard, the gate's policy, approvals, evidence — named for the person who reviews it (`check --base`) | — |
+| `controls` | A delivered requirement, or a control, that the branch changes without an approved change ([below](#what-a-branch-may-not-change-alone)) | — |
 | `acceptance` | An acceptance test a person approved that is not as it was approved, or does not pass with `acceptance_cmd` | — |
 
 `coverage` as a warning is for what was delivered before. A requirement being
@@ -86,15 +87,15 @@ file that runs `validate --strict-tdd` keeps meaning what it meant.
 | `use_cases` | off | warning | warning |
 | `state_machines` | warning | error | error |
 | `scope` | warning | warning | error |
-| `controls` | warning | warning | warning |
+| `controls` | warning | weakened | error |
 | `acceptance` | warning | error | error |
 
 `minimal` fails on what leaves a requirement unproven and reports the rest:
 a team adopting the gate. `standard` reports coverage, which is a name match
 rather than a run of the suite, and new files outside the design (`scope`).
 `use_cases` stays a warning until a project's catalog is written. `controls`
-is a warning in every preset: who approved cannot be told from a branch, so
-the gate names the change for the reviewer. `state_machines`, `scope` and
+in `standard` stops what lets more pass and reports what the work itself often
+needs, such as a path alias in the test runner's configuration. `state_machines`, `scope` and
 `acceptance` say nothing in a project with no state machines, no approved
 design that names files, or no sealed acceptance tests. `scope` judges only the
 files git sees as new — untracked, or added and not yet committed: once a file
@@ -105,6 +106,40 @@ is committed, `scope` no longer names it, so run `check` before you commit.
 writes every rule out in full under `rules:`, and a rule written there wins
 over the preset. To move to `minimal`, delete the `rules:` lines you want the
 preset to decide, or set each rule to the level you want.
+
+## What a branch may not change alone
+
+`check --base` compares the branch with where it left its base and, by the
+rule `controls`, names each change to:
+
+- **a delivered requirement** — its title, text or scenarios, in the
+  specification or in `features/` (`contract_changed_on_branch`);
+- **the controls** (`controls_changed_on_branch`) — the guard, this policy,
+  evidence; the commands, checks and thresholds of `harness.config.yaml`; the
+  debt accepted in a baseline; and how the tests run: the test script, the
+  runner's configuration, `node-options` in `.npmrc`.
+
+Under `weakened` these fail, and the rest is reported:
+
+- a requirement, its text or a scenario gone, or its id given a new meaning;
+- the guard switched off, a rule lowered, `enforce_from` moved later, an
+  approver added, evidence removed;
+- a check or a command removed, a threshold turned down, a secret accepted as
+  debt;
+- a test script that runs nothing, or an option that leaves tests out.
+
+**An approved change of the branch allows it.** For a requirement, the change
+modifies or removes it and, once archived, the specification says what its
+delta says. For a control, its delta or its design names the file: it is then
+reported, not failed.
+
+The level is the one the policy has on the base, so a branch cannot lower the
+rule that judges it; and a base with no `.specgate/gate.yaml` has nothing to
+compare. A project whose file says `controls: warning` keeps it:
+`specgate config set gate.rules.controls weakened` moves it.
+
+Specgate reads the settings, not what they do: a test runner's configuration
+that leaves tests out in a way it does not know is reported, not failed.
 
 ## The other keys
 

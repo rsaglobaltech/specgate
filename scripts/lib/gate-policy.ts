@@ -41,7 +41,12 @@ export const RULES = [
 export type Rule = (typeof RULES)[number];
 
 export const LEVELS = ["error", "warning", "off"] as const;
-export type Level = (typeof LEVELS)[number];
+/** `weakened` is a level of `controls` alone: it fails for what lets more pass and warns of the rest (REQ-754). */
+export type Level = (typeof LEVELS)[number] | "weakened";
+
+/** The levels a rule takes. */
+export const levelsOf = (rule: Rule): readonly Level[] =>
+  rule === "controls" ? ["error", "weakened", "warning", "off"] : LEVELS;
 
 export const PRESETS = ["minimal", "standard", "strict"] as const;
 export type Preset = (typeof PRESETS)[number];
@@ -63,7 +68,7 @@ export const RULE_MEANING: Record<Rule, string> = {
   scope:
     "every new source file is named by the design of an approved change, where one names files",
   controls:
-    "what the branch changes in the controls — the guard, the gate's policy, approvals, evidence — is named for the person who reviews it (--base)",
+    "no branch changes, without an approved change, what a delivered requirement says nor the controls — the guard, the gate's policy, evidence, quality settings, how the tests run (--base); weakened: fails only for what lets more pass",
   acceptance:
     "the acceptance tests a person approved are as they were approved, and pass with the project's acceptance_cmd",
 };
@@ -82,8 +87,8 @@ const STRICT: Record<Rule, Level> = {
   state_machines: "error",
   // shortcut-proof REQ-744: says nothing where no approved design names a file.
   scope: "error",
-  // branch-controls REQ-754: reported for the reviewer; who approved cannot be told from a branch.
-  controls: "warning",
+  // reviewed-controls REQ-754: no control changes on a branch without an approved change.
+  controls: "error",
   // sealed-acceptance REQ-758, REQ-759: says nothing where no change sealed its acceptance tests.
   acceptance: "error",
 };
@@ -93,7 +98,8 @@ export const PRESET_RULES: Record<Preset, Record<Rule, Level>> = {
   // Today's gate: everything fails it.
   strict: STRICT,
   // Coverage is a name match, not a run of the suite: reported, not failed.
-  standard: { ...STRICT, coverage: "warning", scope: "warning" },
+  // Of the controls, what lets more pass fails; what the work itself asks for is reported.
+  standard: { ...STRICT, coverage: "warning", scope: "warning", controls: "weakened" },
   // A team adopting the gate: what makes a requirement unproven fails it;
   // wording, coverage and the extras are reported.
   minimal: {
@@ -297,10 +303,12 @@ function readLevels(
           continue;
         }
         const level = String(value);
-        if (!(LEVELS as readonly string[]).includes(level)) {
+        const levels = levelsOf(name as Rule);
+        if (!(levels as readonly string[]).includes(level)) {
+          const or = (list: string[]) => `${list.slice(0, -1).join(", ")} or ${list.at(-1)}`;
           problems.push({
-            message: `${at}rule ${name} is \`${level}\`, not error, warning or off`,
-            fix: `Write \`${name}: error\`, \`${name}: warning\` or \`${name}: off\`.`,
+            message: `${at}rule ${name} is \`${level}\`, not ${or([...levels])}`,
+            fix: `Write ${or(levels.map((l) => `\`${name}: ${l}\``))}.`,
           });
           continue;
         }
@@ -546,10 +554,12 @@ export function notEnforcedYet(policy: GatePolicy, on = today()): boolean {
   return !!policy.enforceFrom && on < policy.enforceFrom;
 }
 
-/** A rule's level today: `enforce_from` turns an `error` into a `warning` until its date. */
+/** A rule's level today: `enforce_from` turns what fails into a `warning` until its date. */
 export function levelOf(policy: GatePolicy, rule: Rule, on = today()): Level {
   const level = policy.rules[rule];
-  return level === "error" && notEnforcedYet(policy, on) ? "warning" : level;
+  return (level === "error" || level === "weakened") && notEnforcedYet(policy, on)
+    ? "warning"
+    : level;
 }
 
 /** One line for `check` and `ci status`: where the policy comes from and what it relaxes. */
@@ -584,7 +594,8 @@ export function gatePolicyTemplate(opts: { bdd?: boolean } = {}): string {
   const lines = [
     "# What the gate requires — `specgate check` and `validate --strict` read it.",
     "# preset: minimal | standard | strict. Each rule: error (fails the gate),",
-    "# warning (reported, passes) or off (not run). Docs: docs/gate (the gate guide).",
+    "# warning (reported, passes) or off (not run); controls also takes weakened.",
+    "# Docs: docs/gate (the gate guide).",
     "preset: standard",
     "rules:",
     ...RULES.map(

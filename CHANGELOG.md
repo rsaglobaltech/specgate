@@ -21,6 +21,9 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 - **`apply` and `check` share the suite that passed**: the same tests on the same code run once; `apply --no-cache` runs them (REQ-989).
 - `apply` refuses before running anything when no run is needed to know it: no approval, no scenario runner (REQ-990).
 - Agents are told to deliver the finished requirements of a change with one `apply` (REQ-991).
+- **A branch does not change what a delivered requirement says without an approved change**: `contract_changed_on_branch` (REQ-983).
+- **Nor weaken what judges it**: rule `controls` is `weakened` in `standard` and `error` in `strict`, read from the base's policy (REQ-754).
+- The quality settings, accepted debt and how the tests run are controls (REQ-984, REQ-985).
 - Approving a change gives an id to every scenario without one (REQ-980).
 
 ### Fixed
