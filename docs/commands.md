@@ -38,6 +38,7 @@ the pull request, so the spec and the code are reviewed together.
 | `specgate propose --from-brief --form`          | The brief as a form, each field with its line; `--form <file>` writes it back.  | [From a brief](from-a-brief.md)                                  |
 | `specgate propose --from-brief --guide setup`   | Prints the guide an agent follows to propose the front matter; `cards`, the module sections. Writes nothing. | [From a brief](from-a-brief.md)                                  |
 | `specgate propose --from-brief <module>`        | Opens that module's draft change, or checks it once it exists.                  | [From a brief](from-a-brief.md#2-draft-one-module)               |
+| `specgate propose --from-model <boards>`        | The boards of a DDD workshop, or their folder, become the brief; opens the first draft. | [From a DDD workshop](domain-language.md#from-a-ddd-workshop) |
 | `specgate propose --from-ticket <KEY>`          | Opens a change from a Jira ticket, on a new `feature/<KEY>-<slug>` branch.      | [From a Jira ticket](from-a-ticket.md)                           |
 | `specgate propose --from-ticket <KEY> --check`  | The ticket's Definition of Ready (rules T1–T9). Writes nothing.                 | [From a Jira ticket](from-a-ticket.md#is-the-ticket-ready)       |
 | `specgate alm pr <change-id>`                   | Pushes the ticket's branch and opens or updates its one pull request on GitHub. | [From a Jira ticket](from-a-ticket.md#the-daily-loop-per-ticket) |

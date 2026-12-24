@@ -61,9 +61,10 @@ Jira is only read. → [From a Jira ticket](from-a-ticket.md)
 | One behaviour to add or change | Neither: `specgate propose <change-id>` |
 | A feature with a few rules (two to six) | Neither: `specgate propose <change-id>`, the rules in the delta |
 | A new product, or a large area of one | A brief: `docs/brief.md`, then `specgate propose --from-brief` |
+| The boards of a DDD workshop | The boards: `specgate propose --from-model <their folder>` |
 | A Jira story with acceptance criteria | The ticket: `specgate propose --from-ticket <KEY>` |
 
-All three open the same kind of change and follow the same lifecycle.
+They all open the same kind of change and follow the same lifecycle.
 → [Every day: where work comes from](start/scratch-5-every-day.md#2-where-work-comes-from)
 
 ## Day to day

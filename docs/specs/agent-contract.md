@@ -97,7 +97,7 @@ not run reports an `error` about itself.
 | `specgate change author <id> --json` | `change` | yes |
 | `specgate propose <id> --json` | `change` | no |
 | `specgate brief add <module> <text> --json` | `brief` | no |
-| `specgate brief import <board.json>… --json` | `brief` | no |
+| `specgate brief import <boards folder | board.json…> --json` | `brief` | no |
 | `specgate brief model --json` | `model` | no |
 | `specgate brief export --json` | `export` | no |
 | `specgate questions --json` | `questions` | no |

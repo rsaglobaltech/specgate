@@ -73,6 +73,7 @@ you have:
 | --- | --- | --- |
 | One behaviour to add or change | `specgate propose <change-id>` | [Propose one change](docs/start/existing-2-specify.md) |
 | A client brief, or a plan for a new product | `specgate propose --from-brief` | [From a client brief](docs/from-a-brief.md) |
+| The boards of a DDD workshop | `specgate propose --from-model <their folder>` | [From a DDD workshop](docs/domain-language.md#from-a-ddd-workshop) |
 | A Jira story with acceptance criteria | `specgate propose --from-ticket <KEY>` | [From a Jira ticket](docs/from-a-ticket.md) |
 | A system that already runs, never specified | `specgate reverse <module>` | [Specify a system that already runs](docs/reverse.md) |
 

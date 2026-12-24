@@ -25,7 +25,7 @@ import * as path from "node:path";
 import { BaseCommand } from "../../../lib/command";
 import * as ui from "../../../lib/ui";
 import { c, sym } from "../../../lib/ui";
-import { agentIo, wantsJson } from "../../../lib/agent";
+import { agentIo, wantsJson, type AgentDocument, type AgentIo } from "../../../lib/agent";
 import { error, errorMessage, info } from "../../../lib/diagnostics";
 import { briefFormAnswer, formProblem, saveBriefFormFile } from "../../../lib/brief-form";
 import type { BriefFormAnswer } from "../../../lib/brief-form";
@@ -989,13 +989,27 @@ export class DraftCommand extends BaseCommand {
   /** How the person called it, for the header: `draft`, or `propose --from-brief`. */
   private readonly verb: string;
 
-  constructor(args: string[] = [], verb = "draft") {
+  /** What the command before this one did, in the same document: `propose --from-model`'s import (REQ-1016). */
+  private readonly before: AgentDocument;
+
+  constructor(args: string[] = [], verb = "draft", before: AgentDocument = {}) {
     super(args);
     this.verb = verb;
+    this.before = before;
+  }
+
+  private io(json: boolean): AgentIo {
+    const io = agentIo(json);
+    return {
+      ...io,
+      emit: (doc, human) => io.emit({ ...this.before, ...doc }, human),
+      fail: (doc, diags) => io.fail({ ...this.before, ...doc }, diags),
+      usage: (doc, diags) => io.usage({ ...this.before, ...doc }, diags),
+    };
   }
 
   public execute(): void {
-    const io0 = agentIo(wantsJson(this.args));
+    const io0: AgentIo = this.io(wantsJson(this.args));
     let o: DraftOptions;
     try {
       o = parseArgs(this.args);
@@ -1035,7 +1049,7 @@ export class DraftCommand extends BaseCommand {
     const rel = opts.brief || linked || DEFAULT_BRIEF;
     const text = readIf(path.resolve(projectDir, rel));
     if (text !== undefined) return { rel, text };
-    const io = agentIo(opts.json);
+    const io: AgentIo = this.io(opts.json);
     io.fail({ draft: null }, [
       error("draft_no_brief", `No plan or brief at ${rel}.`, {
         fix:
@@ -1048,7 +1062,7 @@ export class DraftCommand extends BaseCommand {
   // ── specgate draft ──────────────────────────────────────────────────────────
 
   private overview(opts: DraftOptions): void {
-    const io = agentIo(opts.json);
+    const io: AgentIo = this.io(opts.json);
     const projectDir = resolveProjectDir(opts.projectDir);
     const rel = opts.brief || DEFAULT_BRIEF;
     const file = path.resolve(projectDir, rel);
@@ -1251,7 +1265,7 @@ export class DraftCommand extends BaseCommand {
    * one left behind is an untracked file the harness refuses (REQ-260).
    */
   private guide(opts: DraftOptions): void {
-    const io = agentIo(opts.json);
+    const io: AgentIo = this.io(opts.json);
     const projectDir = resolveProjectDir(opts.projectDir);
     const brief = this.brief(projectDir, opts)!;
     let text: string;
@@ -1274,7 +1288,7 @@ export class DraftCommand extends BaseCommand {
 
   /** `--check`: the brief rules on the brief, writing nothing (ADR-0038). */
   private checkBrief(opts: DraftOptions): void {
-    const io = agentIo(opts.json);
+    const io: AgentIo = this.io(opts.json);
     const projectDir = resolveProjectDir(opts.projectDir);
     const brief = this.brief(projectDir, opts)!;
     const findings = checkBrief(brief.text, brief.rel, projectSurfaces(projectDir));
@@ -1324,7 +1338,7 @@ export class DraftCommand extends BaseCommand {
    * only what changed rewritten (REQ-487).
    */
   private form(opts: DraftOptions): void {
-    const io = agentIo(opts.json);
+    const io: AgentIo = this.io(opts.json);
     const projectDir = resolveProjectDir(opts.projectDir);
     const brief = opts.brief || DEFAULT_BRIEF;
     const nullShape = { form: null };
@@ -1370,7 +1384,7 @@ export class DraftCommand extends BaseCommand {
 
   /** `--new-brief`: the template, never over a brief that exists. */
   private newBrief(opts: DraftOptions, file: string, rel: string): void {
-    const io = agentIo(opts.json);
+    const io: AgentIo = this.io(opts.json);
     if (fs.existsSync(file)) {
       io.fail({ draft: null }, [
         error("draft_brief_exists", `${rel} already exists — nothing was written.`, {
@@ -1413,7 +1427,7 @@ export class DraftCommand extends BaseCommand {
     projectDir: string,
     brief: { rel: string; text: string }
   ): void {
-    const io = agentIo(opts.json);
+    const io: AgentIo = this.io(opts.json);
     const outside = outsideProject(projectDir, brief.rel);
     if (frontMatter(brief.text) !== null && checkFrontMatter(brief.text).length === 0) {
       const modules = briefModules(brief.text);
@@ -1569,7 +1583,7 @@ export class DraftCommand extends BaseCommand {
     brief: { rel: string; text: string },
     modules: string[]
   ): void {
-    const io = agentIo(opts.json);
+    const io: AgentIo = this.io(opts.json);
     const guide = briefCardsGuide(brief.rel, modules);
     if (!outsideProject(projectDir, brief.rel)) {
       const guideFile = path.join(projectDir, BRIEF_CARDS_FILE);
@@ -1664,7 +1678,7 @@ export class DraftCommand extends BaseCommand {
   // ── specgate draft <module> ─────────────────────────────────────────────────
 
   private module(opts: DraftOptions): void {
-    const io = agentIo(opts.json);
+    const io: AgentIo = this.io(opts.json);
     const projectDir = resolveProjectDir(opts.projectDir);
     const changeId = `draft-${opts.module}`;
     const status = moduleStatus(projectDir, opts.module);
@@ -1832,7 +1846,7 @@ export class DraftCommand extends BaseCommand {
     brief: string,
     created: string[]
   ): void {
-    const io = agentIo(opts.json);
+    const io: AgentIo = this.io(opts.json);
     const changeId = `draft-${opts.module}`;
     const guide = readIf(path.join(projectDir, CHANGES, changeId, "DRAFTING.md")) || "";
     const agent = withWritePermission(opts.agent);
@@ -1911,7 +1925,7 @@ export class DraftCommand extends BaseCommand {
     afterAgent = false,
     given?: NotesGiven
   ): void {
-    const io = agentIo(opts.json);
+    const io: AgentIo = this.io(opts.json);
     const changeId = `draft-${opts.module}`;
     const status = moduleStatus(projectDir, opts.module, brief);
     const notes = notesOf(projectDir, changeId, given);
@@ -2028,7 +2042,7 @@ export class DraftCommand extends BaseCommand {
   // ── specgate draft --check <id> ─────────────────────────────────────────────
 
   private check(opts: DraftOptions): void {
-    const io = agentIo(opts.json);
+    const io: AgentIo = this.io(opts.json);
     const projectDir = resolveProjectDir(opts.projectDir);
     const result = draftReport(projectDir, opts.check, opts.brief, opts.maxRequirements);
     if ("failure" in result) {

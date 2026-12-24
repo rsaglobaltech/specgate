@@ -1,4 +1,4 @@
-<!-- translation-of: 2099b826b52d -->
+<!-- translation-of: 29cf8986e9b6 -->
 # Referencia de comandos
 
 Cada comando de Specgate, una línea cada uno, agrupados por la tarea que estás
@@ -39,6 +39,7 @@ antes del pull request, para que el spec y el código se revisen juntos.
 | `specgate propose --from-brief --form` | El brief como formulario, cada campo con su línea; `--form <file>` lo vuelve a escribir. | [Desde un brief](from-a-brief.md) |
 | `specgate propose --from-brief --guide setup` | Imprime la guía que sigue un agente para proponer el front matter; `cards`, las secciones por módulo. No escribe nada. | [Desde un brief](from-a-brief.md) |
 | `specgate propose --from-brief <module>` | Abre el change borrador de ese módulo, o lo comprueba si ya existe. | [Desde un brief](from-a-brief.md#2-redacta-un-modulo) |
+| `specgate propose --from-model <tableros>` | Los tableros de un taller de DDD, o su carpeta, pasan a ser el brief; abre el primer borrador. | [Desde un taller de DDD](domain-language.md#desde-un-taller-de-ddd) |
 | `specgate propose --from-ticket <KEY>` | Abre un change a partir de un ticket de Jira, en una nueva rama `feature/<KEY>-<slug>`. | [Desde un ticket de Jira](from-a-ticket.md) |
 | `specgate propose --from-ticket <KEY> --check` | La Definition of Ready del ticket (reglas T1–T9). No escribe nada. | [Desde un ticket de Jira](from-a-ticket.md) |
 | `specgate alm pr <change-id>` | Sube la rama del ticket y abre o actualiza su único pull request en GitHub. | [Desde un ticket de Jira](from-a-ticket.md) |

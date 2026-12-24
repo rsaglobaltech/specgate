@@ -1,4 +1,4 @@
-<!-- translation-of: 3a2f4bbfcbf9 -->
+<!-- translation-of: d0c12cdacedc -->
 # Cómo piensa Specgate
 
 Seis ideas explican todo lo que hace la CLI. Léelas una vez y cada comando,
@@ -150,12 +150,13 @@ su requisito. Producto revisa la historia, el arquitecto el diseño, y la
 historia no se mueve mientras el diseño cambia
 ([ADR-0044](specs/adr/0044-the-three-layers-of-a-change.md)).
 
-Un change viene de uno de tres lugares:
+Un change viene de uno de cuatro lugares:
 
 | Origen | Comando | Guía |
 |---|---|---|
 | Un comportamiento que describes tú | `specgate propose <change-id>` | [Proponer un change](start/existing-2-specify.md) |
 | Un brief: un producto nuevo, o un área grande de uno | `specgate propose --from-brief` | [Desde el brief de un cliente](from-a-brief.md) |
+| Los tableros de un taller de DDD | `specgate propose --from-model <su carpeta>` | [Desde un taller de DDD](domain-language.md#desde-un-taller-de-ddd) |
 | Un ticket de Jira con criterios de aceptación | `specgate propose --from-ticket <KEY>` | [Desde un ticket de Jira](from-a-ticket.md) |
 
 Un change que viene de un brief o de un ticket es un **borrador**: se comprueba

@@ -173,6 +173,8 @@ function verbUsage(sub: string) {
         `                     ${c.dim}the guide an agent follows to propose the fields, or the cards · writes nothing${c.reset}\n` +
         `    ${c.cyan}specgate propose --from-brief${c.reset} --form [<form.json> | -] [--brief <file>]\n` +
         `                     ${c.dim}the brief as a form, each field with its line · that form written back, every other byte kept${c.reset}\n` +
+        `    ${c.cyan}specgate propose --from-model${c.reset} <boards folder | board.json…> [--agent <cmd>]\n` +
+        `                     ${c.dim}a DDD workshop's boards (DDD Toolbox): each context a module, the first one drafted${c.reset}\n` +
         `    ${c.cyan}specgate propose --use-cases${c.reset} [--agent <cmd>]\n` +
         `                     ${c.dim}the use cases of requirements delivered before the project kept them, as a change${c.reset}\n` +
         `    ${c.cyan}specgate propose --from-ticket${c.reset} <KEY | issue.json> [--check] [--capability <name>]\n` +
@@ -185,6 +187,7 @@ function verbUsage(sub: string) {
         `    One behaviour to fix or change     No brief: specgate propose <change-id>\n` +
         `    A feature with a few rules (2–6)   No brief: specgate propose <change-id>, rules in the delta\n` +
         `    A product, or a large area of one  A brief: docs/brief.md, then specgate propose --from-brief\n` +
+        `    The boards of a DDD workshop       The boards: specgate propose --from-model <their folder>\n` +
         `    A story your analyst wrote in Jira  The ticket: specgate propose --from-ticket <KEY>\n` +
         `                                       ${c.dim}(how to write it: specgate propose --from-brief --new-brief)${c.reset}\n\n`
     );

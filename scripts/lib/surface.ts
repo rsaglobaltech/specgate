@@ -676,7 +676,8 @@ export const SURFACE: Command[] = [
     help: {
       group: "core",
       icon: "💡",
-      summary: "Open a change for an idea, or from docs/brief.md with --from-brief.",
+      summary:
+        "Open a change: an idea, --from-brief, --from-model (a DDD workshop), --from-ticket.",
     },
     coreHelp: {
       group: "daily",
@@ -712,7 +713,7 @@ export const SURFACE: Command[] = [
           icon: "🧩",
           summary: "A DDD workshop's boards (DDD Toolbox) become the brief's modules (REQ-655).",
         },
-        json: { key: "brief", gate: false, args: "<board.json>…" },
+        json: { key: "brief", gate: false, args: "<boards folder | board.json…>" },
       },
       {
         // brief-domain-views REQ-658: the domain model, to draw.

@@ -44,6 +44,7 @@ export const STEPS: AgentStep[] = [
     argumentHint: "<module>",
     run: ["specgate propose --from-brief", "specgate propose --from-brief <module>"],
     guidance: [
+      "The person has a DDD workshop's boards (files of DDD Toolbox): `specgate propose --from-model <their folder>` writes the brief from them and opens the first draft.",
       "No `docs/brief.md`: show the person what `specgate propose --from-brief` prints about a brief, and stop — the brief is theirs to write (`specgate propose --from-brief --new-brief` gives them one to fill in).",
       "If `specgate propose --from-brief` says the brief has no front matter, or that it needs fixes: follow the guide `specgate propose --from-brief --guide setup` prints. Write or fix only the front matter at the top of `docs/brief.md` — never a word below it — run `specgate propose --from-brief` again, then **stop** and show the front matter to the person to review. Draft no module in the same turn.",
       "If the front matter is complete and the brief has no `## Module:` sections: follow the guide `specgate propose --from-brief --guide cards` prints. Add one section per module — Rules, Examples, Questions — from the brief's own text, keep every line already there, then **stop** and show the sections to the person.",
