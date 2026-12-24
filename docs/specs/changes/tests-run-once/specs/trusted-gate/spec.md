@@ -38,7 +38,7 @@ The system SHALL, when `specgate apply` would run the project's tests, not run t
 - WHEN `specgate check --ci` runs
 - THEN the whole suite runs
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
 
 ### Requirement: REQ-990 — What needs no run is said before any run
 
@@ -58,7 +58,7 @@ The system SHALL, on `specgate apply`, for one requirement or several, give each
 - WHEN the Developer runs `specgate apply REQ-031`
 - THEN apply refuses with `apply_no_scenario_ran`, saying that the project has no Cucumber and who can change it, and neither the tests nor `bdd_cmd` ran
 
-<!-- specgate:trace status=Draft actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
 
 ### Requirement: REQ-991 — The agent is told to deliver what it finished together
 
@@ -70,4 +70,4 @@ The system SHALL say, in the instructions it gives an agent — `specgate status
 - WHEN an agent reads `specgate change instructions apply --json`
 - THEN it is told to run `specgate apply REQ-031 REQ-032 REQ-033` once they are written, and not a `check` after each
 
-<!-- specgate:trace status=Draft actor=Agent kind=functional -->
+<!-- specgate:trace status=Implemented actor=Agent kind=functional -->

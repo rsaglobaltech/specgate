@@ -1,0 +1,10 @@
+▶ dist/tests/unit/tests-run-once.test.js
+✔ REQ-991 SCN-991a: the agent is told to deliver the finished requirements with one apply, not a check after each (1210.13475ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1393.909416

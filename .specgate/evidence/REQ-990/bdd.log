@@ -1,0 +1,11 @@
+▶ dist/tests/unit/tests-run-once.test.js
+✔ REQ-990 SCN-990a: a change nobody approved is refused before any test (1683.745416ms)
+✔ REQ-990 SCN-990b: a runner the project does not have is said before the tests and the scenarios (1967.866708ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3741.310959
