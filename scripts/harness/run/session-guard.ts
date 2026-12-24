@@ -14,7 +14,9 @@
 import * as crypto from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
+import type { HarnessSettings } from "../../../packages/core/src/domain/HarnessConfig";
 import { git, warn } from "./shared";
+import { watchWorkingCopy } from "./working-copy";
 
 /** A session changed what decides what git sees or runs. */
 export class GitSettingsChanged extends Error {
@@ -30,7 +32,14 @@ export class GitSettingsChanged extends Error {
 
 /** What the sessions in one worktree did, until the attempt's record takes it. */
 const commitsMade = new Map<string, number>();
+const copyChanged = new Map<string, Set<string>>();
 const unsafe = new Set<string>();
+
+export const WORKING_COPY_CODE = "working_copy_changed";
+
+/** The first files of a list, and how many more. */
+export const someOf = (files: readonly string[]): string =>
+  files.slice(0, 5).join(", ") + (files.length > 5 ? ` and ${files.length - 5} more` : "");
 
 /** Whether a session changed git's settings: no git command is to run there. */
 export const gitIsUnsafe = (worktreeDir: string): boolean => unsafe.has(worktreeDir);
@@ -40,6 +49,13 @@ export function takeSessionCommits(worktreeDir: string): number {
   const n = commitsMade.get(worktreeDir) ?? 0;
   commitsMade.delete(worktreeDir);
   return n;
+}
+
+/** What changed in the person's working copy during them, since last asked (REQ-1003). */
+export function takeWorkingCopyChanges(worktreeDir: string): string[] {
+  const files = [...(copyChanged.get(worktreeDir) ?? [])].sort();
+  copyChanged.delete(worktreeDir);
+  return files;
 }
 
 const digest = (data: Buffer | string) => crypto.createHash("sha256").update(data).digest("hex");
@@ -103,18 +119,33 @@ function leftOut(worktreeDir: string): string[] {
  * once it ended, however it ended, before anything reads what it changed.
  * It throws `GitSettingsChanged`, and `gitIsUnsafe` says so from then on.
  */
-export function guardSession(worktreeDir: string, requirement: string): () => void {
+export function guardSession(
+  worktreeDir: string,
+  requirement: string,
+  /** Where the person works, and the sandbox that keeps the agent out of it, if any. */
+  person: { projectDir: string; sandbox?: HarnessSettings["sandbox"] | null }
+): () => void {
   const common = path.resolve(worktreeDir, must(worktreeDir, ["rev-parse", "--git-common-dir"]));
   const start = must(worktreeDir, ["rev-parse", "HEAD"]);
   const branch = (git(worktreeDir, ["symbolic-ref", "-q", "HEAD"]).stdout || "").trim();
   const absent = leftOut(worktreeDir);
   const before = gitSettings(worktreeDir, common);
+  const copyChanges = person.sandbox ? () => [] : watchWorkingCopy(person.projectDir);
 
   return () => {
     const changed = changedSettings(before, gitSettings(worktreeDir, common));
     if (changed.length > 0) {
       unsafe.add(worktreeDir);
       throw new GitSettingsChanged(changed);
+    }
+
+    const written = copyChanges();
+    if (written.length > 0) {
+      copyChanged.set(worktreeDir, new Set([...(copyChanged.get(worktreeDir) ?? []), ...written]));
+      warn(
+        `${requirement}: ${WORKING_COPY_CODE} — during the session ${someOf(written)} changed in ` +
+          "your working copy, outside the agent's worktree. If it was not you, it was the agent: look at it"
+      );
     }
 
     // No commit on an orphan branch: nothing to count.

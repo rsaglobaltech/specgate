@@ -90,6 +90,9 @@ function dirtyState(projectDir: string): Map<string, string> {
   return state;
 }
 
+/** What the subject of a commit that records an agent's question says. */
+export const QUESTION_COMMIT = "needs clarification —";
+
 export type RecordedQuestion =
   | { ok: true; id: string; change: string; file: string; committed: boolean }
   | { ok: false; message: string };

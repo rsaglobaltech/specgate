@@ -185,13 +185,16 @@ export function inFlightView(projectDir: string): InFlightView | null {
   const files = copyableFiles(projectDir);
   if (files) {
     for (const f of files) {
-      const to = path.join(dir, f);
-      fs.mkdirSync(path.dirname(to), { recursive: true });
       const from = path.join(projectDir, f);
       // REQ-558: a symlink git lists (a linked node_modules, a shared folder)
       // is linked again, not copied: copying one that points at a folder
       // throws, and the command died with a stack trace.
-      if (fs.lstatSync(from).isSymbolicLink()) fs.symlinkSync(fs.readlinkSync(from), to);
+      const stat = fs.lstatSync(from);
+      // Another repository inside this one: git lists its folder, and it is not this project's.
+      if (stat.isDirectory()) continue;
+      const to = path.join(dir, f);
+      fs.mkdirSync(path.dirname(to), { recursive: true });
+      if (stat.isSymbolicLink()) fs.symlinkSync(fs.readlinkSync(from), to);
       else fs.copyFileSync(from, to);
     }
   } else {

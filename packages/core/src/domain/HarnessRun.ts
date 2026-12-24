@@ -180,6 +180,8 @@ export interface AttemptRecord {
   gateStage?: string;
   /** How many commits its sessions made, undone before the checks (REQ-1000). */
   agentCommits?: number;
+  /** The files of the person's working copy that changed during its sessions (REQ-1003). */
+  workingCopyChanged?: string[];
   /**
    * The tokens each agent step reported through its stream, by the role that
    * ran it (REQ-509). A step whose agent reported none is not listed.

@@ -140,6 +140,14 @@ export function deliveredWithFeature(projectDir: string): string[] {
   });
 }
 
+/** old-tests-stand REQ-1002: every requirement delivered, open changes included. */
+export const deliveredRequirements = (projectDir: string): QueueItem[] =>
+  withQueue(projectDir, (summary) =>
+    summary.items.filter((it) =>
+      ["Implemented", "Verified", "Released"].includes(String(it.status || ""))
+    )
+  );
+
 /** What `nextCommandPlain` and `nextReason` read from a summary. */
 type NextInput = Pick<
   QueueSummary,

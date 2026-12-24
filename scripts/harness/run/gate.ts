@@ -36,6 +36,7 @@ import {
 import type { TimeoutKind } from "../../../packages/core/src/domain/HarnessConfig";
 import { PROMPT_ARCHIVE_DIR } from "../../../packages/core/src/domain/EmptyAttempt";
 import { writeFeedback } from "./feedback";
+import { changedOldTests, OLD_TEST_CODE, withOldTests } from "./old-tests";
 import { gitIsUnsafe, GitSettingsChanged, guardSession } from "./session-guard";
 import { NO_PROBE, ProbeOutcome } from "../../../packages/core/src/domain/AdversarialProbe";
 import {
@@ -101,6 +102,12 @@ export type GateSettings = Partial<HarnessSettings> & {
    * checks that start another agent are left to the harness's gate.
    */
   agentChecks?: boolean;
+  /**
+   * old-tests-stand REQ-1002: where the attempt's work started, so the tests it
+   * changed can run as they were. Only the harness's own gate gives it: an
+   * agent's may be cut while the old ones are in place.
+   */
+  oldTests?: { projectDir: string; baseRef: string };
 };
 
 /** What the gate said: green, or the stage it failed at and why. */
@@ -475,6 +482,10 @@ function judge(
       if (warnings.length > 0) passHint = warnings[0].message;
     }
   }
+  const bent = testCmd
+    ? oldTestsStage(worktreeDir, testCmd, timeoutMs, settings, report, place)
+    : null;
+  if (bent) return bent;
   // gate-runs-scenarios REQ-733: with executable scenarios required, the requirement's own, after the tests.
   const scenarios = scenariosStage(worktreeDir, req.requirement || "", report, place);
   if (scenarios) return scenarios;
@@ -562,6 +573,57 @@ function judge(
     output: "",
     hint: passHint,
     ...(testCmd ? {} : { unverified: true }),
+  };
+}
+
+/**
+ * old-tests-stand REQ-1002: the old tests the attempt changed, run as they
+ * were on its code. Null when none changed, or when they pass.
+ */
+function oldTestsStage(
+  worktreeDir: string,
+  testCmd: string,
+  timeoutMs: number,
+  settings: GateSettings,
+  report: GateReport,
+  place: CommandPlace | null
+): GateResult | null {
+  if (!settings.oldTests) return null;
+  const { projectDir, baseRef } = settings.oldTests;
+  const tests = changedOldTests(worktreeDir, projectDir, baseRef);
+  if (tests.length === 0) return null;
+  // One run, unless the command names the requirement it runs.
+  const commands = testCmd.includes("{")
+    ? tests.flatMap((t) => t.requirements.map((r) => substituteGateCommand(testCmd, r, quoteArg)))
+    : [testCmd];
+  const limit = limitFor(settings, "tests", timeoutMs);
+  const named = tests
+    .map((t) => `${t.file} (${t.requirements.map((r) => r.requirement).join(", ")})`)
+    .join(", ");
+  report("old tests", "start");
+  const started = Date.now();
+  const red = withOldTests(worktreeDir, tests, () => {
+    for (const command of new Set(commands)) {
+      const run = runWithDeadline(placed(command, place, { timeoutMs: limit }), {
+        cwd: worktreeDir,
+        timeoutMs: limit,
+        maxBuffer: SUBPROCESS_MAX_BUFFER,
+      });
+      if (run.status !== 0) return `${run.stdout || ""}${run.stderr || ""}`;
+    }
+    return null;
+  });
+  report("old tests", red === null ? "pass" : "fail", { ms: Date.now() - started });
+  if (red === null) return null;
+  const missing = environmentFailure(red);
+  return {
+    ok: false,
+    stage: "old tests",
+    output:
+      `The attempt changed ${named}, which tests what was delivered before. As it was, it fails ` +
+      `on the attempt's code.  [${OLD_TEST_CODE}]\n\n${red}`,
+    hint: "Repair the code so the test passes as it was, and put the test back. Adding tests to it is fine. If the requirement itself must change, stop and say so: a person approves that first.",
+    ...(missing ? { couldNotRun: missing } : {}),
   };
 }
 
@@ -672,7 +734,10 @@ export function runAgentOnce(
   settings?: Partial<HarnessSettings>
 ): string {
   // REQ-1000: what it commits is put back in sight, however it ends.
-  const settle = guardSession(worktreeDir, `the ${tag}`);
+  const settle = guardSession(worktreeDir, `the ${tag}`, {
+    projectDir: projectOf(worktreeDir),
+    sandbox: settings?.sandbox,
+  });
   const agentEnv = settings?.agentEnv;
   const promptFile = path.join(
     os.tmpdir(),
@@ -907,7 +972,10 @@ export function runAdversarialProbe(
 
   try {
     fs.writeFileSync(promptFile, promptFor(instruction), { encoding: "utf8", mode: 0o600 });
-    const settle = guardSession(worktreeDir, req.requirement);
+    const settle = guardSession(worktreeDir, req.requirement, {
+      projectDir: projectOf(worktreeDir),
+      sandbox: settings.sandbox,
+    });
     let agent: ReturnType<typeof runWithDeadline>;
     try {
       agent = runWithDeadline(agentLine(command, promptFile, worktreeDir, settings), {

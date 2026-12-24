@@ -23,6 +23,7 @@ import { deliveredWithFeature } from "../spec/StatusCommand";
 import type { HarnessSettings } from "../../../../packages/core/src/domain/HarnessConfig";
 import { refreshDerivedMatrix } from "../spec/MatrixCommand";
 import { inFlightView, unwrittenNotes } from "../../../lib/in-flight";
+import { notApprovableNotes } from "../../../lib/change-review";
 import { listChangeIds } from "../../../../packages/core/src/infrastructure/ChangeWorkspace";
 import { scopeDiagnostics, sealDiagnostics } from "../../../lib/approvals";
 import {
@@ -608,6 +609,7 @@ export class CheckCommand extends BaseCommand {
     // REQ-741: with them, the changes whose approval sealed no requirement.
     const unwritten = [
       ...unwrittenNotes(projectDir),
+      ...notApprovableNotes(projectDir),
       ...listChangeIds(projectDir).flatMap((id) => sealDiagnostics(projectDir, id).warnings),
       ...scopeDiagnostics(projectDir, listChangeIds(projectDir)).warnings,
       // sealed-acceptance REQ-758: where the rule `acceptance` is a warning.
@@ -617,6 +619,10 @@ export class CheckCommand extends BaseCommand {
     ];
     if (!json) {
       for (const n of unwritten) {
+        if (n.code === "change_not_approvable") {
+          process.stdout.write(ui.warn(`${n.message}  [${n.code}]`) + ui.fix(n.fix ?? ""));
+          continue;
+        }
         process.stdout.write(
           `  ${ui.muted(
             n.code === "approval_not_sealed" ||

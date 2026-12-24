@@ -66,7 +66,13 @@ import {
   SUBPROCESS_MAX_BUFFER,
 } from "./shared";
 import { runStateOf } from "./state";
-import { gitIsUnsafe, GitSettingsChanged, guardSession, takeSessionCommits } from "./session-guard";
+import {
+  gitIsUnsafe,
+  GitSettingsChanged,
+  guardSession,
+  takeSessionCommits,
+  takeWorkingCopyChanges,
+} from "./session-guard";
 import {
   limitFor,
   agentLine,
@@ -407,7 +413,10 @@ function runAgent(
   const eventsBefore = eventsLineCount(eventsFile);
   // REQ-533: what is outside this role's lane, to put back after it.
   const lane = step.role ? laneGuard(worktreeDir, step.role) : null;
-  const settle = guardSession(worktreeDir, req.requirement);
+  const settle = guardSession(worktreeDir, req.requirement, {
+    projectDir: ctx.projectDir || worktreeDir,
+    sandbox: settings.sandbox,
+  });
   let gitSettings: GitSettingsChanged | null = null;
   streamEvent({ type: "agent-start", role }, req.requirement, attempt);
   let agent: ReturnType<typeof runWithDeadline>;
@@ -680,7 +689,12 @@ function judgeAtGate(env: AttemptEnv, attempt: number): { decision: Decision; ga
     settings.testCmd,
     timeoutMs,
     req,
-    { ...settings, verbose: ctx.verbose, controlsBefore: env.controlsBefore },
+    {
+      ...settings,
+      verbose: ctx.verbose,
+      controlsBefore: env.controlsBefore,
+      oldTests: { projectDir: ctx.projectDir || worktreeDir, baseRef: ctx.baseRef },
+    },
     gateReporter(eventsFile, req.requirement, attempt)
   );
   if (gate.ok) return { decision: PROCEED, gate };
@@ -946,6 +960,7 @@ export function attemptRequirement(req: HarnessRequirement, ctx: AttemptContext)
     tally.event({ type: "attempt", state: "start", max: settings.maxAttempts });
     const record = (stage: AttemptRecord["endedAt"], gateStage?: string) => {
       const agentCommits = takeSessionCommits(worktreeDir);
+      const workingCopyChanged = takeWorkingCopyChanges(worktreeDir);
       tally.event({
         type: "attempt",
         state: "end",
@@ -960,11 +975,13 @@ export function attemptRequirement(req: HarnessRequirement, ctx: AttemptContext)
         profiles: [...tally.profilesUsed],
         ...(gateStage ? { gateStage } : {}),
         ...(agentCommits > 0 ? { agentCommits } : {}),
+        ...(workingCopyChanged.length > 0 ? { workingCopyChanged } : {}),
         ...(tally.usageUsed.length > 0 ? { usage: [...tally.usageUsed] } : {}),
       });
       runStateOf(ctx).ledgerAttempts(attemptLog);
     };
     takeSessionCommits(worktreeDir);
+    takeWorkingCopyChanges(worktreeDir);
 
     const steps = planAttempt(attempt, {
       attemptProfiles: settings.attemptProfiles,

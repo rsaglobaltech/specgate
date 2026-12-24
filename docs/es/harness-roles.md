@@ -1,4 +1,4 @@
-<!-- translation-of: db4df8c361d3 -->
+<!-- translation-of: 9eb38c73ce63 -->
 
 # Carriles, roles y límites
 
@@ -103,6 +103,17 @@ un solo commit del harness. Una sesión que cambia lo que git ve o ejecuta — h
 `git_settings_changed`: tu copia de trabajo los comparte, así que se dejan como están
 para que los mires, y también el worktree. Instala los hooks de git en `setup_cmd:`,
 no en la sesión.
+
+Tampoco puede torcer el test de un requisito entregado antes. Cuando un intento
+cambia o borra un archivo de tests que nombraba uno, el comando de tests se ejecuta
+otra vez con ese archivo como estaba; si falla, el intento también, con
+`old_test_bent`. Añadir tests está permitido, y también un requisito que modifica un
+change aprobado. No se compara un test que no nombra ningún requisito, ni un archivo
+auxiliar o un snapshot.
+
+Sin sandbox, un agente aún puede escribir en tu copia de trabajo. Si cambió durante
+una sesión, la ejecución dice qué archivos, `working_copy_changed`, y sigue: puedes
+haber sido tú. Los archivos que git ignora no se miran.
 
 **Su entorno.** El agente hereda las variables de la shell, credenciales
 incluidas; cada ejecución nombra las que parecen secretos. `agent_env:` lista

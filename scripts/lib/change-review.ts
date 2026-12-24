@@ -4,7 +4,10 @@ import * as path from "node:path";
 import { namedBy, questionTable } from "../../packages/core/src/domain/Clarification";
 import { draftReport } from "../cli/commands/spec/DraftCommand";
 import type { LayerId } from "../../packages/core/src/domain/ChangeLayers";
-import { approveLayers, changeApprovals } from "./approvals";
+import { listChangeIds } from "../../packages/core/src/infrastructure/ChangeWorkspace";
+import { approveLayers, changeApprovals, isApproved } from "./approvals";
+import { type Diagnostic, warning } from "./diagnostics";
+import { unwrittenChanges } from "./in-flight";
 import type { Identity } from "../../packages/core/src/domain/Approvals";
 import { contractCitationWarnings } from "./story-part";
 import {
@@ -164,6 +167,29 @@ export function approvalBlockers(projectDir: string, id: string): Blocker[] {
     }
   }
   return out;
+}
+
+/**
+ * old-tests-stand REQ-1004: the written changes a person could not approve as
+ * they are. An agent that ran only `check` asked for the approval, was refused,
+ * and wrote the code without it.
+ */
+export function notApprovableNotes(projectDir: string): Diagnostic[] {
+  const unwritten = new Set(unwrittenChanges(projectDir));
+  return listChangeIds(projectDir)
+    .filter((id) => !unwritten.has(id) && !isApproved(projectDir, id))
+    .flatMap((id) => {
+      const [first, ...more] = approvalBlockers(projectDir, id);
+      if (!first) return [];
+      const rest = more.length > 0 ? ` (and ${more.length} more)` : "";
+      return [
+        warning(
+          "change_not_approvable",
+          `Change ${id} cannot be approved yet: ${first.message}${rest}`,
+          { target: id, fix: `specgate change validate ${id}` }
+        ),
+      ];
+    });
 }
 
 export type ApproveOutcome =

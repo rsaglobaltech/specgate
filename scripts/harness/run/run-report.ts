@@ -3,6 +3,7 @@
  * document for `--format json`, and whether the run was stopped.
  */
 
+import { someOf, WORKING_COPY_CODE } from "./session-guard";
 import * as ui from "../../lib/ui";
 import { RequirementResult, STOP_ASKED } from "./shared";
 import { streamEvent } from "../../lib/harness-stream";
@@ -142,6 +143,14 @@ export function printReport(
     if (commits > 0) {
       sub(
         ui.muted(`the agent made ${commits} commit${commits === 1 ? "" : "s"}, undone and judged`)
+      );
+    }
+    const written = [
+      ...new Set((r.attemptLog || []).flatMap((a) => a.workingCopyChanged || [])),
+    ].sort();
+    if (written.length > 0) {
+      sub(
+        `${ui.c.warn}your working copy changed:${ui.c.reset} ${someOf(written)}  [${WORKING_COPY_CODE}]`
       );
     }
     if (r.pushed) {

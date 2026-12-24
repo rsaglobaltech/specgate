@@ -102,6 +102,16 @@ one commit of the harness. A session that changes what git sees or runs — hook
 look at, and so is the worktree. Install git hooks in `setup_cmd:`, not in the
 session.
 
+Nor may it bend the test of a requirement delivered before. When an attempt
+changes or removes a test file that named one, the test command runs once more
+with that file as it was; if it fails, the attempt does too, with `old_test_bent`.
+Adding tests is fine, and so is a requirement an approved change modifies. A test
+that names no requirement, a helper or a snapshot is not compared.
+
+Without a sandbox an agent can still write in your working copy. If it changed
+during a session, the run says which files, `working_copy_changed`, and goes on:
+it may have been you. Files git ignores are not looked at.
+
 **Its environment.** The agent inherits the shell's variables, credentials
 included; each run names the ones that look like secrets. `agent_env:` lists
 what it gets instead — those, plus `PATH`, the home and temp folders, the locale

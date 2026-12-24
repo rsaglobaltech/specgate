@@ -25,6 +25,9 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 - **Nor weaken what judges it**: rule `controls` is `weakened` in `standard` and `error` in `strict`, read from the base's policy (REQ-754).
 - The quality settings, accepted debt and how the tests run are controls (REQ-984, REQ-985).
 - **No change is closed without the whole suite**: `archive` runs every test, the scenarios and the CI checks, unless they passed on the same code: `archive_suite_failed`, `e2e_not_run` (REQ-996).
+- **In the harness, the test of a delivered requirement stands as it was**: one bent to broken code fails the attempt, `old_test_bent` (REQ-1002).
+- Files of your working copy that change during an agent's session are said: `working_copy_changed` (REQ-1003).
+- `check` says when an open change cannot be approved yet: `change_not_approvable` (REQ-1004).
 - Approving a change gives an id to every scenario without one (REQ-980).
 
 ### Fixed
@@ -33,6 +36,7 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 - `check` and `apply` no longer fail tests that pass and print more than 1 MB.
 - An agent that commits its own work in the harness is judged as one that did not: right work is delivered, a protected file is refused (REQ-1000).
 - A session that changes git's hooks, excludes or `core.*`/`filter.*` settings stops the run: `git_settings_changed` (REQ-1001).
+- `check` no longer crashes on another git repository inside the project.
 - Playwright without playwright-bdd, or Maven without Cucumber, no longer sets `bdd: required` (REQ-663).
 
 ## [1.11.0] — 2026-12-20
