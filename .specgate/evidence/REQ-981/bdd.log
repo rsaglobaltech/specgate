@@ -1,0 +1,11 @@
+▶ dist/tests/unit/honest-delivery.test.js
+✔ REQ-981 SCN-981a: an agent that approves what a person approved is told it can go on (893.763625ms)
+✔ REQ-981 SCN-981b: a delta edited after its approval needs the person again (878.987ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1871.021208

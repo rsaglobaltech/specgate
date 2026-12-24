@@ -1,0 +1,15 @@
+▶ dist/tests/unit/honest-delivery.test.js
+✔ REQ-979 SCN-979a: a Maven run with no Cucumber in the project is no proof (1108.748208ms)
+✔ REQ-979 SCN-979b: the runner found no scenario (1001.450791ms)
+✔ REQ-979: scenarios that ran prove the cases no test names (1068.554292ms)
+✔ REQ-979: a command of the project's own that says nothing is not known to have run any (1389.356792ms)
+✔ REQ-979 SCN-979c: a before in which nothing ran is not called red (651.590333ms)
+✔ REQ-979: what a run's command, project and output say of it (1.412875ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5321.261334

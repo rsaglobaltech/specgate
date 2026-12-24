@@ -1,0 +1,13 @@
+▶ dist/tests/unit/honest-delivery.test.js
+✔ REQ-978 SCN-978a: the only test is skipped — refused, saying which and where (540.69475ms)
+✔ REQ-978 SCN-978b: a skipped test beside one that runs does not stop the delivery (883.822458ms)
+✔ REQ-978 SCN-978c: the only test of a delivered requirement is then skipped — the gate fails (1974.320958ms)
+✔ REQ-978: what counts as skipped, by language (3.083375ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3502.390833

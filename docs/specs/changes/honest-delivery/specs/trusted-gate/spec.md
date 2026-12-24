@@ -38,7 +38,7 @@ The system SHALL, on `specgate apply <REQ>`, refuse with `apply_scenario_not_pro
 - WHEN CI runs `specgate check --base main`
 - THEN the gate fails naming SCN-031b
 
-<!-- specgate:trace actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
 
 ### Requirement: REQ-978 — A skipped test proves nothing
 
@@ -64,7 +64,7 @@ The system SHALL NOT count as the proof of a requirement or a scenario a test th
 - WHEN CI runs `specgate check`
 - THEN the gate fails naming REQ-032
 
-<!-- specgate:trace actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
 
 ### Requirement: REQ-979 — A run in which no scenario ran is not a proof
 
@@ -90,7 +90,7 @@ The system SHALL count a run of `bdd_cmd` as the proof of a requirement's scenar
 - WHEN the Developer runs `specgate evidence before REQ-031`
 - THEN `before/run.json` says that no scenario ran, and the command does not call it red
 
-<!-- specgate:trace actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
 
 ### Requirement: REQ-980 — Approving a change gives its scenarios their ids
 
@@ -104,7 +104,7 @@ The system SHALL, when a person approves a change, give each scenario of its del
 - WHEN a person runs `specgate change approve draft-orders`
 - THEN the second is SCN-031b in the delta and in REQ-031's feature file, and the change is approved
 
-<!-- specgate:trace actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
 
 ### Requirement: REQ-981 — Approving what is approved says so
 
@@ -124,7 +124,7 @@ The system SHALL, when `specgate change approve <id>` is run on a change or laye
 - WHEN an agent runs `specgate change approve draft-orders` with no terminal
 - THEN it is refused with `approve_needs_person`
 
-<!-- specgate:trace actor=Agent kind=functional -->
+<!-- specgate:trace status=Implemented actor=Agent kind=functional -->
 
 ## MODIFIED Requirements
 
@@ -164,4 +164,4 @@ The system SHALL, on `specgate migrate bdd` and on `init --forja` once forja has
 - WHEN the Developer runs `specgate init` in each
 - THEN neither gate.yaml says `bdd: required` and neither harness.config.yaml has a `bdd_cmd`
 
-<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-663.feature kind=functional -->
+<!-- specgate:trace status=Implemented feature=features/trusted-gate/REQ-663.feature actor=Developer kind=functional -->
