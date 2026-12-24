@@ -2,8 +2,9 @@
 
 Keep writing your specs with [OpenSpec](https://github.com/Fission-AI/OpenSpec).
 Specgate checks that what OpenSpec calls done is done: every scenario an
-archived change claims has a test that names it. It reads `openspec/` in place
-and never writes to it.
+archived change claims has a test that names it, and that what was agreed
+changes only through an OpenSpec change. It reads `openspec/` in place and never
+writes to it.
 
 ```bash
 npx @rsaglobaltech/specgate@latest verify          # the check
@@ -21,7 +22,8 @@ openspec:billing/refunds/a-refund-over-the-limit-needs-approval
 ```
 
 A test is linked to a scenario by naming its id anywhere — the test title, a
-comment. That mention is the only link; there is nothing else to declare.
+comment above it. That mention is the only link; there is nothing else to
+declare. A file with no test, or a skipped test, proves nothing.
 
 ```ts
 // openspec:billing/refunds/a-refund-over-the-limit-needs-approval
@@ -32,13 +34,18 @@ it("a refund over the limit needs approval", () => { … });
 
 | Code                    | Means                                                             |          |
 | ----------------------- | ----------------------------------------------------------------- | -------- |
-| `V1_unproved_claim`     | an archived change claims a scenario no test names                | fails    |
+| `V1_unproved_claim`     | an archived change claims a scenario no test that runs names      | fails    |
 | `V2_failing_suite`      | with `--run`, the test command fails                              | fails    |
 | `V3_criterion_changed`  | a scenario's text changed since it was last verified (`--record`) | fails    |
 | `V4_unknown_reference`  | an archived change names a requirement the spec no longer has     | reported |
 | `V5_unreadable`         | a spec or task file does not parse                                | fails    |
 | `V6_orphan_name`        | a test names an id that does not exist                            | reported |
 | `V7_unclaimed_coverage` | scenarios with no claim and no test, as a percentage              | reported |
+| `V8_agreed_text_changed` | with `--since`, a requirement or scenario changed or gone, and no change archived on the branch says so | fails |
+| `old_test_bent`         | with `--run --since`, an old test the branch changed passed on the old code and fails, as it was, on the new one | fails |
+| `old_test_not_tried`    | that old test cannot load on the new code, because a file moved for example, or did not pass on the old code either | reported |
+| `controls_changed_on_branch` | with `--since`, how the tests run changed                    | reported |
+| `code_knows_its_tests`  | with `--since`, new code asks if it is being tested               | reported |
 
 An active change whose tasks are all ticked is reported, not gated: it is not
 archived yet, so it claims nothing.
@@ -55,6 +62,22 @@ specgate verify --record              # after a green run, pin each verified sce
 reported, new ones are gated. `--record` writes `.specgate/verify.lock`, so a
 scenario edited later must be verified again (V3).
 
+## What a branch may change
+
+With `--since`, the branch is compared with the point where it left that ref:
+
+- **What was agreed.** Edit a requirement by hand and `verify` fails, with the
+  text before and after. Archive an OpenSpec change that modifies, renames or
+  removes it, in the same words, and it passes. OpenSpec records no person, so
+  whoever reviews the pull request is the one who approves.
+- **The old tests.** With `--run`, when the branch changes a test of a
+  requirement agreed before, or data or helpers it uses, that test runs again as
+  it was, in a copy, on the new code. Your files are not touched. If an archived
+  change modifies the requirement, its old test is not asked to pass.
+
+It does not see a new test that names its scenario and checks too little: read
+it in the review.
+
 ## In CI
 
 ```yaml
@@ -66,8 +89,8 @@ scenario edited later must be verified again (V3).
     test-cmd: "npm test"
 ```
 
-Without `since`, the action gates only claims made after the pull request's
-base commit. `--format github` turns findings into annotations on the spec
+Without `since`, the action compares with the pull request's base commit and
+gates only claims made after it. `--format github` turns findings into annotations on the spec
 lines. The same check is the MCP tool `specgate_verify`.
 
 ## What this is not

@@ -39,8 +39,10 @@ import { guardOff, stepHashes, stepRecordFile } from "../plugin/project-state";
 import { fileHash, sealedAcceptance } from "./acceptance";
 import { projectFiles } from "./affected";
 import { isApproved, layerTexts } from "./approvals";
+import { warning, type Diagnostic } from "./diagnostics";
 import { gateBranch } from "./gate-branch";
 import { GATE_POLICY_FILE, levelOf, parseGatePolicy, type Level } from "./gate-policy";
+import type { OldTestScope } from "./old-tests";
 import { policyChange } from "./policy-change";
 
 /**
@@ -268,10 +270,7 @@ export function branchControls(
     );
     if (level === "off") return { state: "checked", changed: [] };
 
-    const archivedAtBase = new Set(
-      all.flatMap((f) => /^docs\/specs\/changes\/archive\/([^/]+)\//.exec(f)?.[1] ?? [])
-    );
-    const approved = approvedChanges(projectDir, archivedAtBase);
+    const approved = approvedChanges(projectDir, archivedIn(all));
 
     const before = new Map<string, string>();
     for (const [f, bytes] of found) if (compared(f)) before.set(f, lf(bytes.toString("utf8")));
@@ -292,6 +291,79 @@ export function branchControls(
     fs.rmSync(there, { recursive: true, force: true });
   }
 }
+
+/**
+ * verify-on-openspec REQ-1020: what the branch changed in how the tests run,
+ * for a project that has no gate policy of Specgate's. Only said.
+ */
+export function testRunFindings(
+  projectDir: string,
+  at: string,
+  base: string,
+  testCmd: string
+): Diagnostic[] {
+  const git = (...args: string[]) =>
+    spawnSync("git", args, { cwd: projectDir, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 })
+      .stdout || "";
+  const prefix = git("rev-parse", "--show-prefix").trim();
+  const there = git("ls-tree", "-r", "-z", "--name-only", at).split("\0").filter(isTestRunFile);
+  const before = new Map(
+    [...filesAt(projectDir, at, prefix, there)].map(([f, b]) => [f, lf(b.toString("utf8"))])
+  );
+  const after = new Map(
+    [...(projectFiles(projectDir) ?? [])]
+      .filter(isTestRunFile)
+      .map((f) => [f, lf(read(path.join(projectDir, f)))])
+  );
+  return testRunChanges(before, after, { before: [testCmd], after: [testCmd] }).map((c) =>
+    warning(
+      "controls_changed_on_branch",
+      `${c.what} on this branch, against ${base}: a person who reviews the branch reads it before it merges.`,
+      {
+        target: c.file,
+        file: c.file,
+        fix: "Put it back as it was, or tell whoever reviews the branch why it changed.",
+      }
+    )
+  );
+}
+
+/**
+ * verify-on-openspec REQ-1019: what the tests of the base name of what was
+ * delivered there, and what a change approved on the branch modifies.
+ */
+export function oldTestScope(projectDir: string, at: string): OldTestScope {
+  const git = (...args: string[]) =>
+    spawnSync("git", args, { cwd: projectDir, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 })
+      .stdout || "";
+  const prefix = git("rev-parse", "--show-prefix").trim();
+  const all = git("ls-tree", "-r", "-z", "--name-only", at).split("\0").filter(Boolean);
+  const files = filesAt(projectDir, at, prefix, all.filter(isContractFile));
+  const contract = contractOf(new Map([...files].map(([f, b]) => [f, lf(b.toString("utf8"))])));
+  const owner = new Map<string, string>();
+  for (const r of contract.values()) {
+    if (!r.delivered) continue;
+    owner.set(r.id, r.id);
+    for (const s of [...r.scenarios, ...r.features])
+      if (/^SCN-/.test(s.label)) owner.set(s.label, r.id);
+  }
+  const delivered = (source: string) => [
+    ...new Set(
+      (source.match(/\b(?:REQ|SCN)-[A-Za-z0-9]+\b/g) ?? []).flatMap((id) => owner.get(id) ?? [])
+    ),
+  ];
+  const agreed = new Set(
+    approvedChanges(projectDir, archivedIn(all)).flatMap((c) =>
+      (["MODIFIED", "REMOVED"] as const).flatMap((part) =>
+        contractRequirements(deltaPart(c.delta, part)).map((r) => r.id)
+      )
+    )
+  );
+  return { delivered, agreed: (source) => delivered(source).some((id) => agreed.has(id)) };
+}
+
+const archivedIn = (files: readonly string[]) =>
+  new Set(files.flatMap((f) => /^docs\/specs\/changes\/archive\/([^/]+)\//.exec(f)?.[1] ?? []));
 
 const fails = (weakens: boolean, level: Level) =>
   level === "error" || (level === "weakened" && weakens) ? "error" : "warning";

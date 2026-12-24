@@ -43,8 +43,8 @@ const ROOT = "openspec/";
 // A capability may be nested — `specs/time-attendance/clock-punches/spec.md`
 // (OpenSpec 1.14). Reading one level only skipped those files silently, which
 // is the one thing this reader must never do; found by the verify pilot.
-const MAIN_SPEC = /^openspec\/specs\/(.+)\/spec\.md$/;
-const DELTA_SPEC = /^openspec\/changes\/(archive\/)?([^/]+)\/specs\/(.+)\/spec\.md$/;
+export const MAIN_SPEC = /^openspec\/specs\/(.+)\/spec\.md$/;
+export const DELTA_SPEC = /^openspec\/changes\/(archive\/)?([^/]+)\/specs\/(.+)\/spec\.md$/;
 const TASKS = /^openspec\/changes\/(archive\/)?([^/]+)\/tasks\.md$/;
 
 const REQUIREMENT = /^###\s+Requirement:\s*(.+?)\s*$/;
@@ -60,7 +60,7 @@ interface Block {
 }
 
 /** The requirements of one spec file, with the delta section each sits in. */
-function requirementBlocks(source: string): Array<Block & { section: string }> {
+export function requirementBlocks(source: string): Array<Block & { section: string }> {
   const lines = source.replace(/\r\n/g, "\n").split("\n");
   const out: Array<Block & { section: string }> = [];
   let section = "";

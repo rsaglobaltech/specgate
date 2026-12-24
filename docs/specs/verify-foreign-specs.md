@@ -52,8 +52,8 @@ id; the old one is reported as orphaned in tests that still name it.
 
 ## 3. Linking a test
 
-A test proves a criterion by naming its id, anywhere in the file — a test
-title, a comment, a tag:
+A test proves a criterion by naming its id, anywhere in a file with a test that
+runs — a test title, a comment, a tag:
 
 ```ts
 // openspec:time-attendance/clock-punches/clock-in-requires-being-inside-an-assigned-jobsite-geofence/inside-an-assigned-jobsite
@@ -68,13 +68,16 @@ the same.
 
 | Code | Fails when | Gate or report |
 |---|---|---|
-| `V1_unproved_claim` | a claimed criterion has no test naming it | gate |
+| `V1_unproved_claim` | a claimed criterion has no test that runs naming it: a file with no test and a skipped test prove nothing (REQ-1017) | gate |
 | `V2_failing_suite` | with `--run`, the test command fails | gate |
 | `V3_criterion_changed` | a claimed criterion's text differs from the text recorded when it was last verified | gate |
 | `V4_unknown_reference` | an archived change names a requirement the spec no longer has (removed or renamed since) | report |
 | `V5_unreadable` | a spec or task file does not parse as its format | gate — never "zero criteria" |
 | `V6_orphan_name` | a test names an id that does not exist | report |
 | `V7_unclaimed_coverage` | criteria with no claim and no test | report (percentage) |
+| `V8_agreed_text_changed` | with `--since`, a requirement or scenario differs from the merge base and no change archived on the branch says so (REQ-1018) | gate |
+| `old_test_bent` | with `--run --since`, an old test the branch changed fails, as it was, on the new code (REQ-1019) | gate |
+| `controls_changed_on_branch`, `code_knows_its_tests` | with `--since`, how the tests run changed, or code asks if it is tested (REQ-1020) | report |
 
 `V3` needs memory: `.specgate/verify.lock` records, per verified criterion,
 the hash of its text and the commit it was verified at. It is written by

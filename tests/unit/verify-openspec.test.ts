@@ -77,6 +77,8 @@ const files = (extra: SourceText[] = []): SourceText[] => [
   ...extra,
 ];
 
+/** A comment names a scenario; a test in the file is what proves it (REQ-1017). */
+const RUNS = 'require("node:test")("signs in", () => {});\n';
 const VALID = "openspec:auth/sign-in-with-a-crew-code/valid-code";
 const UNKNOWN = "openspec:auth/sign-in-with-a-crew-code/unknown-code";
 
@@ -109,7 +111,7 @@ test("a claim with no test naming each criterion fails; naming them passes", () 
     [UNKNOWN, VALID]
   );
 
-  const tests = [{ path: "test/auth.test.ts", source: `// ${VALID}\n// ${UNKNOWN}\n` }];
+  const tests = [{ path: "test/auth.test.ts", source: `// ${VALID}\n// ${UNKNOWN}\n${RUNS}` }];
   const ok = verifyClaims({ spec, tests });
   assert.equal(ok.status.filter((d) => d.severity === "error").length, 0);
   assert.deepEqual([...ok.proved].sort(), [UNKNOWN, VALID]);
@@ -250,7 +252,7 @@ test("verify: a red check, then green once tests name the criteria; --record pin
     const doc = JSON.parse(red.stdout);
     assert.equal(doc.verify.claims[0].gated, true);
 
-    write("test/auth.test.js", `// ${VALID}\n// ${UNKNOWN}\n`);
+    write("test/auth.test.js", `// ${VALID}\n// ${UNKNOWN}\n${RUNS}`);
     const green = cli(dir, "verify", "--record");
     assert.equal(green.status, 0, green.stdout + green.stderr);
     assert.ok(fs.existsSync(path.join(dir, ".specgate", "verify.lock")));
@@ -324,7 +326,7 @@ test("verify --run fails on a red suite; --format github annotates the spec line
       /::error file=openspec\/changes\/archive\/2026-10-01-add-crew-sign-in\/specs\/auth\/spec\.md,line=2,title=V1_unproved_claim::/
     );
 
-    write("test/auth.test.js", `// ${VALID}\n// ${UNKNOWN}\n`);
+    write("test/auth.test.js", `// ${VALID}\n// ${UNKNOWN}\n${RUNS}`);
     const red = cli(dir, "verify", "--run", "--test-cmd", 'node -e "process.exit(3)"', "--json");
     assert.equal(red.status, 1);
     assert.ok(

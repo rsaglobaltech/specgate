@@ -7,13 +7,14 @@
  *
  * | Code | Fails when | Gate or report |
  * |---|---|---|
- * | V1 | a finished claim covers a criterion no test names | gate |
+ * | V1 | a finished claim covers a criterion no test that runs names | gate |
  * | V2 | the test command fails (decided by the caller) | gate |
  * | V3 | a claimed criterion's text changed since it was verified | gate |
  * | V4 | a claim refers to something the spec does not have | gate for a claim the tool cannot have meant; report when the spec moved on |
  * | V5 | a spec file does not read as its format | gate |
  * | V6 | a test names an id that does not exist | report |
  * | V7 | criteria no claim covers and no test names | report |
+ * | V8 | what was agreed changed with no archived change (`AgreedText`) | gate |
  *
  * A claim is gated when it is finished and, under `--since`, new. An
  * unfinished claim, or one older than `--since`, is reported: adopting the
@@ -23,6 +24,8 @@
 import type { Diagnostic } from "./Diagnostic";
 import { error, info, warning } from "./Diagnostic";
 import { type ForeignSpec, type SourceText, idsNamedIn, namesId } from "./ForeignSpec";
+import { skippedTestNaming, withoutSkippedTests } from "./SkippedTests";
+import { holdsTest } from "./WeakProof";
 
 export interface VerifyFacts {
   readonly spec: ForeignSpec;
@@ -68,7 +71,21 @@ export function verifyClaims(facts: VerifyFacts): VerifyResult {
   }
 
   const criteria = new Map(spec.requirements.flatMap((r) => r.criteria.map((c) => [c.id, c])));
-  const testsNaming = (id: string) => tests.filter((t) => namesId(t.source, id)).map((t) => t.path);
+  // REQ-1017: a file proves what it names once a test in it runs.
+  const running = tests
+    .map((t) => ({ path: t.path, source: withoutSkippedTests(t.path, t.source) }))
+    .filter((t) => holdsTest(t.source, t.path));
+  const testsNaming = (id: string) =>
+    running.filter((t) => namesId(t.source, id)).map((t) => t.path);
+  /** Why the files that name `id` do not prove it; "" when none names it. */
+  const unproved = (id: string): string => {
+    const t = tests.find((x) => namesId(x.source, id));
+    if (!t) return "";
+    const line = skippedTestNaming(t.path, t.source, id);
+    return line
+      ? `the test at ${t.path}:${line} is skipped, and a skipped test proves nothing`
+      : `${t.path} names it and has no test that runs`;
+  };
 
   const claims: ClaimResult[] = [];
   const proved = new Set<string>();
@@ -81,13 +98,14 @@ export function verifyClaims(facts: VerifyFacts): VerifyResult {
     const where = { file: claim.file, line: claim.line };
     for (const r of results) {
       if (r.tests.length === 0) {
-        const message = `${claim.label} claims ${r.id}, and no test names it.`;
+        const why = unproved(r.id);
+        const message = `${claim.label} claims ${r.id}, and ${why || "no test names it"}.`;
         status.push(
           gated
             ? error("V1_unproved_claim", message, {
                 ...where,
                 target: r.id,
-                fix: `Write a test that proves it and names \`${r.id}\` — a comment is enough.`,
+                fix: `Write a test that proves it and names \`${r.id}\` — in its title or in a comment above it.`,
               })
             : info(
                 "V1_unproved_claim",

@@ -13,9 +13,10 @@ import { isTestFile } from "../../../packages/core/src/infrastructure/DerivedMat
 import { deliveredRequirements, type QueueItem } from "../../cli/commands/spec/StatusCommand";
 import { isApproved } from "../../lib/approvals";
 import { inFlightRequirements, leavingRequirements } from "../../lib/in-flight";
+import { projectFiles } from "../../lib/affected";
+import { nameInCode } from "../../lib/old-tests";
+import { cannotLoad } from "../../../packages/core/src/domain/OldTests";
 import { git } from "./shared";
-
-export const OLD_TEST_CODE = "old_test_bent";
 
 export interface OldTest {
   file: string;
@@ -94,4 +95,29 @@ export function withOldTests<T>(worktreeDir: string, tests: readonly OldTest[], 
       else fs.writeFileSync(at, content);
     }
   }
+}
+
+/**
+ * verify-on-openspec REQ-1019: what fails when `run` runs the suite with the
+ * old tests in place, and the tests that only cannot load on the new code. When
+ * some cannot, each is asked alone, so that one that moved hides none bent.
+ */
+export function oldTestsRed(
+  worktreeDir: string,
+  tests: readonly OldTest[],
+  run: (some: readonly OldTest[]) => string | null
+): { red: string | null; bent: readonly OldTest[]; moved: OldTest[] } {
+  const asked = (some: readonly OldTest[]) => withOldTests(worktreeDir, some, () => run(some));
+  const red = asked(tests);
+  if (red === null) return { red, bent: [], moved: [] };
+  const inCode = nameInCode(worktreeDir, projectFiles(worktreeDir) ?? []);
+  if (!cannotLoad(red, inCode)) return { red, bent: tests, moved: [] };
+  const alone = tests.map((test) => ({ test, output: tests.length === 1 ? red : asked([test]) }));
+  const moved = alone.filter((a) => a.output !== null && cannotLoad(a.output, inCode));
+  const bent = alone.filter((a) => a.output !== null && !moved.includes(a));
+  return {
+    red: bent[0]?.output ?? null,
+    bent: bent.map((a) => a.test),
+    moved: moved.map((a) => a.test),
+  };
 }

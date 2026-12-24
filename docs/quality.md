@@ -133,6 +133,7 @@ baseline; it only shrinks.
 | New code whose test asserts nothing, or compares it with itself | mutation (`strict`) |
 | A test that tests a copy of the code | coverage and mutation (`strict`) |
 | Code with a branch of its own for the tests | coverage and mutation (`strict`) |
+| An old test, its data or its helpers changed to agree with wrong code | `check --base` fails: `old_test_bent` |
 | Old tests that lose assertions | a warning of `check --base`, `old_tests_check_less` |
 | Code that reads a variable of the test runner, `VITEST` or `JEST_WORKER_ID` | a warning of `check --base`, `code_knows_its_tests` |
 

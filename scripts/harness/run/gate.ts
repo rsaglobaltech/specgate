@@ -36,7 +36,8 @@ import {
 import type { TimeoutKind } from "../../../packages/core/src/domain/HarnessConfig";
 import { PROMPT_ARCHIVE_DIR } from "../../../packages/core/src/domain/EmptyAttempt";
 import { writeFeedback } from "./feedback";
-import { changedOldTests, OLD_TEST_CODE, withOldTests } from "./old-tests";
+import { NOT_TRIED_CODE, OLD_TEST_CODE } from "../../lib/old-tests";
+import { changedOldTests, oldTestsRed, type OldTest } from "./old-tests";
 import { gitIsUnsafe, GitSettingsChanged, guardSession } from "./session-guard";
 import { NO_PROBE, ProbeOutcome } from "../../../packages/core/src/domain/AdversarialProbe";
 import {
@@ -72,6 +73,7 @@ import {
   HarnessRequirement,
   VALIDATE_SCRIPT,
   info,
+  warn,
   git,
   SUBPROCESS_MAX_BUFFER,
 } from "./shared";
@@ -593,17 +595,19 @@ function oldTestsStage(
   const tests = changedOldTests(worktreeDir, projectDir, baseRef);
   if (tests.length === 0) return null;
   // One run, unless the command names the requirement it runs.
-  const commands = testCmd.includes("{")
-    ? tests.flatMap((t) => t.requirements.map((r) => substituteGateCommand(testCmd, r, quoteArg)))
-    : [testCmd];
+  const commands = (some: readonly OldTest[]) =>
+    testCmd.includes("{")
+      ? some.flatMap((t) => t.requirements.map((r) => substituteGateCommand(testCmd, r, quoteArg)))
+      : [testCmd];
   const limit = limitFor(settings, "tests", timeoutMs);
-  const named = tests
-    .map((t) => `${t.file} (${t.requirements.map((r) => r.requirement).join(", ")})`)
-    .join(", ");
+  const named = (some: readonly OldTest[]) =>
+    some
+      .map((t) => `${t.file} (${t.requirements.map((r) => r.requirement).join(", ")})`)
+      .join(", ");
   report("old tests", "start");
   const started = Date.now();
-  const red = withOldTests(worktreeDir, tests, () => {
-    for (const command of new Set(commands)) {
+  const { red, bent, moved } = oldTestsRed(worktreeDir, tests, (some) => {
+    for (const command of new Set(commands(some))) {
       const run = runWithDeadline(placed(command, place, { timeoutMs: limit }), {
         cwd: worktreeDir,
         timeoutMs: limit,
@@ -614,13 +618,17 @@ function oldTestsStage(
     return null;
   });
   report("old tests", red === null ? "pass" : "fail", { ms: Date.now() - started });
+  if (moved.length > 0)
+    warn(
+      `The attempt changed ${named(moved)}, which tests what was delivered before: as it was, it cannot load on the new code and could not be tried.  [${NOT_TRIED_CODE}]`
+    );
   if (red === null) return null;
   const missing = environmentFailure(red);
   return {
     ok: false,
     stage: "old tests",
     output:
-      `The attempt changed ${named}, which tests what was delivered before. As it was, it fails ` +
+      `The attempt changed ${named(bent)}, which tests what was delivered before. As it was, it fails ` +
       `on the attempt's code.  [${OLD_TEST_CODE}]\n\n${red}`,
     hint: "Repair the code so the test passes as it was, and put the test back. Adding tests to it is fine. If the requirement itself must change, stop and say so: a person approves that first.",
     ...(missing ? { couldNotRun: missing } : {}),

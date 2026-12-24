@@ -231,6 +231,28 @@ test("REQ-1002 SCN-1002d: with no old test changed, the suite runs no more than 
   assert.equal(added.runs().length, plain.runs().length + 1);
 });
 
+/** A module of the old code, with its test, that the agent moves. */
+const RATE = {
+  "src/rate.js": "exports.rate = 2;\n",
+  "test/rate.test.js":
+    'const { rate } = require("../src/rate.js");\nrequire("node:test")("REQ-001 rate", () => require("node:assert").equal(rate, 2));\n',
+};
+const MOVE = `fs.mkdirSync("src/prices"); fs.renameSync("src/rate.js", "src/prices/rate.js"); sub("test/rate.test.js", "../src/", "../src/prices/");`;
+
+test("REQ-1019 SCN-1019d: an old test that cannot load on the moved code is said, and delivered", () => {
+  const r = run(`deliver(); ${MOVE}`, { files: RATE });
+  assert.equal(r.result.result, "pass", r.log + r.result.error);
+  assert.match(r.log, /old_test_not_tried/);
+  assert.match(r.log, /test\/rate\.test\.js/);
+});
+
+test("REQ-1019: one that cannot load does not hide another bent by the agent", () => {
+  const r = run(`${BENT} ${MOVE}`, { files: RATE });
+  assert.match(r.result.error ?? "", /old_test_bent/, r.log);
+  assert.match(r.result.error, /test\/discount\.test\.js \(REQ-001\)/);
+  assert.doesNotMatch(r.result.error, /test\/rate\.test\.js \(REQ-001\)/);
+});
+
 test("REQ-1002: a test command that names the requirement runs the old one's", () => {
   const r = run(BENT, { testCmd: "node suite.js {req}" });
   assert.match(r.result.error ?? "", /old_test_bent/, r.log);

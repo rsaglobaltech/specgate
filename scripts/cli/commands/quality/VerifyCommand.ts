@@ -14,10 +14,15 @@ import * as crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { BaseCommand } from "../../../lib/command";
 import { agentIo, wantsJson, AgentIo } from "../../../lib/agent";
-import { error, errorMessage, type Diagnostic } from "../../../lib/diagnostics";
+import { error, errorMessage, warning, type Diagnostic } from "../../../lib/diagnostics";
 import { resolveProjectDir } from "../../../lib/project-root";
 import { readDerivationSources } from "../../../../packages/core/src/infrastructure/DerivedMatrixSources";
-import type { ForeignSpec, SourceText } from "../../../../packages/core/src/domain/ForeignSpec";
+import {
+  idsNamedIn,
+  type ForeignSpec,
+  type SourceText,
+} from "../../../../packages/core/src/domain/ForeignSpec";
+import { agreedTextChanged, archivedSince } from "../../../../packages/core/src/domain/AgreedText";
 import {
   isOpenSpecProject,
   readOpenSpec,
@@ -25,6 +30,9 @@ import {
 import { verifyClaims, type VerifyResult } from "../../../../packages/core/src/domain/VerifyClaims";
 import { forShell } from "../../../lib/shell-command";
 import { liveOn, liveSpawn } from "../../../lib/live";
+import { filesAt, testRunFindings } from "../../../lib/controls";
+import { oldTestFindings } from "../../../lib/old-tests";
+import { weakProof } from "../../../lib/weak-proof";
 
 const LOCK = path.join(".specgate", "verify.lock");
 const FORMATS = ["openspec"] as const;
@@ -49,9 +57,11 @@ function usage(): string {
     "Reads another tool's specification in place and fails while something it\n" +
     "calls done has no test naming each criterion it covers (ADR-0030).\n\n" +
     "  --from <format>   openspec. Detected when omitted.\n" +
-    "  --run             Run the test command too; a failing suite fails the check.\n" +
+    "  --run             Run the test command too; a failing suite fails the check. With --since,\n" +
+    "                    the old tests the branch changed also run as they were, in a copy.\n" +
     "  --test-cmd <cmd>  The suite to run (default: `npm test` when package.json has one).\n" +
-    "  --since <ref>     Gate only claims made after this git ref; older ones are reported.\n" +
+    "  --since <ref>     Gate only claims made after this git ref; older ones are reported. What was\n" +
+    "                    agreed there changes only through a change archived on the branch.\n" +
     "  --record          After a green run, record the verified criteria in .specgate/verify.lock.\n" +
     "  --ids             Print every criterion id, to name in tests.\n" +
     "  --format github   GitHub Actions annotations on the spec lines.\n"
@@ -114,17 +124,56 @@ function walk(root: string, rel: string, out: string[]) {
   }
 }
 
-export function readSpec(projectDir: string, from: string): ForeignSpec | null {
+function openSpecFiles(projectDir: string): SourceText[] {
   const paths: string[] = [];
   walk(projectDir, "openspec", paths);
-  if (from === "openspec" || (!from && isOpenSpecProject(paths))) {
-    const files: SourceText[] = paths.map((p) => ({
-      path: p,
-      source: fs.readFileSync(path.join(projectDir, p), "utf8"),
-    }));
+  return paths.map((p) => ({
+    path: p,
+    source: fs.readFileSync(path.join(projectDir, p), "utf8"),
+  }));
+}
+
+export function readSpec(projectDir: string, from: string): ForeignSpec | null {
+  const files = openSpecFiles(projectDir);
+  if (from === "openspec" || (!from && isOpenSpecProject(files.map((f) => f.path))))
     return readOpenSpec(files);
-  }
   return null;
+}
+
+/** verify-on-openspec: where the branch left `--since`, and what OpenSpec said there. */
+function openSpecAt(projectDir: string, ref: string): { at: string; files: SourceText[] } | null {
+  const met = git(projectDir, ["merge-base", "HEAD", ref]);
+  if (met.status !== 0) return null;
+  const at = met.stdout.trim();
+  const prefix = git(projectDir, ["rev-parse", "--show-prefix"]).stdout.trim();
+  const paths = git(projectDir, ["ls-tree", "-r", "-z", "--name-only", at, "--", "openspec"])
+    .stdout.split("\0")
+    .filter((p) => p.endsWith(".md"));
+  const files = [...filesAt(projectDir, at, prefix, paths)].map(([p, bytes]) => ({
+    path: p,
+    source: bytes.toString("utf8"),
+  }));
+  return { at, files };
+}
+
+/** REQ-1019: what a test names of what OpenSpec had agreed at the base, and what the branch agreed since. */
+function oldTestScope(before: readonly SourceText[], after: readonly SourceText[]) {
+  const agreedThen = readOpenSpec(before).requirements;
+  const known = new Map(
+    agreedThen.flatMap((r) => [
+      [r.id, r.id] as const,
+      ...r.criteria.map((c) => [c.id, r.id] as const),
+    ])
+  );
+  const { modified, removed, renamed } = archivedSince(before, after);
+  const delivered = (source: string) => [
+    ...new Set(idsNamedIn(source).flatMap((id) => known.get(id) ?? [])),
+  ];
+  return {
+    delivered,
+    agreed: (source: string) =>
+      delivered(source).some((id) => modified.has(id) || removed.has(id) || renamed.has(id)),
+  };
 }
 
 function git(projectDir: string, args: string[]) {
@@ -282,8 +331,28 @@ export class VerifyCommand extends BaseCommand {
       hash: hashCriterion,
     });
 
+    const then = opts.since ? openSpecAt(projectDir, opts.since) : null;
+    if (opts.since && !then) {
+      result.status.push(
+        warning(
+          "verify_since_not_compared",
+          `HEAD and ${opts.since} have no history in common here: what was agreed was not compared.`,
+          { fix: "Fetch the whole history: `fetch-depth: 0` in GitHub's checkout." }
+        )
+      );
+    }
+    const files = then ? openSpecFiles(projectDir) : [];
+    const command = opts.testCmd || defaultTestCmd(projectDir);
+    if (then) {
+      result.status.push(
+        ...agreedTextChanged(then.files, files, opts.since),
+        ...testRunFindings(projectDir, then.at, opts.since, command || "npm test"),
+        ...weakProof(projectDir, opts.since)
+      );
+    }
+
     if (opts.run) {
-      const cmd = opts.testCmd || defaultTestCmd(projectDir);
+      const cmd = command;
       if (!cmd) {
         result.status.push(
           error("V2_failing_suite", "--run was given and no test command is known.", {
@@ -312,6 +381,10 @@ export class VerifyCommand extends BaseCommand {
               "V2_failing_suite",
               `\`${cmd}\` failed (exit ${r.status}); a red suite proves nothing done.`
             )
+          );
+        } else if (then) {
+          result.status.push(
+            ...oldTestFindings(projectDir, then.at, cmd, oldTestScope(then.files, files))
           );
         }
       }

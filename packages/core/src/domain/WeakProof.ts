@@ -57,6 +57,20 @@ export function testCount(text: string, file: string): number {
   return count(codeOnly(text, file), TEST);
 }
 
+const KNOWN = /\.(?:[cm]?[jt]sx?|py|java|kts?|go)$/i;
+/** `Deno.test(`, `StringSpec(`, `testCase(`, `@Property`, `require("node:test")(`. */
+const ANY_TEST =
+  /(?:test|spec|scenario|property|example|should)\w*[ \t]*\(|@\w*(?:Test|Property|Example|Scenario)|\brequire\([ \t]*\)[ \t]*\(/i;
+
+/**
+ * Whether a file holds a test, asked before refusing one: in doubt it does. In
+ * a language whose tests are not known here, any line of code is enough.
+ */
+export function holdsTest(text: string, file: string): boolean {
+  const code = codeOnly(text, file);
+  return count(code, TEST) > 0 || (KNOWN.test(file) ? ANY_TEST.test(code) : /\S/.test(code));
+}
+
 /** The variables a test runner sets for the code it runs. */
 export const TEST_RUNNER_VARIABLES = [
   "NODE_TEST_CONTEXT",

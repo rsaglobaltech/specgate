@@ -34,6 +34,8 @@ import {
 import { checkIdsAgainstBase } from "../../../lib/base-ids";
 import { branchFindings } from "../../../lib/branch-findings";
 import { weakProof } from "../../../lib/weak-proof";
+import { oldTestScope } from "../../../lib/controls";
+import { oldTestFindings } from "../../../lib/old-tests";
 import { resolveBaseBranch } from "../../../lib/base-branch";
 import { deliveredSince, unprovedCases, unprovedRefusal } from "../../../lib/scenario-proof";
 import type { BaseIdCheck } from "../../../lib/base-ids";
@@ -948,6 +950,35 @@ export class CheckCommand extends BaseCommand {
       }
     }
     if (verdicts.length > 0) fail(NULL_SHAPE, [...ticketKeys, ...verdicts]);
+
+    // verify-on-openspec REQ-1019: the old tests the branch changed, as they were, on its code.
+    if (testsConfigured && testCmd && compared.state === "checked") {
+      const at = resolveBaseBranch(projectDir, baseFlag || "").commit;
+      const narrow = testCmdFlag === undefined && harness.testCmdAffected?.includes("{files}");
+      const old = at
+        ? oldTestFindings(
+            projectDir,
+            at,
+            narrow ? harness.testCmdAffected! : testCmd,
+            oldTestScope(projectDir, at)
+          )
+        : [];
+      const bent = old.filter((d) => d.severity === "error");
+      if (old.length > 0) {
+        const stage = gate.list().find((s) => s.stage === "tests");
+        gate.set("tests", bent.length ? "failed" : "passed", [...(stage?.findings || []), ...old], {
+          ms: stage?.ms ?? null,
+        });
+        policyReported.push(...old.filter((d) => d.severity === "warning"));
+        if (!json)
+          for (const d of old)
+            process.stdout.write(
+              (d.severity === "error" ? ui.fail : ui.warn)(`${d.message}  [${d.code}]`) +
+                ui.fix(d.fix ?? "")
+            );
+      }
+      if (bent.length > 0) fail(NULL_SHAPE, [...ticketKeys, ...bent]);
+    }
 
     // gate-runs-scenarios REQ-734: with executable scenarios required, those of
     // every delivered requirement — code changed after its delivery is judged too.

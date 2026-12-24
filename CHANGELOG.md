@@ -31,6 +31,10 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 - **From a DDD workshop to a draft**: `propose --from-model <boards folder>` is in the help and the guides, takes a folder and `--agent`, and says what is wrong (REQ-1014 to REQ-1016).
 - Thousands of empty lines, a principle's endless pattern or a name full of wildcards no longer hang `check` (REQ-1011, REQ-1012).
 - `check --base` says when old tests check less, `old_tests_check_less`, and when code asks if it is being tested, `code_knows_its_tests` (REQ-1009, REQ-1010).
+- **On OpenSpec, `verify --since` fails when what was agreed changes with no archived change**: `V8_agreed_text_changed` (REQ-1018).
+- A comment in a file with no test, or a skipped test, proves no OpenSpec scenario (REQ-1017).
+- **An old test bent to wrong code fails `check --base` and `verify --run --since`**: `old_test_bent`; one that cannot load is a warning, also in the harness (REQ-1019).
+- `verify --since` says when how the tests run changed (REQ-1020).
 - The strict checks of a new Node project find `eval` and shell commands built from an input (REQ-1008).
 - **A proposal says what the request leaves open**: `## Open points` in discover.md; left empty it is not approved, `open_points_unwritten` (REQ-1005).
 - `change approve` shows what was assumed, and refuses a question with no answer (REQ-1006).

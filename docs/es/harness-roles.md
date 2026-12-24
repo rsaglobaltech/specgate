@@ -1,4 +1,4 @@
-<!-- translation-of: 9eb38c73ce63 -->
+<!-- translation-of: cf6754c07f48 -->
 
 # Carriles, roles y límites
 
@@ -107,7 +107,8 @@ no en la sesión.
 Tampoco puede torcer el test de un requisito entregado antes. Cuando un intento
 cambia o borra un archivo de tests que nombraba uno, el comando de tests se ejecuta
 otra vez con ese archivo como estaba; si falla, el intento también, con
-`old_test_bent`. Añadir tests está permitido, y también un requisito que modifica un
+`old_test_bent`. Si no puede cargarse porque se movió un archivo, solo se avisa:
+`old_test_not_tried`. Añadir tests está permitido, y también un requisito que modifica un
 change aprobado. No se compara un test que no nombra ningún requisito, ni un archivo
 auxiliar o un snapshot.
 

@@ -1,4 +1,4 @@
-<!-- translation-of: daa85b606b65 -->
+<!-- translation-of: bf6580ff4314 -->
 <!-- specgate:allow-placeholders — this guide quotes the {{VAR}} template syntax. -->
 
 # Resolución de problemas
@@ -183,7 +183,7 @@ supervisión, un worktree de git por requisito. Consulta [El harness](harness.md
 | El intento terminó en `write-scope` | El agente editó la especificación con la que se le juzga | Nada que hacer: el intento se rechaza; corrige el prompt si se repite |
 | El intento terminó en `no-op` | El agente no escribió ningún archivo | Revisa los permisos de escritura del agente y su comando |
 | `git_settings_changed` | Una sesión cambió los hooks de git, `info/exclude` o ajustes `core.*`/`filter.*` | Míralos y restáuralos, y ejecuta de nuevo; instala los hooks en `setup_cmd:` |
-| `old_test_bent` | El intento cambió el test de un requisito entregado antes y, como estaba, falla con el código nuevo | Repara el código; para cambiar el requisito, aprueba un change que lo modifique |
+| `old_test_bent` | El intento, o la rama, cambió el test de un requisito entregado antes y, como estaba, falla con el código nuevo | Repara el código; para cambiar el requisito, aprueba un change que lo modifique |
 | `working_copy_changed` | Archivos de tu copia de trabajo cambiaron durante la sesión de un agente | Míralos si no fuiste tú; un [sandbox](harness-roles.md) mantiene fuera a los agentes |
 | `agent_rewrote_gate_command` | El agente cambió el script que ejecuta tu comando de tests | Rechazado; el comando del gate es parte del contrato |
 | El primer intento se gasta instalando dependencias | Un worktree nuevo no tiene `node_modules` | Deja el `--setup-cmd` por defecto, o fija tu comando de instalación |

@@ -105,6 +105,7 @@ session.
 Nor may it bend the test of a requirement delivered before. When an attempt
 changes or removes a test file that named one, the test command runs once more
 with that file as it was; if it fails, the attempt does too, with `old_test_bent`.
+One that cannot load, because a file moved, is only said: `old_test_not_tried`.
 Adding tests is fine, and so is a requirement an approved change modifies. A test
 that names no requirement, a helper or a snapshot is not compared.
 

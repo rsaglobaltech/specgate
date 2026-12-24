@@ -1,4 +1,4 @@
-<!-- translation-of: 87e3e7549026 -->
+<!-- translation-of: 3361c8765c16 -->
 
 # Lee un fallo del gate
 
@@ -78,6 +78,8 @@ que una persona apruebe la nueva versión.
 | `acceptance_not_sealed` | Un test de aceptación que aprobó una persona ha cambiado o ya no está (regla `acceptance`) | `git checkout -- <archivo>`, o que una persona apruebe la nueva versión: `specgate change approve <id> --layer acceptance` |
 | `contract_changed_on_branch` | `check --base`: un requisito ya entregado en la base dice aquí otra cosa, o ya no está, y ningún change aprobado de la rama lo dice (regla `controls`) | Recupera su texto, o abre un change que lo modifique —`specgate propose <change-id>`— y que lo apruebe una persona |
 | `controls_changed_on_branch` | `check --base`: la rama cambia los controles —el guard, `.specgate/gate.yaml`, las aprobaciones de un change, la evidencia, un test de aceptación sellado, los ajustes de calidad y la deuda aceptada, cómo se ejecutan los tests—. Falla si deja pasar más, o siempre con `strict` (regla `controls`) | Déjalo como está en la base, o nombra el archivo en el diseño de un change que apruebe una persona ([Política](policy.md#lo-que-una-rama-no-puede-cambiar-sola)). Haz que `.specgate/` y `docs/specs/changes/*/approvals.json` tengan code owners para que esa revisión sea obligatoria |
+| `old_test_bent` | `check --base`: la rama cambió un test de un requisito ya entregado, o sus datos o ayudas; tal como estaba, pasaba con el código anterior y falla con el nuevo | Repara el código y devuelve el test; para cambiar el requisito, aprueba un change que lo modifique |
+| `old_test_not_tried` | `check --base`, un aviso: ese test antiguo no puede cargarse con el código nuevo, o no pasó con el anterior en la copia donde se ejecuta | Compara el test con el de la base en la revisión |
 | `old_tests_check_less` | `check --base`, un aviso: un archivo de tests de un requisito ya entregado tiene menos comprobaciones y ningún test menos | Devuelve las comprobaciones, o explica a quien revise la rama por qué sobran ([Qué se detecta](../quality.md#qué-se-detecta-y-qué-no)) |
 | `code_knows_its_tests` | `check --base`, un aviso: una línea nueva fuera de los tests lee una variable que pone el ejecutor de tests | Haz que el código se comporte igual bajo test, o explica a quien revise la rama por qué lo pregunta |
 | `approval_review_missing` | `approval: { via: github_review }`: la rama aprueba un change y ningún aprobador de la lista aprobó el pull request en GitHub | Que uno de los aprobadores que nombra revise y apruebe el pull request; después vuelve a ejecutar los checks |

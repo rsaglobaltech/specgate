@@ -1,4 +1,4 @@
-<!-- translation-of: 7ee9487183a1 -->
+<!-- translation-of: f80a93ea03a2 -->
 <!-- specgate:allow-placeholders -->
 
 # Un test que no prueba nada falla
@@ -136,6 +136,7 @@ de la baseline; solo encoge.
 | Código nuevo cuyo test no comprueba nada, o lo compara consigo mismo | la mutación (`strict`) |
 | Un test que prueba una copia del código | la cobertura y la mutación (`strict`) |
 | Código con una rama aparte para los tests | la cobertura y la mutación (`strict`) |
+| Un test antiguo, sus datos o sus ayudas cambiados para coincidir con código erróneo | `check --base` falla: `old_test_bent` |
 | Tests antiguos que pierden comprobaciones | un aviso de `check --base`, `old_tests_check_less` |
 | Código que lee una variable del ejecutor de tests, `VITEST` o `JEST_WORKER_ID` | un aviso de `check --base`, `code_knows_its_tests` |
 
