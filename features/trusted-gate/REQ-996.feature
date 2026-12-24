@@ -9,7 +9,7 @@ Feature: No change is closed without the whole suite
 
   @REQ-996 @SCN-996b
   Scenario: It passed already
-    Given the same change with everything passing, and `specgate check --full` run on the same code
+    Given the same change with everything passing, and `specgate check` run on the same code
     When a person runs `specgate archive`
     Then the change is archived, and the test command did not run again
 

@@ -5,39 +5,34 @@
 
 ## Context
 
-The first check after each change of code runs every test: about 90 seconds in
-Bitwarden, in each check and each delivery of an afternoon's work. Running only
-the tests a change can break exists, but it has to be set up by hand, and none
-of the projects of the exam we looked at had done it. When it is set up, a
-delivery runs only the tests of its own requirement: a change to code that many
-features share can break them, and nobody sees it until later.
+A delivery can run only the tests of its own requirement, when the project is
+set up so. A change to code that many features share can break the others, and
+integration and end-to-end tests are often run by nobody. A change can be closed
+today without anyone having run them all.
+
+Running by default only the tests a change can break was studied for this change
+and left out. In Bitwarden one change in three would have run short, from about
+25 seconds to 8, and each way of telling which tests a change reaches missed
+some: the files every test loads first, and the code of other folders. A green
+that is not one costs more than the wait.
 
 ## Use case
 
-1. The agent changes some code and checks its work. Only the tests that reach
-   that code run, whichever requirement they belong to.
-2. When the change reaches much of the project, or nobody can tell what it
-   reaches, every test runs, as today.
-3. Before a change is closed, and always in CI, every test runs.
-4. If that finds a failure the short run had not seen, the project is told, and
-   goes back to running everything on that machine.
+1. A person closes a change whose requirements are delivered.
+2. Every test, every scenario and the checks kept for CI run, unless they passed
+   already on the same code.
+3. If one fails, the change stays open and the person is told which.
+4. If the project has end-to-end tests that none of its commands runs, the person
+   is told, and how to add them.
 
 ## Acceptance criteria
 
-- AC-1: On a machine, check and delivery run the tests that reach what changed,
-  with nothing to set up, where Specgate knows how to ask for them.
-- AC-2: What it cannot tell runs everything, and says why.
-- AC-3: No change is closed, and nothing passes CI, without every test.
-- AC-4: On real changes of three projects, with faults added in shared code, the
-  short run misses no failure the whole suite sees; a kind of project where it
-  misses one keeps running everything.
-- AC-5: What an agent reads in the same work — instructions and answers — grows
-  by 3 % at most.
+- AC-1: No change is closed while a test, a scenario or a CI check fails.
+- AC-2: What passed already on the same code does not run again.
+- AC-3: End-to-end tests nobody runs are said, and do not stop the close.
 
 ## Limits
 
-- Tests that reach the code from outside, as a person or another system does, cannot
-  be told from what they import: they run whole, as today.
 - A failure far from the change may be seen when the change is closed or in CI,
   and not at its delivery.
 - The machine's memory of what passed can be edited by whoever works there: only

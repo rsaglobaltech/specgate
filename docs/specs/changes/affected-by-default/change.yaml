@@ -5,5 +5,4 @@ rigor: lite
 skip_specs: false
 retire_capabilities: false
 req_range: [REQ-995, REQ-999]
-based_on: [REQ-510@a6b5f9d25a5a, REQ-514@808bd421d575, REQ-515@cb3fbf93c133]
 approved: 2026-12-24
