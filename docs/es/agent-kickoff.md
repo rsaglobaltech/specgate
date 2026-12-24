@@ -1,4 +1,4 @@
-<!-- translation-of: 6654d8fd8cda -->
+<!-- translation-of: 6107d3ffc09e -->
 # Qué decirle a tu agente
 
 Specgate no piensa por tu agente de código, y tampoco necesita que tu agente

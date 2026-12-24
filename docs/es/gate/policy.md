@@ -1,4 +1,4 @@
-<!-- translation-of: 1e7eefed3758 -->
+<!-- translation-of: 4d1d0ac661dd -->
 
 # Configurar el gate
 

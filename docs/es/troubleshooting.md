@@ -1,4 +1,4 @@
-<!-- translation-of: d8dda2955c5a -->
+<!-- translation-of: 64b09079c03a -->
 <!-- specgate:allow-placeholders — this guide quotes the {{VAR}} template syntax. -->
 
 # Resolución de problemas

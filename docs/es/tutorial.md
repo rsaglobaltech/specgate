@@ -1,4 +1,4 @@
-<!-- translation-of: 4141b2699650 -->
+<!-- translation-of: ce799ee5446b -->
 <!-- specgate:allow-placeholders — this file documents the {{VAR}} template syntax. -->
 # 🚗 Tutorial de principio a fin — construyendo **Smart Parking**
 

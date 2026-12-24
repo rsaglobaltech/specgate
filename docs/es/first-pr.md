@@ -1,4 +1,4 @@
-<!-- translation-of: b38a0718c1de -->
+<!-- translation-of: 62dd2c111640 -->
 # El primer pull request de tu equipo con Specgate
 
 Para quienes escriben el pull request y para quienes lo revisan.
