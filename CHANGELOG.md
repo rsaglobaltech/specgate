@@ -9,6 +9,8 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 
 ## [Unreleased]
 
+## [1.12.0] — 2026-12-25
+
 ### Added
 
 - On a terminal, every command that takes time shows how long it has run, about how long is left and what it is on (REQ-992, REQ-993, REQ-994).

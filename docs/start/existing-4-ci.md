@@ -64,7 +64,7 @@ specgate check
 $ specgate check
   ◆ specgate · check   invoicing
 
-  ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls warning
+  ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls weakened
   ·  Ids            not compared with a base — this is main, the base branch: nothing to compare with
   ✔  Specification   validate --strict
   ✔  Tests           node --test

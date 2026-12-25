@@ -1,4 +1,4 @@
-<!-- translation-of: ebde8e5a82e2 -->
+<!-- translation-of: e0ab0e4c4147 -->
 # Proyecto existente · 2 — Escribe aquello de lo que dependes
 
 > **La versión corta** de un proyecto existente, en seis comandos: [Empezar](../start.md). Esta página es el mismo paso en detalle, con la salida grabada.
@@ -120,7 +120,15 @@ The system SHALL round an invoice total, VAT included, to the cent.
 - Un escenario con números es una afirmación que alguien puede comprobar.
   "Los totales son correctos" no lo es.
 
-Marca las primeras tareas del `tasks.md` del change a medida que las termines.
+Después di qué deja abierto la petición, bajo `## Open points` en el
+`discover.md` del change. Aquí no queda nada abierto, y una línea dice por qué:
+
+```markdown
+- None: the code and its test already say how a total is rounded
+```
+
+Una pregunta para la persona va como `- Q: …`, y algo que has decidido tú, como
+`- Assumed: …`.
 
 ## 5. Míralo en curso
 

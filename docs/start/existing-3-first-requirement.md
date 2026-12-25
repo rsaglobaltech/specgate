@@ -13,8 +13,8 @@ specification.
 
 | Who | Does what in this phase |
 | --- | --- |
-| **You** | Name the requirement in its test; approve and archive the change |
-| **The gate** | Refuses until a test names the requirement and the suite passes |
+| **You** | Name the requirement and its scenario in the test; approve and archive the change |
+| **The gate** | Refuses until a test names each scenario of the requirement and the suite passes |
 
 ## First: approve the change
 
@@ -32,7 +32,10 @@ specgate change approve invoice-rounding
 $ specgate change approve invoice-rounding
   ◆ specgate · change approve   invoice-rounding
 
-  ✔  invoice-rounding approved on 2026-01-01.
+  Open points ────────────────────────────────────────────
+    Nothing open: the code and its test already say how a total is rounded
+
+  ✔  invoice-rounding approved on 2026-01-01 — discover.
 
     + features/invoice-rounding/REQ-004.feature   its scenarios, to run before any code
 ```
@@ -59,9 +62,9 @@ The code is there and a test exists, but nothing connects the requirement to
 it. Specgate does not guess which test proves what; a test proves a
 requirement by naming it.
 
-## 2. Name the requirement in the test you already have
+## 2. Name the requirement and its scenario in the test you already have
 
-One edit — the id in the test's name (a comment works too):
+One edit — both ids in the test's name:
 
 <!-- specgate:out-existing-test:begin — generated; edit the source, not this block -->
 ```text
@@ -70,7 +73,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 const { total } = require("../src/invoices/total");
 
-test("REQ-004: three lines at 21% VAT are rounded to the cent", () => {
+test("REQ-004 SCN-002: three lines at 21% VAT are rounded to the cent", () => {
   const lines = [
     { quantity: 3, unitPrice: 0.1 },
     { quantity: 1, unitPrice: 19.99 },
@@ -81,7 +84,10 @@ test("REQ-004: three lines at 21% VAT are rounded to the cent", () => {
 ```
 <!-- specgate:out-existing-test:end -->
 
-That mention is the link. The **traceability matrix** — the table that links
+That mention is the link. Naming `REQ-004` alone is not enough: `apply` asks for
+a test of each scenario, and `SCN-002` says which one this test proves.
+
+The **traceability matrix** — the table that links
 each requirement to its scenario, code and test — is generated from the
 specification, the scenario tags and the files that mention each id. Nobody
 edits it by hand, and there is nothing to register.
@@ -171,9 +177,9 @@ and a screen nobody could reach.
 
 | You see | It means | Do |
 | --- | --- | --- |
-| `[TDD-1] Test artifact is TBD but status is 'Implemented'` | No file names `REQ-004` | Put the id in the test's name or a comment |
+| `[TDD-1] Test artifact is TBD but status is 'Implemented'` | No file names `REQ-004` | Put `REQ-004` and `SCN-002` in the test's name |
 | `not marked Implemented: the project's tests failed. [done_tests_failed]` | The suite is red | Fix the code or the example — decide which is right |
-| `1 coverage finding(s) reported, not failed` | A test names one scenario of the requirement, not all | Under the standard preset this is a warning (`coverage` in `.specgate/gate.yaml`); name the others too, or name only the requirement |
+| `no test proves SCN-002 … [apply_scenario_not_proved]` | The test names the requirement, not its scenario | Name `SCN-002` too, in a test that checks what the scenario says |
 | `has 1 requirement(s) not delivered yet … [archive_requirements_pending]` | A requirement of the change is not applied | Run the `apply` the fix line names, then archive again |
 
 ## Next

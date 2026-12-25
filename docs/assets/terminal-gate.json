@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "recordedWith": {
-    "version": "1.11.0",
-    "node": "v24.x",
+    "version": "1.12.0",
+    "node": "v26.x",
     "platform": "darwin",
     "packSource": "local"
   },
-  "recordedAt": "2026-12-20",
+  "recordedAt": "2026-12-25",
   "title": "courts — the gate",
   "cols": 88,
   "streamsMerged": false,
@@ -298,7 +298,7 @@
           "s": "out"
         },
         {
-          "t": "  ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls warning",
+          "t": "  ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls weakened",
           "c": "out",
           "s": "out"
         },
@@ -323,7 +323,7 @@
           "s": "out"
         },
         {
-          "t": "  ✔  Tests           node --test",
+          "t": "  ✔  Tests           the whole suite cached — passed before on the same code (--no-cache runs it)",
           "c": "ok",
           "s": "out"
         },

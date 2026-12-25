@@ -39,7 +39,7 @@
 
 <header class="top">
   <a class="top__brand" href="./"><span aria-hidden="true">⬡</span> Specgate</a>
-  <span class="top__version">v1.11.0</span>
+  <span class="top__version">v1.12.0</span>
   <button class="top__search" id="search" type="button" aria-label="Search documentation"
           aria-keyshortcuts="Meta+K Control+K">
     <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -64,7 +64,7 @@
 <!-- ── Hero ─────────────────────────────────────────────────────────────── -->
 <section class="lx-hero" id="top" aria-labelledby="lx-h">
   <div class="lx-wrap">
-    <p class="lx-eyebrow">v1.11.0 — spec-driven development, enforced</p>
+    <p class="lx-eyebrow">v1.12.0 — spec-driven development, enforced</p>
     <h1 class="lx-title" id="lx-h">Your agent can't say done <span>without a test that names the requirement.</span></h1>
     <div class="lx-lede-row">
       <p class="lx-lede">A person approves the requirement, and your CI runs the gate that decides when it is done. Turn on the strict quality checks, and a test that checks nothing fails too: they measure mutation and coverage on the lines a change touched. We measured where it helps and where it does not, and publish both.</p>
@@ -594,12 +594,12 @@ test(&quot;REQ-002 SCN-003: a member sees their bookings&quot;, () =&gt; {
 ~/courts $ specgate check
   ◆ specgate · check   courts
 
-  ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls warning
+  ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls weakened
   ↻  docs/specs/actors.md regenerated from its sources
   ·  docs/specs/glossary.md does not define Member — archive adds them as rows to fill
   ·  Ids            not compared with a base — this is main, the base branch: nothing to compare with
   ✔  Specification   validate --strict
-  ✔  Tests           node --test
+  ✔  Tests           the whole suite cached — passed before on the same code (--no-cache runs it)
   ·  Architecture    not checked — specgate config set arch_cmd &quot;&lt;command&gt;&quot;
 
   ✔  Gate passed — the specification and `node --test`
@@ -687,8 +687,10 @@ c5da000 invoices 1.4: refunds
 ~/invoices $ specgate check
   ◆ specgate · check   invoices
 
-  ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls warning
+  ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls weakened
   ·  Ids            not compared with a base — this is main, the base branch: nothing to compare with
+  ▲  Change reverse-billing cannot be approved yet: Question Q1 blocks no requirement.  [change_not_approvable]
+     fix: specgate change validate reverse-billing
   ✔  Specification   validate --strict
   ✔  Tests           npm test
   ·  Architecture    not checked — specgate config set arch_cmd &quot;&lt;command&gt;&quot;
@@ -776,12 +778,12 @@ max_attempts: 1
 … 5 more lines
 
 ~/smart-parking $ git diff --stat main harness/REQ-000
- .../REQ-000-2026-01-01T00-00-00-000Z-attempt-1-agent.md | 96 +++++++++++++++++++++++++
+ .../REQ-000-2026-01-01T00-00-00-000Z-attempt-1-agent.md | 97 +++++++++++++++++++++++++
  docs/specs/traceability.md                              |  2 +-
  spec.md                                                 |  2 +-
  src/health.js                                           |  9 +++
  test/health.test.js                                     | 11 +++
- 5 files changed, 118 insertions(+), 2 deletions(-)
+ 5 files changed, 119 insertions(+), 2 deletions(-)
 
 ~/smart-parking $ git switch -q harness/REQ-000 &amp;&amp; node --test test/*.test.js
 ✔ REQ-000 SCN-000: GET /health reports the service as UP (12ms)
@@ -811,7 +813,7 @@ max_attempts: 1
     </div>
 
     <p class="term__meta">
-      Recorded from <strong>v1.11.0</strong>. <a href="./reverse.html">An existing repository →</a> <a href="./tutorial.html">The harness run, explained →</a>
+      Recorded from <strong>v1.12.0</strong>. <a href="./reverse.html">An existing repository →</a> <a href="./tutorial.html">The harness run, explained →</a>
     </p>
   </div>
 </section>
@@ -1017,7 +1019,7 @@ npx specgate propose --from-brief</code></pre>
       <a href="./release-process.html">Releases</a>
     </nav>
   </div>
-  <p class="ed-wrap ed-foot__note">Documentation for v1.11.0.</p>
+  <p class="ed-wrap ed-foot__note">Documentation for v1.12.0.</p>
 </footer>
 
 <div class="palette" id="palette" hidden>

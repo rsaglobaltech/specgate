@@ -1,4 +1,4 @@
-<!-- translation-of: cf2c93e32a06 -->
+<!-- translation-of: 7b3118cc4a04 -->
 # Desde cero · 1 — Instala y configura
 
 > **La versión corta** de un proyecto nuevo, en seis comandos: [Empezar](../start.md). Esta página es el mismo paso en detalle, con la salida grabada.
@@ -137,7 +137,7 @@ specgate check
 $ specgate check
   ◆ specgate · check   court-bookings
 
-  ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls warning
+  ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls weakened
   ·  Ids            not compared with a base — this is main, the base branch: nothing to compare with
   ✔  Specification   validate --strict
   ✔  Tests           node --test
