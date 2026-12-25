@@ -1,4 +1,3 @@
-@change:honest-delivery
 Feature: New, adopted and migrated projects run their scenarios
 
   @REQ-663 @SCN-663c

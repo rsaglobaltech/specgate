@@ -1,4 +1,3 @@
-@change:honest-delivery
 Feature: A run in which no scenario ran is not a proof
 
   @REQ-979 @SCN-979a

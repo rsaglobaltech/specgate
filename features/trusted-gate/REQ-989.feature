@@ -1,4 +1,3 @@
-@change:tests-run-once
 Feature: The delivery and the check share the tests that passed
 
   @REQ-989 @SCN-989a

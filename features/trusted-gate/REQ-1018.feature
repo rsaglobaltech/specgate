@@ -1,4 +1,3 @@
-@change:verify-on-openspec
 Feature: What OpenSpec agreed changes through its changes
 
   @REQ-1018 @SCN-1018a

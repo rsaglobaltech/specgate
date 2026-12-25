@@ -1,4 +1,3 @@
-@change:clear-results
 Feature: A delivery is called Implemented only once it is
 
   @REQ-1022 @SCN-1022a

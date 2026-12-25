@@ -1,4 +1,3 @@
-@change:propose-from-model
 Feature: Every answer of propose --from-model is readable
 
   @REQ-1016 @SCN-1016a

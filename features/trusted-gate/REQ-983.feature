@@ -1,4 +1,3 @@
-@change:reviewed-controls
 Feature: What a delivered requirement says changes only by an approved change
 
   @REQ-983 @SCN-983a

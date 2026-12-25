@@ -1,4 +1,3 @@
-@change:open-points-said
 Feature: A proposal says what the request leaves open
 
   @REQ-1005 @SCN-1005a

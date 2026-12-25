@@ -1,4 +1,3 @@
-@change:old-tests-stand
 Feature: A change that cannot be approved is not checked in silence
 
   @REQ-1004 @SCN-1004a

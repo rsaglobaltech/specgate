@@ -1,4 +1,3 @@
-@change:reviewed-controls
 Feature: The quality settings and the accepted debt are controls
 
   @REQ-984 @SCN-984a

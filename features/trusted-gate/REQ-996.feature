@@ -1,4 +1,3 @@
-@change:affected-by-default
 Feature: No change is closed without the whole suite
 
   @REQ-996 @SCN-996a

@@ -1,4 +1,3 @@
-@change:promises-kept
 Feature: A gate that no longer blocks in CI is a weakened control
 
   @REQ-1026 @SCN-1026a

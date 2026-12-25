@@ -1,4 +1,3 @@
-@change:promises-kept
 Feature: A folder with source files has code, whatever its build file
 
   @REQ-1025 @SCN-1025a

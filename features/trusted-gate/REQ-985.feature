@@ -1,4 +1,3 @@
-@change:reviewed-controls
 Feature: How the tests run is a control
 
   @REQ-985 @SCN-985a

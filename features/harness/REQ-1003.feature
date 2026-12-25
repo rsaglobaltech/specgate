@@ -1,4 +1,3 @@
-@change:old-tests-stand
 Feature: What changed in the person's working copy is said
 
   @REQ-1003 @SCN-1003a

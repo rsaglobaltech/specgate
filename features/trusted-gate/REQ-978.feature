@@ -1,4 +1,3 @@
-@change:honest-delivery
 Feature: A skipped test proves nothing
 
   @REQ-978 @SCN-978a

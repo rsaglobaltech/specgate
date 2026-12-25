@@ -1,4 +1,3 @@
-@change:agent-commits
 Feature: What the agent committed is judged as what it did not
 
   @REQ-1000 @SCN-1000a

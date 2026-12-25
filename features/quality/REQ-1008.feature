@@ -1,4 +1,3 @@
-@change:weak-proof
 Feature: The strict checks find code that runs its input
 
   @REQ-1008 @SCN-1008a

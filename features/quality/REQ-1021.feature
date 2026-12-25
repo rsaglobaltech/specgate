@@ -1,4 +1,3 @@
-@change:clear-results
 Feature: Checks left off are said when the level is turned on
 
   @REQ-1021 @SCN-1021a

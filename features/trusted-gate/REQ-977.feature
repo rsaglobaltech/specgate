@@ -1,4 +1,3 @@
-@change:honest-delivery
 Feature: A requirement is delivered when each of its scenarios is proved
 
   @REQ-977 @SCN-977a

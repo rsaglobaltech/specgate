@@ -1,4 +1,3 @@
-@change:verify-on-openspec
 Feature: A comment is not a test
 
   @REQ-1017 @SCN-1017a

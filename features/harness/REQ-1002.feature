@@ -1,4 +1,3 @@
-@change:old-tests-stand
 Feature: The test of a delivered requirement stands as it was
 
   @REQ-1002 @SCN-1002a

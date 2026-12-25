@@ -1,4 +1,3 @@
-@change:propose-from-model
 Feature: A workshop's boards are named wherever a change can start
 
   @REQ-1014 @SCN-1014a

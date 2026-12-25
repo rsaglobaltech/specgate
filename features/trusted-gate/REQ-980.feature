@@ -1,4 +1,3 @@
-@change:honest-delivery
 Feature: Approving a change gives its scenarios their ids
 
   @REQ-980 @SCN-980a

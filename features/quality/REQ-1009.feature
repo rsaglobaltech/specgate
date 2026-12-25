@@ -1,4 +1,3 @@
-@change:weak-proof
 Feature: Old tests that check less are said
 
   @REQ-1009 @SCN-1009a

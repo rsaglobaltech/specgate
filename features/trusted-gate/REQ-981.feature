@@ -1,4 +1,3 @@
-@change:honest-delivery
 Feature: Approving what is approved says so
 
   @REQ-981 @SCN-981a

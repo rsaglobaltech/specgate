@@ -1,4 +1,3 @@
-@change:tests-run-once
 Feature: What needs no run is said before any run
 
   @REQ-990 @SCN-990a

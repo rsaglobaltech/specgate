@@ -1,4 +1,3 @@
-@change:live-progress
 Feature: A command that takes time shows that it works
 
   @REQ-992 @SCN-992a

@@ -1,4 +1,3 @@
-@change:agent-commits
 Feature: What a session changed in git's own settings stops the run
 
   @REQ-1001 @SCN-1001a

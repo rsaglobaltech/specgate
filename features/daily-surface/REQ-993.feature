@@ -1,4 +1,3 @@
-@change:live-progress
 Feature: The time left is an estimate from the last run
 
   @REQ-993 @SCN-993a

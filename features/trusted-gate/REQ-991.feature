@@ -1,4 +1,3 @@
-@change:tests-run-once
 Feature: The agent is told to deliver what it finished together
 
   @REQ-991 @SCN-991a

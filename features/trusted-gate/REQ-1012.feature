@@ -1,4 +1,3 @@
-@change:hostile-text
 Feature: A pattern of the project that does not end is said
 
   @REQ-1012 @SCN-1012a

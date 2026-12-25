@@ -1,4 +1,3 @@
-@change:open-points-said
 Feature: Whoever approves sees what was assumed
 
   @REQ-1006 @SCN-1006a

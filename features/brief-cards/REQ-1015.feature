@@ -1,4 +1,3 @@
-@change:propose-from-model
 Feature: The boards by their folder, and by an agent
 
   @REQ-1015 @SCN-1015a

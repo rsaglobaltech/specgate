@@ -1,4 +1,3 @@
-@change:promises-kept
 Feature: The strict scan reads the project's own language
 
   @REQ-1024 @SCN-1024a

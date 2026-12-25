@@ -1,4 +1,3 @@
-@change:no-hidden-change
 Feature: A copy of the old text hides no change
 
   @REQ-1027 @SCN-1027a

@@ -1,4 +1,3 @@
-@change:verify-on-openspec
 Feature: How the tests run is said on OpenSpec too
 
   @REQ-1020 @SCN-1020a

@@ -1,4 +1,3 @@
-@change:live-progress
 Feature: What the step is on
 
   @REQ-994 @SCN-994a

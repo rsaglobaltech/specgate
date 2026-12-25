@@ -1,4 +1,3 @@
-@change:weak-proof
 Feature: Code that asks if it is being tested is said
 
   @REQ-1010 @SCN-1010a

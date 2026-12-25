@@ -1,4 +1,3 @@
-@change:verify-on-openspec
 Feature: The old tests still pass on the new code
 
   @REQ-1019 @SCN-1019a

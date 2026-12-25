@@ -1,4 +1,3 @@
-@change:hostile-text
 Feature: Hostile text does not leave the gate hanging
 
   @REQ-1011 @SCN-1011a
