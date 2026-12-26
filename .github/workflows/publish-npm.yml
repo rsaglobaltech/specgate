@@ -1,5 +1,9 @@
 name: Publish to npm
 
+# A release, from its tag: tested, published under `next`, installed and used,
+# and only then given to everybody (REQ-1038). npm goes first; GitHub Packages
+# and Docker start once npm's `latest` names the version.
+
 on:
   workflow_dispatch:
     inputs:
@@ -51,6 +55,7 @@ jobs:
       name: ${{ steps.package_metadata.outputs.name }}
       version: ${{ steps.package_metadata.outputs.version }}
       dist_tag: ${{ steps.publish_settings.outputs.dist_tag }}
+      publish_tag: ${{ steps.publish_settings.outputs.publish_tag }}
       dry_run: ${{ steps.publish_settings.outputs.dry_run }}
 
     steps:
@@ -102,12 +107,12 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
           cache: 'npm'
 
-      # REQ-556: trusted publishing (OIDC) needs npm 11.5.1 or later; npm tries
-      # it first and falls back to NODE_AUTH_TOKEN until that secret is removed
-      # (docs/release-process.md, "Trusted publishing").
+      # REQ-556: npm publishes and moves its tags through trusted publishing
+      # (OIDC), which needs npm 11.21.0 or later for the tags. No token is
+      # stored (docs/release-process.md, "Trusted publishing").
       - name: npm for trusted publishing
         run: |
-          npm install -g npm@^11.5.1
+          npm install -g npm@^11.21.0
           npm --version
 
       - name: Install dependencies
@@ -155,6 +160,11 @@ jobs:
             echo "dist_tag=${{ github.event.inputs.dist_tag }}" >> "$GITHUB_OUTPUT"
             echo "dry_run=${{ github.event.inputs.dry_run }}" >> "$GITHUB_OUTPUT"
           fi
+          # REQ-1038: `latest` is never published to; the job after the trial
+          # moves it.
+          DIST_TAG="$(sed -n 's/^dist_tag=//p' "$GITHUB_OUTPUT")"
+          if [[ "$DIST_TAG" == "latest" ]]; then DIST_TAG=next; fi
+          echo "publish_tag=$DIST_TAG" >> "$GITHUB_OUTPUT"
 
       # 0.1.4 sat unreleased for three months with no notes. A version nobody
       # wrote down is a version nobody can audit.
@@ -174,7 +184,8 @@ jobs:
       - name: Check package version availability
         if: steps.publish_settings.outputs.dry_run != 'true'
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # Read as anybody does: the package is public.
+          NODE_AUTH_TOKEN: ''
         run: |
           PACKAGE="${{ steps.package_metadata.outputs.name }}"
           VERSION="${{ steps.package_metadata.outputs.version }}"
@@ -193,26 +204,23 @@ jobs:
         run: |
           echo "Package: ${{ steps.package_metadata.outputs.name }}"
           echo "Version: ${{ steps.package_metadata.outputs.version }}"
-          echo "Dist tag: ${{ steps.publish_settings.outputs.dist_tag }}"
+          echo "Published under: ${{ steps.publish_settings.outputs.publish_tag }}"
+          echo "Dist tag once tried: ${{ steps.publish_settings.outputs.dist_tag }}"
           echo "Dry run: ${{ steps.publish_settings.outputs.dry_run }}"
 
       - name: Publish (dry run)
         if: steps.publish_settings.outputs.dry_run == 'true'
-        run: npm publish --tag "${{ steps.publish_settings.outputs.dist_tag }}" --access public --provenance --dry-run
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --tag "${{ steps.publish_settings.outputs.publish_tag }}" --access public --provenance --dry-run
 
-      # --loglevel verbose says how npm authenticated: the trusted publisher
-      # (OIDC) or the NPM_TOKEN fallback. 1.0.0-rc.12 went out on the token.
+      # --loglevel verbose says why npm refuses the trusted publisher, when it
+      # does. Nothing is published anywhere then: correct it and run this again.
       - name: Publish
         if: steps.publish_settings.outputs.dry_run != 'true'
-        run: npm publish --tag "${{ steps.publish_settings.outputs.dist_tag }}" --access public --provenance --loglevel verbose
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --tag "${{ steps.publish_settings.outputs.publish_tag }}" --access public --provenance --loglevel verbose
 
   # REQ-572: what was published, installed from the registry as a user would,
-  # under the dist-tag it was meant for. A failure here is a published version
-  # that does not work: the job fails loudly so the next patch is cut at once.
+  # under the dist-tag it was published to. A failure here is a version nobody
+  # gets by default: `latest` stays where it was, and the next patch is cut.
   smoke:
     name: The published package, installed
     needs: publish
@@ -230,7 +238,7 @@ jobs:
         env:
           PACKAGE: ${{ needs.publish.outputs.name }}
           VERSION: ${{ needs.publish.outputs.version }}
-          DIST_TAG: ${{ needs.publish.outputs.dist_tag }}
+          DIST_TAG: ${{ needs.publish.outputs.publish_tag }}
         run: |
           # The registry takes a moment to serve a new version.
           for i in $(seq 1 30); do
@@ -264,3 +272,67 @@ jobs:
           npx --no-install specgate status --json > status.json
           node -e "const s=require('./status.json'); if (!Array.isArray(s.requirements)) process.exit(1)"
           echo "${PACKAGE}@${VERSION} installs, runs and answers, under ${DIST_TAG}."
+
+  # REQ-1038: it was installed and it works, so everybody gets it.
+  latest:
+    name: latest is this version
+    needs: [publish, smoke]
+    if: needs.publish.outputs.dry_run != 'true' && needs.publish.outputs.dist_tag == 'latest'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PACKAGE: ${{ needs.publish.outputs.name }}
+      VERSION: ${{ needs.publish.outputs.version }}
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 'lts/*'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: npm for trusted publishing
+        run: npm install -g npm@^11.21.0
+
+      - name: latest names it
+        run: npm dist-tag add "${PACKAGE}@${VERSION}" latest
+
+      - name: npm gives it to everybody
+        env:
+          NODE_AUTH_TOKEN: ''
+        run: |
+          for i in $(seq 1 20); do
+            NOW="$(npm view "$PACKAGE" dist-tags.latest --prefer-online)"
+            if [ "$NOW" = "$VERSION" ]; then echo "npm install $PACKAGE gives $VERSION."; exit 0; fi
+            sleep 15
+          done
+          echo "latest is still $NOW, not $VERSION." >&2
+          exit 1
+
+  # After npm, so that no place offers a version npm does not have. A candidate
+  # moves no `latest`: it goes out once it was tried.
+  github-packages:
+    name: GitHub Packages
+    needs: [publish, smoke, latest]
+    if: >-
+      !cancelled() && github.event_name == 'push' && needs.smoke.result == 'success' &&
+      (needs.latest.result == 'success' ||
+      (needs.latest.result == 'skipped' && needs.publish.outputs.dist_tag != 'latest'))
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    uses: ./.github/workflows/publish-github-packages.yml
+
+  docker:
+    name: Docker
+    needs: [publish, smoke, latest]
+    if: >-
+      !cancelled() && github.event_name == 'push' && needs.smoke.result == 'success' &&
+      (needs.latest.result == 'success' ||
+      (needs.latest.result == 'skipped' && needs.publish.outputs.dist_tag != 'latest'))
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/publish-docker.yml

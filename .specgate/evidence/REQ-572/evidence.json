@@ -1,0 +1,14 @@
+{
+  "requirement": "REQ-572",
+  "at": "2026-12-26T13:15:55.489Z",
+  "scenarios": {
+    "command": "node scripts/scenarios.mjs @REQ-572",
+    "exitCode": 0,
+    "ms": 155,
+    "tags": [
+      "@REQ-572"
+    ],
+    "ran": "unknown"
+  },
+  "artifacts": []
+}

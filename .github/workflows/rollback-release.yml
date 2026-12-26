@@ -1,7 +1,8 @@
 name: Roll back a release
 
-# Puts everyone who installs Specgate back on an earlier version: npm, GitHub
-# Packages, the Docker image and the GitHub release all point at it as `latest`.
+# Puts everyone who installs Specgate back on an earlier version: GitHub
+# Packages, the Docker image and the GitHub release point at it as `latest`, once
+# an owner moved npm's with the two commands this writes.
 # Nothing is deleted: the bad version stays published, marked as deprecated on
 # npm, and its number cannot be used again. The fix ships as the next version.
 on:
@@ -103,32 +104,32 @@ jobs:
             if [ "$DRY_RUN" = "true" ]; then echo; echo "Dry run: nothing was changed."; fi
           } >> "$GITHUB_STEP_SUMMARY"
 
-  npm:
-    name: npm
-    needs: check
-    if: ${{ !inputs.dry_run }}
-    runs-on: ubuntu-latest
-    steps:
-      # Trusted publishing covers `npm publish` only: these two need the token.
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 'lts/*'
-          registry-url: 'https://registry.npmjs.org'
-      - name: latest is the good version, the bad one says why
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          npm dist-tag add "${PACKAGE}@$GOOD" latest
-          npm deprecate "${PACKAGE}@$BAD" "$REASON Use $GOOD."
+      # REQ-1039: trusted publishing names one workflow, the one that publishes,
+      # and does not cover marking a version as deprecated: an owner runs both.
+      # Nothing below changes until npm gives the good version.
       - name: npm gives the good version
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          for i in $(seq 1 20); do
-            NOW="$(npm view "$PACKAGE" dist-tags.latest --prefer-online)"
-            if [ "$NOW" = "$GOOD" ]; then echo "npm install $PACKAGE gives $GOOD."; exit 0; fi
-            sleep 15
-          done
-          echo "latest is still $NOW, not $GOOD." >&2
-          exit 1
+          quoted() { printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"; }
+          COMMANDS="npm dist-tag add ${PACKAGE}@$GOOD latest
+          npm deprecate ${PACKAGE}@$BAD $(quoted "$REASON Use $GOOD.")"
+          {
+            echo
+            echo "An owner of the package on npm runs these, with their second factor:"
+            echo
+            echo '```bash'
+            echo "$COMMANDS"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          NOW="$(npm view "$PACKAGE" dist-tags.latest --prefer-online)"
+          if [ "$DRY_RUN" != "true" ] && [ "$NOW" != "$GOOD" ]; then
+            {
+              echo "npm's latest is $NOW, not $GOOD: nothing was changed. Run these, then this again:"
+              echo "$COMMANDS"
+            } >&2
+            exit 1
+          fi
 
   github:
     name: GitHub Packages, Docker and the release

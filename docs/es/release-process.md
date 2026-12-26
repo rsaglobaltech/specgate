@@ -1,4 +1,4 @@
-<!-- translation-of: ef467fa016e3 -->
+<!-- translation-of: d2b57c570f6d -->
 # Versiones y despliegue
 
 Cómo se corta y se publica una versión de Specgate —en npm, en el registro de
@@ -77,11 +77,9 @@ nada. La regla desde entonces: **el mínimo es una LTS mantenida.** Cuando una
 sale de mantenimiento, el mínimo se mueve en la siguiente versión, y el changelog lo dice en Breaking.
 
 **Docker.** Las imágenes se etiquetan `X.Y.Z` y `latest`, para `linux/amd64` y
-`linux/arm64`. Mientras `publish-docker.yml` está desactivado, `latest` es la
-imagen más reciente que se construyó —**0.17.10**—, no la versión más reciente
-de npm. Un tag publicado nunca se reconstruye en el sitio: volver a ejecutar un
-workflow contra un tag antiguo hace checkout del workflow *tal como estaba en
-ese tag*. Fija `X.Y.Z` en CI.
+`linux/arm64`. Un tag publicado nunca se reconstruye en el sitio: volver a ejecutar un
+workflow contra un tag antiguo hace checkout del workflow *tal como estaba en ese tag*.
+Fija `X.Y.Z` en CI.
 
 ## Ventanas de compatibilidad
 
@@ -180,8 +178,8 @@ puede ejecutarlo también en local (WSL para Linux) y luego etiqueta. Así sali�
 3. **`develop`, luego `main`**: haz merge en `develop`, abre el pull request
    `develop → main` y luego haz fast-forward de `main` hasta ese commit exacto
    con `git push origin "${R}:refs/heads/main"` (un bypass de admin: solo un commit que ejecutó el paso 1).
-4. **Publica**: etiqueta y haz push del tag. Los tres (`publish-npm.yml`,
-   `publish-github-packages.yml`, `publish-docker.yml`) se disparan con él:
+4. **Publica**: etiqueta y haz push del tag. `publish-npm.yml` arranca con él, y llama a
+   `publish-github-packages.yml` y `publish-docker.yml` cuando npm ha terminado:
 
    ```bash
    git tag -a vX.Y.Z <release-sha> -m "vX.Y.Z"
@@ -189,13 +187,13 @@ puede ejecutarlo también en local (WSL para Linux) y luego etiqueta. Así sali�
    ```
 
    El tag ejecuta los recorridos E2E en Linux, macOS y Windows, luego
-   `test:all`, y después publica con provenance.
-5. **Comprueba el registro.** El job `smoke` de `publish-npm.yml` instala la
-   versión desde npm con su dist-tag y ejecuta `--version`, `init` y
-   `status` (REQ-572); si su job falla, es una versión publicada que hay que parchear ya.
+   `test:all`, y después publica en npm con provenance, como `next`.
+5. **Comprueba el registro.** El job `smoke` instala la versión desde npm y ejecuta
+   `--version`, `init` y `status` (REQ-572). Solo si pasa se mueve `latest` a ella,
+   y solo entonces publican GitHub Packages y Docker (REQ-1038).
 
-   Solo npm depende del E2E (Windows incluido): 0.19.0 lo falló después de que
-   publicaran los otros dos, así que salió como 0.19.1 (también 0.27.0, como 0.27.1); un tag publicado nunca se reconstruye.
+   Si npm rechaza la publicación, no ha salido nada: corrígelo y repite los jobs que fallaron.
+   Si falla `smoke`, nadie recibe la versión por defecto: la corrección sale como el siguiente parche.
 
 6. **Notas de la versión**: `gh release create vX.Y.Z --notes-file <changelog entry>`.
 
@@ -207,14 +205,15 @@ se etiqueta solo con la versión, nunca `latest` (REQ-281), y su release de GitH
 
 ## Trusted publishing
 
-`publish-npm.yml` está listo para el trusted publishing de npm (REQ-556): npm
-prueba OIDC antes que el secreto `NPM_TOKEN`. Cámbialo una vez, **justo antes de una versión**: un
+npm permite que `publish-npm.yml` publique y mueva `latest` sin un token guardado (REQ-556).
+Un dueño del paquete lo configura una vez, **justo antes de una versión**: un
 trusted publisher que no ha publicado en dos días caduca:
 
 1. En npmjs.com, en **Settings → Trusted Publisher → GitHub Actions** del paquete:
-   `rsaglobaltech` / `specgate` / `publish-npm.yml`, sin entorno.
+   `rsaglobaltech` / `specgate` / `publish-npm.yml`, sin entorno. Permite
+   `npm publish` y marca **Allow npm dist-tag**: hacen falta los dos.
 2. Etiqueta y haz push de la versión; npmjs.com la muestra construida por `publish-npm.yml`.
-3. Borra el secreto `NPM_TOKEN` y las líneas `NODE_AUTH_TOKEN`, y luego en
+3. Borra el antiguo secreto `NPM_TOKEN`, que ningún workflow lee, y luego en
    **Settings → Publishing access** elige «disallow tokens».
 
 ## Antes de etiquetar: el gate

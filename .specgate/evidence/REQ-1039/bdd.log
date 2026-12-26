@@ -1,0 +1,11 @@
+▶ dist/tests/unit/release-workflows.test.js
+✔ REQ-1039 SCN-1039a: a dry run writes what the owner runs (16.733542ms)
+✔ REQ-1039 SCN-1039b: nothing else changes until npm gives the good version (21.38625ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 87.10275

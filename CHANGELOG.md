@@ -15,6 +15,7 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 
 ### Changed
 
+- A release goes to npm as `next`, is installed and used, and only then becomes `latest`; GitHub Packages and Docker follow. No npm token is stored (REQ-556, REQ-572, REQ-1038, REQ-1039).
 - The Docker image runs on Node 26; Node 22 and later are still supported (#663).
 
 ## [1.12.0] — 2026-12-25
