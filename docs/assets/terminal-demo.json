@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "recordedWith": {
-    "version": "1.12.0",
+    "version": "1.12.1",
     "node": "v26.x",
     "platform": "darwin",
     "packSource": "local"
   },
-  "recordedAt": "2026-12-25",
+  "recordedAt": "2026-12-26",
   "title": "smart-parking — the harness",
   "cols": 88,
   "streamsMerged": false,

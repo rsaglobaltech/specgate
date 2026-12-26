@@ -9,6 +9,8 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 
 ## [Unreleased]
 
+## [1.12.1] — 2026-12-26
+
 ### Added
 
 - `specgate archive` closes several changes with one run of the tests: all of them, or none (REQ-1035, REQ-1036).
