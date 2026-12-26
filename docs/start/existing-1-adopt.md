@@ -7,9 +7,9 @@
 a line of it, and a gate that passes with your existing tests.
 <!-- specgate:endgoal -->
 
-**Before you start:** Node.js 22 or later, a Git repository with a build
-file (`package.json`, `pom.xml`, `build.gradle`, `go.mod`, `pyproject.toml`,
-`Cargo.toml`, …), and a test suite that passes.
+**Before you start:** Node.js 22 or later, a Git repository with your
+code (Specgate reads its stack from `package.json`, `pom.xml`, `build.gradle`,
+`go.mod`, `pyproject.toml`, `requirements.txt`, `Cargo.toml`, …), and a test suite that passes.
 
 The example is a small Node invoicing service with two modules
 (`src/invoices`, `src/customers`) and its own tests. Maven, Gradle, Go,
@@ -162,7 +162,7 @@ specgate check
 $ specgate check
   ◆ specgate · check   invoicing
 
-  ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls warning
+  ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls weakened
   ·  Ids            not compared with a base — this is main, the base branch: nothing to compare with
   ✔  Specification   validate --strict
   ✔  Tests           node --test

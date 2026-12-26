@@ -1,0 +1,15 @@
+▶ dist/tests/unit/promises-kept.test.js
+✔ REQ-1024 SCN-1024a: a Python project gets the rules of Python (204.443541ms)
+✔ REQ-1024 SCN-1024b: two languages in one repository, one scan with the rules of both (201.828208ms)
+✔ REQ-1024 SCN-1024c: a language with no rules has no scan, and is told so (199.588041ms)
+✔ REQ-1024 SCN-1024d: a Node project keeps its command, whatever its folders of dependencies hold (198.634625ms)
+✔ REQ-1024: a Gradle build script in Kotlin is not an application in Kotlin (198.981541ms)
+✔ REQ-1024: what git ignores is not the project's (283.1095ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1374.387833

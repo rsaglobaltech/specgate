@@ -1,0 +1,26 @@
+▶ dist/packages/core/test/unit/test-run-controls.test.js
+✔ REQ-983 REQ-985: text made to keep a reader busy is read at once (90.059792ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 140.806291
+▶ dist/tests/unit/reviewed-controls.test.js
+✔ REQ-983 SCN-983a: the text of a delivered requirement deleted fails (1160.035292ms)
+✔ REQ-983 SCN-983b: the feature file deleted fails, naming its scenarios (957.106708ms)
+✔ REQ-983 SCN-983c: a new meaning for a delivered id fails, with both titles (967.519917ms)
+✔ REQ-983 SCN-983g SCN-983h: a corrected sentence warns under standard and fails under strict (3775.57625ms)
+✔ REQ-983 SCN-983d SCN-983e: an archived approved change excuses what its delta says, and nothing more (3314.47575ms)
+✔ REQ-983 SCN-983f: a requirement not delivered yet may change (1355.963459ms)
+✔ REQ-983: spacing, line ends, the trace line and a move to a capability change nothing (1374.586625ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12959.12075

@@ -1,4 +1,4 @@
-<!-- translation-of: 97d0f21ded66 -->
+<!-- translation-of: 75c8e693533c -->
 # Proyecto existente · 3 — Cierra el primer requisito
 
 > **La versión corta** de un proyecto existente, en seis comandos: [Empezar](../start.md). Esta página es el mismo paso en detalle, con la salida grabada.
@@ -14,8 +14,8 @@ especificación.
 
 | Quién | Hace qué en esta fase |
 | --- | --- |
-| **Tú** | Nombras el requisito en su test; apruebas y archivas el change |
-| **El gate** | Se niega hasta que un test nombra el requisito y la suite pasa |
+| **Tú** | Nombras el requisito y su escenario en el test; apruebas y archivas el change |
+| **El gate** | Se niega hasta que un test nombra cada escenario del requisito y la suite pasa |
 
 ## Primero: aprueba el change
 
@@ -33,7 +33,10 @@ specgate change approve invoice-rounding
 $ specgate change approve invoice-rounding
   ◆ specgate · change approve   invoice-rounding
 
-  ✔  invoice-rounding approved on 2026-01-01.
+  Open points ────────────────────────────────────────────
+    Nothing open: the code and its test already say how a total is rounded
+
+  ✔  invoice-rounding approved on 2026-01-01 — discover.
 
     + features/invoice-rounding/REQ-004.feature   its scenarios, to run before any code
 ```
@@ -49,7 +52,7 @@ specgate apply REQ-004
 <!-- specgate:out-existing-apply-refused:begin — generated; edit the source, not this block -->
 ```text
 $ specgate apply REQ-004
-  ◆ specgate · apply REQ-004   Implemented
+  ◆ specgate · apply REQ-004
 
   ✖  REQ-004  REQ-004 has no test that names it yet (TDD-1).  [apply_no_test]
      fix: write a test that names REQ-004 (and its scenario SCN-002), then run specgate apply REQ-004
@@ -60,9 +63,9 @@ El código está ahí y existe un test, pero nada conecta el requisito con él.
 Specgate no adivina qué test demuestra qué; un test demuestra un requisito
 nombrándolo.
 
-## 2. Nombra el requisito en el test que ya tienes
+## 2. Nombra el requisito y su escenario en el test que ya tienes
 
-Una edición: el id en el nombre del test (un comentario también sirve):
+Una edición: los dos ids en el nombre del test:
 
 <!-- specgate:out-existing-test:begin — generated; edit the source, not this block -->
 ```text
@@ -71,7 +74,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 const { total } = require("../src/invoices/total");
 
-test("REQ-004: three lines at 21% VAT are rounded to the cent", () => {
+test("REQ-004 SCN-002: three lines at 21% VAT are rounded to the cent", () => {
   const lines = [
     { quantity: 3, unitPrice: 0.1 },
     { quantity: 1, unitPrice: 19.99 },
@@ -82,7 +85,10 @@ test("REQ-004: three lines at 21% VAT are rounded to the cent", () => {
 ```
 <!-- specgate:out-existing-test:end -->
 
-Esa mención es el enlace. La **matriz de trazabilidad** —la tabla que enlaza
+Esa mención es el enlace. Con nombrar solo `REQ-004` no basta: `apply` pide un
+test de cada escenario, y `SCN-002` dice cuál demuestra este test.
+
+La **matriz de trazabilidad** —la tabla que enlaza
 cada requisito con su escenario, su código y su test— se genera a partir de la
 especificación, las etiquetas de los escenarios y los archivos que mencionan
 cada id. Nadie la edita a mano, y no hay nada que registrar.
@@ -96,7 +102,7 @@ specgate apply REQ-004
 <!-- specgate:out-existing-apply:begin — generated; edit the source, not this block -->
 ```text
 $ specgate apply REQ-004
-  ◆ specgate · apply REQ-004   Implemented
+  ◆ specgate · apply REQ-004
 
   ✔  Specification   the gate, for REQ-004
   ✔  Tests           node --test
@@ -172,9 +178,9 @@ verde, y una pantalla a la que nadie podía llegar.
 
 | Ves | Significa | Haz |
 | --- | --- | --- |
-| `[TDD-1] Test artifact is TBD but status is 'Implemented'` | Ningún archivo nombra `REQ-004` | Pon el id en el nombre del test o en un comentario |
+| `[TDD-1] Test artifact is TBD but status is 'Implemented'` | Ningún archivo nombra `REQ-004` | Pon `REQ-004` y `SCN-002` en el nombre del test |
 | `not marked Implemented: the project's tests failed. [done_tests_failed]` | La suite está en rojo | Corrige el código o el ejemplo: decide cuál es el correcto |
-| `1 coverage finding(s) reported, not failed` | Un test nombra un escenario del requisito, no todos | Con el preset standard es una advertencia (`coverage` en `.specgate/gate.yaml`); nombra también los demás, o nombra solo el requisito |
+| `no test proves SCN-002 … [apply_scenario_not_proved]` | El test nombra el requisito, no su escenario | Nombra también `SCN-002`, en un test que compruebe lo que dice el escenario |
 | `has 1 requirement(s) not delivered yet … [archive_requirements_pending]` | Un requisito del change no está aplicado | Ejecuta el `apply` que nombra la línea fix, y después archiva de nuevo |
 
 ## Siguiente

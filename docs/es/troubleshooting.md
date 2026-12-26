@@ -1,4 +1,4 @@
-<!-- translation-of: d8dda2955c5a -->
+<!-- translation-of: bf6580ff4314 -->
 <!-- specgate:allow-placeholders — this guide quotes the {{VAR}} template syntax. -->
 
 # Resolución de problemas
@@ -19,8 +19,8 @@ specgate doctor
 
 | Códigos | Sección |
 | --- | --- |
-| `tests_not_configured`, `check_tests_failed`, `check_arch_failed`, `check_validate_failed`, `check_change_invalid`, `scenario_steps_unwritten`, `scenario_placeholder_step`, `scenario_not_covered`, `[TDD-1]`, `declared_artifact_missing`, `requirement_template_obligation`, `id_taken_on_base`, `matrix_stale` | [El gate](#el-gate) |
-| `apply_no_test`, `done_validate_failed`, `done_tests_failed`, `done_needs_clarification`, `archive_requirements_pending`, `archive_draft_not_ready` | [Apply y archive](#apply-y-archive) |
+| `tests_not_configured`, `check_tests_failed`, `check_arch_failed`, `check_validate_failed`, `check_change_invalid`, `scenario_steps_unwritten`, `scenario_placeholder_step`, `scenario_not_covered`, `scenario_not_proved`, `[TDD-1]`, `declared_artifact_missing`, `requirement_template_obligation`, `id_taken_on_base`, `matrix_stale` | [El gate](#el-gate) |
+| `apply_no_test`, `apply_scenario_not_proved`, `apply_no_scenario_ran`, `done_validate_failed`, `done_tests_failed`, `done_needs_clarification`, `archive_requirements_pending`, `archive_draft_not_ready` | [Apply y archive](#apply-y-archive) |
 | `D1`–`D12`, `draft_no_brief`, `draft_module_not_in_brief`, `draft_agent_failed`, `draft_agent_needs_git`, `draft_brief_text_lost`, `draft_brief_body_changed` | [Redacción](#redaccion) |
 | `T1`–`T9`, `ticket_*`, `pr_failed`, `change_overlap`, `change_id_clash`, `change_base_moved` | [Tickets](#tickets) |
 | `requirement_scenario_unrunnable`, `agent_rewrote_gate_command` | [Harness](#harness) |
@@ -77,6 +77,8 @@ a mano; corrige la fuente y deja que `specgate check` la regenere.
 | Código | Causa | Corrección |
 | --- | --- | --- |
 | `apply_no_test` | Ningún test nombra aún el requisito | Escribe primero el test y nombra `REQ-007` en él |
+| `apply_scenario_not_proved` | Un escenario no tiene test que lo nombre, o solo uno omitido | Escribe un test para cada escenario de la lista, nombrando `SCN-007a` |
+| `apply_no_scenario_ran` | El comando de los escenarios no ejecutó ninguno, o el proyecto no tiene runner | Corrige `bdd_cmd`, o etiqueta los escenarios con su requisito |
 | `done_validate_failed` | `apply` ejecutó el gate y falló; no se escribió nada | Corrige lo que se lista encima y vuelve a ejecutar `apply` |
 | `done_tests_failed` | Los tests fallaron durante `apply` | Corrígelos; `apply` no marca nada hasta que pasan |
 | `done_needs_clarification` | El requisito espera la respuesta a una pregunta abierta | Respóndela en `questions.md` y quita `Needs Clarification` de su trace |
@@ -105,6 +107,24 @@ cada una se explica en [Desde el brief de un cliente](from-a-brief.md#3-comprueb
 | `draft_agent_needs_git` | `--agent` solo funciona en un repositorio git | `git init`, o pega el prompt en tu agente |
 | "Undone — the agent wrote outside the draft" | El agente cambió archivos fuera del change | Nada que hacer: Specgate los revirtió |
 | `draft_brief_text_lost`, `draft_brief_body_changed` | El agente cambió el propio texto del brief | Nada que hacer: Specgate lo restauró; inténtalo de nuevo, o escríbelo tú |
+
+<a id="open-points"></a>
+
+### Puntos abiertos
+
+`open_points_unwritten`: la sección `## Open points` de discover.md está vacía, y el
+change no se aprueba hasta que diga lo que el encargo no dice, una línea por punto:
+
+```markdown
+- Q: Does asking again extend how long the code is valid? → Yes, from each message.
+- Assumed: a repeated code keeps its wrong attempts.
+- None: the request names every case.
+```
+
+Una pregunta necesita la respuesta de la persona tras la flecha
+(`approve_question_open`). `change approve` muestra lo demás a quien aprueba.
+Specgate no puede saber si la lista está completa. Un change sin la sección, o con un
+discover.md que nadie escribió, se aprueba con un aviso.
 
 ## Tickets
 
@@ -162,6 +182,9 @@ supervisión, un worktree de git por requisito. Consulta [El harness](harness.md
 | `requirement_scenario_unrunnable` | El escenario del requisito aún no puede ejecutarse | Escribe antes su archivo feature y sus pasos |
 | El intento terminó en `write-scope` | El agente editó la especificación con la que se le juzga | Nada que hacer: el intento se rechaza; corrige el prompt si se repite |
 | El intento terminó en `no-op` | El agente no escribió ningún archivo | Revisa los permisos de escritura del agente y su comando |
+| `git_settings_changed` | Una sesión cambió los hooks de git, `info/exclude` o ajustes `core.*`/`filter.*` | Míralos y restáuralos, y ejecuta de nuevo; instala los hooks en `setup_cmd:` |
+| `old_test_bent` | El intento, o la rama, cambió el test de un requisito entregado antes y, como estaba, falla con el código nuevo | Repara el código; para cambiar el requisito, aprueba un change que lo modifique |
+| `working_copy_changed` | Archivos de tu copia de trabajo cambiaron durante la sesión de un agente | Míralos si no fuiste tú; un [sandbox](harness-roles.md) mantiene fuera a los agentes |
 | `agent_rewrote_gate_command` | El agente cambió el script que ejecuta tu comando de tests | Rechazado; el comando del gate es parte del contrato |
 | El primer intento se gasta instalando dependencias | Un worktree nuevo no tiene `node_modules` | Deja el `--setup-cmd` por defecto, o fija tu comando de instalación |
 | Ya existe una rama `harness/REQ-…` | Una ejecución anterior | `--resume` para continuarla, o `--force` para empezar de nuevo |

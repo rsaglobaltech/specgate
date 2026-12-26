@@ -184,6 +184,14 @@ export function context({ bin, sandbox, tarball, flags }) {
       return dir;
     },
 
+    /** A test that runs and names what it proves. */
+    writeTest: (dir, rel, names) =>
+      write(
+        dir,
+        rel,
+        `const test = require("node:test");\nconst assert = require("node:assert");\nconst { total } = require("../src/orders");\n\ntest("${names}", () => assert.equal(total(12.345), 12.35));\n`
+      ),
+
     /**
      * Rewrite the obligation `new` and `req add` write into one a person would
      * write: the gate refuses to deliver the template (#67).

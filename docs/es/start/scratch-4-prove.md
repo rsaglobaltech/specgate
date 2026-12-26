@@ -1,4 +1,4 @@
-<!-- translation-of: 33e9556c2ea0 -->
+<!-- translation-of: e29dbd247ae2 -->
 # Desde cero · 4 — Demuéstralo
 
 > **La versión corta** de un proyecto nuevo, en seis comandos: [Empezar](../start.md). Esta página es el mismo paso en detalle, con la salida grabada.
@@ -27,7 +27,7 @@ specgate apply REQ-002
 <!-- specgate:out-scratch-apply:begin — generated; edit the source, not this block -->
 ```text
 $ specgate apply REQ-002
-  ◆ specgate · apply REQ-002   Implemented
+  ◆ specgate · apply REQ-002
 
   ✔  Specification   the gate, for REQ-002
   ✔  Tests           node --test
@@ -57,7 +57,7 @@ specgate apply REQ-004
 <!-- specgate:out-scratch-apply-blocked:begin — generated; edit the source, not this block -->
 ```text
 $ specgate apply REQ-004
-  ◆ specgate · apply REQ-004   Implemented
+  ◆ specgate · apply REQ-004
 
   ✖  REQ-004  not marked Implemented: REQ-004 is waiting for an answer (Needs Clarification).  [done_needs_clarification]
      fix: Answer the question that blocks it in its change's questions.md, remove `status="Needs Clarification"` from its `specgate:trace`, write its test, then run `specgate apply`.
@@ -100,12 +100,12 @@ specgate check
 $ specgate check
   ◆ specgate · check   court-bookings
 
-  ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls warning
+  ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls weakened
   ↻  docs/specs/actors.md regenerated from its sources
   ·  docs/specs/glossary.md does not define Member — archive adds them as rows to fill
   ·  Ids            not compared with a base — this is main, the base branch: nothing to compare with
   ✔  Specification   validate --strict
-  ✔  Tests           node --test
+  ✔  Tests           the whole suite cached — passed before on the same code (--no-cache runs it)
   ·  Architecture    not checked — specgate config set arch_cmd "<command>"
 
   ✔  Gate passed — the specification and `node --test`

@@ -1,0 +1,17 @@
+▶ dist/tests/unit/agent-commits.test.js
+✔ REQ-1001 SCN-1001a: a session that changed info/exclude stops the requirement (1237.650042ms)
+✔ REQ-1001 SCN-1001a: a session that changed info/attributes stops the requirement (1210.787959ms)
+✔ REQ-1001 SCN-1001a: a session that changed hooks/pre-commit stops the requirement (1214.417875ms)
+✔ REQ-1001 SCN-1001a: a session that changed core.excludesfile stops the requirement (1236.843625ms)
+✔ REQ-1001 SCN-1001a: a session that changed filter.x.clean stops the requirement (1237.991667ms)
+✔ REQ-1001: an adversary that changed a hook stops the requirement too (2246.393416ms)
+✔ REQ-1001: an agent check that changed a hook stops the requirement, and keeps the work (2361.614291ms)
+✔ REQ-1001: no other requirement is started on settings a session changed (1272.201417ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12207.717417

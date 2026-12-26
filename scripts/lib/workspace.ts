@@ -20,7 +20,10 @@ import {
   listDeltas,
 } from "../../packages/core/src/infrastructure/ChangeWorkspace";
 import { parseDelta } from "../../packages/core/src/domain/SpecParser";
-import { templateLayeredDesign } from "../../packages/core/src/domain/ChangeLayers";
+import {
+  templateLayeredDesign,
+  OPEN_POINTS_TEMPLATE,
+} from "../../packages/core/src/domain/ChangeLayers";
 import {
   CRITERIA,
   INTENT,
@@ -35,6 +38,7 @@ import { findCliRoot } from "./project-root";
 import { citedOperation, conformanceWarnings, memberCitations } from "./contracts";
 import { error, warning } from "./diagnostics";
 import type { Diagnostic } from "./diagnostics";
+import { liveSpawn } from "./live";
 
 /**
  * The repositories of a workspace, read from disk (ADR-0043). Every member is
@@ -89,11 +93,12 @@ export function loadWorkspace(dir: string): { ws: LoadedWorkspace | null; proble
 const CLI = () => path.join(findCliRoot(__dirname), "bin", "specgate.js");
 
 function cli(args: string[]): { status: number | null; stdout: string; stderr: string } {
-  const r = spawnSync(process.execPath, [CLI(), ...args], {
-    encoding: "utf8",
-    maxBuffer: 64 * 1024 * 1024,
-    env: { ...process.env, NO_COLOR: "1" },
-  });
+  const r = liveSpawn(
+    process.execPath,
+    [CLI(), ...args],
+    { encoding: "utf8", env: { ...process.env, NO_COLOR: "1" } },
+    { label: `specgate ${args.join(" ")}` }
+  );
   return { status: r.status, stdout: r.stdout || "", stderr: r.stderr || "" };
 }
 
@@ -762,7 +767,8 @@ export function openSubChange(
     .map((f) => path.join(changeDir, f))
     .find((f) => fs.existsSync(f));
   if (proposal) {
-    let text = fs.readFileSync(proposal, "utf8");
+    // REQ-1005: what is open is asked once, in the story's questions.md.
+    let text = fs.readFileSync(proposal, "utf8").replace(OPEN_POINTS_TEMPLATE, "");
     // REQ-342: the story itself, not a path this repository cannot open.
     const link =
       `\n> Part of the workspace story \`${ws.config.name}:${story}\` — ${title}. ` +

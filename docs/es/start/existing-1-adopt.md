@@ -1,4 +1,4 @@
-<!-- translation-of: 31de9e8c2f26 -->
+<!-- translation-of: adfc92257fd2 -->
 # Proyecto existente · 1 — Adopta sin tocar código
 
 > **La versión corta** de un proyecto existente, en seis comandos: [Empezar](../start.md). Esta página es el mismo paso en detalle, con la salida grabada.
@@ -8,9 +8,9 @@
 una sola línea de él, y un gate que pasa con tus tests existentes.
 <!-- specgate:endgoal -->
 
-**Antes de empezar:** Node.js 22 o posterior, un repositorio Git con un archivo
-de build (`package.json`, `pom.xml`, `build.gradle`, `go.mod`, `pyproject.toml`,
-`Cargo.toml`, …), y una suite de tests que pasa.
+**Antes de empezar:** Node.js 22 o posterior, un repositorio Git con tu código
+(Specgate lee su stack de `package.json`, `pom.xml`, `build.gradle`, `go.mod`,
+`pyproject.toml`, `requirements.txt`, `Cargo.toml`, …), y una suite de tests que pasa.
 
 El ejemplo es un pequeño servicio de facturación en Node con dos módulos
 (`src/invoices`, `src/customers`) y sus propios tests. Los proyectos Maven,
@@ -164,7 +164,7 @@ specgate check
 $ specgate check
   ◆ specgate · check   invoicing
 
-  ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls warning
+  ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls weakened
   ·  Ids            not compared with a base — this is main, the base branch: nothing to compare with
   ✔  Specification   validate --strict
   ✔  Tests           node --test

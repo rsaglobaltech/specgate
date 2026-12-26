@@ -256,3 +256,45 @@ export function applyTestCommand(
 ): string | undefined {
   return flag || harness.testCmdAffected || harness.testCmd;
 }
+
+/** The command `apply` runs, and the memory of the whole suite's last pass (tests-run-once REQ-989). */
+export interface SuiteMemory {
+  /** The whole suite passed on this very code: what `apply` would run is part of it. */
+  passed: boolean;
+  /** Tell it how the run ended; only a run of the whole suite is kept. */
+  keep(passed: boolean): void;
+}
+
+/**
+ * Whether `command`, which `apply` would run, needs to run. A template with
+ * `{files}` asks for part of the suite, so its whole answers for it; one with
+ * `{req}` may check something of that requirement the whole was never asked.
+ */
+export function suiteMemory(
+  projectDir: string,
+  opts: {
+    command: string;
+    /** `--test-cmd`, which wins over both settings. */
+    testCmd?: string;
+    noCache?: boolean;
+    harness: Partial<HarnessSettings>;
+  }
+): SuiteMemory {
+  const none: SuiteMemory = { passed: false, keep: () => undefined };
+  const whole = gateTestCommand((opts.testCmd ?? opts.harness.testCmd ?? "").trim());
+  if (!whole || !opts.command || opts.noCache) return none;
+  const template = applyTestCommand(opts.testCmd, opts.harness) || "";
+  const isWhole = opts.command === whole;
+  const isPart =
+    template.includes("{files}") && !/\{(?:req|scenario|feature_file)\}/.test(template);
+  if (!isWhole && !isPart) return none;
+  const files = projectFiles(projectDir);
+  if (!files) return none;
+  const fingerprint = suiteFingerprint(projectDir, whole, files);
+  return {
+    passed: suitePassed(projectDir, fingerprint),
+    keep: (passed) => {
+      if (isWhole) recordSuite(projectDir, fingerprint, passed);
+    },
+  };
+}

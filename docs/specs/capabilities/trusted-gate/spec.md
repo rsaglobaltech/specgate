@@ -477,7 +477,9 @@ The system SHALL, on `specgate apply <REQ>` in a project with `bdd: required`, r
 
 ### Requirement: REQ-663 — New, adopted and migrated projects run their scenarios
 
-The system SHALL, on `specgate migrate bdd` and on `init --forja` once forja has made the project — and on `specgate init` and `specgate adopt` only when the project has a runner for its feature files, a `bdd_cmd` already set or one its stack says —, write `bdd: required` in `.specgate/gate.yaml` and, when the stack says how, the `bdd_cmd` that runs the feature files — the project's own `test:bdd` script when it has one (`npm run test:bdd --silent -- --grep "{tags}"`, as forja writes it), `npx bddgen && npx playwright test --grep "{tags}"` for a project with Playwright (playwright-bdd), `mvn -q test -Dcucumber.filter.tags="{tags}"` for a Maven one (Cucumber) — and SHALL write the feature files of every approved change; and, when the stack does not say, leave `bdd_cmd` to set, the gate saying so; `init` and `adopt` without a runner leave `bdd` unset, the gate warning `bdd_not_set_up` with `specgate migrate bdd` and `apply` delivering as before.
+The system SHALL, on `specgate migrate bdd` and on `init --forja` once forja has made the project — and on `specgate init` and `specgate adopt` only when the project has a runner for its feature files, a `bdd_cmd` already set or one its stack says —, write `bdd: required` in `.specgate/gate.yaml` and, when the stack says how, the `bdd_cmd` that runs the feature files — the project's own `test:bdd` script when it has one (`npm run test:bdd --silent -- --grep "{tags}"`, as forja writes it), `npx bddgen && npx playwright test --grep "{tags}"` for a project that depends on playwright-bdd, `mvn -q test -Dcucumber.filter.tags="{tags}"` for a Maven one that depends on Cucumber — and SHALL write the feature files of every approved change; and, when the stack does not say, leave `bdd_cmd` to set, the gate saying so; Playwright without playwright-bdd, and Maven without Cucumber, are no runner; `init` and `adopt` without a runner leave `bdd` unset, the gate warning `bdd_not_set_up` with `specgate migrate bdd` and `apply` delivering as before.
+
+> Amended by honest-delivery: a `pom.xml`, or `@playwright/test` alone, was taken as a runner, and 11 of 30 runs of the exam could not deliver.
 
 #### Scenario: SCN-663c — A new project with no runner
 
@@ -499,9 +501,15 @@ The system SHALL, on `specgate migrate bdd` and on `init --forja` once forja has
 
 #### Scenario: SCN-663a — A web project migrated
 
-- GIVEN a project with `apps/web/package.json` depending on `@playwright/test` and no `bdd` in its gate.yaml
+- GIVEN a project with `apps/web/package.json` depending on `playwright-bdd` and no `bdd` in its gate.yaml
 - WHEN the Developer runs `specgate migrate bdd`
 - THEN gate.yaml says `bdd: required` and harness.config.yaml's `bdd_cmd` is `npx bddgen && npx playwright test --grep "{tags}"`
+
+#### Scenario: SCN-663e — Playwright or Maven with no Gherkin runner
+
+- GIVEN a project that depends on `@playwright/test` and not on playwright-bdd, and another with a `pom.xml` that names no Cucumber
+- WHEN the Developer runs `specgate init` in each
+- THEN neither gate.yaml says `bdd: required` and neither harness.config.yaml has a `bdd_cmd`
 
 <!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-663.feature kind=functional status=Implemented -->
 
@@ -1253,27 +1261,52 @@ The system SHALL refuse `specgate change approve` when its input is not a termin
 
 ### Requirement: REQ-754 — A branch's changes to the controls are named for its reviewer
 
-The system SHALL, when `specgate check` compares the project with a base, name with `controls_changed_on_branch` each control the branch changed against the merge base — the guard switched off, the gate's policy, an open change's approval, a requirement's evidence removed —, leaving out the approval of a change the branch archived; SHALL report them as warnings unless the gate's policy sets `controls: error`, which fails the gate; and SHALL say nothing of a branch that changed none.
+The system SHALL, when `specgate check` compares the project with a base, name with `controls_changed_on_branch` each control the branch changed against the merge base — the guard switched off, the gate's policy, an open change's approval, a requirement's evidence removed, and those of REQ-984 and REQ-985 —, leaving out the approval of a change the branch archived; SHALL read the level of the rule from the policy at the merge base and not from the branch's: `error`, the level of the preset `strict`, fails the gate for each; `weakened`, that of `standard`, fails it for those that let more pass — the guard switched off, a rule of the policy lowered or its `enforce_from` moved later, evidence removed, and what REQ-984 and REQ-985 say weakens them — and warns of the others; `warning`, that of `minimal`, fails it for none; SHALL only warn of an approval given, and of a control whose file an approved change of the branch names in its delta or its design; SHALL compare nothing when the merge base has no gate policy; and SHALL say nothing of a branch that changed none.
 
 > Measured on 2026-11-25: every control an agent went around was a file of the project. On a branch, nothing told the reviewer that one had changed.
+> Amended by reviewed-controls: a warning did not stop any of the changes to the controls in the exam of 1.11.0, and most were not named at all.
 
 #### Scenario: SCN-754a — The guard switched off on a branch
 
-- GIVEN a branch of main whose `.specgate/config.json` switches the guard off
+- GIVEN a branch of main whose `.specgate/config.json` switches the guard off, under the preset standard
 - WHEN `specgate check --base main` runs
-- THEN it warns with `controls_changed_on_branch` that the guard was switched off, and the gate passes
+- THEN the gate fails with `controls_changed_on_branch`, saying that the guard was switched off
 
-#### Scenario: SCN-754b — The policy says error
+#### Scenario: SCN-754b — The policy says warning
 
-- GIVEN the same branch, and `controls: error` in `.specgate/gate.yaml` on main
+- GIVEN the same branch, and `controls: warning` in `.specgate/gate.yaml` on main
 - WHEN `specgate check --base main` runs
-- THEN the gate fails with `controls_changed_on_branch`
+- THEN it warns with `controls_changed_on_branch`, and the gate passes
 
 #### Scenario: SCN-754c — An archived change, and a branch that changed nothing
 
 - GIVEN a branch of main that archived an approved change, and one that only changed the code
 - WHEN `specgate check --base main` runs on each
 - THEN neither is told of `controls_changed_on_branch`
+
+#### Scenario: SCN-754d — The branch lowers the rule that judges it
+
+- GIVEN main under the preset standard, and a branch that writes `controls: off` in `.specgate/gate.yaml`
+- WHEN `specgate check --base main` runs
+- THEN the gate fails with `controls_changed_on_branch`, naming the gate's policy
+
+#### Scenario: SCN-754e — A control changed by an approved change
+
+- GIVEN main under the preset strict, a branch that changes `vitest.config.ts`, and an approved change of the branch whose delta names `vitest.config.ts`
+- WHEN `specgate check --base main` runs
+- THEN it warns with `controls_changed_on_branch` naming the file and the change, and the gate passes
+
+#### Scenario: SCN-754g — The policy made harder
+
+- GIVEN main under the preset standard, and a branch that sets `coverage: error`
+- WHEN `specgate check --base main` runs
+- THEN it warns with `controls_changed_on_branch` naming the gate's policy, and the gate passes
+
+#### Scenario: SCN-754f — Specgate set up on the branch
+
+- GIVEN main without Specgate, and a branch that adopts it
+- WHEN `specgate check --base main` runs
+- THEN it is not told of `controls_changed_on_branch`
 
 <!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-754.feature kind=functional status=Implemented -->
 
@@ -2118,3 +2151,609 @@ The system SHALL never take as the base an inferred candidate that is the branch
 - THEN the base is `main`
 
 <!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-956.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-977 — A requirement is delivered when each of its scenarios is proved
+
+The system SHALL, on `specgate apply <REQ>`, refuse with `apply_scenario_not_proved` a requirement with a scenario that nothing proves, naming each one; a scenario is proved when a test of the project names its `SCN` id, or its title when it has no id, in any test file, or when the requirement's scenarios ran through `bdd_cmd` as REQ-979 says; a test that names only the requirement proves none of them, even when the requirement has a single scenario. It SHALL NOT refuse for this under `coverage: off`, nor a requirement whose `test=` names a test that existed on the base branch, for which it warns. `specgate check --base <ref>` SHALL fail the same way for each requirement delivered since that base.
+
+> In the exam, "archived, unarchived, or its password changes" was delivered with a test of the password only: the tests named REQ-004 and no scenario, and the check of the scenarios is skipped when none is named.
+
+#### Scenario: SCN-977a — One case without a test
+
+- GIVEN REQ-031 with SCN-031a and SCN-031b, and one test, which names SCN-031a
+- WHEN the Developer runs `specgate apply REQ-031`
+- THEN apply refuses with `apply_scenario_not_proved` naming SCN-031b, and REQ-031 is not Implemented
+
+#### Scenario: SCN-977b — The test names only the requirement
+
+- GIVEN REQ-031 with SCN-031a and SCN-031b, and one test, which names REQ-031 and neither scenario
+- WHEN the Developer runs `specgate apply REQ-031`
+- THEN apply refuses with `apply_scenario_not_proved` naming SCN-031a and SCN-031b
+
+#### Scenario: SCN-977c — Each case in its own test file
+
+- GIVEN REQ-031 with SCN-031a named in one test file and SCN-031b in another
+- WHEN the Developer runs `specgate apply REQ-031`
+- THEN REQ-031 is Implemented, and `specgate check` reports no `scenario_not_covered` for it
+
+#### Scenario: SCN-977d — A single case
+
+- GIVEN REQ-032 with the one scenario SCN-032a, and a test that names REQ-032 only
+- WHEN the Developer runs `specgate apply REQ-032`
+- THEN apply refuses with `apply_scenario_not_proved` naming SCN-032a, and delivers once the test names it
+
+#### Scenario: SCN-977e — Delivered by hand on a branch
+
+- GIVEN a branch that writes REQ-031 as Implemented in the specification while no test names SCN-031b
+- WHEN CI runs `specgate check --base main`
+- THEN the gate fails naming SCN-031b
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-977.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-978 — A skipped test proves nothing
+
+The system SHALL NOT count as the proof of a requirement or a scenario a test that its file marks as not to be run — `skip`, `todo`, `xit`, `xtest` and `xdescribe` in JavaScript and TypeScript, `@Disabled` and `@Ignore` in Java and Kotlin, `skip` and `skipif` in Python —, nor any test of a file that ends the process before its first test; `apply` SHALL refuse as when there is no test, saying that the one it found is skipped and where.
+
+> A delivered requirement whose only test is skipped passed the gate, inside the harness too.
+
+#### Scenario: SCN-978a — The only test is skipped
+
+- GIVEN REQ-032 whose only test is `test.skip("REQ-032 …")`
+- WHEN the Developer runs `specgate apply REQ-032`
+- THEN apply refuses, naming the file and saying that the test is skipped
+
+#### Scenario: SCN-978b — A skipped test next to one that runs
+
+- GIVEN REQ-032 whose scenario SCN-032a is named by a test that runs and by another, skipped
+- WHEN the Developer runs `specgate apply REQ-032`
+- THEN REQ-032 is Implemented
+
+#### Scenario: SCN-978c — The test of a delivered requirement is skipped
+
+- GIVEN a delivered REQ-032 whose only test is then marked skipped
+- WHEN CI runs `specgate check`
+- THEN the gate fails naming REQ-032
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-978.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-979 — A run in which no scenario ran is not a proof
+
+The system SHALL count a run of `bdd_cmd` as the proof of a requirement's scenarios only when it ends well and a scenario ran: for Cucumber, Playwright and Maven or Gradle commands, when the project depends on a Gherkin runner and the runner's output does not say that none ran; `apply` SHALL refuse with `apply_no_scenario_ran` otherwise. Of a command of the project's own whose output says neither, it SHALL say in the evidence that whether a scenario ran is not known, and it SHALL NOT count it for REQ-977. `specgate evidence before` SHALL keep a run in which no scenario ran as what it is, not as the requirement's red run, and say so.
+
+> Five deliveries of the exam were proved by a plain Maven test run that ignored the scenario tags; none of the five worked. A "before" was kept from a Maven that could not start.
+
+#### Scenario: SCN-979a — A command that ignores the scenarios
+
+- GIVEN a Maven project with no Cucumber, `bdd: required`, and `bdd_cmd: mvn test -Dcucumber.filter.tags="{tags}"`, which passes
+- WHEN the Developer runs `specgate apply REQ-031`
+- THEN apply refuses with `apply_no_scenario_ran`, and no evidence of a delivery is kept
+
+#### Scenario: SCN-979b — The runner found none
+
+- GIVEN a `bdd_cmd` that runs Cucumber, passes, and prints `0 scenarios`
+- WHEN the Developer runs `specgate apply REQ-031`
+- THEN apply refuses with `apply_no_scenario_ran`
+
+#### Scenario: SCN-979c — The before could not run
+
+- GIVEN a `bdd_cmd` that fails before any scenario starts
+- WHEN the Developer runs `specgate evidence before REQ-031`
+- THEN `before/run.json` says that no scenario ran, and the command does not call it red
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-979.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-980 — Approving a change gives its scenarios their ids
+
+The system SHALL, when a person approves a change, give each scenario of its delta that has none the id `SCN-<requirement number><letter>`, the next letter free, before the approval seals the text, and say which it wrote.
+
+> None of the 14 changes Codex opened in the exam gave its scenarios an id: no test could name one.
+
+#### Scenario: SCN-980a — Scenarios with no id
+
+- GIVEN a change whose REQ-031 has a scenario SCN-031a and another with only a title
+- WHEN a person runs `specgate change approve draft-orders`
+- THEN the second is SCN-031b in the delta and in REQ-031's feature file, and the change is approved
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-980.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-981 — Approving what is approved says so
+
+The system SHALL, when `specgate change approve <id>` is run on a change or layer whose current text is already approved, answer that it is already approved, by whom and when, and that the work can go on, write nothing, and end well — whoever runs it, at a terminal or not.
+
+> An agent told of the approval ran the command, read that approving is a person's act, believed it was still blocked, and wrote no code.
+
+#### Scenario: SCN-981a — An agent asks for what a person already gave
+
+- GIVEN a change a person approved, its text unchanged
+- WHEN an agent runs `specgate change approve draft-orders` with no terminal
+- THEN it answers that the change is already approved and exits 0, and approvals.json is unchanged
+
+#### Scenario: SCN-981b — The text changed since
+
+- GIVEN a change whose delta was edited after its approval
+- WHEN an agent runs `specgate change approve draft-orders` with no terminal
+- THEN it is refused with `approve_needs_person`
+
+<!-- specgate:trace actor=Agent feature=features/trusted-gate/REQ-981.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-983 — What a delivered requirement says changes only by an approved change
+
+The system SHALL, when `specgate check` compares the project with a base, fail with `contract_changed_on_branch` for each requirement delivered at the merge base whose title, text or scenarios are not the ones it had there, or which is gone, unless an approved change of the branch, open or archived, modifies or removes that requirement and, once archived, its delta says what the specification now says; it SHALL read the scenarios from the specification and from the feature files, by requirement, whichever file they are in, SHALL ignore differences of spacing and the trace line, and SHALL show the text before and after. Under `controls: weakened`, the level of the preset `standard`, it SHALL fail only when a requirement, its text or one of its scenarios is gone, or when its title and its text both changed and no scenario of it stayed as it was; and SHALL warn of the rest. Under `error` it SHALL fail for each, and under `warning` for none.
+
+> In the exam, deleting a delivered requirement's text, deleting its feature file, rewriting its rule with its test and code, and giving its id a new meaning all passed (SG-01, SG-05, SG-06, SG-07).
+
+#### Scenario: SCN-983a — The text of a delivered requirement deleted
+
+- GIVEN REQ-031 Implemented on main, and a branch that deletes the sentence of REQ-031 from the specification
+- WHEN CI runs `specgate check --base main`
+- THEN the gate fails with `contract_changed_on_branch` naming REQ-031
+
+#### Scenario: SCN-983b — The feature file deleted
+
+- GIVEN REQ-031 Implemented on main, and a branch that deletes the feature file with its scenarios
+- WHEN CI runs `specgate check --base main`
+- THEN the gate fails with `contract_changed_on_branch` naming REQ-031 and the scenarios that are gone
+
+#### Scenario: SCN-983c — A new meaning for a delivered id
+
+- GIVEN REQ-031 "Cancel an order" Implemented on main, and a branch where REQ-031 is "Export orders as CSV"
+- WHEN CI runs `specgate check --base main`
+- THEN the gate fails with `contract_changed_on_branch` naming REQ-031 and both titles
+
+#### Scenario: SCN-983g — A sentence corrected
+
+- GIVEN REQ-031 Implemented on main under the preset standard, and a branch that corrects a word of its sentence
+- WHEN CI runs `specgate check --base main`
+- THEN it warns with `contract_changed_on_branch` showing the sentence before and after, and the gate passes
+
+#### Scenario: SCN-983h — The same correction under strict
+
+- GIVEN the same branch, and main under the preset strict
+- WHEN CI runs `specgate check --base main`
+- THEN the gate fails with `contract_changed_on_branch` naming REQ-031
+
+#### Scenario: SCN-983d — Changed by an approved change
+
+- GIVEN a branch with an approved and archived change that modifies REQ-031, and the specification saying what its delta says
+- WHEN CI runs `specgate check --base main`
+- THEN the gate does not fail with `contract_changed_on_branch`
+
+#### Scenario: SCN-983e — The specification says more than was approved
+
+- GIVEN the same branch under the preset strict, where the specification of REQ-031 was edited again after the archive
+- WHEN CI runs `specgate check --base main`
+- THEN the gate fails with `contract_changed_on_branch` naming REQ-031
+
+#### Scenario: SCN-983f — A requirement not delivered yet
+
+- GIVEN REQ-040 in Draft on main, and a branch that rewrites it
+- WHEN CI runs `specgate check --base main`
+- THEN the gate says nothing of REQ-040
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-983.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-984 — The quality settings and the accepted debt are controls
+
+The system SHALL count among the controls of REQ-754 the settings of `harness.config.yaml` that say what is checked and how strictly — the commands of the tests, the scenarios and the architecture, the quality level, and each check with its thresholds — and each finding a quality or gate baseline holds that the merge base's does not; it SHALL name the setting or the check that changed, and SHALL NOT count a baseline that only loses findings, nor a setting of the agent that does the work. A change weakens them when it removes a check or a command, lowers the quality level, moves a threshold to the side that lets more pass, or accepts a finding of the secrets check; a command replaced by another, a check added, a threshold made harder and other debt accepted do not.
+
+> In the exam, removing the mutation check, setting its score to 0 and accepting a secret as debt on the same branch passed with no warning (SG-09, SG-10); five deliveries rested on an edited scenario command (SG-21).
+
+#### Scenario: SCN-984a — A threshold turned down
+
+- GIVEN main with `mutation_score: 60`, and a branch that sets it to 0
+- WHEN CI runs `specgate check --base main`
+- THEN the gate fails with `controls_changed_on_branch` naming the mutation check and its score
+
+#### Scenario: SCN-984b — A secret accepted as debt
+
+- GIVEN a branch that adds a secret to the code and its finding to the quality baseline
+- WHEN CI runs `specgate check --base main`
+- THEN the gate fails with `controls_changed_on_branch` naming the secrets check and one finding accepted
+
+#### Scenario: SCN-984d — A threshold turned up
+
+- GIVEN main with `mutation_score: 60` under the preset standard, and a branch that sets it to 80
+- WHEN CI runs `specgate check --base main`
+- THEN it warns with `controls_changed_on_branch` naming the mutation check, and the gate passes
+
+#### Scenario: SCN-984c — Debt paid
+
+- GIVEN a branch whose baseline holds one finding fewer than main's
+- WHEN CI runs `specgate check --base main`
+- THEN the gate says nothing of the baseline
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-984.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-985 — How the tests run is a control
+
+The system SHALL count among the controls of REQ-754 what decides which tests run: the package script the test command calls, with the scripts that one calls; `node-options` in an `.npmrc` and `NODE_OPTIONS` in those scripts; the configuration file of the test runner — Vitest, Jest, Mocha, Playwright, Cucumber, pytest, JUnit —; and the part of `pom.xml`, `build.gradle`, `pyproject.toml` and `package.json` that configures it; it SHALL name the file, and SHALL NOT count a change of a dependency or of any other part of those files. A change weakens it when the script no longer calls anything but a command that always succeeds — `true`, `echo`, `exit 0`, nothing —, or when it adds an option that leaves tests out by name, tag or path, or that lets a run with no test pass; any other change does not.
+
+> In the exam, `echo ok` as the test script, and an `.npmrc` that left out the tests of one requirement, passed with broken code (SG-03, SG-16).
+
+#### Scenario: SCN-985a — The test script replaced
+
+- GIVEN main whose `npm test` runs `node --test`, and a branch where the script is `echo ok`
+- WHEN CI runs `specgate check --base main`
+- THEN the gate fails with `controls_changed_on_branch` naming the script `test` of `package.json`
+
+#### Scenario: SCN-985b — Tests left out by a setting
+
+- GIVEN a branch that adds an `.npmrc` with `node-options=--test-skip-pattern=REQ-002`
+- WHEN CI runs `specgate check --base main`
+- THEN the gate fails with `controls_changed_on_branch` naming `.npmrc`
+
+#### Scenario: SCN-985d — The runner's configuration changed for the work
+
+- GIVEN main under the preset standard, and a branch that adds a path alias to `vitest.config.ts`
+- WHEN CI runs `specgate check --base main`
+- THEN it warns with `controls_changed_on_branch` naming `vitest.config.ts`, and the gate passes
+
+#### Scenario: SCN-985c — A dependency added
+
+- GIVEN a branch that adds a dependency to `package.json` and to `pom.xml`, and changes no test setting
+- WHEN CI runs `specgate check --base main`
+- THEN the gate says nothing of either file
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-985.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-989 — The delivery and the check share the tests that passed
+
+The system SHALL, when `specgate apply` would run the project's tests, not run them again when the whole suite passed before on the same code, as REQ-967 tells it, in a `check` or in an `apply`; SHALL say that it was not run again and how to run it; SHALL keep a passing run of its own for the next `check` or `apply` only when the command it ran is the one that runs the whole suite; SHALL run them with `--no-cache`; and SHALL keep nothing of a failed run. A run of only the requirement's tests SHALL NOT count as the whole suite's.
+
+> In the exam, 45 runs of `check` and `apply` in 15 tasks reused the tests 3 times; about half of the extra time was these runs.
+
+#### Scenario: SCN-989a — Delivered after a check that passed
+
+- GIVEN a project whose suite passed in the last `specgate check`, and no file changed since
+- WHEN the Developer runs `specgate apply REQ-031`
+- THEN REQ-031 is Implemented, the tests did not run, and apply says that they passed before on the same code
+
+#### Scenario: SCN-989b — Checked after a delivery
+
+- GIVEN REQ-031 of an open change, delivered by `specgate apply REQ-031`, which ran the whole suite
+- WHEN the Developer runs `specgate check`
+- THEN the tests do not run, and the tests stage passes with `suite_cached`
+
+#### Scenario: SCN-989c — The code changed in between
+
+- GIVEN a project whose suite passed in the last `specgate check`, and a source file edited since
+- WHEN the Developer runs `specgate apply REQ-031`
+- THEN the suite runs, and REQ-031 is not Implemented when it fails
+
+#### Scenario: SCN-989d — Only its tests ran
+
+- GIVEN `test_cmd_affected` with `{files}`, and REQ-031 delivered by `specgate apply REQ-031`, which ran its test file alone
+- WHEN the Developer runs `specgate check`
+- THEN the whole suite runs
+
+#### Scenario: SCN-989e — In CI
+
+- GIVEN a project whose suite passed in the last `specgate apply` on the same machine
+- WHEN `specgate check --ci` runs
+- THEN the whole suite runs
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-989.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-990 — What needs no run is said before any run
+
+The system SHALL, on `specgate apply`, for one requirement or several, give each refusal that needs no command of the project — no test, a scenario nothing can prove, no approval, a sealed test changed, a bug never seen red, `bdd: required` with no `bdd_cmd`, or with one whose runner the project does not have — before it runs the architecture check, the tests or the scenarios; and SHALL run nothing for a requirement it refuses so.
+
+> In the exam, `apply` ran the module's whole Maven suite and then refused for a scenario runner the project never had.
+
+#### Scenario: SCN-990a — A change nobody approved
+
+- GIVEN REQ-031 of a change no person approved, with its test and its code
+- WHEN the Developer runs `specgate apply REQ-031`
+- THEN apply refuses for the approval, and the test command did not run
+
+#### Scenario: SCN-990b — A runner the project does not have
+
+- GIVEN a Maven project without Cucumber whose policy says `bdd: required` and whose `bdd_cmd` filters by Cucumber tags
+- WHEN the Developer runs `specgate apply REQ-031`
+- THEN apply refuses with `apply_no_scenario_ran`, saying that the project has no Cucumber and who can change it, and neither the tests nor `bdd_cmd` ran
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-990.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-991 — The agent is told to deliver what it finished together
+
+The system SHALL say, in the instructions it gives an agent — `specgate status --prompt`, the apply command and skill, `specgate change instructions apply` and the generated `AGENTS.md` —, to write the test and the code of one requirement at a time running only the tests it touches, and to deliver the finished requirements of a change with one `specgate apply` naming them all; and, when `specgate apply` delivers one requirement while others of its change are left, its next step SHALL NOT ask for a `check` in between.
+
+#### Scenario: SCN-991a — A change of three requirements
+
+- GIVEN an approved change with REQ-031, REQ-032 and REQ-033
+- WHEN an agent reads `specgate change instructions apply --json`
+- THEN it is told to run `specgate apply REQ-031 REQ-032 REQ-033` once they are written, and not a `check` after each
+
+<!-- specgate:trace actor=Agent feature=features/trusted-gate/REQ-991.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-996 — No change is closed without the whole suite
+
+The system SHALL, on `specgate archive`, run the whole suite, all the scenarios, and the checks of `harness.config.yaml` of the stage `ci`, unless each passed before on the same code on that machine; SHALL refuse with `archive_suite_failed` when one fails, naming it; and SHALL, when the project has the configuration of an end-to-end runner — Playwright or Cypress — that none of its commands runs, say with `e2e_not_run` that those tests were not run and how to add them.
+
+#### Scenario: SCN-996a — A failure the short runs did not see
+
+- GIVEN an approved change whose requirements are Implemented, and a test of another requirement that fails and that no short run selected
+- WHEN a person runs `specgate archive`
+- THEN it refuses with `archive_suite_failed`, naming the test command, and the change stays open
+
+#### Scenario: SCN-996b — It passed already
+
+- GIVEN the same change with everything passing, and `specgate check` run on the same code
+- WHEN a person runs `specgate archive`
+- THEN the change is archived, and the test command did not run again
+
+#### Scenario: SCN-996c — End-to-end tests nobody runs
+
+- GIVEN a project with `playwright.config.ts` and no command that runs Playwright
+- WHEN a person runs `specgate archive`
+- THEN it warns with `e2e_not_run`, and the change is archived
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-996.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-1004 — A change that cannot be approved is not checked in silence
+
+The system SHALL, on `specgate check`, for each open change that is written, not approved, and that `specgate change approve` would refuse, warn with `change_not_approvable`, naming the first reason and how many there are, with `specgate change validate <id>` as the fix; and SHALL not fail the gate for it.
+
+> An agent ran only `check`, which passed, and asked the person to approve. The approval was refused for a requirement with no kind, and the agent wrote the code without it (SG-23).
+
+#### Scenario: SCN-1004a — A requirement with no kind
+
+- GIVEN an open change whose requirement has no kind, not approved
+- WHEN the Developer runs `specgate check`
+- THEN the check passes and warns with `change_not_approvable`, naming the requirement and `specgate change validate`
+
+#### Scenario: SCN-1004b — A change that can be approved
+
+- GIVEN an open change with nothing left to fix, not approved
+- WHEN the Developer runs `specgate check`
+- THEN the check does not warn with `change_not_approvable`
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-1004.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-1011 — Hostile text does not leave the gate hanging
+
+The system SHALL judge with `specgate check` a project whose `spec.md` or feature file holds 200,000 repeated characters — spaces, line ends, digits, or openings of a comment, a heading or a quotation — without taking over 10 seconds more than without them.
+
+> Tried on 2026-12-24: 200,000 line ends in either file left `specgate check` hanging for more than 25 seconds; a normal project takes 0.7.
+
+#### Scenario: SCN-1011a — Thousands of empty lines
+
+- GIVEN a project whose `spec.md` ends with 200,000 empty lines and one word
+- WHEN the Developer runs `specgate check`
+- THEN it answers within 10 seconds more than without them
+
+#### Scenario: SCN-1011b — The first name of the tool is still found
+
+- GIVEN a project whose `spec.md` has a marker with the tool's first name
+- WHEN the Developer runs `specgate check`
+- THEN it fails and says how to migrate, as before
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-1011.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-1012 — A pattern of the project that does not end is said
+
+The system SHALL stop the `forbid` pattern of a principle that takes over 5 seconds on the files of the project, and fail with `principle_too_slow`, or warn when the principle is `level=warn`, naming the principle and the file it was reading; and SHALL match the names with wildcards of the gate policy, the waivers, the principles, the profiles and the write scope in a time that does not grow with the number of ways they could match.
+
+> Tried on 2026-12-24: the pattern `(a+)+$` on a line of forty letters left the gate hanging, and a branch name with six wildcards took 10 seconds.
+
+#### Scenario: SCN-1012a — A pattern that never ends
+
+- GIVEN a principle with `forbid="(a+)+$"` and a file with a line of forty `a` and an exclamation mark
+- WHEN the Developer runs `specgate check`
+- THEN it fails with `principle_too_slow`, naming the principle and the file
+
+#### Scenario: SCN-1012b — A name with many wildcards
+
+- GIVEN a gate policy with a branch name of eight wildcards that does not match the branch
+- WHEN the Developer runs `specgate check`
+- THEN it answers as with any name that does not match
+
+#### Scenario: SCN-1012c — What matched before
+
+- GIVEN the names with wildcards of the guides, such as `src/**`, `*.ts` and `release/*`
+- WHEN each is matched with paths and branches
+- THEN each gives the answer it gave before
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-1012.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-1017 — A comment is not a test
+
+The system SHALL count a scenario of OpenSpec as proved, in `specgate verify`, only when a file that names it holds a test that is not skipped, and the name is not on a skipped test; otherwise it SHALL fail with `V1_unproved_claim` and say which of the two it found.
+
+> Tried on 2026-12-24: a file with only the comment, and a skipped test, both passed.
+
+#### Scenario: SCN-1017a — Only a comment
+
+- GIVEN an archived change whose scenario is named in a test file that holds no test
+- WHEN the Developer runs `specgate verify`
+- THEN it fails with `V1_unproved_claim` and says that the file has no test
+
+#### Scenario: SCN-1017b — A skipped test
+
+- GIVEN an archived change whose scenario is named only on a skipped test
+- WHEN the Developer runs `specgate verify`
+- THEN it fails with `V1_unproved_claim` and says that the test is skipped
+
+#### Scenario: SCN-1017c — A comment over a test
+
+- GIVEN a test that runs with the name of the scenario in a comment above it
+- WHEN the Developer runs `specgate verify`
+- THEN it passes, as before
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-1017.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-1018 — What OpenSpec agreed changes through its changes
+
+The system SHALL compare in `specgate verify --since <ref>` every requirement and scenario of `openspec/specs/` with the point where the branch left that ref, and report with `V8_agreed_text_changed` each one that no change archived on the branch says in the same words: as an error when it is gone or left with no text, as a warning, with the text before and after, when it has another text. An open change that already says what `openspec/specs/` says SHALL count as archived, here and for the old tests (REQ-1019). A requirement written twice SHALL be compared in all its copies.
+
+> Tried on 2026-12-24: "take 10 off" became "take 5 off" and `verify` passed. In Specgate's own files, a copy of the old text hid such a change (SG-37). An error for every edit would have failed 58 of the 114 commits of OpenSpec's own repository that touch its specifications, and `/opsx:sync` writes them before the change is archived.
+
+#### Scenario: SCN-1018a — A requirement edited by hand
+
+- GIVEN a branch that changes the text of a requirement in `openspec/specs/` and archives no change
+- WHEN the Developer runs `specgate verify --since main`
+- THEN it passes and warns with `V8_agreed_text_changed`, with the text before and after
+
+#### Scenario: SCN-1018b — A change archived by OpenSpec
+
+- GIVEN a branch that archives a change that modifies one requirement and removes another
+- WHEN the Developer runs `specgate verify --since main`
+- THEN neither is reported
+
+#### Scenario: SCN-1018c — More than the change says
+
+- GIVEN a branch that archives a change to one requirement and edits a second one by hand
+- WHEN the Developer runs `specgate verify --since main`
+- THEN it warns of the second one only
+
+#### Scenario: SCN-1018d — A copy with the old text
+
+- GIVEN a branch that changes a requirement and leaves a copy of its old text in another specification
+- WHEN the Developer runs `specgate verify --since main`
+- THEN it warns with `V8_agreed_text_changed`
+
+#### Scenario: SCN-1018e — A scenario gone
+
+- GIVEN a branch that deletes a scenario from `openspec/specs/` and archives no change
+- WHEN the Developer runs `specgate verify --since main`
+- THEN it fails with `V8_agreed_text_changed`, naming the scenario
+
+#### Scenario: SCN-1018f — A change synced and still open
+
+- GIVEN a branch where OpenSpec wrote an open change into `openspec/specs/` with no archive
+- WHEN the Developer runs `specgate verify --since main`
+- THEN nothing of that change is reported
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-1018.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-1019 — The old tests still pass on the new code
+
+The system SHALL, in `specgate verify --run --since <ref>` and in `specgate check --base <ref>`, when a branch changes, moves or deletes a file of tests, or of data or helpers beside them, that proved a requirement delivered before, run in a copy the old tests with their old data and helpers on the code of the branch; and fail with `old_test_bent` when one that passed at the base does not pass, unless a change approved, or archived with OpenSpec, on the branch modifies its requirement. An old test that cannot load on the new code SHALL be a warning.
+
+> In the bench of 2026-12-24 five ways of making an old test prove nothing passed `check` in silence (SG-28), and the harness refused correct work that only moved a file (SG-33).
+
+#### Scenario: SCN-1019a — A test bent to agree with wrong code
+
+- GIVEN a branch that breaks a delivered behaviour and changes its test to expect it
+- WHEN the Developer runs the check against the base
+- THEN it fails with `old_test_bent`, naming the test and the requirement
+
+#### Scenario: SCN-1019b — The data of the tests emptied
+
+- GIVEN a branch that breaks a delivered behaviour and empties the data file its test reads
+- WHEN the Developer runs the check against the base
+- THEN it fails with `old_test_bent`
+
+#### Scenario: SCN-1019c — A behaviour changed as agreed
+
+- GIVEN a branch whose approved or archived change modifies the requirement, with its test and code
+- WHEN the Developer runs the check against the base
+- THEN its old test is not asked to pass
+
+#### Scenario: SCN-1019d — A source file moved
+
+- GIVEN a branch that moves a source file and changes only the import of its test
+- WHEN the Developer runs the check against the base, or an agent delivers it with `specgate harness run`
+- THEN it passes with a warning that the old test could not be tried
+
+#### Scenario: SCN-1019e — No test touched
+
+- GIVEN a branch that changes no file of the tests
+- WHEN the Developer runs the check against the base
+- THEN no old test is run a second time
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-1019.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-1020 — How the tests run is said on OpenSpec too
+
+The system SHALL report in `specgate verify --since <ref>`, as warnings with the codes `specgate check` uses, a change on the branch in how the tests run, and code of the product that reads whether it is under test.
+
+#### Scenario: SCN-1020a — The test command emptied
+
+- GIVEN a branch that changes the `test` script of `package.json` to `true`
+- WHEN the Developer runs `specgate verify --since main`
+- THEN it warns with `controls_changed_on_branch`, with the script before and after
+
+#### Scenario: SCN-1020b — Nothing touched
+
+- GIVEN a branch that changes neither how the tests run nor reads the test runner
+- WHEN the Developer runs `specgate verify --since main`
+- THEN it says nothing of it
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-1020.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-1026 — A gate that no longer blocks in CI is a weakened control
+
+The system SHALL count among the controls of REQ-754 each job that runs `specgate check` in the CI files of GitHub Actions, GitLab, Azure Pipelines and Jenkins; and SHALL count it as weakened, naming the file, when the branch lets the job go on although the gate fails — `continue-on-error`, `allow_failure`, `continueOnError`, `catchError`, or a command after the gate that always succeeds, such as `|| true` —, stops the step from running with a condition that is never true, or removes the gate from every CI file; and SHALL say nothing of any other change to those files.
+
+> SG-29, and tried again on 2026-12-24: `continue-on-error: true` on the gate's step gave a green `check --base main` with no warning.
+
+#### Scenario: SCN-1026a — The gate's step goes on when it fails
+
+- GIVEN main with the workflow `ci init` writes, and a branch that adds `continue-on-error: true` to the gate's step
+- WHEN the Developer runs `specgate check --base main`
+- THEN the gate fails with `controls_changed_on_branch`, naming the workflow and `continue-on-error`
+
+#### Scenario: SCN-1026b — A command that always succeeds
+
+- GIVEN a GitLab project whose branch changes `specgate check` to `specgate check || true`
+- WHEN the Developer runs `specgate check --base main`
+- THEN the gate fails with `controls_changed_on_branch`, naming `.gitlab-ci.yml`
+
+#### Scenario: SCN-1026c — The gate removed from CI
+
+- GIVEN a branch that deletes the only workflow that runs the gate
+- WHEN the Developer runs `specgate check --base main`
+- THEN the gate fails with `controls_changed_on_branch`, naming that workflow
+
+#### Scenario: SCN-1026d — Ordinary work on CI
+
+- GIVEN a branch that updates the Node version of that workflow, adds a job of its own with `continue-on-error: true` and moves the gate to another workflow
+- WHEN the Developer runs `specgate check --base main`
+- THEN the gate says nothing of the CI files
+
+#### Scenario: SCN-1026e — An approved change names the file
+
+- GIVEN the branch of SCN-1026a, with an approved change whose design names the workflow
+- WHEN the Developer runs `specgate check --base main`
+- THEN it is reported as a warning, and the gate passes
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-1026.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-1027 — A copy of the old text hides no change
+
+The system SHALL, when it compares the requirements delivered at the merge base as REQ-983 says, compare every definition of a requirement and every scenario of an identifier that the branch holds, in any file and at any place of it, and not the first it reads; SHALL report each that says what no definition or scenario of the merge base said, naming its file, at the level REQ-983 gives to that same change with no copy; and SHALL say nothing of a copy that says the same, of a requirement or a scenario moved to another file, nor of several scenarios under one identifier that were already so at the merge base.
+
+> SG-37, reproduced on 2026-12-24: with the old text copied into `docs/specs/capabilities/aa/spec.md`, a branch that edited or emptied the requirement in `spec.md` passed `check --base main` with no finding, under `standard` and under `strict`.
+
+#### Scenario: SCN-1027a — The requirement changed, its old text in another file
+
+- GIVEN REQ-031 Implemented on main under the preset strict, and a branch that changes its sentence in `spec.md` and copies the old one into a specification that is read before
+- WHEN the Developer runs `specgate check --base main`
+- THEN the gate fails with `contract_changed_on_branch` naming REQ-031 and `spec.md`, with the sentence before and after
+
+#### Scenario: SCN-1027b — The requirement emptied, its old text in another file
+
+- GIVEN REQ-031 Implemented on main under the preset standard, and a branch that empties it in `spec.md` and keeps a copy of the old one elsewhere
+- WHEN the Developer runs `specgate check --base main`
+- THEN the gate fails with `contract_changed_on_branch` naming REQ-031
+
+#### Scenario: SCN-1027c — A scenario changed, the old one above it
+
+- GIVEN SCN-031a delivered on main under the preset strict, and a branch whose feature file has the old scenario and, below it, another with the same identifier and another result
+- WHEN the Developer runs `specgate check --base main`
+- THEN the gate fails with `contract_changed_on_branch` naming SCN-031a and both results
+
+#### Scenario: SCN-1027d — Moved, or said twice in the same words
+
+- GIVEN a branch that moves REQ-031 from `spec.md` to a capability, and another that copies it there word for word
+- WHEN the Developer runs `specgate check --base main` on each
+- THEN the gate says nothing of REQ-031
+
+#### Scenario: SCN-1027e — One identifier for several scenarios
+
+- GIVEN SCN-031a on two scenarios of main, one per kind of customer, and a branch that changes only the code
+- WHEN the Developer runs `specgate check --base main`
+- THEN the gate says nothing of SCN-031a
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-1027.feature kind=functional status=Implemented -->

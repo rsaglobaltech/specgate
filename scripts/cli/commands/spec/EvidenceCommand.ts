@@ -1,6 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { changeEvidence, writeEvidencePage } from "../../../lib/evidence-page";
 import { writeEvidenceHtml } from "../../../lib/evidence-html";
 import { BaseCommand } from "../../../lib/command";
@@ -10,7 +10,9 @@ import * as ui from "../../../lib/ui";
 import { c } from "../../../lib/ui";
 import { forShell } from "../../../lib/shell-command";
 import { keepBefore, scenarioCommand, scenarioEnv } from "../../../lib/evidence";
+import { ranScenarios } from "../../../lib/scenario-runs";
 import { readHarnessConfig } from "../../../../packages/core/src/infrastructure/HarnessConfigFile";
+import { liveSpawn } from "../../../lib/live";
 
 const NULL_SHAPE = { evidence: null };
 const REQ = /^REQ-[A-Za-z0-9.]+$/;
@@ -180,12 +182,16 @@ export class EvidenceCommand extends BaseCommand {
     const kept = ids.map((id) => {
       const command = scenarioCommand(bddCmd, id);
       const startedAt = Date.now();
-      const r = spawnSync(forShell(command), {
-        cwd: dir,
-        encoding: "utf8",
-        shell: true,
-        env: scenarioEnv(dir),
-      });
+      const r = liveSpawn(
+        forShell(command),
+        null,
+        {
+          cwd: dir,
+          encoding: "utf8",
+          env: scenarioEnv(dir),
+        },
+        { label: `Scenarios of ${id}` }
+      );
       const run = {
         command,
         exitCode: r.status ?? 1,
@@ -193,11 +199,27 @@ export class EvidenceCommand extends BaseCommand {
         output: `${r.stdout || ""}${r.stderr || ""}`,
         startedAt,
       };
-      return { requirement: id, command, exitCode: run.exitCode, file: keepBefore(dir, id, run) };
+      // REQ-979: a run in which no scenario ran is kept as that, not as the red.
+      const ran = ranScenarios(dir, run);
+      return {
+        requirement: id,
+        command,
+        exitCode: run.exitCode,
+        ran,
+        file: keepBefore(dir, id, { ...run, ran }),
+      };
     });
     io.emit({ evidence: { before: kept } }, () => {
       process.stdout.write(ui.header("evidence before", ids.join(" ")));
       for (const k of kept) {
+        if (k.ran === "none") {
+          process.stdout.write(
+            ui.warn(
+              `${k.requirement}: no scenario ran (exit ${k.exitCode}) — this does not show it failing before the code. Read ${path.posix.join(path.posix.dirname(k.file), "run.log")}, then run it again.`
+            )
+          );
+          continue;
+        }
         process.stdout.write(
           ui.ok(
             `${k.requirement}: ${k.exitCode === 0 ? "its scenarios pass already" : `red, as before the code (exit ${k.exitCode})`}`
@@ -205,7 +227,7 @@ export class EvidenceCommand extends BaseCommand {
         );
       }
       // A requirement already met — a performance target the code reaches — is delivered as it is.
-      const met = kept.every((k) => k.exitCode === 0);
+      const met = kept.every((k) => k.exitCode === 0 && k.ran !== "none");
       process.stdout.write(
         ui.next(
           `specgate apply ${ids[0]}`,

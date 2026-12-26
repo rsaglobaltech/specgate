@@ -1,4 +1,4 @@
-<!-- translation-of: 49d593cbc212 -->
+<!-- translation-of: c97e7cac3f2d -->
 # Preguntas frecuentes
 
 Las preguntas que hacen los equipos la primera semana, con la respuesta corta y
@@ -9,7 +9,7 @@ dónde está la larga.
 ### ¿Funciona en un repositorio que ya existe?
 
 Sí, y es el caso habitual. `specgate init` ve el código
-(`pom.xml`, `package.json`, `go.mod`, `pyproject.toml`, `Cargo.toml`, …),
+(`pom.xml`, `package.json`, `go.mod`, `requirements.txt`, …, o solo archivos de código),
 adopta el repositorio en su sitio y no toca ningún archivo de código. El gate
 está en verde el mismo día porque un requisito `Draft` todavía no debe nada.
 → [Primeros pasos](getting-started.md)
@@ -63,9 +63,10 @@ Jira solo se lee. → [Desde un ticket de Jira](from-a-ticket.md)
 | Un comportamiento que añadir o cambiar | Ninguno: `specgate propose <change-id>` |
 | Una funcionalidad con unas pocas reglas (de dos a seis) | Ninguno: `specgate propose <change-id>`, las reglas en el delta |
 | Un producto nuevo, o un área grande de uno | Un brief: `docs/brief.md`, y después `specgate propose --from-brief` |
+| Los tableros de un taller de DDD | Los tableros: `specgate propose --from-model <su carpeta>` |
 | Una historia de Jira con criterios de aceptación | El ticket: `specgate propose --from-ticket <KEY>` |
 
-Los tres abren el mismo tipo de change y siguen el mismo ciclo de vida.
+Todos abren el mismo tipo de change y siguen el mismo ciclo de vida.
 → [Cada día: de dónde viene el trabajo](start/scratch-5-every-day.md)
 
 ## El día a día

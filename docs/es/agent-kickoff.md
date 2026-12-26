@@ -1,4 +1,4 @@
-<!-- translation-of: 6654d8fd8cda -->
+<!-- translation-of: 43880c49f8f3 -->
 # Qué decirle a tu agente
 
 Specgate no piensa por tu agente de código, y tampoco necesita que tu agente
@@ -76,9 +76,9 @@ This project uses specgate. Read AGENTS.md first.
 Build the next requirement:
 1. Run `specgate status` and take the next requirement it names.
 2. Write its test first, naming the requirement (REQ-NNN); see it fail.
-3. Write the code until `specgate check` passes.
-4. Run `specgate apply <REQ>`.
-Repeat one requirement at a time. Stop when status names a step for a person.
+3. Write the code until its tests pass. Repeat for the other requirements of the change.
+4. Deliver them with one `specgate apply <REQ> <REQ>`.
+Repeat from 1. Stop when status names a step for a person.
 ```
 
 O déjaselo al harness: `specgate harness run` da cada requisito al
@@ -90,7 +90,7 @@ Pon esto debajo de cada prompt; `specgate status --prompt` lo hace:
 
 ```text
 Rules you never break:
-- Write the test first, and name the requirement in it: that mention is the link.
+- Write the test first, and name the requirement in it (REQ-NNN SCN-NNN, one test for each scenario): that mention is the link, and a skipped test proves nothing.
 - Run `specgate check` before you say anything is done; only what it passes is done.
 - Never edit spec.md, features/ or docs/specs/ to make a test pass.
 - Never archive a change, approve a layer or answer a question in questions.md yourself: a person does.

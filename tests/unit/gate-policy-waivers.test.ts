@@ -192,7 +192,7 @@ test("REQ-890: the first matching entry applies; a preset starts over, no preset
   assert.equal(asked, false);
   assert.equal(
     describePolicy(plain, "2026-12-10"),
-    ".specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls warning"
+    ".specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls weakened"
   );
 });
 

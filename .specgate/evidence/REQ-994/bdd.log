@@ -1,0 +1,12 @@
+▶ dist/tests/unit/live-progress.test.js
+✔ REQ-994 SCN-994a: the last line the runner printed (4370.565625ms)
+✔ REQ-994 SCN-994b: a line that would break the screen is cut and cleaned (0.453916ms)
+✔ REQ-994: a step that goes over the project's files names the one it is on (1049.671583ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5537.307834

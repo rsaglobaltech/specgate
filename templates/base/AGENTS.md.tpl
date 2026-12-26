@@ -13,10 +13,10 @@ The loop is propose → test → apply → archive:
 1. `specgate status` — what is left, and the next requirement.
 2. New behaviour: `specgate propose <change-id>`, write its delta — what the
    request leaves open is a question in it — then stop: no code until a person approves.
-3. Then write the test first and name the requirement in it (`REQ-007`, and its
-   scenario `SCN-007a` when there is one). That mention is the link.
-4. Implement until `specgate check` passes: specs, links, coverage, tests.
-5. `specgate apply REQ-007` — refused unless the gate passes.
+3. Then write the test first: one per scenario, naming it (`REQ-007 SCN-007a`).
+   A scenario no test names, or only a skipped one, is not proved.
+4. Implement until its tests pass; then the next requirement of the change.
+5. `specgate apply REQ-007` — refused unless the gate passes; several at once: `REQ-007 REQ-008`.
 6. `specgate archive <change-id>` — once all is applied, and the reviewer says so.
 
 Each step in detail: the `/specgate:*` commands, or

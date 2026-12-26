@@ -2,7 +2,7 @@
 
 # ⬡ Specgate
 
-**Your agent can't say done without a test that proves it — and a test that proves nothing fails.**
+**Your agent can't say done without a test that names the requirement — and a person approves what was agreed.**
 
 [![CI](https://github.com/rsaglobaltech/specgate/actions/workflows/ci.yml/badge.svg)](https://github.com/rsaglobaltech/specgate/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/%40rsaglobaltech%2Fspecgate?logo=npm&label=npm)](https://www.npmjs.com/package/@rsaglobaltech/specgate)
@@ -18,7 +18,7 @@
 when an AI agent writes the code. Specgate ties the three together and fails the build when they disagree.
 
 - **A gate in CI** — `specgate check` fails a pull request when a delivered requirement has no scenario, no test that names it, or a red suite.
-- **Tests that test nothing fail** — mutation and coverage on the lines a change touched, in Docker: a test that runs the code and checks nothing is named, line by line. Today's findings are a baseline, so only new ones fail.
+- **Tests that test nothing, found** — with `quality init --level strict`, mutation and coverage on the lines a change touched, in Docker: a test that runs the code and checks nothing is named, line by line. Today's findings are a baseline, so only new ones fail.
 - **From the client's brief** — requirements and Gherkin scenarios drafted from the brief; a value it never gave becomes a question, not a guess.
 - **Evidence before and after** — each requirement's run before its code and after it: screenshots, why it was red, the calls to the service, the code drawn as UML and checked against the run.
 - **Guardrails for coding agents** — test first, approved scope, sealed approvals: a person approves, the agent delivers. Claude Code, Codex and OpenCode.
@@ -42,8 +42,7 @@ npx specgate apply REQ-002            # refused until a test names it and the ga
 npx specgate check                    # the same gate, before a pull request and in CI
 ```
 
-Then catch the tests that test nothing: `npx specgate quality init --level strict` →
-[quality checks](docs/quality.md).
+Then catch the tests that test nothing: `npx specgate quality init --level strict` → [quality checks](docs/quality.md).
 
 A Java or Python project, or an empty folder: use `npx @rsaglobaltech/specgate@latest`
 instead of `npx specgate` (in an empty folder `init` asks a few questions and
@@ -56,29 +55,28 @@ Every step with its output: [Start](docs/start.md). Coming from 0.x?
 
 ```bash
 specgate propose add-pdf-invoices          # open a change: a delta to write, REQ ids reserved
-specgate change approve add-pdf-invoices   # a person, at a terminal — an agent cannot
+specgate change approve add-pdf-invoices   # a person, at a terminal
 specgate apply REQ-007                     # test first, the gate, then Implemented
 specgate archive add-pdf-invoices          # once every requirement in it is Implemented
 ```
 
-`specgate status` says what is left and the next command to run;
-`specgate ci init` writes the CI job for GitHub, GitLab, Azure or Jenkins.
+`specgate status` says what is left and the next command to run; `specgate ci init` writes the CI job for GitHub, GitLab, Azure or Jenkins.
 
 ## 📥 Where work comes from
 
-Every piece of work enters the same lifecycle. Pick the entry that matches what
-you have:
+Every piece of work enters the same lifecycle. Pick the entry that matches what you have:
 
 | You have | Run | Guide |
 | --- | --- | --- |
 | One behaviour to add or change | `specgate propose <change-id>` | [Propose one change](docs/start/existing-2-specify.md) |
 | A client brief, or a plan for a new product | `specgate propose --from-brief` | [From a client brief](docs/from-a-brief.md) |
+| The boards of a DDD workshop | `specgate propose --from-model <their folder>` | [From a DDD workshop](docs/domain-language.md#from-a-ddd-workshop) |
 | A Jira story with acceptance criteria | `specgate propose --from-ticket <KEY>` | [From a Jira ticket](docs/from-a-ticket.md) |
 | A system that already runs, never specified | `specgate reverse <module>` | [Specify a system that already runs](docs/reverse.md) |
 
 ## 🛠️ What it does
 
-- **A gate that does not lie.** `check` fails when a delivered requirement has
+- **A gate that says what is missing.** `check` fails when a delivered requirement has
   no scenario, no test that names it, or your suite fails. A `Draft` owes
   nothing yet, so the gate is green on day one. → [Validating](docs/validating.md)
 - **Tests held to account.** Diff coverage and diff mutation score — PIT for
@@ -114,13 +112,16 @@ What the closest alternatives cover, from their own documentation (December 2026
 | --- | :-: | :-: | :-: | :-: |
 | Spec and change lifecycle in the repo | ✅ | ✅ | ⚠️ | ⚠️ |
 | Delivery refused until a test names the requirement | ✅ | ❌ | ❌ | ⚠️ own hook |
-| A test that tests nothing fails (diff mutation) | ✅ | ❌ | ❌ | ⚠️ own hook |
-| A person approves; the agent cannot | ✅ | ❌ | ❌ | ⚠️ |
+| A test that tests nothing fails (diff mutation) | ✅ strict level | ❌ | ❌ | ⚠️ own hook |
+| A person approves, at a terminal | ✅ | ❌ | ❌ | ⚠️ |
 | Work from Jira tickets or a client brief | ✅ | ❌ | ❌ | ❌ |
 | Any agent, any editor | ✅ | ✅ | ✅ | ❌ |
 
-OpenSpec is the closest tool: if you want the change loop without an enforced
-gate, it fits better. → [Full comparison](docs/comparisons.md)
+OpenSpec is the closest tool: if you want the change loop without an enforced gate, it fits better. → [Full comparison](docs/comparisons.md)
+
+**What we measured.** On one small project, agents given only the task met the requirement in 16 of 36 runs, and in 33 with Specgate.
+Against agents with good written instructions there was no advantage: 17 of 30 without, 15 with, and 1.8 times the time.
+It is not a security barrier either. → [Both exams and their limits](https://rsaglobaltech.github.io/specgate/#evidence)
 
 ## 📚 Documentation
 

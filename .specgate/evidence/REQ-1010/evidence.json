@@ -1,0 +1,14 @@
+{
+  "requirement": "REQ-1010",
+  "at": "2026-12-24T10:24:49.445Z",
+  "scenarios": {
+    "command": "node scripts/scenarios.mjs @REQ-1010",
+    "exitCode": 0,
+    "ms": 4979,
+    "tags": [
+      "@REQ-1010"
+    ],
+    "ran": "unknown"
+  },
+  "artifacts": []
+}

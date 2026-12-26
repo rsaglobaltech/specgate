@@ -8,6 +8,7 @@
 import * as fs from "fs";
 import * as path from "path";
 import {
+  boardKind,
   domainModelOf,
   modelYamlOf,
   type DomainModel,
@@ -24,6 +25,8 @@ export interface WorkshopImport {
   added: string[];
   /** The files written, relative to the project. */
   written: string[];
+  /** The files named, or in the folder named, that are no board. */
+  ignored: string[];
   /** Flows placed in the core context by assumption: confirm them while drafting. */
   assumed: number;
   actors: Array<{ name: string; surface: "web" | "api" }>;
@@ -242,25 +245,57 @@ export function languageOf(text: string): string | null {
   return es > en ? "es" : "en";
 }
 
+/** The boards named, one by one or by their folder (REQ-1015), and what in them is no board. */
+function readBoards(
+  projectDir: string,
+  named: readonly string[]
+): { boards: unknown[]; ignored: string[]; byFolder: boolean } {
+  const relative = (f: string) => path.relative(projectDir, f).split(path.sep).join("/");
+  let byFolder = false;
+  const paths = named.flatMap((f) => {
+    // As the person sees it from their folder; from the project, as before.
+    const at = [path.resolve(f), path.resolve(projectDir, f)].find((p) => fs.existsSync(p));
+    if (!at) throw new Error(`${f} does not exist.`);
+    if (!fs.statSync(at).isDirectory()) return [at];
+    byFolder = true;
+    return fs
+      .readdirSync(at, { withFileTypes: true })
+      .filter((e) => e.isFile() && /\.json$/i.test(e.name))
+      .map((e) => path.join(at, e.name))
+      .sort();
+  });
+  const boards: unknown[] = [];
+  const ignored: string[] = [];
+  for (const f of new Set(paths)) {
+    let board: unknown;
+    try {
+      board = JSON.parse(fs.readFileSync(f, "utf8"));
+    } catch {
+      throw new Error(`${relative(f)} is not a board exported by DDD Toolbox: it is not JSON.`);
+    }
+    if (boardKind(board)) boards.push(board);
+    else ignored.push(relative(f));
+  }
+  return { boards, ignored, byFolder };
+}
+
 /** The workshop's boards read, its models written, the brief merged. */
 export function importWorkshop(
   projectDir: string,
   files: readonly string[],
   briefRel = DEFAULT_BRIEF
 ): WorkshopImport {
-  const boards = [...new Set(files.map((f) => path.resolve(projectDir, f)))].map((f) => {
-    const text = fs.readFileSync(f, "utf8");
-    try {
-      return JSON.parse(text) as unknown;
-    } catch {
-      throw new Error(
-        `${path.relative(projectDir, f)} is not a board exported by DDD Toolbox: it is not JSON.`
-      );
-    }
-  });
+  const { boards, ignored, byFolder } = readBoards(projectDir, files);
   const model = domainModelOf(boards);
+  // A folder has no order of its own: the core context comes first, and is the first drafted.
+  if (byFolder) {
+    const core = (m: ModelModule) => m.context?.classification.domain === "core";
+    model.modules = [...model.modules.filter(core), ...model.modules.filter((m) => !core(m))];
+  }
   if (model.modules.every((m) => !m.context && !m.flows.length && !m.stories.length))
-    throw new Error("No story, Event Storming or Bounded Context Canvas in these files.");
+    throw new Error(
+      `No story, Event Storming or Bounded Context Canvas in ${files.join(", ")}: ${boards.length ? "the boards are empty" : "nothing there is a board of DDD Toolbox"}.`
+    );
   const written: string[] = [];
   const dir = path.join(projectDir, MODELS_DIR);
   fs.mkdirSync(dir, { recursive: true });
@@ -297,6 +332,7 @@ export function importWorkshop(
     contexts: model.modules.map((m) => m.slug),
     added,
     written,
+    ignored,
     assumed: model.modules.reduce(
       (n, m) => n + m.flows.filter((f) => f.by === "assumed").length,
       0

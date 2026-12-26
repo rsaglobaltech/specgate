@@ -3,6 +3,7 @@
  * document for `--format json`, and whether the run was stopped.
  */
 
+import { someOf, WORKING_COPY_CODE } from "./session-guard";
 import * as ui from "../../lib/ui";
 import { RequirementResult, STOP_ASKED } from "./shared";
 import { streamEvent } from "../../lib/harness-stream";
@@ -134,9 +135,23 @@ export function printReport(
       }
       if (r.workPreserved) {
         sub(ui.muted(`↳ the attempt is committed on ${r.branch} — review it`));
-      } else if (r.result === "fail") {
+      } else if (r.result === "fail" && r.attemptLog?.at(-1)?.endedAt !== "git-settings") {
         sub(ui.muted("↳ the agent produced no files"));
       }
+    }
+    const commits = (r.attemptLog || []).reduce((n, a) => n + (a.agentCommits || 0), 0);
+    if (commits > 0) {
+      sub(
+        ui.muted(`the agent made ${commits} commit${commits === 1 ? "" : "s"}, undone and judged`)
+      );
+    }
+    const written = [
+      ...new Set((r.attemptLog || []).flatMap((a) => a.workingCopyChanged || [])),
+    ].sort();
+    if (written.length > 0) {
+      sub(
+        `${ui.c.warn}your working copy changed:${ui.c.reset} ${someOf(written)}  [${WORKING_COPY_CODE}]`
+      );
     }
     if (r.pushed) {
       sub(

@@ -146,12 +146,13 @@ the work, each task naming its requirement. Product reviews the story, the
 architect the design, and the story stays put while the design changes
 ([ADR-0044](specs/adr/0044-the-three-layers-of-a-change.md)).
 
-A change comes from one of three places:
+A change comes from one of four places:
 
 | Source | Command | Guide |
 |---|---|---|
 | One behaviour you describe yourself | `specgate propose <change-id>` | [Propose one change](start/existing-2-specify.md) |
 | A brief: a new product, or a large area of one | `specgate propose --from-brief` | [From a client brief](from-a-brief.md) |
+| The boards of a DDD workshop | `specgate propose --from-model <their folder>` | [From a DDD workshop](domain-language.md#from-a-ddd-workshop) |
 | A Jira ticket with acceptance criteria | `specgate propose --from-ticket <KEY>` | [From a Jira ticket](from-a-ticket.md) |
 
 A change from a brief or a ticket is a **draft**: it is checked against its

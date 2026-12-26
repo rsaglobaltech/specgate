@@ -1,0 +1,43 @@
+[
+  {
+    "layer": "discover",
+    "by": {
+      "name": "Full Stack Engineer | Oracle Certified Java Programmer",
+      "email": "alejandrosalas0891@gmail.com"
+    },
+    "role": "product",
+    "hash": "sha256:29bd4a506a6e05e76a4ec1041fdbf57d07ce73af9ffb40eb486e2c3f1ee41f23",
+    "at": "2026-12-24"
+  },
+  {
+    "layer": "discover",
+    "by": {
+      "name": "Full Stack Engineer | Oracle Certified Java Programmer",
+      "email": "alejandrosalas0891@gmail.com"
+    },
+    "role": "product",
+    "hash": "sha256:7bfef2e494ac5f32077f6f76d8db238046b7655e6f51958d5caad3f88f82dfc5",
+    "at": "2026-12-24"
+  },
+  {
+    "layer": "discover",
+    "by": {
+      "name": "Full Stack Engineer | Oracle Certified Java Programmer",
+      "email": "alejandrosalas0891@gmail.com"
+    },
+    "role": "product",
+    "hash": "sha256:e4efdb37bfa16b7c354c1e0c70fa2989f460b4d33ba6ec36282703ad270ab354",
+    "at": "2026-12-24"
+  },
+  {
+    "layer": "requirements",
+    "seals": {
+      "REQ-996": "sha256:8844d0eec75e72d6220e374470e6bf31e665e77dbbd0d557107f01541dd21706"
+    },
+    "by": {
+      "name": "Full Stack Engineer | Oracle Certified Java Programmer",
+      "email": "alejandrosalas0891@gmail.com"
+    },
+    "at": "2026-12-24"
+  }
+]

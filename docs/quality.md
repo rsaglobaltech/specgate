@@ -80,7 +80,9 @@ git commit -m "chore: quality checks"
 `quality init` reads `pom.xml`, `build.gradle` or `package.json` and writes the
 checks into `harness.config.yaml`. A check whose tool your build lacks is
 written commented, naming what to add — Stryker's runner, PIT's JUnit 5 plugin,
-Vitest's coverage provider. Monorepos, Gradle and the exact images:
+Vitest's coverage provider — and its answer lists every check left off under
+`Not on`. Coverage and mutation exist for Maven, Gradle and Node with Vitest or
+Jest; on any other project a person reads the tests. Monorepos, Gradle and the exact images:
 [the reference](quality-reference.md#what-init-writes).
 
 ## What it catches
@@ -93,7 +95,7 @@ Vitest's coverage provider. Monorepos, Gradle and the exact images:
 | `dependencies` | osv-scanner on the lockfile or the bill of materials | at the end | every attempt |
 | `types`, `lint` | `tsc --noEmit`, ESLint (Node) | every attempt | every attempt |
 | `spotbugs`, `pmd` | SpotBugs, PMD (Java) | SpotBugs at the end | every attempt |
-| `semgrep` | Semgrep's Java or TypeScript/React rules | — | at the end |
+| `semgrep` | Semgrep's rules for the languages of your source files: Java, Kotlin, TypeScript, JavaScript, Python, Go, C#, PHP, Ruby, Rust | — | at the end |
 | `commits` | Conventional Commits 1.0.0 | every attempt | every attempt |
 | `review` | a second agent reads the change against the requirement | — | at the end, advises |
 | `sonar` | SonarQube Community, local | — | commented: about 2 GB |
@@ -125,6 +127,31 @@ check by its **findings**, not its exit code:
 
 A failure names each new finding as `path:line [rule] message`. Commit the
 baseline; it only shrinks.
+
+## What is caught, and what is not
+
+| Weak proof | Caught by |
+| --- | --- |
+| New code whose test asserts nothing, or compares it with itself | mutation (`strict`) |
+| A test that tests a copy of the code | coverage and mutation (`strict`) |
+| Code with a branch of its own for the tests | coverage and mutation (`strict`) |
+| An old test, its data or its helpers changed to agree with wrong code | `check --base` fails: `old_test_bent` |
+| Old tests that lose assertions | a warning of `check --base`, `old_tests_check_less` |
+| Code that reads a variable of the test runner, `VITEST` or `JEST_WORKER_ID` | a warning of `check --base`, `code_knows_its_tests` |
+
+With the quality checks off, as after `specgate init`, only the two warnings
+apply. Not caught at any level, so a person reads for it:
+
+- old assertions that keep their number and stop meaning anything, when the
+  code does not change: mutation judges changed lines only;
+- code that finds out it is being tested another way, such as `process.argv`.
+
+A Node project set up before finds `eval` and shell commands built from an input
+once its `semgrep` check gets the two rules:
+
+```yaml
+run: "semgrep scan --config p/typescript --config p/react --config r/javascript.browser.security.eval-detected.eval-detected --config r/javascript.lang.security.detect-child-process.detect-child-process --sarif --output .specgate/quality/semgrep.sarif --metrics off --quiet"
+```
 
 ## Where it runs
 

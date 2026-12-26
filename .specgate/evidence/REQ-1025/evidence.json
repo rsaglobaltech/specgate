@@ -1,0 +1,14 @@
+{
+  "requirement": "REQ-1025",
+  "at": "2026-12-24T20:33:18.111Z",
+  "scenarios": {
+    "command": "node scripts/scenarios.mjs @REQ-1025",
+    "exitCode": 0,
+    "ms": 2213,
+    "tags": [
+      "@REQ-1025"
+    ],
+    "ran": "unknown"
+  },
+  "artifacts": []
+}

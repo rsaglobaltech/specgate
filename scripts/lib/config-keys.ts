@@ -33,7 +33,7 @@ import {
 } from "../agents/contract-file";
 import {
   GATE_POLICY_FILE,
-  LEVELS,
+  levelsOf,
   PRESETS,
   PRESET_RULES,
   RULES,
@@ -623,7 +623,7 @@ const YAML: KeySpec[] = [
   ...RULES.map((rule): KeySpec => ({
     key: `gate.rules.${rule}`,
     description: `Whether the gate fails (error), reports (warning) or skips (off) its check that ${RULE_MEANING[rule]}.`,
-    values: [...LEVELS],
+    values: [...levelsOf(rule)],
     pattern: null,
     default: PRESET_RULES.strict[rule],
     file: GATE_FILE,

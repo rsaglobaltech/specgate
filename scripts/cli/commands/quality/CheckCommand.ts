@@ -13,6 +13,7 @@ import {
 } from "../../../../packages/core/src/domain/DoneVerification";
 import { readHarnessConfig } from "../../../../packages/core/src/infrastructure/HarnessConfigFile";
 import {
+  ranScenarios,
   runRequirementScenarios,
   runScenariosTogether,
   scenarioCommand,
@@ -22,6 +23,7 @@ import { deliveredWithFeature } from "../spec/StatusCommand";
 import type { HarnessSettings } from "../../../../packages/core/src/domain/HarnessConfig";
 import { refreshDerivedMatrix } from "../spec/MatrixCommand";
 import { inFlightView, unwrittenNotes } from "../../../lib/in-flight";
+import { notApprovableNotes } from "../../../lib/change-review";
 import { listChangeIds } from "../../../../packages/core/src/infrastructure/ChangeWorkspace";
 import { scopeDiagnostics, sealDiagnostics } from "../../../lib/approvals";
 import {
@@ -30,7 +32,12 @@ import {
   sealedAcceptance,
 } from "../../../lib/acceptance";
 import { checkIdsAgainstBase } from "../../../lib/base-ids";
-import { branchControls } from "../../../lib/controls";
+import { branchFindings } from "../../../lib/branch-findings";
+import { weakProof } from "../../../lib/weak-proof";
+import { oldTestScope } from "../../../lib/controls";
+import { oldTestFindings } from "../../../lib/old-tests";
+import { resolveBaseBranch } from "../../../lib/base-branch";
+import { deliveredSince, unprovedCases, unprovedRefusal } from "../../../lib/scenario-proof";
 import type { BaseIdCheck } from "../../../lib/base-ids";
 import { ticketKeyFindings } from "../../../lib/ticket-keys";
 import { changeOverlaps } from "../../../lib/change-overlap";
@@ -81,6 +88,7 @@ import {
   RULES,
 } from "../../../lib/gate-policy";
 import { approvalReviewFindings } from "../../../lib/approval-review";
+import { liveSpawn, liveStep, liveStop } from "../../../lib/live";
 
 const NULL_SHAPE = { check: null };
 
@@ -105,8 +113,10 @@ function usage(): void {
                            --ci adds the ci ones, and a check that cannot run fails
 
   Before them, open changes are judged as approved: a sealed requirement or
-  acceptance test that changed fails. With --base, what the branch changes in
-  the controls (guard, gate policy, approvals, evidence) is named.
+  acceptance test that changed fails. With --base, a delivered requirement
+  or a control (guard, gate policy, evidence, quality settings, how the tests
+  run) the branch changed without an approved change is named, and fails by
+  the rule controls: of the base.
 
   --affected runs the tests of what changed since the base: the matrix's
   tests of each requirement whose spec, feature, code or test changed, the
@@ -511,11 +521,24 @@ export class CheckCommand extends BaseCommand {
     // base as ticket keys: a gitflow project's `pr: base:` (REQ-120).
     const idsStarted = Date.now();
     const idsLevel = levelOf(policy, "ids");
+    const compared = checkIdsAgainstBase(projectDir, baseFlag || undefined);
     const ids: BaseIdCheck =
       idsLevel === "off"
         ? { state: "skipped", reason: `ids is off in ${GATE_POLICY_FILE}` }
-        : checkIdsAgainstBase(projectDir, baseFlag || undefined);
+        : compared;
     const idWarnings: Diagnostic[] = [];
+    // reviewed-controls REQ-754, REQ-983: judged by the base's policy, whatever this branch's says of it or of ids.
+    const onBranch =
+      compared.state === "checked"
+        ? branchFindings(projectDir, compared.base, testCmd || "")
+        : { errors: [], warnings: [] };
+    // REQ-1009, REQ-1010: what a green suite does not show is said, never failed.
+    if (compared.state === "checked")
+      onBranch.warnings.push(...weakProof(projectDir, compared.base));
+    idWarnings.push(...onBranch.warnings);
+    if (!json) {
+      for (const w of onBranch.warnings) process.stdout.write(ui.warn(`${w.message}  [${w.code}]`));
+    }
     if (ids.state === "checked" && ids.collisions.length > 0 && idsLevel === "warning") {
       // Reported, not failed: the policy sets ids to warning.
       for (const x of ids.collisions) {
@@ -531,7 +554,8 @@ export class CheckCommand extends BaseCommand {
         );
       }
       if (!json) {
-        for (const d of idWarnings) process.stdout.write(ui.warn(`${d.message}  [${d.code}]`));
+        for (const d of idWarnings.filter((w) => w.code === "id_taken_on_base"))
+          process.stdout.write(ui.warn(`${d.message}  [${d.code}]`));
       }
     } else if (ids.state === "checked" && ids.collisions.length > 0) {
       const first = ids.collisions[0];
@@ -550,31 +574,13 @@ export class CheckCommand extends BaseCommand {
           }
         ),
       ];
-      gate.set("ids", "failed", collisions, { ms: since(idsStarted) });
-      fail(NULL_SHAPE, [...ticketKeys, ...collisions]);
+      const failed = [...onBranch.errors, ...collisions];
+      gate.set("ids", "failed", [...idWarnings, ...failed], { ms: since(idsStarted) });
+      fail(NULL_SHAPE, [...ticketKeys, ...idWarnings, ...failed]);
     }
-    // branch-controls REQ-754: what the branch changes in the controls, named for the person who reviews it.
-    const controlsLevel = levelOf(policy, "controls");
-    if (ids.state === "checked" && controlsLevel !== "off") {
-      const ctl = branchControls(projectDir, ids.base);
-      if (ctl.state === "checked" && ctl.changed.length) {
-        const say = (d: string) =>
-          `${d} on this branch, against ${ids.base}: a person who reviews the branch reads it before it merges.`;
-        const fix =
-          "Review it as part of the pull request; make .specgate/ and docs/specs/changes/*/approvals.json code-owned so that review is required.";
-        if (controlsLevel === "error") {
-          const errors = ctl.changed.map((d) =>
-            error("controls_changed_on_branch", say(d), { fix })
-          );
-          gate.set("ids", "failed", errors, { ms: since(idsStarted) });
-          fail(NULL_SHAPE, [...ticketKeys, ...errors]);
-        }
-        for (const d of ctl.changed) {
-          const w = warning("controls_changed_on_branch", say(d), { fix });
-          idWarnings.push(w);
-          if (!json) process.stdout.write(ui.warn(`${w.message}  [${w.code}]`));
-        }
-      }
+    if (onBranch.errors.length) {
+      gate.set("ids", "failed", [...idWarnings, ...onBranch.errors], { ms: since(idsStarted) });
+      fail(NULL_SHAPE, [...ticketKeys, ...idWarnings, ...onBranch.errors]);
     }
     gate.set(
       "ids",
@@ -582,6 +588,7 @@ export class CheckCommand extends BaseCommand {
       ids.state === "checked"
         ? idWarnings
         : [
+            ...idWarnings,
             info(
               "ids_not_compared",
               `Requirement ids were not compared with a base: ${ids.reason}.`,
@@ -608,6 +615,7 @@ export class CheckCommand extends BaseCommand {
     // REQ-741: with them, the changes whose approval sealed no requirement.
     const unwritten = [
       ...unwrittenNotes(projectDir),
+      ...notApprovableNotes(projectDir),
       ...listChangeIds(projectDir).flatMap((id) => sealDiagnostics(projectDir, id).warnings),
       ...scopeDiagnostics(projectDir, listChangeIds(projectDir)).warnings,
       // sealed-acceptance REQ-758: where the rule `acceptance` is a warning.
@@ -617,6 +625,10 @@ export class CheckCommand extends BaseCommand {
     ];
     if (!json) {
       for (const n of unwritten) {
+        if (n.code === "change_not_approvable") {
+          process.stdout.write(ui.warn(`${n.message}  [${n.code}]`) + ui.fix(n.fix ?? ""));
+          continue;
+        }
         process.stdout.write(
           `  ${ui.muted(
             n.code === "approval_not_sealed" ||
@@ -708,7 +720,7 @@ export class CheckCommand extends BaseCommand {
     }
 
     const validateRun = (asJson: boolean) =>
-      spawnSync(
+      liveSpawn(
         process.execPath,
         [
           path.join(findCliRoot(__dirname), "bin", "specgate.js"),
@@ -716,7 +728,8 @@ export class CheckCommand extends BaseCommand {
           ...plan.steps[0].argv,
           ...(asJson ? ["--json"] : []),
         ],
-        { encoding: "utf8" }
+        { encoding: "utf8" },
+        { label: "Specification" }
       );
     /** Validate's own findings, with the in-flight copy's paths as the project's. */
     const findingsOf = (stdout: string) =>
@@ -858,11 +871,13 @@ export class CheckCommand extends BaseCommand {
         process.stdout.write(
           `  ${c.brand}${ui.ASCII ? "*" : "◌"}${c.reset}  Architecture and tests ${ui.muted("side by side…")}`
         );
+        liveStep(null);
       }
       // The tests first: they are the long one, and they write to files.
       const testsRun = runTests(testCommand);
       const archRunning = runArch(archStep.argv[0]);
       [archResult, testsResult] = await Promise.all([archRunning, testsRun]);
+      liveStop();
       if (live) process.stdout.write("\r\x1b[2K");
       if (!json) {
         process.stdout.write(
@@ -936,9 +951,42 @@ export class CheckCommand extends BaseCommand {
     }
     if (verdicts.length > 0) fail(NULL_SHAPE, [...ticketKeys, ...verdicts]);
 
+    // verify-on-openspec REQ-1019: the old tests the branch changed, as they were, on its code.
+    if (testsConfigured && testCmd && compared.state === "checked") {
+      const at = resolveBaseBranch(projectDir, baseFlag || "").commit;
+      const narrow = testCmdFlag === undefined && harness.testCmdAffected?.includes("{files}");
+      const old = at
+        ? oldTestFindings(
+            projectDir,
+            at,
+            narrow ? harness.testCmdAffected! : testCmd,
+            oldTestScope(projectDir, at)
+          )
+        : [];
+      const bent = old.filter((d) => d.severity === "error");
+      if (old.length > 0) {
+        const stage = gate.list().find((s) => s.stage === "tests");
+        gate.set("tests", bent.length ? "failed" : "passed", [...(stage?.findings || []), ...old], {
+          ms: stage?.ms ?? null,
+        });
+        policyReported.push(...old.filter((d) => d.severity === "warning"));
+        if (!json)
+          for (const d of old)
+            process.stdout.write(
+              (d.severity === "error" ? ui.fail : ui.warn)(`${d.message}  [${d.code}]`) +
+                ui.fix(d.fix ?? "")
+            );
+      }
+      if (bent.length > 0) fail(NULL_SHAPE, [...ticketKeys, ...bent]);
+    }
+
     // gate-runs-scenarios REQ-734: with executable scenarios required, those of
     // every delivered requirement — code changed after its delivery is judged too.
     const scenariosCmd = scenariosRequired(projectDir) ? scenarioCommand(projectDir) : "";
+    // honest-delivery REQ-979: the requirements whose scenarios ran, not only ended well.
+    const provedByRun = new Set<string>();
+    const kindOf = (command: string, output: string) =>
+      ranScenarios(projectDir, { command, output, exitCode: 0 });
     if (scenariosCmd && noScenarios) {
       gate.set("scenarios", "skipped", [
         info("check_scenarios_skipped", "The scenarios were not run: --no-scenarios.", {
@@ -961,11 +1009,14 @@ export class CheckCommand extends BaseCommand {
       const cachedScenarios =
         !!scenarioKey && suitePassed(projectDir, scenarioKey, SCENARIO_CACHE_FILE);
       const together = cachedScenarios
-        ? { ok: true }
+        ? { ok: true, output: "" }
         : runScenariosTogether(projectDir, delivered, scenariosCmd);
       for (const id of together?.ok ? [] : delivered) {
         const v = runRequirementScenarios(projectDir, id, scenariosCmd);
-        if (v.ok) continue;
+        if (v.ok) {
+          if (kindOf(v.command, v.output) === "ran") provedByRun.add(id);
+          continue;
+        }
         broken.push(
           error(
             "check_scenarios_failed",
@@ -977,6 +1028,8 @@ export class CheckCommand extends BaseCommand {
           )
         );
       }
+      if (together?.ok && kindOf(scenariosCmd, together.output) === "ran")
+        for (const id of delivered) provedByRun.add(id);
       const ms = Date.now() - startedScenarios;
       if (scenarioKey && !cachedScenarios) {
         recordSuite(projectDir, scenarioKey, broken.length === 0, SCENARIO_CACHE_FILE);
@@ -1006,6 +1059,35 @@ export class CheckCommand extends BaseCommand {
             `Scenarios       ${ui.muted(`${delivered.length} delivered requirement(s)${cachedScenarios ? " — cached, passed before on the same code" : ""}`)}`
           )
         );
+    }
+
+    // honest-delivery REQ-977: what the branch says it delivered is asked what
+    // `apply` asks — a status written by hand is no way round it. Without the
+    // scenarios' run (--no-scenarios) it is left to the gate that runs them.
+    if (ids.state === "checked" && !(scenariosCmd && noScenarios)) {
+      const met = resolveBaseBranch(projectDir, baseFlag || "");
+      const since = met.commit ? deliveredSince(projectDir, met.commit) : [];
+      const judged = view ? view.dir : projectDir;
+      const unproved = since
+        .filter((id) => !provedByRun.has(id))
+        .map((id) => ({ id, ...unprovedCases(projectDir, judged, id) }))
+        .filter((u) => u.scenarios.length > 0 && !u.excusedBy)
+        .map((u) => {
+          const no = unprovedRefusal(judged, u.id, u.scenarios, "specgate check");
+          return error("scenario_not_proved", `${u.id} is delivered and ${no.message}.`, {
+            target: u.id,
+            fix: no.fix,
+          });
+        });
+      if (unproved.length > 0) {
+        const before = gate.list().find((s) => s.stage === "validate");
+        gate.set("validate", "failed", [...(before?.findings || []), ...unproved], {
+          ms: before?.ms ?? null,
+        });
+        if (!json)
+          for (const d of unproved) process.stdout.write(ui.fail(d.message) + ui.fix(d.fix ?? ""));
+        fail(NULL_SHAPE, [...ticketKeys, ...unproved]);
+      }
     }
 
     // sealed-acceptance REQ-759: the acceptance tests a person approved, run

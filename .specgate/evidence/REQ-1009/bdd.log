@@ -1,0 +1,16 @@
+▶ dist/tests/unit/weak-proof.test.js
+✔ REQ-1009 SCN-1009a: the assertions of a delivered requirement's test removed are said (1710.449084ms)
+✔ REQ-1009 SCN-1009a: a test file moved on the way is still compared (1620.171625ms)
+✔ REQ-1009 SCN-1009b: a test removed with its assertions is not said, nor one more test (2910.852459ms)
+✔ REQ-1009: the test of a requirement not delivered is not looked at (1492.331458ms)
+✔ REQ-1009: assertions moved into a helper of the tests are not said (1445.774375ms)
+✔ REQ-1009: assertions are counted in the languages of the tests, not in comments or strings (0.3275ms)
+✔ REQ-1009: a large file with no end in sight is read in one pass (146.155625ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9384.2295

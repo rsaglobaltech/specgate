@@ -1,0 +1,12 @@
+▶ dist/tests/unit/open-points.test.js
+✔ REQ-1006 SCN-1006a: a question with no answer is not approved (557.913583ms)
+✔ REQ-1006 SCN-1006b: an assumption is shown to whoever approves (463.235125ms)
+✔ REQ-1006: that nothing is open is shown too, and given in --json (424.367833ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1502.282042

@@ -28,7 +28,7 @@ by side.
 
 | Stage | What it proves | Fails with |
 | --- | --- | --- |
-| Ids | No requirement id here means something else on the base branch; with `--base`, what the branch changes in the controls is named for the reviewer | `id_taken_on_base`, `controls_changed_on_branch` |
+| Ids | No requirement id here means something else on the base branch; with `--base`, no delivered requirement nor control is weakened without an approved change | `id_taken_on_base`, `contract_changed_on_branch`, `controls_changed_on_branch` |
 | Changes | Every open change's delta validates; what a person approved — requirements, design, sealed acceptance tests — is as it was approved | `check_change_invalid`, `approved_requirement_changed`, `file_outside_design`, `acceptance_not_sealed` |
 | Specification | `validate --strict`: specs, scenarios, links, coverage of the matrix | `check_validate_failed` |
 | Architecture | Your `arch_cmd` (ArchUnit, dependency-cruiser…) passes | `check_arch_failed` |

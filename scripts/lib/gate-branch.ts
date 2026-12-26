@@ -9,6 +9,7 @@
  * the branch git has checked out.
  */
 
+import { globMatches } from "../../packages/core/src/domain/Glob";
 import { spawnSync } from "node:child_process";
 
 export interface GateBranch {
@@ -36,14 +37,5 @@ export function gateBranch(
 
 /** Whether a branch name matches a `branches:` key: `*` within a segment, `**` across them. */
 export function branchMatches(pattern: string, name: string): boolean {
-  const source = pattern
-    .split("**")
-    .map((part) =>
-      part
-        .split("*")
-        .map((lit) => lit.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))
-        .join("[^/]*")
-    )
-    .join(".*");
-  return new RegExp(`^${source}$`).test(name);
+  return globMatches(pattern, name);
 }

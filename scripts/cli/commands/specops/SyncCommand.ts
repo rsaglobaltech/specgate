@@ -23,7 +23,6 @@
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { spawnSync } from "node:child_process";
 import { BaseCommand } from "../../../lib/command";
 
 import { readLock, writeLock, upsertPackEntry, newLock } from "../../../specops/lock";
@@ -53,6 +52,7 @@ import { resolveProjectDir } from "../../../lib/project-root";
 import { resolveRemotePack } from "../../../../packages/core/src/infrastructure/RemotePackResolver";
 import { depositPackChanges } from "../../../../packages/core/src/infrastructure/PackChangeDeposit";
 import * as ui from "../../../lib/ui";
+import { liveSpawn } from "../../../lib/live";
 
 // Three levels up from dist/scripts/cli/commands/specops is dist/scripts.
 const EXPAND_SCRIPT = path.join(__dirname, "..", "..", "..", "expand_domain_pack.js");
@@ -293,7 +293,12 @@ export function previousRender(
   try {
     const seeded = seedRender(projectDir, dir);
     const expandArgs = buildExpandArgs(entry, entry.version, dir, args.cacheDir, false, args.vars);
-    const r = spawnSync(process.execPath, [EXPAND_SCRIPT, ...expandArgs], { encoding: "utf8" });
+    const r = liveSpawn(
+      process.execPath,
+      [EXPAND_SCRIPT, ...expandArgs],
+      { encoding: "utf8" },
+      { label: `Expanding ${entry.pack_id}` }
+    );
     if (r.status !== 0) return out;
     for (const rel of seeded.files.keys()) {
       const file = path.join(dir, rel);
@@ -346,9 +351,12 @@ function syncPack(entry: PackEntry, args: SyncArgs, projectDir: string) {
   try {
     // Always render into a throwaway dir (never --dry-run: we need the bytes).
     const expandArgs = buildExpandArgs(entry, version, tmpDir, args.cacheDir, false, args.vars);
-    const result = spawnSync(process.execPath, [EXPAND_SCRIPT, ...expandArgs], {
-      encoding: "utf8",
-    });
+    const result = liveSpawn(
+      process.execPath,
+      [EXPAND_SCRIPT, ...expandArgs],
+      { encoding: "utf8" },
+      { label: `Expanding ${entry.pack_id}` }
+    );
     if (result.status !== 0) {
       error(`expand failed for ${entry.pack_id}:\n${result.stderr || result.stdout}`);
       return { ok: false, conflicts: 0 };

@@ -1,0 +1,15 @@
+▶ dist/tests/unit/honest-delivery.test.js
+✔ REQ-977 SCN-977a: one case without a test refuses the delivery and is named (743.656542ms)
+✔ REQ-977 SCN-977b: a test that names only the requirement proves none of its cases (951.444042ms)
+✔ REQ-977 SCN-977c: each case in its own test file is delivered, and the gate reports none uncovered (1098.428292ms)
+✔ REQ-977 SCN-977d: a single case is named too, and then it is delivered (1293.309167ms)
+✔ REQ-977 SCN-977e: delivered by hand on a branch, the gate names the case nothing proves (4001.449291ms)
+✔ REQ-977: `coverage: off`, and a test= that was on the base, are not refused (2669.069834ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10855.465125

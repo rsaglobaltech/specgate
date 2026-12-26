@@ -1,4 +1,4 @@
-<!-- translation-of: 1e7eefed3758 -->
+<!-- translation-of: 78b15d112b71 -->
 
 # Configurar el gate
 
@@ -27,7 +27,7 @@ rules:
   use_cases: warning
   state_machines: error
   scope: warning
-  controls: warning
+  controls: weakened
   acceptance: error
 # enforce_from: 2026-12-31
 # bdd: required
@@ -36,17 +36,18 @@ rules:
 # usage_signal: ...   # apagada si no se escribe: usage-signal.md
 ```
 
-Cada regla tiene uno de tres niveles:
+Cada regla tiene uno de estos niveles:
 
 | Nivel | El gate |
 | --- | --- |
 | `error` | falla con los hallazgos de la regla |
 | `warning` | los reporta, con `gate_rule_reported`, y pasa |
 | `off` | no ejecuta la regla |
+| `weakened` | solo de `controls`: falla con un cambio que deja pasar más y reporta el resto |
 
 **Sin archivo, el gate usa el preset `strict`**, que es lo que
 `validate --strict` siempre significó: todas las reglas en `error` salvo
-`use_cases` y `controls`, que también en `strict` son warnings. Un proyecto
+`use_cases`, que también en `strict` es un warning. Un proyecto
 que nunca escribe una política conserva el gate que tenía.
 
 ## Las reglas
@@ -63,8 +64,13 @@ que nunca escribe una política conserva el gate que tenía.
 | `use_cases` | Un requisito que no nombra ningún caso de uso de `docs/specs/use-cases.md`, o un caso de uso que nada entrega | `--strict-use-cases` |
 | `state_machines` | Una máquina de estados de `docs/specs/state-machines/` sin inicio, con un estado o requisito que no existe, o con una transición prohibida | — |
 | `scope` | Un archivo de código nuevo que el diseño de un change aprobado no nombra, cuando un diseño nombra archivos | — |
-| `controls` | Lo que la rama cambia en los controles —el guard, la política del gate, las aprobaciones, la evidencia—, nombrado para quien la revisa (`check --base`) | — |
+| `controls` | Un requisito entregado, o un control, que la rama cambia sin un change aprobado ([abajo](#lo-que-una-rama-no-puede-cambiar-sola)) | — |
 | `acceptance` | Un test de aceptación que una persona aprobó y que ya no es como se aprobó, o que no pasa con `acceptance_cmd` | — |
+
+`coverage` como warning es para lo que se entregó antes. Un requisito que se
+entrega debe tener demostrado cada escenario: si no, `apply` lo rechaza, y
+`check --base` falla con los que entrega la rama, salvo que `coverage` sea
+`off`. Un test omitido no demuestra nada con ninguna regla.
 
 Un flag individual siempre falla con su regla, diga lo que diga la política:
 un archivo de CI que ejecuta `validate --strict-tdd` sigue significando lo que
@@ -84,16 +90,16 @@ significaba.
 | `use_cases` | off | warning | warning |
 | `state_machines` | warning | error | error |
 | `scope` | warning | warning | error |
-| `controls` | warning | warning | warning |
+| `controls` | warning | weakened | error |
 | `acceptance` | warning | error | error |
 
 `minimal` falla con lo que deja un requisito sin probar y reporta el resto: un
 equipo que está adoptando el gate. `standard` reporta la cobertura, que es una
 coincidencia de nombres y no una ejecución de la suite, y los archivos nuevos
 fuera del diseño (`scope`). `use_cases` sigue siendo un warning hasta que el
-proyecto escribe su catálogo. `controls` es un warning en todos los presets:
-desde una rama no se puede saber quién aprobó, así que el gate nombra el
-cambio para quien revisa. `state_machines`, `scope` y `acceptance` no dicen
+proyecto escribe su catálogo. `controls` en `standard` detiene lo que
+deja pasar más y reporta lo que el propio trabajo suele necesitar, como un
+alias de rutas en la configuración del runner. `state_machines`, `scope` y `acceptance` no dicen
 nada en un proyecto sin máquinas de estados, sin un diseño aprobado que nombre
 archivos o sin tests de aceptación sellados. `scope` juzga solo los archivos
 que git ve como nuevos — sin seguimiento, o añadidos y aún sin commit: una vez
@@ -104,6 +110,45 @@ commit. `rules:` sobrescribe cualquier regla del preset.
 `specgate init` escribe todas las reglas bajo `rules:`, y una regla escrita
 ahí gana al preset. Para pasar a `minimal`, borra las líneas de `rules:` que
 quieras que decida el preset, o pon cada regla en el nivel que quieras.
+
+## Lo que una rama no puede cambiar sola
+
+`check --base` compara la rama con el punto en que salió de su base y, según la
+regla `controls`, nombra cada cambio en:
+
+- **un requisito entregado** —su título, su texto o sus escenarios, en la
+  especificación o en `features/`— (`contract_changed_on_branch`);
+- **los controles** (`controls_changed_on_branch`): el guard, esta política, la
+  evidencia; los comandos, checks y umbrales de `harness.config.yaml`; la deuda
+  aceptada en un baseline; cómo se ejecutan los tests: el script de test, la
+  configuración del runner, `node-options` en `.npmrc`; y el gate en el CI.
+
+Con `weakened` falla lo siguiente, y el resto se reporta:
+
+- un requisito, su texto o un escenario que ya no está, o un id con otro
+  significado;
+- el guard apagado, una regla rebajada, `enforce_from` retrasado, un aprobador
+  añadido, evidencia eliminada;
+- un check o un comando eliminado, un umbral rebajado, un secreto aceptado como
+  deuda;
+- un script de test que no ejecuta nada, o una opción que deja tests fuera;
+- un gate que ya no detiene el CI: `continue-on-error`, `allow_failure`,
+  `catchError`, `|| true`, una condición que nunca se cumple, o ningún gate. Ese
+  job continúa por diseño, así que en el propio CI quizá solo lo leas en el log:
+  haz que los archivos de CI también tengan code owners.
+
+**Un change aprobado de la rama lo permite.** Para un requisito, el change lo
+modifica o lo elimina y, una vez archivado, la especificación dice lo que dice
+su delta. Para un control, su delta o su diseño nombra el archivo: entonces se
+reporta y no falla.
+
+El nivel es el que tiene la política en la base, así que una rama no puede
+rebajar la regla que la juzga; y si la base no tiene `.specgate/gate.yaml`, no
+hay nada que comparar. Un proyecto cuyo archivo dice `controls: warning` lo
+conserva: `specgate config set gate.rules.controls weakened` lo cambia.
+
+Specgate lee los ajustes, no lo que hacen: una configuración del runner que deja
+tests fuera de una forma que no conoce se reporta, pero no falla.
 
 ## Las otras claves
 

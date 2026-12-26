@@ -1,4 +1,4 @@
-<!-- translation-of: d1d65babe282 -->
+<!-- translation-of: cf6754c07f48 -->
 
 # Carriles, roles y límites
 
@@ -95,6 +95,26 @@ agente dirige la siguiente sesión tanto como uno editado.
 `protected_paths_extra:` añade rutas a la lista, `protected_paths:` la
 sustituye —`specgate harness doctor` nombra las que deja fuera— y
 `allow_paths:` nombra excepciones.
+
+Un agente puede hacer commit de su trabajo o no: al terminar su sesión, el harness
+deshace sus commits, conserva los archivos y juzga todo lo que cambió. Lo que pasa es
+un solo commit del harness. Una sesión que cambia lo que git ve o ejecuta — hooks,
+`info/exclude`, ajustes `core.*` o `filter.*` — detiene la ejecución con
+`git_settings_changed`: tu copia de trabajo los comparte, así que se dejan como están
+para que los mires, y también el worktree. Instala los hooks de git en `setup_cmd:`,
+no en la sesión.
+
+Tampoco puede torcer el test de un requisito entregado antes. Cuando un intento
+cambia o borra un archivo de tests que nombraba uno, el comando de tests se ejecuta
+otra vez con ese archivo como estaba; si falla, el intento también, con
+`old_test_bent`. Si no puede cargarse porque se movió un archivo, solo se avisa:
+`old_test_not_tried`. Añadir tests está permitido, y también un requisito que modifica un
+change aprobado. No se compara un test que no nombra ningún requisito, ni un archivo
+auxiliar o un snapshot.
+
+Sin sandbox, un agente aún puede escribir en tu copia de trabajo. Si cambió durante
+una sesión, la ejecución dice qué archivos, `working_copy_changed`, y sigue: puedes
+haber sido tú. Los archivos que git ignora no se miran.
 
 **Su entorno.** El agente hereda las variables de la shell, credenciales
 incluidas; cada ejecución nombra las que parecen secretos. `agent_env:` lista

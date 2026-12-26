@@ -1,0 +1,11 @@
+▶ dist/tests/unit/hostile-text.test.js
+✔ REQ-1011 SCN-1011a: 200,000 repeated characters in spec.md or a feature do not hang check (4774.403459ms)
+✔ REQ-1011 SCN-1011b: a marker with the tool's first name is still found (2120.991959ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6955.405833

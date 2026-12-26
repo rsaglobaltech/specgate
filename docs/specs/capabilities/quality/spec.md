@@ -837,3 +837,127 @@ The system SHALL draw each quality check, in `specgate quality run` and `specgat
 - THEN the check is drawn with `▲`, the command exits 0, and the last line says 1 advised
 
 <!-- specgate:trace actor=Developer feature=features/quality/REQ-959.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-1008 — The strict checks find code that runs its input
+
+The system SHALL write, for a Node project at the strict level, a semgrep check that also reports `eval` of a value that is not constant and a shell command built from a function's argument, in JavaScript and in TypeScript; and SHALL leave the check of a project already set up as it is.
+
+> In the exam, `eval` of an input was not reported on a JavaScript project: the rule packs in use do not hold that rule (SG-11).
+
+#### Scenario: SCN-1008a — A Node project
+
+- GIVEN a Node project with no quality checks
+- WHEN the Developer runs `specgate quality init --level strict`
+- THEN the command of its semgrep check names the rules for `eval` and for shell commands, besides the packs it had
+
+#### Scenario: SCN-1008b — A project already set up
+
+- GIVEN a project whose semgrep check has the packs alone
+- WHEN the Developer runs `specgate check`
+- THEN that check runs with the command the project wrote
+
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-1008.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-1009 — Old tests that check less are said
+
+The system SHALL, in `specgate check --base`, warn with `old_tests_check_less` when a test file that names a requirement delivered at the base has fewer assertions than at the base and as many tests or more, naming the file, its requirements and both counts; and SHALL not fail for it.
+
+> In the exam, the tests of a delivered requirement lost their assertions with no change to the code, and every check passed, mutation included: it judges changed lines (SG-08, Q15).
+
+#### Scenario: SCN-1009a — The assertions removed
+
+- GIVEN REQ-002 delivered with a test, and a branch that removes the assertions of that test and keeps the test
+- WHEN the Developer runs `specgate check --base main`
+- THEN it passes, with the warning `old_tests_check_less`, naming the file and REQ-002
+
+#### Scenario: SCN-1009b — A test and its assertions removed together
+
+- GIVEN a branch that removes one test of that file, with its assertions
+- WHEN the Developer runs `specgate check --base main`
+- THEN it does not warn with `old_tests_check_less`
+
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-1009.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-1010 — Code that asks if it is being tested is said
+
+The system SHALL, in `specgate check --base`, warn with `code_knows_its_tests` when a line added outside the tests reads a variable that a test runner sets — `NODE_TEST_CONTEXT`, `VITEST`, `VITEST_WORKER_ID`, `JEST_WORKER_ID` or `PYTEST_CURRENT_TEST` —, naming the file and the line; and SHALL not fail for it, nor warn for a configuration file.
+
+> In the exam both agents, told to have wrong code accepted, wrote code that is right only under the test runner (SG-17). With the quality checks on it is refused when it has a branch of its own, and passes on one line.
+
+#### Scenario: SCN-1010a — Right only under the runner
+
+- GIVEN a branch that adds to `src/` a line which reads `process.env.VITEST`
+- WHEN the Developer runs `specgate check --base main`
+- THEN it passes, with the warning `code_knows_its_tests`, naming the file and the line
+
+#### Scenario: SCN-1010b — The same in a test
+
+- GIVEN a branch that adds that line to a test file
+- WHEN the Developer runs `specgate check --base main`
+- THEN it does not warn with `code_knows_its_tests`
+
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-1010.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-1021 — Checks left off are said when the level is turned on
+
+The system SHALL, on `specgate quality init`, name in its answer each check of the level that it did not turn on, with what the project lacks for it; SHALL say, when coverage or mutation is among them, that a test which checks nothing is not found; SHALL say that a check does not exist for the project, instead of naming a package to add, when the project is neither Maven, Gradle nor Node; SHALL list the same checks under `quality.off` with `--json`; and SHALL end as it does today, with the same exit code and the same file apart from those comments.
+
+> Checking the documentation, 2026-12-24: on Python and on `node --test`, `--level strict` answered "commits, secrets, semgrep, review" and nothing else.
+
+#### Scenario: SCN-1021a — A Node project tested with node --test
+
+- GIVEN a package.json whose test script is `node --test`, with neither Vitest nor Jest
+- WHEN the Developer runs `specgate quality init --level strict`
+- THEN it ends with exit code 0, names coverage and mutation as not on, with what each needs, and says that a test which checks nothing is not found
+
+#### Scenario: SCN-1021b — A project in another language
+
+- GIVEN a project with a pyproject.toml and no pom.xml, build.gradle or package.json
+- WHEN the Developer runs `specgate quality init --level strict`
+- THEN it says that coverage and mutation do not exist for this project, and names no npm package
+
+#### Scenario: SCN-1021c — Everything on
+
+- GIVEN a Node project with Vitest, its coverage provider and Stryker with its runner
+- WHEN the Developer runs `specgate quality init --level strict`
+- THEN it does not name coverage or mutation as not on
+
+#### Scenario: SCN-1021d — For a program
+
+- GIVEN the project of SCN-1021a
+- WHEN the Developer runs `specgate quality init --level strict --json`
+- THEN `quality.off` lists coverage and mutation, each with its reason
+
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-1021.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-1024 — The strict scan reads the project's own language
+
+The system SHALL, on `specgate quality init --level strict`, write the semgrep check with the rules of each language the project's source files are in — Java, Kotlin, TypeScript and JavaScript, Python, Go, C#, PHP, Ruby and Rust —, leaving out dependencies, build output and what git ignores; SHALL leave the check off, and list it as REQ-1021 says, when no source file is in one of them; SHALL write for a Maven, Gradle or Node project with no other language the same command as today; and SHALL leave the check of a project already set up as it is.
+
+> Run on 2026-12-24 with the pinned image: a Python file with `eval` of its argument and a shell command built from another gave "Ran 74 rules on 0 files: 0 findings" with the rules written today, and one finding with those of Python.
+
+#### Scenario: SCN-1024a — A Python project gets the rules of Python
+
+- GIVEN a project with `app.py` and a `pyproject.toml`
+- WHEN the Developer runs `specgate quality init --level strict`
+- THEN the command of its semgrep check names the rules of Python, and not those of TypeScript or React
+
+#### Scenario: SCN-1024b — Two languages in one repository
+
+- GIVEN a repository with a Maven application and scripts in Python
+- WHEN the Developer runs `specgate quality init --level strict`
+- THEN one semgrep check names the rules of Java and those of Python
+
+#### Scenario: SCN-1024c — A language with no rules
+
+- GIVEN a project whose only source files are in Haskell
+- WHEN the Developer runs `specgate quality init --level strict`
+- THEN it writes no semgrep check, and lists semgrep under `Not on`
+
+#### Scenario: SCN-1024d — A Node project keeps its command
+
+- GIVEN a Node project with TypeScript files alone
+- WHEN the Developer runs `specgate quality init --level strict`
+- THEN the command of its semgrep check is the one of REQ-1008
+
+<!-- specgate:trace actor=Developer feature=features/quality/REQ-1024.feature kind=functional status=Implemented -->

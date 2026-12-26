@@ -40,6 +40,7 @@ import { MatrixRow, buildTraceabilityMarkdown, parseTraceabilityRows } from "./T
 import { SpecNode, parseSpec, parseTraceComment } from "./SpecParser";
 import { specgateTagsByScenario } from "./GherkinTags";
 import { withoutCodeComments } from "./CodeComments";
+import { withoutSkippedTests } from "./SkippedTests";
 
 /** First line of a derived matrix. Its presence is what makes a project derived. */
 export const DERIVED_MARKER =
@@ -237,10 +238,15 @@ interface DerivationIndex {
 }
 
 function indexSources(sources: DerivationSources): DerivationIndex {
+  // honest-delivery REQ-978: a test that does not run links nothing.
+  const running = sources.tests.map((f) => ({
+    path: f.path,
+    source: withoutSkippedTests(f.path, f.source),
+  }));
   const tests =
     sources.links === "strict"
-      ? sources.tests.map((f) => ({ path: f.path, source: withoutCodeComments(f.path, f.source) }))
-      : sources.tests;
+      ? running.map((f) => ({ path: f.path, source: withoutCodeComments(f.path, f.source) }))
+      : running;
   return {
     tests: new MentionIndex(tests),
     code: new MentionIndex(sources.code || []),

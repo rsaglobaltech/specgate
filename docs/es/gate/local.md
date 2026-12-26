@@ -1,4 +1,4 @@
-<!-- translation-of: c1754a365476 -->
+<!-- translation-of: 14e5aacfe138 -->
 # El gate en tu máquina
 
 Ejecuta el gate antes de hacer push y un pull request en rojo será raro. Al
@@ -62,11 +62,12 @@ nombras (pasos 1 y 2) nunca se cambia por otra: si no está aquí, el gate lo
 dice. Sin ninguna base, `check --ci` falla con `quality_base_unknown`: trae el
 historial (`fetch-depth: 0`) o nombra la base.
 
-Frente a la base, el gate también nombra lo que la rama cambia en los
-controles —el guard, `.specgate/gate.yaml`, las aprobaciones de un change, la
-evidencia, un test de aceptación sellado— como `controls_changed_on_branch`.
-Por defecto es un warning (regla `controls`): se dice para quien revisa el pull
-request. [Lee un fallo](failures.md#lo-que-aprobo-una-persona) tiene la corrección.
+Frente a la base, el gate también nombra lo que la rama cambia en un requisito
+entregado (`contract_changed_on_branch`) y en los controles —el guard,
+`.specgate/gate.yaml`, la evidencia, los ajustes de calidad, cómo se ejecutan
+los tests— (`controls_changed_on_branch`). Sin un change aprobado, lo que deja
+pasar más hace fallar el gate
+([Política](policy.md#lo-que-una-rama-no-puede-cambiar-sola)). [Lee un fallo](failures.md#lo-que-aprobo-una-persona) tiene la corrección.
 
 ## Solo lo que toca el change
 
@@ -121,7 +122,7 @@ La imagen Docker ejecuta el mismo gate sin nada instalado salvo Docker:
 
 ```bash
 docker run --rm -v "$PWD:/workspace" \
-  ghcr.io/rsaglobaltech/specgate:1.11.0 validate . --strict
+  ghcr.io/rsaglobaltech/specgate:1.12.0 validate . --strict
 ```
 
 Los plugins de Maven y Gradle lo enlazan a `mvn verify`:

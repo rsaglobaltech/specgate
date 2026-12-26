@@ -97,7 +97,7 @@ not run reports an `error` about itself.
 | `specgate change author <id> --json` | `change` | yes |
 | `specgate propose <id> --json` | `change` | no |
 | `specgate brief add <module> <text> --json` | `brief` | no |
-| `specgate brief import <board.json>… --json` | `brief` | no |
+| `specgate brief import <boards folder | board.json…> --json` | `brief` | no |
 | `specgate brief model --json` | `model` | no |
 | `specgate brief export --json` | `export` | no |
 | `specgate questions --json` | `questions` | no |
@@ -180,6 +180,7 @@ computed — `strict_tdd_*` covers `strict_tdd_1` through `strict_tdd_3`.
 | `layer_discover_rewritten` | `scripts/cli/commands/change/ChangeCommand.ts` |
 | `modify_already_open` | `scripts/cli/commands/change/ChangeCommand.ts` |
 | `modify_requirement_not_found` | `scripts/cli/commands/change/ChangeCommand.ts` |
+| `open_points_unwritten` | `scripts/cli/commands/change/ChangeCommand.ts` |
 | `trace_value_cut` | `scripts/cli/commands/change/ChangeCommand.ts` |
 | `value_drift_already_matches` | `scripts/cli/commands/change/ChangeCommand.ts` |
 | `value_drift_id_not_declared` | `scripts/cli/commands/change/ChangeCommand.ts` |

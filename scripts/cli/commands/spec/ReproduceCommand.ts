@@ -11,6 +11,7 @@ import { forShell } from "../../../lib/shell-command";
 import { featureMap } from "../../../lib/feature-map";
 import { keepBefore, keepRed, scenarioCommand, scenarioEnv } from "../../../lib/evidence";
 import { readHarnessConfig } from "../../../../packages/core/src/infrastructure/HarnessConfigFile";
+import { liveSpawn } from "../../../lib/live";
 
 const NULL_SHAPE = { reproduce: null };
 /** This checkout's CLI: `reproduce` opens its change as `propose --kind bug` does. */
@@ -271,12 +272,16 @@ export class ReproduceCommand extends BaseCommand {
     }
     const command = scenarioCommand(bddCmd, req);
     const startedAt = Date.now();
-    const r = spawnSync(forShell(command), {
-      cwd: dir,
-      encoding: "utf8",
-      shell: true,
-      env: scenarioEnv(dir),
-    });
+    const r = liveSpawn(
+      forShell(command),
+      null,
+      {
+        cwd: dir,
+        encoding: "utf8",
+        env: scenarioEnv(dir),
+      },
+      { label: `Scenarios of ${req}` }
+    );
     const run = {
       command,
       exitCode: r.status ?? 1,

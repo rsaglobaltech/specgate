@@ -105,6 +105,32 @@ actor the brief does not list, so a typo or a forgotten actor shows up before a
 diagram leaves it out. Case does not matter: `actor=customer` is the brief's
 `Customer`, and is drawn under the brief's spelling.
 
+## From a DDD workshop
+
+You modelled the domain on boards with
+[DDD Toolbox](https://dddtoolbox.com): Domain Storytelling, Event Storming or
+Bounded Context Canvas. Save each board (Save as…) in one folder, and:
+
+```bash
+specgate propose --from-model boards/                       # the brief, the models and the first draft
+specgate propose --from-model boards/ --agent "claude -p"   # the same, the draft written by your agent
+```
+
+- Each bounded context becomes a module of `docs/brief.md`, which keeps every
+  line it had, and a readable model, `docs/brief/models/<context>.yaml`.
+- The core context is drafted first. The command names the others:
+  `specgate propose --from-brief <module>`.
+- A flow no canvas claims is placed in the core context by assumption: the
+  command says how many, and the draft confirms each one or asks.
+- A file in the folder that is no board is left out and named.
+
+When the boards change, run it again: the models are written again from the
+boards, so change the boards and not the models. No draft is touched. From
+there the path is that of any brief: [From a client brief](from-a-brief.md).
+
+`specgate brief import` does the import alone, `specgate brief model` prints the
+domain model, and `specgate brief export` writes it back as boards.
+
 ## Generated, not edited
 
 Both diagrams say at the top that they are generated. `check` rewrites them

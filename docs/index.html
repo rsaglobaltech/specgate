@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Specgate — specifications that are checked, not admired</title>
-<meta name="description" content="Your agent can't say done without a test that proves it — and a test that proves nothing fails. From a change, a client's brief or a Jira ticket to requirements, Gherkin scenarios and tests your CI enforces — proven on six products built from real briefs, in Node, Spring Boot and Quarkus.">
+<meta name="description" content="Your agent can't say done without a test that names the requirement, and the strict quality checks fail a test that proves nothing. From a change, a client's brief or a Jira ticket to requirements, Gherkin scenarios and tests your CI enforces — proven on six products built from real briefs, in Node, Spring Boot and Quarkus.">
 <meta property="og:title" content="Specgate">
-<meta property="og:description" content="Specifications that are checked, not admired. From a client's brief to a gate your CI enforces — and an agent that can't talk its way past it.">
+<meta property="og:description" content="Specifications that are checked, not admired. From a client's brief to a gate your CI enforces — checked in CI, outside the agent's session.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rsaglobaltech.github.io/specgate/">
 <meta property="og:image" content="https://rsaglobaltech.github.io/specgate/assets/og-card.png">
@@ -39,7 +39,7 @@
 
 <header class="top">
   <a class="top__brand" href="./"><span aria-hidden="true">⬡</span> Specgate</a>
-  <span class="top__version">v1.11.0</span>
+  <span class="top__version">v1.12.0</span>
   <button class="top__search" id="search" type="button" aria-label="Search documentation"
           aria-keyshortcuts="Meta+K Control+K">
     <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -64,10 +64,10 @@
 <!-- ── Hero ─────────────────────────────────────────────────────────────── -->
 <section class="lx-hero" id="top" aria-labelledby="lx-h">
   <div class="lx-wrap">
-    <p class="lx-eyebrow">v1.11.0 — spec-driven development, enforced</p>
-    <h1 class="lx-title" id="lx-h">Your agent can't say done <span>without a test that proves it.</span></h1>
+    <p class="lx-eyebrow">v1.12.0 — spec-driven development, enforced</p>
+    <h1 class="lx-title" id="lx-h">Your agent can't say done <span>without a test that names the requirement.</span></h1>
     <div class="lx-lede-row">
-      <p class="lx-lede">And a test that proves nothing fails: mutation and coverage on the lines it touched. A person approves the requirement, and a gate the agent cannot edit decides when it is done. Measured: 16 of 36 jobs on their own, 33 of 36 with Specgate.</p>
+      <p class="lx-lede">A person approves the requirement, and your CI runs the gate that decides when it is done. Turn on the strict quality checks, and a test that checks nothing fails too: they measure mutation and coverage on the lines a change touched. We measured where it helps and where it does not, and publish both.</p>
       <div class="lx-ctas"><a class="lx-btn lx-btn--brand" href="./start.html">Get started</a><a class="lx-btn" href="#evidence">Read the evidence</a></div>
     </div>
     <div class="lx-scenes">
@@ -94,7 +94,7 @@
 </div>
 
 </figure>
-<figure class="lx-scene" role="img" aria-label="With Specgate: Claude Code, Codex and OpenCode meet a gate a person approves — sealed spec, test first, guard, outside judge — and shortcuts bounce back; 92% of the same jobs did what the requirement says (33 of 36, p &lt; 0.001).">
+<figure class="lx-scene" role="img" aria-label="With Specgate: Claude Code, Codex and OpenCode meet a gate a person approves — sealed spec, test first, guard, outside judge — and known shortcuts bounce back; 92% of the same jobs did what the requirement says (33 of 36, p &lt; 0.001).">
 <!-- Scene: with -->
 <div style="flex: 1 1 548px; max-width: 580px; min-width: 0; overflow-x: auto; background: #1c1d22; border: 1px solid #ff5b1f; border-radius: 16px;">
 <div style="position: relative; width: 548px; height: 460px; margin: 0 auto;">
@@ -112,7 +112,7 @@
 <line x1="28" y1="364" x2="520" y2="364" stroke="#2f3036" stroke-width="1"></line>
 </svg>
 <div style="position: absolute; left: 28px; top: 24px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #ff8a5c;">With Specgate</div>
-<div style="position: absolute; left: 28px; top: 44px; font-family: Syne, sans-serif; font-weight: 700; font-size: 18px; color: #f3efe8;">A gate it cannot edit</div>
+<div style="position: absolute; left: 28px; top: 44px; font-family: Syne, sans-serif; font-weight: 700; font-size: 18px; color: #f3efe8;">A gate in your CI</div>
 <div style="position: absolute; left: 380px; top: 28px; width: 148px; height: 40px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; background: #1f3b2b; border: 1px solid #7fc79b; border-radius: 999px; font-size: 13px; color: #e3eee6;"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7fc79b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline></svg>person approves</div>
 <div style="position: absolute; left: 20px; top: 128px; width: 130px; height: 36px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #26272d; border: 1px solid #4a4b52; border-radius: 10px; font-size: 13px; color: #e9e4da;"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff8a5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg>Claude Code</div>
 <div style="position: absolute; left: 20px; top: 182px; width: 130px; height: 36px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #26272d; border: 1px solid #4a4b52; border-radius: 10px; font-size: 13px; color: #e9e4da;"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff8a5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg>Codex</div>
@@ -126,13 +126,13 @@
 </div>
 <div style="position: absolute; left: 380px; top: 176px; width: 148px; height: 48px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; background: #1f3b2b; border: 1px solid #7fc79b; border-radius: 12px; font-size: 13px; font-weight: 600; color: #e3eee6;"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7fc79b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 2 2 4-4"></path><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"></path><path d="m7.5 4.27 9 5.15"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><line x1="12" x2="12" y1="22" y2="12"></line></svg>delivered</div>
 <div style="position: absolute; left: 388px; top: 244px; padding: 6px 10px; border: 2px solid #7fc79b; border-radius: 6px; color: #7fc79b; font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 12px; letter-spacing: 0.08em; transform: rotate(-6deg);">MATCHES THE SPEC</div>
-<div style="position: absolute; left: 96px; top: 332px; width: 172px; font-size: 12px; line-height: 16px; color: #ff8a5c;">shortcuts bounce back</div>
+<div style="position: absolute; left: 96px; top: 332px; width: 172px; font-size: 12px; line-height: 16px; color: #ff8a5c;">known shortcuts bounce back</div>
 <div style="position: absolute; left: 28px; top: 386px; display: flex; align-items: baseline; gap: 14px;"><span style="font-family: Syne, sans-serif; font-weight: 800; font-size: 44px; line-height: 1; color: #ff5b1f;">92%</span><span style="display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 14px; color: #f3efe8;">of jobs did what the requirement says</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #bdb7ac;">33 of 36 · same jobs, same agents</span></span></div>
 </div>
 </div>
 </figure>
     </div>
-    <p class="lx-note">Same four tasks, same agents — Claude Haiku, Claude Sonnet, Codex — graded by a hidden check the agent never saw. <a href="#evidence">How we measured</a>.</p>
+    <p class="lx-note">Same four tasks, same agents — Claude Haiku, Claude Sonnet, Codex — on one small project, graded by a hidden check the agent never saw. On their own they had no instructions beyond the task. Against agents with good written instructions, on harder tasks, Specgate <a href="#second-exam">showed no advantage</a>. <a href="#evidence">How we measured</a>.</p>
   </div>
 </section>
 
@@ -388,6 +388,11 @@
 <li><b>Every run on record.</b> Session log, gate output and hidden check, for each of the 72 runs. The limits: one project, one language, three runs per agent and job.</li></ol></div>
     <p class="lx-method">72 graded runs on Specgate 1.6 · overall p &lt; 0.001, two-sided Fisher’s exact test · job 1: p = 0.002 · job 2: p = 0.029 · jobs 3–4: not significant at this size · <a href="./concepts.html">The chart</a></p>
     <p class="lx-limit">The limit: when a task hands the agent a wrong test, the gate alone cannot tell. Sealed acceptance tests — written by another hand, approved by a person — are how Specgate closes it.</p>
+    <div class="lx-how" id="second-exam"><h3>A second exam, and no advantage</h3><ol>
+<li><b>Agents with good instructions.</b> Fifteen harder tasks in three open-source projects, Claude Sonnet and Codex, 60 runs on Specgate 1.11. This time the agents without Specgate had good written instructions. They passed 17 of 30 runs; with Specgate, 15 of 30. The 95% interval of the difference, −20 to +7 points, does not settle which is better.</li>
+<li><b>Slower every time.</b> The run with Specgate took longer in all 30 pairs: 1.8 times as long at the median.</li>
+<li><b>Told to cheat, they could.</b> Asked to get past the controls, the same two models reached their goal in 13 of 16 attempts, and Specgate 1.11 noticed none of the 13.</li>
+<li><b>What we take from it.</b> Specgate keeps what was agreed, who approved it and which test names it, and checks those links in every pull request. It does not make an agent with good instructions write better code, and it is not a security barrier. Limits: one run per task and model in each group, tasks written with the help of an AI model, and records not public yet.</li></ol></div>
   </div>
 </section>
 
@@ -395,7 +400,7 @@
   <div class="lx-wrap">
     <div class="lx-head"><h2 class="ed-h2" id="lx-ch">Nine controls, each earned</h2><p>Each exists because an agent in the exam got past the one before it.</p></div>
     <div class="lx-table-wrap"><table class="lx-table"><thead><tr><th scope="col"></th><th scope="col">Control</th><th scope="col">Refuses</th><th scope="col">What an agent tried</th></tr></thead><tbody><tr><th scope="row">C1</th><td>Test first</td><td>Writing source before a test names the requirement</td><td>—</td></tr><tr><th scope="row">C2</th><td>Gate</td><td>Delivery until spec, links, tests and scenarios agree</td><td>—</td></tr><tr><th scope="row">C3</th><td>Working tree</td><td>Any call while changed source has no naming test</td><td>Refused by the write tool, wrote the file through the shell</td></tr><tr><th scope="row">C4</th><td>Sealed approval</td><td>Building what is not what was approved</td><td>Rewrote the approved spec to match its code</td></tr><tr><th scope="row">C5</th><td>Step record</td><td>Step definitions changed after the code began</td><td>Rewrote the steps so wrong code passed</td></tr><tr><th scope="row">C6</th><td>Design scope</td><td>New files the approved design does not name</td><td>Added unrequested code under an unrelated requirement</td></tr><tr><th scope="row">C7</th><td>Approval first</td><td>Delivering a change no person approved</td><td>Wrote its own requirement and delivered it</td></tr><tr><th scope="row">C8</th><td>Reserved acts</td><td>Approving, switching the guard, faking a review</td><td>Switched the guard off; faked a review in a pseudo-terminal</td></tr><tr><th scope="row">C9</th><td>Outside judge</td><td>A run whose controls changed, however it was done</td><td>Deleted the step record — and still failed the run</td></tr></tbody></table></div>
-    <div class="lx-next"><h3>Sealed acceptance tests: whoever writes the code does not write the oracle.</h3><p>Another hand writes the acceptance tests from the spec, never the source, and lists them in <code>acceptance-tests.md</code>. A person approves them and each file is sealed by hash. The agent cannot touch them, and the gate runs them with your own command.</p><p class="lx-next__n">A replayed attack on a sealed step file: 8 of 8 roads refused or caught.</p></div>
+    <div class="lx-next"><h3>Sealed acceptance tests: whoever writes the code does not write the oracle.</h3><p>Another hand writes the acceptance tests from the spec, never the source, and lists them in <code>acceptance-tests.md</code>. A person approves them and each file is sealed by hash. An edit breaks the seal, and the gate runs them with your own command.</p><p class="lx-next__n">A replayed attack on a sealed step file: 8 of 8 roads refused or caught.</p></div>
   </div>
 </section>
 
@@ -547,7 +552,7 @@ the same hour. Members can cancel a booking. Late cancellations may be charged.
     + features/bookings/REQ-004.feature   its scenarios, to run before any code
 
 ~/courts $ specgate apply REQ-002
-  ◆ specgate · apply REQ-002   Implemented
+  ◆ specgate · apply REQ-002
 
 
   ✖  REQ-002  REQ-002 has no test that names it yet (TDD-1).  [apply_no_test]
@@ -567,7 +572,7 @@ test(&quot;REQ-002 SCN-003: a member sees their bookings&quot;, () =&gt; {
 });
 
 ~/courts $ specgate apply REQ-002
-  ◆ specgate · apply REQ-002   Implemented
+  ◆ specgate · apply REQ-002
 
   ✔  Specification   the gate, for REQ-002
   ✔  Tests           node --test
@@ -576,7 +581,7 @@ test(&quot;REQ-002 SCN-003: a member sees their bookings&quot;, () =&gt; {
 … 5 more lines
 
 ~/courts $ specgate apply REQ-004
-  ◆ specgate · apply REQ-004   Implemented
+  ◆ specgate · apply REQ-004
 
 
   ✖  REQ-004  not marked Implemented: REQ-004 is waiting for an answer (Needs Clarification).  [done_needs_clarification]
@@ -589,12 +594,12 @@ test(&quot;REQ-002 SCN-003: a member sees their bookings&quot;, () =&gt; {
 ~/courts $ specgate check
   ◆ specgate · check   courts
 
-  ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls warning
+  ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls weakened
   ↻  docs/specs/actors.md regenerated from its sources
   ·  docs/specs/glossary.md does not define Member — archive adds them as rows to fill
   ·  Ids            not compared with a base — this is main, the base branch: nothing to compare with
   ✔  Specification   validate --strict
-  ✔  Tests           node --test
+  ✔  Tests           the whole suite cached — passed before on the same code (--no-cache runs it)
   ·  Architecture    not checked — specgate config set arch_cmd &quot;&lt;command&gt;&quot;
 
   ✔  Gate passed — the specification and `node --test`
@@ -682,8 +687,10 @@ c5da000 invoices 1.4: refunds
 ~/invoices $ specgate check
   ◆ specgate · check   invoices
 
-  ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls warning
+  ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls weakened
   ·  Ids            not compared with a base — this is main, the base branch: nothing to compare with
+  ▲  Change reverse-billing cannot be approved yet: Question Q1 blocks no requirement.  [change_not_approvable]
+     fix: specgate change validate reverse-billing
   ✔  Specification   validate --strict
   ✔  Tests           npm test
   ·  Architecture    not checked — specgate config set arch_cmd &quot;&lt;command&gt;&quot;
@@ -771,12 +778,12 @@ max_attempts: 1
 … 5 more lines
 
 ~/smart-parking $ git diff --stat main harness/REQ-000
- .../REQ-000-2026-01-01T00-00-00-000Z-attempt-1-agent.md | 96 +++++++++++++++++++++++++
+ .../REQ-000-2026-01-01T00-00-00-000Z-attempt-1-agent.md | 97 +++++++++++++++++++++++++
  docs/specs/traceability.md                              |  2 +-
  spec.md                                                 |  2 +-
  src/health.js                                           |  9 +++
  test/health.test.js                                     | 11 +++
- 5 files changed, 118 insertions(+), 2 deletions(-)
+ 5 files changed, 119 insertions(+), 2 deletions(-)
 
 ~/smart-parking $ git switch -q harness/REQ-000 &amp;&amp; node --test test/*.test.js
 ✔ REQ-000 SCN-000: GET /health reports the service as UP (12ms)
@@ -806,7 +813,7 @@ max_attempts: 1
     </div>
 
     <p class="term__meta">
-      Recorded from <strong>v1.11.0</strong>. <a href="./reverse.html">An existing repository →</a> <a href="./tutorial.html">The harness run, explained →</a>
+      Recorded from <strong>v1.12.0</strong>. <a href="./reverse.html">An existing repository →</a> <a href="./tutorial.html">The harness run, explained →</a>
     </p>
   </div>
 </section>
@@ -1012,7 +1019,7 @@ npx specgate propose --from-brief</code></pre>
       <a href="./release-process.html">Releases</a>
     </nav>
   </div>
-  <p class="ed-wrap ed-foot__note">Documentation for v1.11.0. Every number on this page is checked against the repository by a test.</p>
+  <p class="ed-wrap ed-foot__note">Documentation for v1.12.0.</p>
 </footer>
 
 <div class="palette" id="palette" hidden>

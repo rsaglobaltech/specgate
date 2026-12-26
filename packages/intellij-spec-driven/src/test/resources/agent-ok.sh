@@ -5,7 +5,7 @@ sleep 1
 echo "reading $(wc -l < "$1") lines of prompt"
 cat >> test/cart.test.js <<'T'
 
-test('REQ-003 total', () => {
+test('REQ-003 Two items', () => {
   const c = new Cart();
   c.add('book', 10); c.add('pen', 2);
   assert.equal(c.total, 12);

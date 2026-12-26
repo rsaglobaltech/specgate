@@ -80,8 +80,8 @@ waits for the ones it names.
 
 ## The worktree
 
-Each requirement runs in its own git worktree, so the agent never touches your
-working copy. A fresh worktree holds only what git tracks: no `node_modules`,
+Each requirement runs in its own git worktree, not in your working copy; only a
+[sandbox](harness-roles.md) keeps an agent from writing there. A fresh worktree holds only what git tracks: no `node_modules`,
 no `target/`, no `.venv`. Before the agent starts, the harness runs the setup
 command: `setup_cmd:` in `harness.config.yaml`, `--setup-cmd`, or the install
 your lockfile implies (`npm ci`, pnpm, yarn). `--setup-cmd none` runs nothing.

@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "recordedWith": {
-    "version": "1.11.0",
-    "node": "v24.x",
+    "version": "1.12.0",
+    "node": "v26.x",
     "platform": "darwin",
     "packSource": "local"
   },
-  "recordedAt": "2026-12-20",
+  "recordedAt": "2026-12-25",
   "title": "courts — from a brief",
   "cols": 88,
   "streamsMerged": false,

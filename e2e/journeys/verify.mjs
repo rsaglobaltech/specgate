@@ -43,7 +43,14 @@ export default [
         red
       );
 
+      // REQ-1017: a comment on its own proves nothing.
       t.write(dir, "test/auth.test.js", `// ${ID}\n`);
+      t.fails(t.sg(dir, "verify"), "verify with a comment and no test under it");
+      t.write(
+        dir,
+        "test/auth.test.js",
+        `// ${ID}\nrequire("node:test")("a valid code signs in", () => {});\n`
+      );
       t.ok(t.sg(dir, "verify", "--record"), "verify once a test names the scenario");
       t.expect(t.exists(dir, ".specgate/verify.lock"), "--record pins the verified text");
       t.expect(

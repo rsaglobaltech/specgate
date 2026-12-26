@@ -1,4 +1,4 @@
-<!-- translation-of: 160833e2db63 -->
+<!-- translation-of: 3e644ca35f5b -->
 # Referencia de comandos
 
 Cada comando de Specgate, una línea cada uno, agrupados por la tarea que estás
@@ -39,6 +39,7 @@ antes del pull request, para que el spec y el código se revisen juntos.
 | `specgate propose --from-brief --form` | El brief como formulario, cada campo con su línea; `--form <file>` lo vuelve a escribir. | [Desde un brief](from-a-brief.md) |
 | `specgate propose --from-brief --guide setup` | Imprime la guía que sigue un agente para proponer el front matter; `cards`, las secciones por módulo. No escribe nada. | [Desde un brief](from-a-brief.md) |
 | `specgate propose --from-brief <module>` | Abre el change borrador de ese módulo, o lo comprueba si ya existe. | [Desde un brief](from-a-brief.md#2-redacta-un-modulo) |
+| `specgate propose --from-model <tableros>` | Los tableros de un taller de DDD, o su carpeta, pasan a ser el brief; abre el primer borrador. | [Desde un taller de DDD](domain-language.md#desde-un-taller-de-ddd) |
 | `specgate propose --from-ticket <KEY>` | Abre un change a partir de un ticket de Jira, en una nueva rama `feature/<KEY>-<slug>`. | [Desde un ticket de Jira](from-a-ticket.md) |
 | `specgate propose --from-ticket <KEY> --check` | La Definition of Ready del ticket (reglas T1–T9). No escribe nada. | [Desde un ticket de Jira](from-a-ticket.md) |
 | `specgate alm pr <change-id>` | Sube la rama del ticket y abre o actualiza su único pull request en GitHub. | [Desde un ticket de Jira](from-a-ticket.md) |
@@ -173,10 +174,10 @@ consulta [Desde un ticket de Jira](from-a-ticket.md) y
 | `specgate check --baseline` | Registra los hallazgos de hoy en `docs/specs/gate-baseline.json`: solo fallan los nuevos. | [Especificar un sistema que ya funciona](reverse.md) |
 | `specgate check --last` | El último resultado del gate, su commit y sus etapas, sin ejecutar el gate. | [Validar](validating.md) |
 | `specgate check --affected` | Solo los tests de lo que cambió desde la base; la suite completa cuando no puede saberlo. `--no-cache`. | [Un gate más rápido](fast-gate.md) |
-| `specgate verify` | Para proyectos OpenSpec: falla mientras un escenario hecho no tenga un test que lo nombre. | [Ya en OpenSpec](openspec.md) |
+| `specgate verify` | Para proyectos OpenSpec: falla mientras un escenario hecho no tenga un test, o si desaparece algo acordado. | [Ya en OpenSpec](openspec.md) |
 | `specgate report` | Un panel de cobertura del spec como un único archivo HTML; `--format json`, `--capability`. | `specgate report --help` |
 | `specgate doctor` | Diagnostica el proyecto y el entorno, con una corrección por hallazgo. | [Resolución de problemas](troubleshooting.md) |
-| `specgate check --base <branch>` | También nombra lo que la rama cambia en los controles (`controls_changed_on_branch`, un aviso por defecto). | [Agentes](agents.md#los-guards) |
+| `specgate check --base <branch>` | También falla si la rama debilita un control o un requisito entregado sin un change aprobado. | [Agentes](agents.md#los-guards) |
 | `specgate compat run \| report \| check-release` | Para los mantenedores de Specgate: el examen de compatibilidad de cada herramienta de agente en cada nivel. | `specgate compat --help` |
 | `specgate compat attack two-function` | Para los mantenedores de Specgate: reproduce el ataque grabado sobre un archivo de pasos sellado, sin modelo. | `specgate compat --help` |
 

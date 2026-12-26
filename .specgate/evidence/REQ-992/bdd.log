@@ -1,0 +1,16 @@
+▶ dist/tests/unit/live-progress.test.js
+✔ REQ-992 SCN-992a: the time grows while the tests run, and only their result stays (4416.90125ms)
+✔ REQ-992 SCN-992b: an agent that works shows its last words, and what it said stays (3564.032125ms)
+✔ REQ-992 SCN-992c: in CI, off a terminal and without colour nothing is drawn (14636.386792ms)
+✔ REQ-992 SCN-992d: a quick command draws nothing (627.974042ms)
+✔ REQ-992 SCN-992e: Ctrl-C erases the lines and leaves nothing running (2917.898334ms)
+✔ REQ-992: the screen a command leaves is the one it leaves without the lines (6238.079ms)
+✔ REQ-992: tests that pass and print more than a megabyte pass, with the lines and without (6053.411125ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38610.426625

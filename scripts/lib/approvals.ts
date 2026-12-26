@@ -1,3 +1,4 @@
+import { withScenarioIds } from "../../packages/core/src/domain/ScenarioIds";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -76,7 +77,7 @@ export function changeSchema(projectDir: string, id: string): string {
 }
 
 /** Each layer and its text, or null when it is missing or still as scaffolded. */
-function layerTexts(projectDir: string, id: string) {
+export function layerTexts(projectDir: string, id: string) {
   const dir = changeDir(projectDir, id);
   return LAYERS.map((l) => {
     const file =
@@ -230,7 +231,15 @@ function approvedLine(projectDir: string, id: string): string {
 }
 
 export type LayerApproveOutcome =
-  | { ok: true; change: string; approved: string; layers: LayerId[]; pending: LayerId[] }
+  | {
+      ok: true;
+      change: string;
+      approved: string;
+      layers: LayerId[];
+      pending: LayerId[];
+      /** The ids the approval gave to scenarios that had none (REQ-980). */
+      scenarioIds?: string[];
+    }
   | { ok: false; code: string; message: string; fix?: string };
 
 /** Keep `approved:` in `change.yaml` in step with the approvals: written once all are in. */
@@ -309,6 +318,12 @@ export function approveLayers(
     }
   }
 
+  // honest-delivery REQ-980: what the approval seals has an id a test can name.
+  const sealed = readSeals(projectDir, id);
+  const scenarioIds =
+    !layers || !sealed
+      ? identifyScenarios(projectDir, path.join(changeDir(projectDir, id), "specs"))
+      : [];
   const records = readRecords(projectDir, id);
   for (const t of targets) {
     const hash = contentHash(t.text as string);
@@ -321,7 +336,6 @@ export function approveLayers(
   // REQ-739: approving the change seals its requirements, at lite rigor with
   // nothing written in its layers too. Approving one layer seals them only
   // when nothing did yet: a layer's owner does not re-seal what another rewrote.
-  const sealed = readSeals(projectDir, id);
   const seals: SealRecord | null =
     !layers || !sealed
       ? { layer: SEALS_LAYER, seals: currentSeals(projectDir, id), by: who, at: today }
@@ -337,7 +351,71 @@ export function approveLayers(
     approved: date,
     layers: targets.map((t) => t.id),
     pending: after.layers.filter((l) => l.present && !l.approved).map((l) => l.layer),
+    ...(scenarioIds.length ? { scenarioIds } : {}),
   };
+}
+
+/**
+ * honest-delivery REQ-981: who approved the change's text as it is now, and
+ * when; null when a person still has to. With `layer`, asked of that layer.
+ */
+export function alreadyApproved(
+  projectDir: string,
+  id: string,
+  layer?: string
+): { at: string; by: string[] } | null {
+  if (!fs.existsSync(changeDir(projectDir, id))) return null;
+  const now = changeApprovals(projectDir, id);
+  const seals = readSeals(projectDir, id);
+  if (!seals || sealFindings(projectDir, id).findings.length > 0) return null;
+  const layers = now.layers.filter((l) => (layer ? l.layer === layer : l.present));
+  if (layer ? !layers.some((l) => l.approved) : !now.approved) return null;
+  const people = [...layers.flatMap((l) => l.approvals.map((a) => a.by)), seals.by];
+  const dates = layers.flatMap((l) => l.approvals.map((a) => a.at)).sort();
+  return {
+    at: dates[dates.length - 1] || seals.at,
+    by: [...new Set(people.map((p) => p.name || p.email))].filter(Boolean),
+  };
+}
+
+/** Give the scenarios of a change's deltas the ids they lack; the ids written (REQ-980). */
+function identifyScenarios(projectDir: string, specsDir: string): string[] {
+  const taken = new Set<string>();
+  const collect = (dir: string) => {
+    let entries: fs.Dirent[] = [];
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const e of entries) {
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) collect(full);
+      else if (/\.(feature|md)$/.test(e.name))
+        for (const id of (read(full) || "").match(/\bSCN-[A-Za-z0-9.]+/g) || []) taken.add(id);
+    }
+  };
+  collect(path.join(projectDir, "features"));
+  collect(path.join(projectDir, "docs", "specs", "capabilities"));
+  collect(path.join(projectDir, "docs", "specs", "changes"));
+  const given: string[] = [];
+  let names: string[] = [];
+  try {
+    names = fs.readdirSync(specsDir).sort();
+  } catch {
+    return given;
+  }
+  for (const n of names) {
+    const file = path.join(specsDir, n, "spec.md");
+    const text = read(file);
+    if (text === null) continue;
+    const next = withScenarioIds(text, taken);
+    if (next.given.length === 0) continue;
+    fs.writeFileSync(file, next.text, "utf8");
+    given.push(...next.given);
+    for (const id of next.given) taken.add(id);
+  }
+  return given;
 }
 
 /** Why the harness must not build the change yet, or null when it may (REQ-315). */
@@ -420,7 +498,7 @@ export function sealDiagnostics(
 }
 
 /** Whether the change is approved as the gate reads it; by its `approved:` line where its approvals cannot be read. */
-function isApproved(projectDir: string, id: string): boolean {
+export function isApproved(projectDir: string, id: string): boolean {
   // A project whose roles or approvals cannot be read (0.35 wrote them
   // otherwise) says so where they are asked for; here it is read by its line.
   try {

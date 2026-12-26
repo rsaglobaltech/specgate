@@ -1,3 +1,4 @@
+import { sourceFiles } from "../../../lib/source-files";
 import { UNDECIDED, mergeContract } from "../../../agents/contract-file";
 import { installDetectedAgents } from "../../../agents/detect";
 import { adoptionAreas, readinessText, settle } from "./readiness";
@@ -346,8 +347,9 @@ function detectManifest(dir: string) {
   // halves of the tool disagreeing about what the project even is.
   const pyproject = readIfExists(path.join(dir, "pyproject.toml"));
   const setupPy = readIfExists(path.join(dir, "setup.py"));
-  if (pyproject !== null || setupPy !== null) {
-    const source = pyproject || setupPy || "";
+  const requirements = readIfExists(path.join(dir, "requirements.txt"));
+  if (pyproject !== null || setupPy !== null || requirements !== null) {
+    const source = pyproject || setupPy || requirements || "";
     const parts = ["Python"];
     if (/\bdjango\b/i.test(source)) parts.push("Django");
     else if (/\bfastapi\b/i.test(source)) parts.push("FastAPI");
@@ -360,7 +362,8 @@ function detectManifest(dir: string) {
     const viaTox = readIfExists(path.join(dir, "tox.ini")) !== null;
     facts.TESTING = viaTox ? "tox" : "pytest";
     facts.TEST_CMD = viaTox ? "tox" : "pytest";
-    facts.detected = pyproject !== null ? "pyproject.toml" : "setup.py";
+    facts.detected =
+      pyproject !== null ? "pyproject.toml" : setupPy !== null ? "setup.py" : "requirements.txt";
     const nameMatch = /^\s*name\s*=\s*["']([^"']+)["']/m.exec(source);
     if (nameMatch) facts.PROJECT_NAME = nameMatch[1].trim();
     return facts;
@@ -371,6 +374,28 @@ function detectManifest(dir: string) {
     facts.TESTING = "cargo test";
     facts.TEST_CMD = "cargo test";
     facts.detected = "Cargo.toml";
+    return facts;
+  }
+
+  const composer = readIfExists(path.join(dir, "composer.json"));
+  if (composer !== null) {
+    facts.STACK = "PHP, Composer";
+    if (/"phpunit\/phpunit"/.test(composer)) {
+      facts.TESTING = "PHPUnit";
+      facts.TEST_CMD = "vendor/bin/phpunit";
+    }
+    facts.detected = "composer.json";
+    return facts;
+  }
+
+  const gemfile = readIfExists(path.join(dir, "Gemfile"));
+  if (gemfile !== null) {
+    facts.STACK = /^\s*gem\s+["']rails["']/m.test(gemfile) ? "Ruby, Rails" : "Ruby, Bundler";
+    if (/^\s*gem\s+["']rspec/m.test(gemfile)) {
+      facts.TESTING = "RSpec";
+      facts.TEST_CMD = "bundle exec rspec";
+    }
+    facts.detected = "Gemfile";
     return facts;
   }
 
@@ -529,7 +554,7 @@ function adoptOne(dir: string, opts: AdoptOptions, { quiet = false } = {}) {
       : onboard.proposeAllCapabilities(dir);
   const capabilities = found.slice(0, onboard.MAX_PROPOSED);
   // Issue #513: no manifest and no source file is a project with no code yet.
-  const fresh = detected.detected === "none" && onboard.countFiles(dir) === 0;
+  const fresh = detected.detected === "none" && sourceFiles(dir).length === 0;
   const { feature: baselineFeature, ...baseline } = fresh ? BASELINE.fresh : BASELINE.existing;
   // REQ-338: more areas than a person can review is said, with the way out.
   if (found.length > capabilities.length && !quiet) {

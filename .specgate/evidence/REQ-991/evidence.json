@@ -1,0 +1,14 @@
+{
+  "requirement": "REQ-991",
+  "at": "2026-12-24T06:14:47.186Z",
+  "scenarios": {
+    "command": "node scripts/scenarios.mjs @REQ-991",
+    "exitCode": 0,
+    "ms": 1583,
+    "tags": [
+      "@REQ-991"
+    ],
+    "ran": "unknown"
+  },
+  "artifacts": []
+}

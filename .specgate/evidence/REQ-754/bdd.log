@@ -1,7 +1,7 @@
 ▶ dist/tests/unit/branch-controls.test.js
-✔ REQ-754 SCN-754a: the guard switched off on a branch is named, and the gate passes (899.232083ms)
-✔ REQ-754 SCN-754b: with controls: error the gate fails (744.391416ms)
-✔ REQ-754 SCN-754c: an archived change, and a branch that changed only code, are told nothing (1698.05975ms)
+✔ REQ-754 SCN-754a: the guard switched off on a branch is named, and the gate fails (1137.141208ms)
+✔ REQ-754 with controls: error on main the gate fails (1062.55625ms)
+✔ REQ-754 SCN-754c: an archived change, and a branch that changed only code, are told nothing (2634.65375ms)
 ℹ tests 3
 ℹ suites 0
 ℹ pass 3
@@ -9,9 +9,9 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 3411.202459
-▶ dist/tests/unit/gate-policy.test.js
-✔ dist/tests/unit/gate-policy.test.js (38.94525ms)
+ℹ duration_ms 4912.550167
+▶ dist/tests/unit/faster-delivery.test.js
+✔ dist/tests/unit/faster-delivery.test.js (54.296958ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -19,4 +19,28 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 43.645875
+ℹ duration_ms 58.740875
+▶ dist/tests/unit/gate-policy.test.js
+✔ dist/tests/unit/gate-policy.test.js (46.623917ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51.096084
+▶ dist/tests/unit/reviewed-controls.test.js
+✔ REQ-754 SCN-754a SCN-754b: the guard off fails under standard, and warns where main says so (2673.672083ms)
+✔ REQ-754 SCN-754d: a branch does not lower the rule that judges it (3923.401ms)
+✔ REQ-754 SCN-754e: a control an approved change names warns, with the change (2600.455833ms)
+✔ REQ-754 SCN-754g: the policy made harder warns (1389.768542ms)
+✔ REQ-754 SCN-754f: Specgate set up on the branch says nothing (1288.76275ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11930.62325

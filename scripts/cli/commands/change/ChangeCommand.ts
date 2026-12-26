@@ -34,6 +34,8 @@ import {
 } from "../../../lib/diagnostics";
 import type { Diagnostic } from "../../../lib/diagnostics";
 import { archiveBaseMoved, recordBases } from "../../../lib/change-base";
+import type { OpenPoints } from "../../../../packages/core/src/domain/OpenPoints";
+import { closingChecks } from "../../../lib/closing-checks";
 import { buildInstructions } from "../../../change/instructions";
 import type { Instructions } from "../../../change/instructions";
 import { readHarnessConfig } from "../../../../packages/core/src/infrastructure/HarnessConfigFile";
@@ -90,7 +92,14 @@ import { ValidateChangeUseCase } from "../../../../packages/core/src/application
 import { readCapabilityRequirements } from "../../../lib/capability-specs";
 import { impactOf } from "../../../lib/change-impact";
 import { parseUseCaseDelta } from "../../../../packages/core/src/domain/UseCaseDelta";
-import { approvalBlockers, approveChange, noteChange, reviewOf } from "../../../lib/change-review";
+import {
+  approvalBlockers,
+  approveChange,
+  changeOpenPoints,
+  openPointsMissing,
+  noteChange,
+  reviewOf,
+} from "../../../lib/change-review";
 import { sealAcceptance, firstAcceptanceRun } from "../../../lib/acceptance";
 import type { LayerId } from "../../../../packages/core/src/domain/ChangeLayers";
 import {
@@ -122,7 +131,7 @@ import * as ui from "../../../lib/ui";
 import { removeTempFile } from "../../../lib/temp-file";
 import { runWithDeadline } from "../../../lib/run-with-deadline";
 import { agentTimeoutSeconds, timedOutMessage } from "../../../lib/agent-timeout";
-import { changeApprovals } from "../../../lib/approvals";
+import { alreadyApproved, changeApprovals } from "../../../lib/approvals";
 import { lowerOnLeak } from "../../../lib/trust";
 
 // The artefact graph. Dependencies are enablers, not gates: `requires` says
@@ -164,6 +173,8 @@ function verbUsage(sub: string) {
         `                     ${c.dim}the guide an agent follows to propose the fields, or the cards · writes nothing${c.reset}\n` +
         `    ${c.cyan}specgate propose --from-brief${c.reset} --form [<form.json> | -] [--brief <file>]\n` +
         `                     ${c.dim}the brief as a form, each field with its line · that form written back, every other byte kept${c.reset}\n` +
+        `    ${c.cyan}specgate propose --from-model${c.reset} <boards folder | board.json…> [--agent <cmd>]\n` +
+        `                     ${c.dim}a DDD workshop's boards (DDD Toolbox): each context a module, the first one drafted${c.reset}\n` +
         `    ${c.cyan}specgate propose --use-cases${c.reset} [--agent <cmd>]\n` +
         `                     ${c.dim}the use cases of requirements delivered before the project kept them, as a change${c.reset}\n` +
         `    ${c.cyan}specgate propose --from-ticket${c.reset} <KEY | issue.json> [--check] [--capability <name>]\n` +
@@ -176,6 +187,7 @@ function verbUsage(sub: string) {
         `    One behaviour to fix or change     No brief: specgate propose <change-id>\n` +
         `    A feature with a few rules (2–6)   No brief: specgate propose <change-id>, rules in the delta\n` +
         `    A product, or a large area of one  A brief: docs/brief.md, then specgate propose --from-brief\n` +
+        `    The boards of a DDD workshop       The boards: specgate propose --from-model <their folder>\n` +
         `    A story your analyst wrote in Jira  The ticket: specgate propose --from-ticket <KEY>\n` +
         `                                       ${c.dim}(how to write it: specgate propose --from-brief --new-brief)${c.reset}\n\n`
     );
@@ -697,6 +709,24 @@ function cmdApprove(opts: ChangeOptions) {
   const id = opts.positional[0];
   const nullShape = { approve: null };
   const layer = opts.layer as LayerId | undefined;
+  // honest-delivery REQ-981: what a person already gave is said, not asked again.
+  const given =
+    id && (layer as string) !== "acceptance" ? alreadyApproved(projectDir, id, layer) : null;
+  if (id && given) {
+    const who = given.by.length ? ` by ${given.by.join(", ")}` : "";
+    return emit(
+      opts,
+      { approve: { ok: true, change: id, already: true, approved: given.at, by: given.by } },
+      () =>
+        process.stdout.write(
+          ui.header("change approve", id) +
+            ui.ok(
+              `${layer ? `The ${layer} of ${id}` : id} is already approved, on ${given.at}${who}: nothing to approve, and the work can go on.`
+            ) +
+            "\n"
+        )
+    );
+  }
   // person-approves REQ-748: approving is a person's word, said at a terminal — a tool that runs its own commands has none.
   // The studio's Review approves through approveChange, not here.
   if (id && !process.stdin.isTTY && !process.env.SPECGATE_ASSUME_TTY) {
@@ -764,19 +794,46 @@ function cmdApprove(opts: ChangeOptions) {
   }
   // REQ-660: approved, its scenarios are feature files before any code.
   const features = r.approved ? syncIfApproved(projectDir, id!) : [];
-  emit(opts, { approve: { ...r, features } }, () => {
+  // REQ-1006: what was decided for the person, where they approve it.
+  const points = changeOpenPoints(projectDir, id!);
+  const warnings = openPointsMissing(projectDir, id!);
+  const openPoints = points?.present
+    ? {
+        questions: points.questions,
+        assumed: points.assumed,
+        none: points.none,
+        other: points.other,
+      }
+    : null;
+  emit(opts, { approve: { ...r, features, openPoints, warnings } }, () => {
     const did = r.layers && r.layers.length ? ` — ${r.layers.join(", ")}` : "";
     process.stdout.write(
       ui.header("change approve", id) +
+        (openPoints ? openPointsText(openPoints) : "") +
+        warnings.map((w) => ui.warn(`${w.message}  [${w.code}]`) + ui.fix(w.fix ?? "")).join("") +
         (r.approved
           ? ui.ok(`${id} approved on ${r.approved}${did}.`)
           : ui.ok(`Recorded${did}. Still waiting: ${(r.pending || []).join(", ")}.`)) +
         "\n" +
+        (r.scenarioIds?.length
+          ? `    ${ui.muted(`ids given to scenarios that had none: ${r.scenarioIds.join(", ")} — a test names them`)}\n`
+          : "") +
         features
           .map((f) => `    + ${f}   ${ui.muted("its scenarios, to run before any code")}\n`)
           .join("")
     );
   });
+}
+
+/** The open points as whoever approves reads them. */
+function openPointsText(p: Omit<OpenPoints, "present">): string {
+  const lines = [
+    ...p.questions.map((q) => `Asked: ${q.text} → ${q.answer}`),
+    ...p.assumed.map((a) => `Assumed: ${a}`),
+    ...(p.none ? [`Nothing open: ${p.none}`] : []),
+    ...p.other,
+  ];
+  return ui.section("Open points") + lines.map((l) => `    ${l}\n`).join("") + "\n";
 }
 
 /** `change features <id>` — an approved change's scenarios written again as feature files (REQ-660). */
@@ -1383,13 +1440,15 @@ function notApprovable(projectDir: string, id: string): Diagnostic[] {
           ].includes(b.code)
       )
       .map((b) =>
-        error("change_not_approvable", b.message, {
-          target: id,
-          // REQ-971: what to change, when the rule that found it knows.
-          fix:
-            b.fix ||
-            `Fix it before review: \`specgate change approve ${id}\` refuses the change until then.`,
-        })
+        b.code === "open_points_unwritten"
+          ? error("open_points_unwritten", b.message, { target: id, fix: b.fix })
+          : error("change_not_approvable", b.message, {
+              target: id,
+              // REQ-971: what to change, when the rule that found it knows.
+              fix:
+                b.fix ||
+                `Fix it before review: \`specgate change approve ${id}\` refuses the change until then.`,
+            })
       )
   );
 }
@@ -1479,6 +1538,8 @@ function cmdValidate(opts: ChangeOptions) {
       ...contractCitationWarnings(projectDir, id)
     );
     const failed = opts.strict ? result.diagnostics.length > 0 : hasErrors(result.diagnostics);
+    // REQ-1005: after the verdict, for a change opened before it stays as valid as it was.
+    result.diagnostics.push(...openPointsMissing(projectDir, id));
     // What each delta rewrites, as it reads now: on first sight, or on
     // --rebased once the delta was rewritten over a requirement that moved (REQ-168).
     if (!failed) recordBases(projectDir, { changeId: id, rebased: opts.rebased });
@@ -1674,6 +1735,14 @@ function cmdArchive(opts: ChangeOptions) {
       process.stdout.write("\n");
     });
   }
+
+  // affected-by-default REQ-996: last, when nothing cheaper refuses it. Not --force-able.
+  const closing = closingChecks(projectDir, changeId);
+  if (closing.errors.length > 0) {
+    if (closing.output && !opts.json) process.stderr.write(`${closing.output}\n\n`);
+    return fail(opts, nullShape, [...closing.errors, ...closing.warnings]);
+  }
+  summary.warnings.push(...closing.warnings);
 
   if (evidenceOn) {
     try {

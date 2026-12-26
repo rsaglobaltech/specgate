@@ -161,7 +161,9 @@ export interface AttemptRecord {
     | "done"
     | "commit"
     /** REQ-535: the requirement's `max_cost_usd` was spent, so no session followed. */
-    | "budget";
+    | "budget"
+    /** A session changed what decides what git sees or runs (REQ-1001). */
+    | "git-settings";
   /** Wall-clock inside the agent command alone. */
   agentMs: number;
   /** Wall-clock for the whole attempt: prompt, agent, gate, done, commit. */
@@ -176,6 +178,10 @@ export interface AttemptRecord {
   profiles?: string[];
   /** The gate stage that rejected it, for `gate`, `spec` and `check` (REQ-301). */
   gateStage?: string;
+  /** How many commits its sessions made, undone before the checks (REQ-1000). */
+  agentCommits?: number;
+  /** The files of the person's working copy that changed during its sessions (REQ-1003). */
+  workingCopyChanged?: string[];
   /**
    * The tokens each agent step reported through its stream, by the role that
    * ran it (REQ-509). A step whose agent reported none is not listed.

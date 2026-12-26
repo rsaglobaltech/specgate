@@ -1,4 +1,4 @@
-<!-- translation-of: c3ed23ab939b -->
+<!-- translation-of: cae2fa605b35 -->
 # Un workspace de repositorios
 
 Un producto hecho de varios repositorios —un servicio de flota, un servicio de
@@ -271,7 +271,8 @@ tiene una más nueva (REQ-330, REQ-332). Un principio puede llevar una comprobac
 ```
 
 Un fallo es `principle_failed`, que hace fallar el gate; `level=warn` lo convierte en
-consejo (REQ-331).
+consejo (REQ-331). Un `forbid` que tarda más de 5 segundos en el
+proyecto se detiene, `principle_too_slow`: evita una repetición dentro de otra, como `(a+)+`.
 
 Un requisito que comparte un criterio con el repositorio de contratos lo cita: `change validate` avisa con
 `layer_no_contract_cited` cuando no lleva ni `depends=contracts:REQ-NNN` ni un `api=` (REQ-386), y

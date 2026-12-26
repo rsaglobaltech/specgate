@@ -18,7 +18,7 @@ export interface PromptState {
 
 const RULES = [
   "Rules you never break:",
-  "- Write the test first, and name the requirement in it (REQ-NNN, and its scenario SCN-NNN when it has one): that mention is the link.",
+  "- Write the test first, and name the requirement in it (REQ-NNN SCN-NNN, one test for each scenario): that mention is the link, and a skipped test proves nothing.",
   "- Run `specgate check` before you say anything is done; only what it passes is done.",
   "- Never edit spec.md, features/ or docs/specs/ to make a test pass.",
   "- Never archive a change, approve a layer or answer a question in questions.md yourself: a person does.",
@@ -60,9 +60,9 @@ export function agentPrompt(kind: PromptKind, state: PromptState, module?: strin
       "Build the next requirement:",
       "1. Run `specgate status`. Take the next requirement it names.",
       "2. Write its test first, naming the requirement; see it fail.",
-      "3. Write the code until `specgate check` passes.",
-      "4. Run `specgate apply <REQ>`: it is refused unless the gate passes.",
-      "5. Repeat from 1, one requirement at a time. Stop when status names a step for a person (a review, an answer, an archive).",
+      "3. Write the code until its tests pass, running only the tests it touches. Repeat for the other requirements of the change.",
+      "4. Deliver them with one `specgate apply <REQ> <REQ>`: it runs the gate and the whole suite once, and refuses what does not pass.",
+      "5. Repeat from 1. Stop when status names a step for a person (a review, an answer, an archive).",
       ""
     );
   } else {

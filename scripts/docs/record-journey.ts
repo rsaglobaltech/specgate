@@ -365,7 +365,7 @@ module.exports = { register, find: (id) => customers.get(id) };
 `;
 
 function totalTest(named: boolean): string {
-  const tag = named ? "REQ-004: " : "";
+  const tag = named ? "REQ-004 SCN-002: " : "";
   return `const test = require("node:test");
 const assert = require("node:assert");
 const { total } = require("../src/invoices/total");
@@ -427,13 +427,22 @@ const EXISTING_SETUP: { before: Hook; steps: Record<string, Hook> } = {
   },
   steps: {
     "existing-status": (project, env) => commit(project, env, "adopt specgate"),
-    // You: the change's delta, written over the template `propose` left.
-    "existing-delta": (project) =>
+    // You: the change's delta, written over the template `propose` left, and what it leaves open (REQ-1005).
+    "existing-delta": (project) => {
       write(
         path.join(project, ROUNDING_CHANGE, "specs", "invoice-rounding", "spec.md"),
         ROUNDING_DELTA
-      ),
-    // You: the test you already had, now naming the requirement.
+      );
+      const discover = path.join(project, ROUNDING_CHANGE, "discover.md");
+      const text = fs.readFileSync(discover, "utf8");
+      const heading = text.indexOf("## Open points");
+      const next = text.indexOf("\n## ", heading + 1);
+      write(
+        discover,
+        `${text.slice(0, heading)}## Open points\n\n- None: the code and its test already say how a total is rounded\n${next < 0 ? "" : text.slice(next)}`
+      );
+    },
+    // You: the test you already had, now naming the requirement and its scenario (REQ-977).
     "existing-test": (project) =>
       write(path.join(project, "test", "total.test.js"), totalTest(true)),
     // You: the change's tasks ticked as they were done; a lite change has none (REQ-965).

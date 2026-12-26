@@ -44,6 +44,7 @@ export const STEPS: AgentStep[] = [
     argumentHint: "<module>",
     run: ["specgate propose --from-brief", "specgate propose --from-brief <module>"],
     guidance: [
+      "The person has a DDD workshop's boards (files of DDD Toolbox): `specgate propose --from-model <their folder>` writes the brief from them and opens the first draft.",
       "No `docs/brief.md`: show the person what `specgate propose --from-brief` prints about a brief, and stop — the brief is theirs to write (`specgate propose --from-brief --new-brief` gives them one to fill in).",
       "If `specgate propose --from-brief` says the brief has no front matter, or that it needs fixes: follow the guide `specgate propose --from-brief --guide setup` prints. Write or fix only the front matter at the top of `docs/brief.md` — never a word below it — run `specgate propose --from-brief` again, then **stop** and show the front matter to the person to review. Draft no module in the same turn.",
       "If the front matter is complete and the brief has no `## Module:` sections: follow the guide `specgate propose --from-brief --guide cards` prints. Add one section per module — Rules, Examples, Questions — from the brief's own text, keep every line already there, then **stop** and show the sections to the person.",
@@ -94,8 +95,9 @@ export const STEPS: AgentStep[] = [
       "specgate apply <REQ-NNN> --json",
     ],
     guidance: [
-      "One requirement at a time — `status` is the queue.",
+      "Write one requirement at a time — `status` is the queue —, running only the tests it touches; then deliver the finished ones of the change with one `specgate apply REQ-007 REQ-008`, not a `check` after each: the whole suite runs once.",
       "Write the test first and **name the requirement in it** (`REQ-007` in the test's name; a comment counts only while `.specgate/gate.yaml` does not say `link: strict`). That mention is the link: no `req link`, no matrix edit.",
+      "Every scenario of the requirement needs a test that names it (`SCN-007a`) and runs: `apply` refuses naming the ones left. A test that names only `REQ-007`, or is skipped, proves none.",
       "With `bdd: required`, once the test is written and before the code, run `specgate evidence before REQ-NNN`: what the flow did before the change, kept beside what `apply` keeps after.",
       "Mention the requirement in the code that implements it too, so its row points at the code.",
       "Never change `spec.md`, a delta or a `.feature` to make a test pass.",

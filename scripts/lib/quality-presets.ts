@@ -1,5 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { sourceLanguages } from "./source-files";
 
 /**
  * The checks of a level for the stack a project uses (REQ-225, ADR-0040).
@@ -136,6 +137,8 @@ interface PresetCheck {
   needs?: string;
   /** Written commented, with why, when the build lacks what it needs. */
   missing?: string;
+  /** Said to be off (REQ-1021), and not written: there is no command to uncomment. */
+  unwritten?: boolean;
   scope?: "diff" | "all";
 }
 
@@ -207,11 +210,38 @@ const cdApp = (dir: string, cmd: string) => (dir ? `cd ${dir} && ${cmd}` : cmd);
 const SEMGREP_RULES: Record<Stack, string[]> = {
   maven: ["p/java"],
   gradle: ["p/java"],
-  node: ["p/typescript", "p/react"],
+  // REQ-1008: these two rules are in neither pack.
+  node: [
+    "p/typescript",
+    "p/react",
+    "r/javascript.browser.security.eval-detected.eval-detected",
+    "r/javascript.lang.security.detect-child-process.detect-child-process",
+  ],
+};
+
+/** And for the languages of the source files, whatever builds them (REQ-1024). */
+const LANGUAGE_RULES: Record<string, string[]> = {
+  Java: ["p/java"],
+  Kotlin: ["p/kotlin"],
+  TypeScript: SEMGREP_RULES.node,
+  JavaScript: SEMGREP_RULES.node,
+  Python: ["p/python"],
+  Go: ["p/golang"],
+  "C#": ["p/csharp"],
+  PHP: ["p/php"],
+  Ruby: ["p/ruby"],
+  Rust: ["p/rust"],
 };
 
 function semgrep(rules: string[]): PresetCheck {
   return {
+    // With no rules it would read nothing and pass: said to be off instead.
+    ...(rules.length
+      ? {}
+      : {
+          missing: `Semgrep does not exist for this project's language: Specgate has its rules for ${Object.keys(LANGUAGE_RULES).join(", ")}`,
+          unwritten: true,
+        }),
     name: "semgrep",
     run: `semgrep scan ${rules.map((r) => `--config ${r}`).join(" ")} --sarif --output .specgate/quality/semgrep.sarif --metrics off --quiet`,
     when: "end",
@@ -444,24 +474,26 @@ function node(projectDir: string, level: Level, dir = ""): PresetCheck[] {
   const tsconfig = fs.existsSync(path.join(appDir, "tsconfig.json"));
   const runner = deps.vitest ? "vitest" : deps.jest ? "jest" : "";
   const checks: PresetCheck[] = [...shared(projectDir, level, inApp(dir, lock))];
-  if (tsconfig) {
-    checks.push({
+  checks.push(
+    {
       name: "types",
       run: inNode("npx --no-install tsc --noEmit"),
       when: "attempt",
       image: IMAGES.node,
       volumes,
-    });
-  }
-  if (deps.eslint) {
-    checks.push({
+      missing: tsconfig ? undefined : "Types needs a tsconfig.json",
+      unwritten: !tsconfig,
+    },
+    {
       name: "lint",
       run: inNode("npx --no-install eslint ."),
       when: "attempt",
       image: IMAGES.node,
       volumes,
-    });
-  }
+      missing: deps.eslint ? undefined : "Lint needs eslint in devDependencies",
+      unwritten: !deps.eslint,
+    }
+  );
   checks.push({
     name: "coverage",
     run: inNode(
@@ -497,10 +529,26 @@ function node(projectDir: string, level: Level, dir = ""): PresetCheck[] {
       missing:
         deps["@stryker-mutator/core"] && deps[runnerPlugin]
           ? undefined
-          : `Mutation needs @stryker-mutator/core and ${runnerPlugin} in devDependencies; add them and uncomment:`,
+          : runner
+            ? `Mutation needs @stryker-mutator/core and ${runnerPlugin} in devDependencies; add them and uncomment:`
+            : "Mutation needs Vitest or Jest, with @stryker-mutator/core and its runner for it in devDependencies; add them and uncomment:",
     });
   }
   return checks;
+}
+
+/** A project whose build files Specgate does not know: what reads any text, and what is not there. */
+function otherLanguage(projectDir: string, level: Level): PresetCheck[] {
+  const [secrets, dependencies] = shared(projectDir, level, "package-lock.json");
+  const none = (name: string): PresetCheck => ({
+    ...dependencies,
+    name,
+    missing: `${name[0].toUpperCase()}${name.slice(1)} does not exist for this project: Specgate has it for Maven, Gradle and Node`,
+    unwritten: true,
+  });
+  return level === "strict"
+    ? [secrets, none("dependencies"), none("coverage"), semgrep([]), none("mutation")]
+    : [secrets, none("dependencies"), none("coverage")];
 }
 
 /** The folders each stack's tools write, per application folder (REQ-258). */
@@ -521,12 +569,70 @@ export function toolOutputs(projectDir: string): string[] {
   return [...new Set(out)];
 }
 
+/** Every check of a level for a project, named as it is written, those left off included. */
+function presetChecks(projectDir: string, level: Level): PresetCheck[] {
+  const found = detectApps(projectDir);
+  // One Semgrep scan of the repository, with the rules of every stack in it.
+  const rules = [
+    ...new Set([
+      ...found.flatMap((a) => SEMGREP_RULES[a.stack]),
+      ...sourceLanguages(projectDir).flatMap((l) => LANGUAGE_RULES[l] ?? []),
+    ]),
+  ];
+  const seen = new Set<string>(["commits"]);
+  const out: PresetCheck[] = [];
+  const add = (checks: PresetCheck[], stack: string, dir: string) => {
+    for (const one of checks) {
+      const c = one.name === "semgrep" ? semgrep(rules) : one;
+      // One secrets and one Semgrep scan for the whole repository; per-app
+      // checks get the stack's name, then the folder's when a stack repeats.
+      if (seen.has(c.name) && (c.name === "secrets" || c.name === "semgrep")) continue;
+      // One that is only said takes no name from those that are written.
+      if (c.unwritten) {
+        out.push(dir ? { ...c, missing: `${c.missing} (${dir})` } : c);
+        continue;
+      }
+      let name = c.name;
+      if (seen.has(name)) name = `${c.name}-${stack}`;
+      if (seen.has(name) && dir) name = `${c.name}-${path.basename(dir)}`;
+      seen.add(name);
+      let check = { ...c, name };
+      // A renamed check writes its own report: `osv.sarif` → `dependencies-node.sarif`.
+      if (name !== c.name && check.sarif && check.sarif.startsWith(".specgate/quality/")) {
+        const own = `.specgate/quality/${name}.sarif`;
+        check = { ...check, run: check.run.split(check.sarif).join(own), sarif: own };
+      }
+      out.push(check);
+    }
+  };
+  const of = { maven, gradle, node };
+  for (const { stack, dir } of found) add(of[stack](projectDir, level, dir), stack, dir);
+  if (!found.length) add(otherLanguage(projectDir, level), "", "");
+  return out;
+}
+
+/** A check of the level that `quality init` did not turn on, and what the project lacks for it. */
+export interface OffCheck {
+  check: string;
+  reason: string;
+}
+
+/** The checks of a level a project does not get (REQ-1021). */
+export function offChecks(projectDir: string, level: Level): OffCheck[] {
+  return presetChecks(projectDir, level)
+    .filter((c) => c.missing)
+    .map((c) => ({
+      check: c.name,
+      // `Coverage needs X; add it and uncomment:` is the file's comment: here, `needs X`.
+      reason: c
+        .missing!.replace(/; [^;]*\buncomment:$/, "")
+        .replace(/^\S+ need(?= )/, "Dependencies needs")
+        .replace(/^\S+ /, ""),
+    }));
+}
+
 /** The `quality:` block a level writes for a project, as YAML lines. */
 export function presetYaml(projectDir: string, level: Level): string {
-  const found = detectApps(projectDir);
-  const apps: App[] = found.length ? found : [{ stack: "node", dir: "" }];
-  // One Semgrep scan of the repository, with the rules of every stack in it.
-  const rules = [...new Set(apps.flatMap((a) => SEMGREP_RULES[a.stack]))];
   const lines = [
     "# Quality and security checks (ADR-0040), written by `specgate quality init`.",
     "# Every check runs in Docker, with tools that need no account. Take the",
@@ -555,31 +661,7 @@ export function presetYaml(projectDir: string, level: Level): string {
     "    gate: false",
     "    runner: local",
   ];
-  const seen = new Set<string>(["commits"]);
-  for (const { stack, dir } of apps) {
-    const checks =
-      stack === "maven"
-        ? maven(projectDir, level, dir)
-        : stack === "gradle"
-          ? gradle(projectDir, level, dir)
-          : node(projectDir, level, dir);
-    for (const c of checks) {
-      // One secrets and one Semgrep scan for the whole repository; per-app
-      // checks get the stack's name, then the folder's when a stack repeats.
-      if (seen.has(c.name) && (c.name === "secrets" || c.name === "semgrep")) continue;
-      let name = c.name;
-      if (seen.has(name)) name = `${c.name}-${stack}`;
-      if (seen.has(name) && dir) name = `${c.name}-${path.basename(dir)}`;
-      seen.add(name);
-      let check = c.name === "semgrep" ? { ...semgrep(rules), name } : { ...c, name };
-      // A renamed check writes its own report: `osv.sarif` → `dependencies-node.sarif`.
-      if (name !== c.name && check.sarif && check.sarif.startsWith(".specgate/quality/")) {
-        const own = `.specgate/quality/${name}.sarif`;
-        check = { ...check, run: check.run.split(check.sarif).join(own), sarif: own };
-      }
-      lines.push(...render(check));
-    }
-  }
+  for (const c of presetChecks(projectDir, level)) if (!c.unwritten) lines.push(...render(c));
   if (level === "strict") lines.push(...sonar);
   return lines.join("\n") + "\n";
 }

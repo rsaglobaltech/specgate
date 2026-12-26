@@ -24,6 +24,8 @@ export interface ScenarioRun {
   output: string;
   /** When the run started, epoch ms: the artifacts are the files changed since. */
   startedAt: number;
+  /** honest-delivery REQ-979: whether a scenario ran in it. */
+  ran?: "ran" | "none" | "unknown";
 }
 
 function filesChangedSince(root: string, since: number, rel = "", out: string[] = []): string[] {
@@ -116,6 +118,7 @@ export function keepBefore(
         command: run.command,
         exitCode: run.exitCode,
         ms: run.ms,
+        ...(run.ran ? { ran: run.ran } : {}),
         artifacts,
       },
       null,
@@ -233,7 +236,13 @@ export function keepEvidence(
       {
         requirement: id,
         at: at.toISOString(),
-        scenarios: { command: run.command, exitCode: run.exitCode, ms: run.ms, tags: [`@${id}`] },
+        scenarios: {
+          command: run.command,
+          exitCode: run.exitCode,
+          ms: run.ms,
+          tags: [`@${id}`],
+          ...(run.ran ? { ran: run.ran } : {}),
+        },
         artifacts,
         ...(red ? { red } : {}),
         ...(before ? { before } : {}),

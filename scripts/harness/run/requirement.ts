@@ -39,6 +39,7 @@ import {
   minFreeBytes,
 } from "../../lib/harness-guard";
 import { cacheEnvironment } from "../../../packages/core/src/domain/DependencyCache";
+import { gitIsUnsafe } from "./session-guard";
 import { runStateOf } from "./state";
 import { eventsFileFor } from "../../lib/harness-events";
 import { featureFilePath } from "../../../packages/core/src/domain/HarnessRun";
@@ -588,7 +589,7 @@ export function processOneRequirement(req: HarnessRequirement, ctx: RunContext):
     // REQ-573: an interrupted run keeps the worktree, for --resume.
     if (wasInterrupted()) {
       info(`${req.requirement}: interrupted — worktree kept at ${dir} for --resume`);
-    } else if (!keepWorktrees) {
+    } else if (!keepWorktrees && !gitIsUnsafe(dir)) {
       git(projectDir, ["worktree", "remove", "--force", dir]);
       removeOwnSandbox(req, ctx, dir);
     } else {

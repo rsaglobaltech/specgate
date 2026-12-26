@@ -1,0 +1,34 @@
+▶ dist/packages/mcp-spec-driven/test/unit/tools.test.js
+✔ dist/packages/mcp-spec-driven/test/unit/tools.test.js (67.635667ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 74.755625
+▶ dist/tests/unit/bdd-gate.test.js
+✔ REQ-663 SCN-663a: a web project migrated — bdd: required, playwright-bdd's command, the approved change's features (1168.032542ms)
+✔ REQ-663 SCN-663c: a new project with no runner — bdd left unset, the gate warning, apply delivering as before (2409.480542ms)
+✔ REQ-663 SCN-663d: a new project with its own test:bdd script — required, that script runs the scenarios (227.158083ms)
+✔ REQ-663 SCN-663b: a project with its own test:bdd script — that script runs the scenarios (379.76725ms)
+✔ REQ-663: a project forja made, wired by init --forja — adopted, its gate requiring the scenarios through forja's test:bdd (661.76375ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4966.116584
+▶ dist/tests/unit/honest-delivery.test.js
+✔ REQ-663 SCN-663e: Playwright or Maven alone run no scenario, and none is required (378.57375ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 475.689541

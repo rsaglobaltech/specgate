@@ -1,0 +1,12 @@
+▶ dist/tests/unit/propose-from-model.test.js
+✔ REQ-1015 SCN-1015a: the folder of the boards is enough, and what is no board is named (492.595708ms)
+✔ REQ-1015: brief import takes the folder too (317.548916ms)
+✔ REQ-1015 SCN-1015b: the agent named is called with the drafting guide (720.197042ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1578.54

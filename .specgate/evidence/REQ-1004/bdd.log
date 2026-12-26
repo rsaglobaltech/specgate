@@ -1,0 +1,12 @@
+▶ dist/tests/unit/old-tests-stand.test.js
+✔ REQ-1004 SCN-1004a: a draft whose requirement has no kind passes the check, and is said (1740.538583ms)
+✔ REQ-1004 SCN-1004b: a draft with nothing left to fix is not said (1778.493583ms)
+✔ REQ-1004: another repository inside the project does not stop the check (SG-27) (2080.387583ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5647.328459

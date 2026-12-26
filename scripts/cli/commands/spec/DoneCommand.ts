@@ -17,6 +17,14 @@ import {
   scenarioEnv,
 } from "../../../lib/evidence";
 import type { ScenarioRun } from "../../../lib/evidence";
+import { ranScenarios, runnerMissing } from "../../../lib/scenario-runs";
+import {
+  scenarioLabel,
+  skippedTestOf,
+  unprovedCases,
+  unprovedRefusal,
+} from "../../../lib/scenario-proof";
+import type { UnprovedCases } from "../../../lib/scenario-proof";
 import { appendApplied } from "../../../lib/trust";
 import { resolveProjectDir } from "../../../lib/project-root";
 import { archRun } from "../../../lib/quality-run";
@@ -35,7 +43,6 @@ import {
   HarnessSettings,
   readHarnessConfig,
 } from "../../../../packages/core/src/infrastructure/HarnessConfigFile";
-import { spawnSync } from "node:child_process";
 import { progress, runLogged } from "../../../lib/progress";
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -53,7 +60,8 @@ import { deriveRows, setTraceFields } from "../../../../packages/core/src/domain
 import { c } from "../../../lib/ui";
 import * as ui from "../../../lib/ui";
 import { forShell } from "../../../lib/shell-command";
-import { applyTestCommand, requirementTestFiles } from "../../../lib/test-selection";
+import { applyTestCommand, requirementTestFiles, suiteMemory } from "../../../lib/test-selection";
+import { liveSpawn } from "../../../lib/live";
 
 /** A row of the generated matrix, as far as `done` reads it. Core returns them untyped. */
 interface DerivedRow {
@@ -96,7 +104,12 @@ export interface DoneOptions {
   json?: boolean;
   /** `--steps-reviewed`: a person read the steps changed after the code began (REQ-743). */
   stepsReviewed?: boolean;
+  /** `--no-cache`: run the tests even when they passed before on the same code (REQ-989). */
+  noCache?: boolean;
 }
+
+/** REQ-989: said where the tests would have run. */
+const SUITE_CACHED = "the whole suite passed before on the same code (--no-cache runs it)";
 
 /**
  * outside-judge REQ-745: why nobody's approval stops the delivery, or null. The
@@ -177,6 +190,7 @@ export function parseArgs(argv: string[]): DoneOptions {
     else if (a === "--test-cmd" && argv[i + 1]) opts.testCmd = argv[++i];
     else if (a === "--json") opts.json = true;
     else if (a === "--steps-reviewed") opts.stepsReviewed = true;
+    else if (a === "--no-cache") opts.noCache = true;
     else if (a === "--strict") {
       opts.strict = true;
       opts.check = true;
@@ -221,13 +235,15 @@ export class DoneCommand extends BaseCommand {
           : "Deliver one requirement: its test first, then the gate marks it Implemented.\n\n") +
           "Usage:\n" +
           `  specgate ${verb} [<REQ-id> …] [--status <Status>] [--no-check]\n` +
-          '                       [--test-cmd "<command>"] [--steps-reviewed] [--project-dir <path>] [--json]\n\n' +
+          '                       [--test-cmd "<command>"] [--no-cache] [--steps-reviewed]\n' +
+          "                       [--project-dir <path>] [--json]\n\n" +
           "Without an id, takes the next requirement `specgate status` names. Refused\n" +
           "while no test names the requirement. Marks it delivered when the gate\n" +
           "`specgate check` runs passes for it; nothing is written when it fails. A\n" +
           "requirement of an open change is judged as it will be after archive, and\n" +
           "its status is written in the change's delta. Several ids are checked one by\n" +
-          "one and the project's tests run once for all of them.\n\n" +
+          "one and the project's tests run once for all of them. A suite that passed\n" +
+          "before on the same code, here or in `specgate check`, is not run again.\n\n" +
           "Refused for a change no person approved (`specgate change approve <id>`,\n" +
           "at a terminal), and while a sealed acceptance test is not as approved.\n\n" +
           "Options:\n" +
@@ -242,6 +258,7 @@ export class DoneCommand extends BaseCommand {
           "                      Read from `test_cmd:` in harness.config.yaml when omitted.\n" +
           `                      Without one, \`${verb}\` says it checked the specification\n` +
           "                      and not the code, rather than reporting a pass.\n" +
+          "  --no-cache          Run the tests even when they passed before on the same code.\n" +
           "  --project-dir <p>   Project root (auto-detected from cwd if omitted).\n" +
           "  --json              Emit one JSON document on stdout.\n"
       );
@@ -323,7 +340,7 @@ export class DoneCommand extends BaseCommand {
       ]);
     }
 
-    if (!opts.json) process.stdout.write(ui.header(`${verb} ${id}`, opts.status));
+    if (!opts.json) process.stdout.write(ui.header(`${verb} ${id}`));
 
     // Before the suite: a requirement waiting for an answer is refused in a
     // second, with the reason, instead of after the slowest step (#72).
@@ -352,7 +369,7 @@ export class DoneCommand extends BaseCommand {
       const missing = missingTest(dir, id);
       if (missing) {
         io.fail(NULL_SHAPE, [
-          error("apply_no_test", `${id} has no test that names it yet (TDD-1).`, {
+          error("apply_no_test", noTestMessage(id, missing.skipped), {
             target: id,
             fix:
               noTestFix(verb, id, opts.status, missing.scenario) +
@@ -363,6 +380,19 @@ export class DoneCommand extends BaseCommand {
         ]);
       }
     }
+
+    // honest-delivery REQ-977: each of its scenarios is proved, not the requirement alone.
+    // Where the scenarios run, their run is asked first: it may be the proof.
+    const unproved = gated ? unprovedCases(projectDir, dir, id) : NOTHING_UNPROVED;
+    const unprovedError = () => {
+      const no = unprovedRefusal(dir, id, unproved.scenarios, `specgate ${verb} ${id}`);
+      return error(no.code, `${id} not marked ${opts.status}: ${no.message}.`, {
+        target: id,
+        fix: no.fix,
+      });
+    };
+    // Said with what validate finds, in one refusal, and before the suite runs.
+    const unprovedNow = stillUnproved(projectDir, id, unproved, "before");
 
     // ── The checks, before anything is written ───────────────────────────────
     //
@@ -381,15 +411,47 @@ export class DoneCommand extends BaseCommand {
       files: (testCmd || "").includes("{files}") ? requirementTestFiles(projectDir, [id]) : "",
     });
 
+    // tests-run-once REQ-990: what stops the delivery and needs no run, said before any.
+    // After validate — what it finds is what keeps a change from being approved — and,
+    // for the approval, whatever `--no-check` says: it is not one of the gate's checks.
+    let asked = false;
+    const refuseWithoutRun = () => {
+      if (asked) return;
+      asked = true;
+      const no = refusalWithoutRun(projectDir, id, owner?.change, opts);
+      if (no)
+        io.fail(NULL_SHAPE, [
+          error(no.code, `${id} not marked ${opts.status}: ${no.message}`, {
+            target: no.target,
+            fix: no.fix,
+          }),
+        ]);
+    };
+
     let testsMs = 0;
     for (const step of plan.steps) {
+      if (step.stage !== "validate") refuseWithoutRun();
+      const memory =
+        step.stage === "tests"
+          ? suiteMemory(projectDir, {
+              command: step.argv[0],
+              testCmd: opts.testCmd,
+              noCache: opts.noCache,
+              harness,
+            })
+          : null;
+      if (memory?.passed) {
+        progress({ stage: "tests", state: "passed" });
+        if (!opts.json) process.stdout.write(ui.ok(`Tests           ${ui.muted(SUITE_CACHED)}`));
+        continue;
+      }
       // REQ-654: each stage tells when it starts and how it ends.
       const stageName =
         step.stage === "validate" ? "validate" : step.stage === "arch" ? "architecture" : "tests";
       const exec = () =>
         step.stage === "validate"
           ? (progress({ stage: "validate", state: "running" }),
-            spawnSync(
+            liveSpawn(
               process.execPath,
               [
                 path.join(findCliRoot(__dirname), "bin", "specgate.js"),
@@ -397,7 +459,8 @@ export class DoneCommand extends BaseCommand {
                 ...step.argv,
                 ...(opts.json ? ["--json"] : []),
               ],
-              { encoding: "utf8" }
+              { encoding: "utf8" },
+              { label: "Specification" }
             ))
           : runLogged(stageName, forShell(step.argv[0]), projectDir);
       const label =
@@ -410,8 +473,12 @@ export class DoneCommand extends BaseCommand {
       const run = opts.json ? exec() : ui.task(label, exec, (r) => ({ ok: r.status === 0 }));
       if (step.stage === "tests") testsMs = Date.now() - startedAt;
       progress({ stage: stageName, state: run.status === 0 ? "passed" : "failed" });
+      memory?.keep(run.status === 0);
 
-      if (run.status === 0) continue;
+      if (run.status === 0) {
+        if (step.stage === "validate" && unprovedNow) io.fail(NULL_SHAPE, [unprovedError()]);
+        continue;
+      }
 
       // The output is the evidence, and it goes out *before* the diagnostic:
       // `io.fail` never returns, so anything written after it is dead code.
@@ -452,6 +519,7 @@ export class DoneCommand extends BaseCommand {
       }
       io.fail(NULL_SHAPE, [
         ...findings,
+        ...(step.stage === "validate" && unprovedNow ? [unprovedError()] : []),
         error(
           step.stage === "validate"
             ? "done_validate_failed"
@@ -476,19 +544,7 @@ export class DoneCommand extends BaseCommand {
       ]);
     }
 
-    // REQ-745: nobody approved its change. After the gate — what it finds is
-    // what keeps a change from being approved — and whatever `--no-check`
-    // says: an approval is not one of the gate's checks.
-    const unapproved = DELIVERED_STATUSES.includes(opts.status)
-      ? approvalRefusal(projectDir, owner?.change)
-      : null;
-    if (unapproved)
-      io.fail(NULL_SHAPE, [
-        error(unapproved.code, `${id} not marked ${opts.status}: ${unapproved.message}`, {
-          target: owner!.change,
-          fix: unapproved.fix,
-        }),
-      ]);
+    refuseWithoutRun();
 
     // REQ-662: with executable scenarios required, the requirement's own must pass.
     const bdd = gated ? bddRefusal(projectDir, id, !!opts.json) : null;
@@ -499,6 +555,8 @@ export class DoneCommand extends BaseCommand {
           fix: bdd.fix,
         }),
       ]);
+
+    if (stillUnproved(projectDir, id, unproved, "after")) io.fail(NULL_SHAPE, [unprovedError()]);
 
     // REQ-743: steps changed after the code began wait for a person.
     const steps = gated ? stepsRefusal(projectDir, id, opts) : null;
@@ -535,6 +593,7 @@ export class DoneCommand extends BaseCommand {
       }
     }
 
+    if (unproved.excusedBy && !opts.json) process.stderr.write(ui.warn(excusedNote(id, unproved)));
     const updated = result.updated;
     io.emit(
       {
@@ -623,6 +682,9 @@ export class DoneCommand extends BaseCommand {
 
     const owesTest = !opts.noCheck && OWES_TEST_STATUSES.includes(opts.status);
 
+    const unproved = new Map<string, UnprovedCases>();
+    const again = `specgate ${this.verb} ${ids.join(" ")}`;
+
     for (const id of ids) {
       if (owesTest) {
         const missing = missingTest(dir, id);
@@ -630,8 +692,19 @@ export class DoneCommand extends BaseCommand {
           results.set(id, {
             ok: false,
             code: "apply_no_test",
-            message: `no test names it yet (TDD-1): ${noTestFix(this.verb, id, opts.status, missing.scenario)}`,
+            message: missing.skipped
+              ? noTestMessage(id, missing.skipped)
+              : `no test names it yet (TDD-1): ${noTestFix(this.verb, id, opts.status, missing.scenario)}`,
           });
+          continue;
+        }
+      }
+      // honest-delivery REQ-977: each scenario proved, as when one is delivered alone.
+      if (gated) {
+        const cases = unprovedCases(projectDir, dir, id);
+        unproved.set(id, cases);
+        if (stillUnproved(projectDir, id, cases, "before")) {
+          results.set(id, { ok: false, ...unprovedRefusal(dir, id, cases.scenarios, again) });
           continue;
         }
       }
@@ -650,10 +723,11 @@ export class DoneCommand extends BaseCommand {
       });
       const validate = plan.steps.find((s) => s.stage === "validate");
       if (validate) {
-        const run = spawnSync(
+        const run = liveSpawn(
           process.execPath,
           [path.join(findCliRoot(__dirname), "bin", "specgate.js"), "validate", ...validate.argv],
-          { encoding: "utf8" }
+          { encoding: "utf8" },
+          { label: `Specification   the gate, for ${id}` }
         );
         if (run.status !== 0) {
           results.set(id, {
@@ -667,16 +741,28 @@ export class DoneCommand extends BaseCommand {
           continue;
         }
       }
-      results.set(id, { ok: true });
+      const no = refusalWithoutRun(
+        projectDir,
+        id,
+        view?.requirements.find((r) => r.id === id)?.change,
+        opts
+      );
+      results.set(id, no ? { ok: false, code: no.code, message: no.message } : { ok: true });
     }
 
     const passing = ids.filter((id) => results.get(id)!.ok);
     let testsUnverified = false;
+    let testsCached = false;
     const archCmd = (harness.archCmd || "").trim();
     if (passing.length > 0 && opts.check && archCmd) {
       const run = harness.archSarif
         ? archRun(projectDir, archCmd, harness.archSarif)
-        : spawnSync(forShell(archCmd), { cwd: projectDir, encoding: "utf8", shell: true });
+        : liveSpawn(
+            forShell(archCmd),
+            null,
+            { cwd: projectDir, encoding: "utf8" },
+            { label: `Architecture    ${archCmd}` }
+          );
       if (run.status !== 0) {
         const detail = `${run.stdout || ""}${run.stderr || ""}`.trim();
         if (detail && !opts.json) process.stderr.write(indent(detail) + "\n\n");
@@ -697,10 +783,24 @@ export class DoneCommand extends BaseCommand {
         passing.length === 1 ? passing[0] : undefined,
         (testCmd || "").includes("{files}") ? requirementTestFiles(projectDir, passing) : ""
       );
+      const memory = suiteMemory(projectDir, {
+        command: cmd,
+        testCmd: opts.testCmd,
+        noCache: opts.noCache,
+        harness,
+      });
       if (cmd === "") {
         testsUnverified = true;
+      } else if (memory.passed) {
+        testsCached = true;
       } else {
-        const run = spawnSync(forShell(cmd), { cwd: projectDir, encoding: "utf8", shell: true });
+        const run = liveSpawn(
+          forShell(cmd),
+          null,
+          { cwd: projectDir, encoding: "utf8" },
+          { label: `Tests           ${cmd}` }
+        );
+        memory.keep(run.status === 0);
         if (run.status !== 0) {
           const detail = `${run.stdout || ""}${run.stderr || ""}`.trim();
           if (detail && !opts.json) process.stderr.write(indent(detail) + "\n\n");
@@ -726,20 +826,17 @@ export class DoneCommand extends BaseCommand {
       }
     }
 
-    // REQ-745: a requirement of a change nobody approved is not delivered.
-    if (DELIVERED_STATUSES.includes(opts.status))
-      for (const id of ids.filter((x) => results.get(x)!.ok)) {
-        const change = view ? view.requirements.find((r) => r.id === id)?.change : undefined;
-        const unapproved = approvalRefusal(projectDir, change);
-        if (unapproved)
-          results.set(id, { ok: false, code: unapproved.code, message: unapproved.message });
-      }
-
     // REQ-662: with executable scenarios required, each requirement's own must pass.
     if (opts.check)
       for (const id of ids.filter((x) => results.get(x)!.ok)) {
         const bdd = bddRefusal(projectDir, id, !!opts.json);
         if (bdd) results.set(id, { ok: false, code: bdd.code, message: bdd.message });
+        const cases = unproved.get(id);
+        if (!bdd && cases && stillUnproved(projectDir, id, cases, "after")) {
+          results.set(id, { ok: false, ...unprovedRefusal(dir, id, cases.scenarios, again) });
+          continue;
+        }
+        if (cases?.excusedBy && !opts.json) process.stderr.write(ui.warn(excusedNote(id, cases)));
         const steps = bdd ? null : stepsRefusal(projectDir, id, opts);
         if (steps) results.set(id, { ok: false, code: steps.code, message: steps.message });
       }
@@ -770,7 +867,7 @@ export class DoneCommand extends BaseCommand {
     if (opts.json) {
       process.stdout.write(`${JSON.stringify(doc, null, 2)}\n`);
     } else {
-      process.stdout.write(ui.header(`${this.verb} ${ids.join(" ")}`, opts.status));
+      process.stdout.write(ui.header(`${this.verb} ${ids.join(" ")}`));
       for (const id of ids) {
         const r = results.get(id)!;
         if (r.ok) {
@@ -792,7 +889,9 @@ export class DoneCommand extends BaseCommand {
         process.stdout.write(
           `\n  ${ui.progress(ids.length - failed.length, ids.length, "closed")}` +
             ui.muted(
-              `   the project's tests ran ${passing.length > 0 && opts.check && !testsUnverified ? "once" : "no times"}`
+              testsCached
+                ? `   tests not run: ${SUITE_CACHED}`
+                : `   the project's tests ran ${passing.length > 0 && opts.check && !testsUnverified ? "once" : "no times"}`
             ) +
             "\n"
         );
@@ -821,7 +920,7 @@ const TRACE = path.join("docs", "specs", "traceability.md");
  * sources, so a test written since the last regeneration counts; a hand-kept
  * one is read as written.
  */
-function missingTest(dir: string, id: string): { scenario?: string } | null {
+function missingTest(dir: string, id: string): { scenario?: string; skipped?: string } | null {
   const rows: DerivedRow[] = isDerivedProject(dir)
     ? deriveRows(readDerivationSources(dir))
     : fs.existsSync(path.join(dir, TRACE))
@@ -839,8 +938,37 @@ function missingTest(dir: string, id: string): { scenario?: string } | null {
     return t !== "" && t !== "-" && t.toUpperCase() !== "TBD";
   };
   if (own.length === 0 || own.some(tested)) return null;
-  return { scenario: own.map((r) => r.scenarioId).find((x) => x && x !== "-") };
+  const scenarios = own.map((r) => r.scenarioId).filter((x): x is string => !!x && x !== "-");
+  // REQ-978: a test is there and does not run — said, or it reads as a test not found.
+  const skipped = skippedTestOf(dir, [id, ...scenarios]);
+  return { scenario: scenarios[0], ...(skipped ? { skipped } : {}) };
 }
+
+const noTestMessage = (id: string, skipped?: string) =>
+  skipped
+    ? `${id} has no test that runs (TDD-1): the one at ${skipped} is skipped, and a skipped test proves nothing.`
+    : `${id} has no test that names it yet (TDD-1).`;
+
+const NOTHING_UNPROVED: UnprovedCases = { scenarios: [], excusedBy: null };
+
+/**
+ * honest-delivery REQ-977, REQ-979: whether scenarios without a test refuse the
+ * delivery. Before the scenarios' run it is asked only where they do not run;
+ * after it, a run in which a scenario ran is their proof.
+ */
+function stillUnproved(
+  projectDir: string,
+  id: string,
+  cases: UnprovedCases,
+  when: "before" | "after"
+): boolean {
+  if (cases.scenarios.length === 0 || cases.excusedBy) return false;
+  const executable = readGatePolicy(projectDir).bdd === "required";
+  return when === "before" ? !executable : executable && scenarioRuns.get(id)?.ran !== "ran";
+}
+
+const excusedNote = (id: string, cases: UnprovedCases) =>
+  `${id} is delivered on ${cases.excusedBy}, written before this branch: no test names ${cases.scenarios.map(scenarioLabel).join("; ")}.`;
 
 /** Two minutes; `SPECGATE_SLOW_TESTS_MS` stands in for it in tests. */
 const SLOW_TESTS_MS = 120_000;
@@ -996,14 +1124,31 @@ export function nextAfter(
 }
 
 /**
- * Why a requirement's scenarios refuse it (bdd-gate REQ-662): in a project with
- * `bdd: required`, its `bdd_cmd` run with `{tags}` as `@<REQ>`; null when they pass
- * or the project does not require them.
+ * tests-run-once REQ-990: why the requirement is not delivered, when it is known
+ * without running anything of the project — nobody approved its change, a bug
+ * never seen red, scenarios that nothing here can run —, or null.
  */
-function bddRefusal(
+function refusalWithoutRun(
   projectDir: string,
   id: string,
-  json: boolean
+  change: string | undefined,
+  opts: DoneOptions
+): { code: string; message: string; fix: string; target: string } | null {
+  if (!DELIVERED_STATUSES.includes(opts.status)) return null;
+  const unapproved = approvalRefusal(projectDir, change);
+  if (unapproved) return { ...unapproved, target: change! };
+  if (!opts.check) return null;
+  const bdd = bddRefusalWithoutRun(projectDir, id);
+  return bdd ? { ...bdd, target: id } : null;
+}
+
+const NO_RUNNER_FIX =
+  "bdd_cmd has to run the feature files with a Gherkin runner the project depends on (Cucumber, playwright-bdd…). A project with none has a person remove `bdd: required` from .specgate/gate.yaml, and its tests, naming each scenario, are the proof";
+
+/** What `bddRefusal` can say before it runs the scenarios. */
+function bddRefusalWithoutRun(
+  projectDir: string,
+  id: string
 ): { code: string; message: string; fix: string } | null {
   // REQ-683: a bug is delivered only after it was seen red.
   if (mustReproduce(projectDir, id) && !readRed(projectDir, id))
@@ -1020,30 +1165,61 @@ function bddRefusal(
       message: "the gate requires executable scenarios and no bdd_cmd runs them",
       fix: 'specgate config set bdd_cmd "<runs the feature files, with {tags}>"',
     };
+  if (runnerMissing(projectDir, bddCmd))
+    return {
+      code: "apply_no_scenario_ran",
+      message: `no scenario can run: the project depends on no Gherkin runner (Cucumber, playwright-bdd…), so \`${bddCmd}\` would run none. Nothing was run`,
+      fix: NO_RUNNER_FIX,
+    };
+  return null;
+}
+
+/**
+ * Why a requirement's scenarios refuse it (bdd-gate REQ-662): in a project with
+ * `bdd: required`, its `bdd_cmd` run with `{tags}` as `@<REQ>`; null when they pass
+ * or the project does not require them.
+ */
+function bddRefusal(
+  projectDir: string,
+  id: string,
+  json: boolean
+): { code: string; message: string; fix: string } | null {
+  const known = bddRefusalWithoutRun(projectDir, id);
+  if (known) return known;
+  if (readGatePolicy(projectDir).bdd !== "required") return null;
+  const bddCmd = (readHarnessConfig(projectDir)?.bddCmd || "").trim();
   const cmd = bddCmd.includes("{tags}")
     ? bddCmd.split("{tags}").join(`@${id}`)
     : `${bddCmd} @${id}`;
   const startedAt = Date.now();
   const exec = () =>
-    spawnSync(forShell(cmd), {
-      cwd: projectDir,
-      encoding: "utf8",
-      shell: true,
-      env: scenarioEnv(projectDir),
-    });
+    liveSpawn(
+      forShell(cmd),
+      null,
+      { cwd: projectDir, encoding: "utf8", env: scenarioEnv(projectDir) },
+      { label: `Scenarios       ${cmd}` }
+    );
   // REQ-823: the scenarios are a stage like the others, on the screen too.
   const run = json
     ? exec()
     : ui.task(`Scenarios       ${ui.muted(cmd)}`, exec, (r) => ({ ok: r.status === 0 }));
   // REQ-680: what ran, kept for the evidence once the requirement is delivered.
-  const scenarioRun = {
+  const ended = {
     command: cmd,
     exitCode: run.status ?? 1,
     ms: Date.now() - startedAt,
     output: `${run.stdout || ""}${run.stderr || ""}`,
     startedAt,
   };
+  const scenarioRun: ScenarioRun = { ...ended, ran: ranScenarios(projectDir, ended) };
   scenarioRuns.set(id, scenarioRun);
+  // honest-delivery REQ-979: it ended well and no scenario ran, so it proves nothing.
+  if (run.status === 0 && scenarioRun.ran === "none")
+    return {
+      code: "apply_no_scenario_ran",
+      message: `no scenario ran: ${cmd} ended well without running one, so it proves nothing`,
+      fix: NO_RUNNER_FIX,
+    };
   if (run.status === 0) return null;
   // REQ-819: a red delivery is evidence too — of what failed on the way.
   let attempt = "";

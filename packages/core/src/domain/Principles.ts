@@ -13,6 +13,8 @@
  * command layer's.
  */
 
+import { globMatches } from "./Glob";
+
 export const PRINCIPLES_FILE = "docs/specs/principles.md";
 
 export interface Principle {
@@ -116,19 +118,7 @@ export function compareVersions(a: string, b: string): number {
   return 0;
 }
 
-/** A glob (`src/**`, `*.ts`, `apps/*\/src/**`) as a regular expression on `/` paths. */
-export function globToRegExp(glob: string): RegExp {
-  let re = "";
-  for (let i = 0; i < glob.length; i++) {
-    const ch = glob[i];
-    if (ch === "*") {
-      if (glob[i + 1] === "*") {
-        re += ".*";
-        i++;
-        if (glob[i + 1] === "/") i++;
-      } else re += "[^/]*";
-    } else if (ch === "?") re += "[^/]";
-    else re += ch.replace(/[.+^${}()|[\]\\]/g, "\\$&");
-  }
-  return new RegExp(`^${re}$`);
+/** Whether a `/` path matches the `in` of a principle: `src/**`, `*.ts`, `apps/*\/src/**`. */
+export function inPrinciple(glob: string, file: string): boolean {
+  return globMatches(glob, file, { oneChar: true, slash: "swallowed" });
 }

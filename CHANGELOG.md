@@ -9,6 +9,55 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 
 ## [Unreleased]
 
+## [1.12.0] — 2026-12-25
+
+### Added
+
+- On a terminal, every command that takes time shows how long it has run, about how long is left and what it is on (REQ-992, REQ-993, REQ-994).
+
+### Changed
+
+- **A delivery proves every scenario**: `apply` refuses naming those no test names, and `check --base` fails for what the branch delivers (REQ-977).
+- A skipped test proves nothing and links nothing (REQ-978).
+- A scenarios' command that ran no scenario is no proof: `apply_no_scenario_ran` (REQ-979).
+- **`apply` and `check` share the suite that passed**: the same tests on the same code run once; `apply --no-cache` runs them (REQ-989).
+- `apply` refuses before running anything when no run is needed to know it: no approval, no scenario runner (REQ-990).
+- Agents are told to deliver the finished requirements of a change with one `apply` (REQ-991).
+- **A branch does not change what a delivered requirement says without an approved change**: `contract_changed_on_branch` (REQ-983).
+- A copy of the old text, in any file, does not hide that change, and the message names the file (REQ-1027).
+- **Nor weaken what judges it**: rule `controls` is `weakened` in `standard` and `error` in `strict`, read from the base's policy (REQ-754).
+- The quality settings, accepted debt and how the tests run are controls (REQ-984, REQ-985).
+- **No change is closed without the whole suite**: `archive` runs every test, the scenarios and the CI checks, unless they passed on the same code: `archive_suite_failed`, `e2e_not_run` (REQ-996).
+- **In the harness, the test of a delivered requirement stands as it was**: one bent to broken code fails the attempt, `old_test_bent` (REQ-1002).
+- Files of your working copy that change during an agent's session are said: `working_copy_changed` (REQ-1003).
+- `check` says when an open change cannot be approved yet: `change_not_approvable` (REQ-1004).
+- **From a DDD workshop to a draft**: `propose --from-model <boards folder>` is in the help and the guides, takes a folder and `--agent`, and says what is wrong (REQ-1014 to REQ-1016).
+- Thousands of empty lines, a principle's endless pattern, a test configuration's one or a name full of wildcards no longer hang `check` (REQ-1011, REQ-1012).
+- `check --base` says when old tests check less, `old_tests_check_less`, and when code asks if it is being tested, `code_knows_its_tests` (REQ-1009, REQ-1010).
+- **On OpenSpec, `verify --since` fails when something agreed is gone and no change says so**, and warns when its text was edited by hand: `V8_agreed_text_changed` (REQ-1018).
+- **`verify --since` is about six times faster on a large OpenSpec project**: 1.9 seconds instead of 11 on OpenSpec's own repository.
+- A comment in a file with no test, or a skipped test, proves no OpenSpec scenario (REQ-1017).
+- **An old test bent to wrong code fails `check --base` and `verify --run --since`**: `old_test_bent`; one that cannot load is a warning, also in the harness (REQ-1019).
+- `verify --since` says when how the tests run changed (REQ-1020).
+- The strict checks of a new Node project find `eval` and shell commands built from an input (REQ-1008).
+- **A proposal says what the request leaves open**: `## Open points` in discover.md; left empty it is not approved, `open_points_unwritten` (REQ-1005).
+- `change approve` shows what was assumed, and refuses a question with no answer (REQ-1006).
+- Approving a change gives an id to every scenario without one (REQ-980).
+- `quality init` lists the checks it left off and why, coverage and mutation above all: `quality.off` with `--json` (REQ-1021).
+- `apply` says `Implemented` only of what it delivered: its heading carries no status (REQ-1022).
+- `quality init --level strict` writes Semgrep's rules for the languages of your source files, and says so when it has none (REQ-1024).
+- A branch that keeps the gate from stopping the CI — `continue-on-error`, `|| true`, no gate — weakens a control (REQ-1026).
+
+### Fixed
+
+- Approving a change already approved says so and exits 0 (REQ-981).
+- `check` and `apply` no longer fail tests that pass and print more than 1 MB.
+- An agent that commits its own work in the harness is judged as one that did not: right work is delivered, a protected file is refused (REQ-1000).
+- A session that changes git's hooks, excludes or `core.*`/`filter.*` settings stops the run: `git_settings_changed` (REQ-1001).
+- `check` no longer crashes on another git repository inside the project.
+- `init --yes` adopts a folder with a `requirements.txt`, or with source files and no build file (REQ-1025).
+- Playwright without playwright-bdd, or Maven without Cucumber, no longer sets `bdd: required` (REQ-663).
+
 ## [1.11.0] — 2026-12-20
 
 ### Added

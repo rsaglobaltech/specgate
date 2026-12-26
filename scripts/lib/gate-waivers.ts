@@ -13,6 +13,7 @@
  * gate; from the day after `expires`, the waiver itself fails it.
  */
 
+import { globMatches } from "../../packages/core/src/domain/Glob";
 import { warning, type Diagnostic } from "../../packages/core/src/domain/Diagnostic";
 
 /** The rules of `validate --strict` a waiver can name: check's own stages are not waivable yet. */
@@ -118,18 +119,9 @@ export function parseWaivers(
 }
 
 /** A glob over a path: `*` within a segment, `**` across them. */
-function globMatches(glob: string, file: string): boolean {
+function fileMatches(glob: string, file: string): boolean {
   const norm = (p: string) => p.replace(/\\/g, "/").replace(/^\.\//, "");
-  const source = norm(glob)
-    .split("**")
-    .map((part) =>
-      part
-        .split("*")
-        .map((lit) => lit.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))
-        .join("[^/]*")
-    )
-    .join(".*");
-  return new RegExp(`^${source}$`).test(norm(file));
+  return globMatches(norm(glob), norm(file));
 }
 
 /** The first waiver that matches a finding of a rule, if any. */
@@ -146,7 +138,7 @@ export function waiverFor(
       const word = new RegExp(`(^|[^\\w-])${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w])`);
       if (finding.target !== id && !word.test(finding.message)) return false;
     }
-    if (w.file && !(finding.file && globMatches(w.file, finding.file))) return false;
+    if (w.file && !(finding.file && fileMatches(w.file, finding.file))) return false;
     return true;
   });
 }

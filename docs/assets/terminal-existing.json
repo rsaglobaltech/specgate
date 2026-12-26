@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "recordedWith": {
-    "version": "1.11.0",
-    "node": "v24.x",
+    "version": "1.12.0",
+    "node": "v26.x",
     "platform": "darwin",
     "packSource": "local"
   },
-  "recordedAt": "2026-12-20",
+  "recordedAt": "2026-12-25",
   "title": "invoices — an existing repository",
   "cols": 88,
   "streamsMerged": false,
@@ -333,7 +333,7 @@
       "surface": "check",
       "exit": 0,
       "typeMs": 26,
-      "holdMs": 1510,
+      "holdMs": 1690,
       "truncated": false,
       "omitted": 0,
       "lines": [
@@ -348,12 +348,22 @@
           "s": "out"
         },
         {
-          "t": "  ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls warning",
+          "t": "  ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls weakened",
           "c": "out",
           "s": "out"
         },
         {
           "t": "  ·  Ids            not compared with a base — this is main, the base branch: nothing to compare with",
+          "c": "out",
+          "s": "out"
+        },
+        {
+          "t": "  ▲  Change reverse-billing cannot be approved yet: Question Q1 blocks no requirement.  [change_not_approvable]",
+          "c": "warn",
+          "s": "out"
+        },
+        {
+          "t": "     fix: specgate change validate reverse-billing",
           "c": "out",
           "s": "out"
         },

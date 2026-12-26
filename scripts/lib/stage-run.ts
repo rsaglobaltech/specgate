@@ -14,6 +14,7 @@ import * as path from "node:path";
 import { progress } from "./progress";
 import { spawn } from "node:child_process";
 import { forShell } from "./shell-command";
+import { keepDuration, liveCommand, liveOn } from "./live";
 
 export interface StageRun {
   /** The exit code; null when a signal ended it or it could not start. */
@@ -34,11 +35,14 @@ export function startShell(command: string, cwd: string, stage?: string): Promis
   const out = fs.openSync(outFile, "w");
   const err = fs.openSync(errFile, "w");
   const started = Date.now();
+  // live-progress: of the commands running side by side, the tests are the one to show.
+  liveCommand(cwd, command, [outFile, errFile], stage === "tests");
   return new Promise((resolve) => {
     let settled = false;
     const finish = (status: number | null, extra = "") => {
       if (settled) return;
       settled = true;
+      if (status === 0 && liveOn()) keepDuration(cwd, command, Date.now() - started);
       const read = (f: string) => {
         try {
           return fs.readFileSync(f, "utf8");

@@ -1,0 +1,19 @@
+▶ dist/tests/unit/verify-on-openspec.test.js
+✔ REQ-1018 SCN-1018a: a requirement edited by hand is said, with both texts (2210.006541ms)
+✔ REQ-1018 SCN-1018e: a scenario gone, or a requirement gone or emptied, fails (3302.236458ms)
+✔ REQ-1018 SCN-1018f: an open change already written into the specification (2170.134333ms)
+✔ REQ-1018: an open change agrees to a new test only once the specification says it (5010.749ms)
+✔ REQ-1018 SCN-1018b: a change archived by OpenSpec modifies one and removes another (1098.933083ms)
+✔ REQ-1018: a requirement renamed by an archived change is not gone (1083.563541ms)
+✔ REQ-1018 SCN-1018c: more than the archived change says (1090.194458ms)
+✔ REQ-1018: an archived change whose words are others does not cover the edit (1077.486292ms)
+✔ REQ-1018 SCN-1018d: a copy with the old text hides nothing (2140.836667ms)
+✔ REQ-1018: the base going on without the branch is no change of the branch (1263.373041ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20572.74925

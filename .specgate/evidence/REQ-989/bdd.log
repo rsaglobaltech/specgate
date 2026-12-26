@@ -1,0 +1,15 @@
+▶ dist/tests/unit/tests-run-once.test.js
+✔ REQ-989 SCN-989a: delivered after a check that passed, the tests do not run again (2809.414666ms)
+✔ REQ-989 SCN-989b: checked after a delivery that ran the whole suite, they do not run again (2588.634416ms)
+✔ REQ-989 SCN-989c: the code changed in between — the suite runs, and a red one refuses (3853.785042ms)
+✔ REQ-989 SCN-989d: a delivery that ran only its tests does not speak for the whole suite (5625.086375ms)
+✔ REQ-989 SCN-989e: in CI the whole suite runs, whatever the machine remembers (3333.843166ms)
+✔ REQ-989: --no-cache runs them, several at once share the run too, and a command that names the requirement is its own (8817.605166ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27118.975209

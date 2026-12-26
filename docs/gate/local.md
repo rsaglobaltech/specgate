@@ -60,11 +60,11 @@ prefers `origin/<branch>` over a local copy that is behind it. A base you name
 so. With no base at all, `check --ci` fails with `quality_base_unknown`:
 fetch the history (`fetch-depth: 0`) or name the base.
 
-Against the base, the gate also names what the branch changes in the
-controls — the guard, `.specgate/gate.yaml`, a change's approvals, evidence, a
-sealed acceptance test — as `controls_changed_on_branch`. It is a warning by
-default (rule `controls`): it is said for the person who reviews the pull
-request. [Read a failure](failures.md#what-a-person-approved) has the fix.
+Against the base, the gate also names what the branch changes in a delivered
+requirement (`contract_changed_on_branch`) and in the controls — the guard,
+`.specgate/gate.yaml`, evidence, the quality settings, how the tests run
+(`controls_changed_on_branch`). Without an approved change, what lets more pass
+fails the gate ([Policy](policy.md#what-a-branch-may-not-change-alone)). [Read a failure](failures.md#what-a-person-approved) has the fix.
 
 ## Only what the change touches
 
@@ -118,7 +118,7 @@ The Docker image runs the same gate with nothing installed but Docker:
 
 ```bash
 docker run --rm -v "$PWD:/workspace" \
-  ghcr.io/rsaglobaltech/specgate:1.11.0 validate . --strict
+  ghcr.io/rsaglobaltech/specgate:1.12.0 validate . --strict
 ```
 
 The Maven and Gradle plugins bind it to `mvn verify`:

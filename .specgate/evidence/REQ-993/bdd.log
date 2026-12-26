@@ -1,0 +1,12 @@
+▶ dist/tests/unit/live-progress.test.js
+✔ REQ-993 SCN-993a: the first run says no time left; the next says it (8424.3785ms)
+✔ REQ-993 SCN-993b: a third of the way through three minutes (0.206792ms)
+✔ REQ-993 SCN-993c: slower than the last run (0.084166ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8540.655833

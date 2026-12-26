@@ -1,4 +1,4 @@
-<!-- translation-of: 2c58a6d2f187 -->
+<!-- translation-of: e4e7c555c764 -->
 # Cambia un requisito ya entregado
 
 Al final de esta página puedes añadir o cambiar requisitos en un proyecto vivo
@@ -34,7 +34,7 @@ specgate propose add-dynamic-pricing --capability pricing
 ```
 
 - **Las capas** ([ADR-0044](specs/adr/0044-the-three-layers-of-a-change.md)):
-  `discover.md` es de producto (contexto, caso de uso, criterios `- AC-1: …`),
+  `discover.md` es de producto (contexto, caso de uso, criterios `- AC-1: …`, [puntos abiertos](troubleshooting.md#open-points)),
   `design.md` del arquitecto (nombra cada criterio), `tasks.md` del
   desarrollador (cada tarea nombra su `REQ-NNN`). Un change lite empieza solo
   con el Discover y el delta; `--full` crea y exige los otros dos.

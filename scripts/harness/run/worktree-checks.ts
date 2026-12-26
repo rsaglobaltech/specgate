@@ -145,7 +145,7 @@ export function isRegeneratedMatrix(worktreeDir: string, rel: string): boolean {
 /** A spec file whose only change is the `status=` `specgate done` writes (#56). */
 export function isStatusOnlyEdit(worktreeDir: string, rel: string): boolean {
   if (!/\.md$/.test(rel)) return false;
-  const d = git(worktreeDir, ["diff", "-U0", "HEAD", "--", rel]);
+  const d = git(worktreeDir, ["diff", "--no-ext-diff", "--no-textconv", "-U0", "HEAD", "--", rel]);
   return d.status === 0 && onlyTraceStatusChanged(d.stdout || "");
 }
 
@@ -153,7 +153,7 @@ export function isStatusOnlyEdit(worktreeDir: string, rel: string): boolean {
 export function isTaskTickOnlyEdit(worktreeDir: string, rel: string): boolean {
   if (!/(^|\/)docs\/specs\/changes\/[^/]+\/tasks\.md$/.test(rel.split(path.sep).join("/")))
     return false;
-  const d = git(worktreeDir, ["diff", "-U0", "HEAD", "--", rel]);
+  const d = git(worktreeDir, ["diff", "--no-ext-diff", "--no-textconv", "-U0", "HEAD", "--", rel]);
   return d.status === 0 && onlyTaskTicksChanged(d.stdout || "");
 }
 

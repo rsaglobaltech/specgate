@@ -1,4 +1,4 @@
-<!-- translation-of: bfda44d7f199 -->
+<!-- translation-of: d9805e0c67c3 -->
 <!-- specgate:allow-placeholders -->
 
 # El harness
@@ -81,8 +81,8 @@ esperando a los que nombra.
 
 ## El worktree
 
-Cada requisito se ejecuta en su propio git worktree, así que el agente nunca toca tu
-copia de trabajo. Un worktree nuevo contiene solo lo que git versiona: ni `node_modules`,
+Cada requisito se ejecuta en su propio git worktree, no en tu copia de trabajo; solo un
+[sandbox](harness-roles.md) impide que un agente escriba en ella. Un worktree nuevo contiene solo lo que git versiona: ni `node_modules`,
 ni `target/`, ni `.venv`. Antes de que empiece el agente, el harness ejecuta el comando
 de setup: `setup_cmd:` en `harness.config.yaml`, `--setup-cmd`, o la instalación
 que implica tu lockfile (`npm ci`, pnpm, yarn). `--setup-cmd none` no ejecuta nada.

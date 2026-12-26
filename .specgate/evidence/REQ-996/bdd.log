@@ -1,0 +1,17 @@
+▶ dist/tests/unit/closing-checks.test.js
+✔ REQ-996 SCN-996a: a failure the delivery did not run keeps the change open (2474.194167ms)
+✔ REQ-996 SCN-996b: what a check passed on the same code does not run again (3307.92275ms)
+✔ REQ-996: a dry run runs nothing (1729.691166ms)
+✔ REQ-996: a check kept for CI that fails is named, and once passed is kept (2675.514583ms)
+✔ REQ-996: a check whose tool is not here is said, and does not stop the close (2052.539958ms)
+✔ REQ-996: the scenarios of what is delivered run too, where the gate requires them (2088.756ms)
+✔ REQ-996 SCN-996c: end-to-end tests nobody runs are said, and the change closes (1892.12725ms)
+✔ REQ-996: end-to-end tests run through a package script are not said (2465.80325ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18760.846792

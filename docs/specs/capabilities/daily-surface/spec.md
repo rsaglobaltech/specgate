@@ -580,3 +580,139 @@ The system SHALL, in the text of `status`, count each requirement once in the pr
 - THEN `requirements` holds one entry for each scenario of the requirement
 
 <!-- specgate:trace actor=Developer feature=features/daily-surface/REQ-615.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-992 — A command that takes time shows that it works
+
+The system SHALL, in every command, when a step has run for more than one second and the output is a terminal, show under the step's name, redrawn as it goes, the time it has run and what it is on; SHALL erase those lines when the step ends, is stopped or fails, leaving on the screen what the command prints today; and SHALL show none of it when `CI` is set, with `--json`, when the output is not a terminal, or with `NO_COLOR` or `TERM=dumb`. It SHALL NOT change a command's exit code, its result, or the output its steps are judged by.
+
+#### Scenario: SCN-992a — The tests of a delivery
+
+- GIVEN a terminal, and a project whose tests take ten seconds
+- WHEN a person runs `specgate apply REQ-031`
+- THEN while the tests run the screen shows the time they have run, growing, and once they end only the line `Tests` with its result and time
+
+#### Scenario: SCN-992b — Any other command
+
+- GIVEN a terminal, and an agent that takes a minute to draft a module
+- WHEN a person runs `specgate propose --from-brief orders --agent "<command>"`
+- THEN the screen shows the step, the time it has run and the last thing the agent said
+
+#### Scenario: SCN-992c — In CI
+
+- GIVEN the same project, with `CI` set
+- WHEN `specgate check` runs
+- THEN its output is byte for byte the one it gives today
+
+#### Scenario: SCN-992d — A quick command
+
+- GIVEN a terminal
+- WHEN a person runs a command that ends in less than a second
+- THEN no live line is drawn
+
+#### Scenario: SCN-992e — Stopped by hand
+
+- GIVEN the live lines on the screen
+- WHEN the person presses Ctrl-C
+- THEN the lines are erased, the cursor is visible, and nothing the command started is left running
+
+<!-- specgate:trace actor=Developer feature=features/daily-surface/REQ-992.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-993 — The time left is an estimate from the last run
+
+The system SHALL keep on the machine, for each project and each command it runs as a step, how long its last passing run took; SHALL show, when it has one, a bar with the time run against it and the time left after `~`; SHALL show neither on the first run; and SHALL, once a step takes longer than its last run, replace the bar by `longer than last time` and the time that one took.
+
+#### Scenario: SCN-993a — The first run
+
+- GIVEN a project whose tests never ran through specgate on this machine
+- WHEN a person runs `specgate check`
+- THEN the live lines show the time run and no time left
+
+#### Scenario: SCN-993b — The second
+
+- GIVEN tests that took 3 minutes in the last run that passed, and have run for 1
+- WHEN the live lines are drawn
+- THEN they show a bar a third full and `~2m left`
+
+#### Scenario: SCN-993c — Slower than before
+
+- GIVEN tests that took 3 minutes in the last run, and have run for 4
+- WHEN the live lines are drawn
+- THEN they show `longer than last time (3m)` and no bar
+
+<!-- specgate:trace actor=Developer feature=features/daily-surface/REQ-993.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-994 — What the step is on
+
+The system SHALL show, under a step that runs a command, the last line that command printed, without its control characters and cut to the terminal's width; under a step that goes over the project's files, the file it is on; and nothing when the command has printed nothing. It SHALL NOT read the format of any test runner.
+
+#### Scenario: SCN-994a — A runner that names its files
+
+- GIVEN tests that print `PASS src/orders/cancel.spec.ts` while they run
+- WHEN the live lines are drawn
+- THEN they show `PASS src/orders/cancel.spec.ts`
+
+#### Scenario: SCN-994b — A line that would break the screen
+
+- GIVEN tests that print a line of 400 characters with colours and a cursor movement
+- WHEN the live lines are drawn on a terminal 80 wide
+- THEN one line of at most 80 characters is shown, without either
+
+<!-- specgate:trace actor=Developer feature=features/daily-surface/REQ-994.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-1022 — A delivery is called Implemented only once it is
+
+The system SHALL, on `specgate apply`, with one requirement or several, print the status a requirement was given only after it was written; the heading, printed before the checks, SHALL name the requirement and no status; and the `--json` answer SHALL not change.
+
+> Checking the documentation, 2026-12-24: `apply REQ-003` refused for a red test under the heading "apply REQ-003   Implemented".
+
+#### Scenario: SCN-1022a — A red test refuses the delivery
+
+- GIVEN REQ-003, whose test fails
+- WHEN the Developer runs `specgate apply REQ-003`
+- THEN the first line names REQ-003 without "Implemented", and the last says it was not marked Implemented, with the reason
+
+#### Scenario: SCN-1022b — A green test delivers the requirement
+
+- GIVEN REQ-003, whose test passes, in an approved change
+- WHEN the Developer runs `specgate apply REQ-003`
+- THEN the heading names no status, and a line after the checks says `REQ-003 → Implemented`
+
+#### Scenario: SCN-1022c — Several at once, one refused
+
+- GIVEN REQ-003, which can be delivered, and REQ-004, which no test names
+- WHEN the Developer runs `specgate apply REQ-003 REQ-004`
+- THEN the heading names no status, and "Implemented" is the result of REQ-003 only
+
+<!-- specgate:trace actor=Developer feature=features/daily-surface/REQ-1022.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-1025 — A folder with source files has code, whatever its build file
+
+The system SHALL take a folder as one that already has code, for REQ-249, when it holds a build file it knows, a `requirements.txt`, a `setup.py`, a `composer.json` or a `Gemfile`, or a source file outside the folders of dependencies and build output; SHALL then adopt it in place on `specgate init`, with `--yes` too; SHALL state in the header of `AGENTS.md` the language it recognises, and `TBD` when it recognises none; and SHALL create a new project there only with a flag that asks for one.
+
+> Reproduced on 2026-12-24: with `app.py`, tests and a `requirements.txt`, `init --yes` wrote `my-spec-driven-app/`, on Java 21 and Spring Boot, inside the project.
+
+#### Scenario: SCN-1025a — A Python project with requirements.txt
+
+- GIVEN a repository with `app.py` and a `requirements.txt`, and no `pyproject.toml`
+- WHEN `specgate init --yes` runs
+- THEN the folder is adopted in place, no other folder is created, and `AGENTS.md` states Python
+
+#### Scenario: SCN-1025b — Source files with no build file
+
+- GIVEN a repository with source files and no build file of any kind
+- WHEN `specgate init --yes` runs
+- THEN the folder is adopted in place, and `AGENTS.md` states the stack as `TBD` or the language recognised
+
+#### Scenario: SCN-1025c — A new project asked for
+
+- GIVEN the repository of SCN-1025a
+- WHEN `specgate init --yes --new --dry-run` runs
+- THEN it says it would create a new project
+
+#### Scenario: SCN-1025d — A folder with no code
+
+- GIVEN a folder with only a `README.md`
+- WHEN `specgate init --yes` runs
+- THEN it creates the project it creates today
+
+<!-- specgate:trace actor=Developer feature=features/daily-surface/REQ-1025.feature kind=functional status=Implemented -->

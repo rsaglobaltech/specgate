@@ -5,14 +5,15 @@
  * say which. Whoever gates a requirement runs them here: the harness gate and
  * `specgate check`, besides `apply`.
  */
-import { spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { readHarnessConfig } from "../../packages/core/src/infrastructure/HarnessConfigFile";
 import { readGatePolicy } from "./gate-policy";
 import { forShell } from "./shell-command";
+import { projectHasGherkinRunner } from "./gherkin-runner";
 import { placed, type CommandPlace } from "./command-place";
 import { scenariosOf } from "../cli/commands/spec/ScenariosCommand";
+import { liveSpawn } from "./live";
 
 /** The project's gate requires executable scenarios (REQ-661). */
 export const scenariosRequired = (projectDir: string): boolean =>
@@ -21,6 +22,51 @@ export const scenariosRequired = (projectDir: string): boolean =>
 /** The command that runs the feature files, or "" when the project has none. */
 export const scenarioCommand = (projectDir: string): string =>
   (readHarnessConfig(projectDir)?.bddCmd || "").trim();
+
+/** Whether a scenario ran: it did, none did, or neither the command nor its output says. */
+export type ScenarioRunKind = "ran" | "none" | "unknown";
+
+const NONE_RAN =
+  /(^|\s)0 scenarios?\b|\bNo tests found\b|\bno tests (?:to run|were executed)\b|\bNo scenarios\b/i;
+const SOME_RAN =
+  /\b[1-9]\d* scenarios? \(|\b[1-9]\d* (?:passed|failed|flaky)\b|\bTests run: [1-9]/i;
+/** Tools that run feature files only through a Gherkin runner the project depends on. */
+const NEEDS_RUNNER =
+  /(^|[\s;&|/"'])(?:mvnw?|mvnd|gradlew?|playwright|bddgen|cucumber(?:-js)?|behave|pytest)(?:\.cmd|\.bat)?(?=$|[\s;&|"'])/;
+
+/**
+ * honest-delivery REQ-979: did a scenario run? Five deliveries of the exam were
+ * proved by a Maven run that ignored the scenario tags: its exit code says the
+ * project's tests pass, not that a scenario did.
+ */
+export function scenarioRunKind(run: {
+  command: string;
+  output: string;
+  exitCode: number;
+  /** The project depends on a Gherkin runner. */
+  runner: boolean;
+}): ScenarioRunKind {
+  const known = NEEDS_RUNNER.test(run.command);
+  if (known && !run.runner) return "none";
+  // eslint-disable-next-line no-control-regex
+  const output = run.output.replace(/\u001b\[[0-9;]*m/g, "");
+  // Counts first: a build with several modules prints a zero for those without scenarios.
+  if (SOME_RAN.test(output)) return "ran";
+  if (NONE_RAN.test(output) || /\bTests run: 0\b/.test(output)) return "none";
+  if (!known) return "unknown";
+  // A runner that passes quietly (`mvn -q`) ran them; one that fails before any count started none.
+  return run.exitCode === 0 ? "ran" : "none";
+}
+
+/** tests-run-once REQ-990: `command` needs a Gherkin runner the project does not depend on — known without running it. */
+export const runnerMissing = (projectDir: string, command: string): boolean =>
+  NEEDS_RUNNER.test(command) && !projectHasGherkinRunner(projectDir);
+
+/** The same, asked of a project's run. */
+export const ranScenarios = (
+  projectDir: string,
+  run: { command: string; output: string; exitCode: number }
+): ScenarioRunKind => scenarioRunKind({ ...run, runner: projectHasGherkinRunner(projectDir) });
 
 export interface ScenarioVerdict {
   ok: boolean;
@@ -45,22 +91,30 @@ export function runRequirementScenarios(
 ): ScenarioVerdict {
   const command = withTag(bddCmd, `@${requirement}`);
   const started = Date.now();
-  const run = spawnSync(forShell(placed(command, place)), {
-    cwd: projectDir,
-    encoding: "utf8",
-    shell: true,
-    maxBuffer: 64 * 1024 * 1024,
-  });
+  const run = liveSpawn(
+    forShell(placed(command, place)),
+    null,
+    {
+      cwd: projectDir,
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+    },
+    { label: "Scenarios" }
+  );
   const output = `${run.stdout || ""}${run.stderr || ""}`.trim().split("\n").slice(-40).join("\n");
   if (run.status === 0) return { ok: true, command, ms: Date.now() - started, output, failed: [] };
   const failed: string[] = [];
   for (const s of scenariosOf(projectDir, requirement)) {
-    const one = spawnSync(forShell(placed(withTag(bddCmd, `@${s.id}`), place)), {
-      cwd: projectDir,
-      encoding: "utf8",
-      shell: true,
-      maxBuffer: 64 * 1024 * 1024,
-    });
+    const one = liveSpawn(
+      forShell(placed(withTag(bddCmd, `@${s.id}`), place)),
+      null,
+      {
+        cwd: projectDir,
+        encoding: "utf8",
+        maxBuffer: 64 * 1024 * 1024,
+      },
+      { label: "Scenarios" }
+    );
     if (one.status !== 0) failed.push(s.id);
   }
   return { ok: false, command, ms: Date.now() - started, output, failed };
@@ -100,14 +154,18 @@ export function runScenariosTogether(
   projectDir: string,
   requirements: readonly string[],
   bddCmd = scenarioCommand(projectDir)
-): { ok: boolean; command: string } | null {
+): { ok: boolean; command: string; output: string } | null {
   if (requirements.length < 2 || !bddCmd.includes("{tags}")) return null;
   const command = withTag(bddCmd, requirements.map((r) => `@${r}`).join(" or "));
-  const run = spawnSync(forShell(command), {
-    cwd: projectDir,
-    encoding: "utf8",
-    shell: true,
-    maxBuffer: 64 * 1024 * 1024,
-  });
-  return { ok: run.status === 0, command };
+  const run = liveSpawn(
+    forShell(command),
+    null,
+    {
+      cwd: projectDir,
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+    },
+    { label: "Scenarios" }
+  );
+  return { ok: run.status === 0, command, output: `${run.stdout || ""}${run.stderr || ""}` };
 }

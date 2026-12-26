@@ -1,3 +1,4 @@
+import { withoutSkippedTests } from "../../../../packages/core/src/domain/SkippedTests";
 import { bddFindings, inOpenChange } from "../../../lib/bdd";
 import { trustFindings } from "../../../lib/trust";
 import { readHarnessConfig } from "../../../../packages/core/src/infrastructure/HarnessConfigFile";
@@ -263,7 +264,7 @@ export class ValidateSpecsCommand extends BaseCommand {
   private failOnOldFormat(targetDir: string) {
     const OLD = "csda";
     // A marker starts its line; prose that quotes one (an ADR, say) does not.
-    const marker = new RegExp(`^\\s*(<!--|#)\\s*${OLD}:`, "m");
+    const marker = new RegExp(`^[ \\t]*(<!--|#)\\s*${OLD}:`, "m");
     const roots = ["spec.md", "docs/specs", "features"].map((r) => path.join(targetDir, r));
     const files: string[] = [];
     const walk = (p: string) => {
@@ -976,13 +977,14 @@ export class ValidateSpecsCommand extends BaseCommand {
       const full = path.join(targetDir, artifactFile(rel));
       if (!fs.existsSync(full)) return [];
       const stat = fs.statSync(full);
-      if (stat.isFile()) return [readText(full)];
+      // honest-delivery REQ-978: a skipped test names nothing.
+      if (stat.isFile()) return [withoutSkippedTests(full, readText(full))];
       const out: string[] = [];
       const walkTests = (dir: string) => {
         for (const name of fs.readdirSync(dir)) {
           const child = path.join(dir, name);
           if (fs.statSync(child).isDirectory()) walkTests(child);
-          else out.push(readText(child));
+          else out.push(withoutSkippedTests(child, readText(child)));
         }
       };
       walkTests(full);
@@ -1044,6 +1046,11 @@ export class ValidateSpecsCommand extends BaseCommand {
 
       const sources = declaredTests.flatMap(readAll);
       const featureRel = declaredPaths(row.featureFile)[0];
+      // honest-delivery REQ-977: a scenario proved in the test file of another
+      // of the feature's rows is proved: one file per scenario is ordinary work.
+      const featureSources = read
+        .filter((r) => r.featureRel === featureRel)
+        .flatMap((r) => r.tests);
       const featurePath = featureRel ? path.join(targetDir, artifactFile(featureRel)) : null;
       const feature = featurePath && fs.existsSync(featurePath) ? readText(featurePath) : "";
 
@@ -1091,7 +1098,7 @@ export class ValidateSpecsCommand extends BaseCommand {
       const pending = ["Draft", "Needs Clarification"].includes(String(row.status || "").trim());
       if (pending && row.requirement !== delivering) continue;
 
-      for (const scenario of skippedScenarios(feature, sources)) {
+      for (const scenario of skippedScenarios(feature, featureSources)) {
         const key = `${featureRel}::${scenario.title}`;
         if (seen.has(key)) continue;
         seen.add(key);

@@ -33,7 +33,7 @@ specgate propose add-dynamic-pricing --capability pricing
 ```
 
 - **The layers** ([ADR-0044](specs/adr/0044-the-three-layers-of-a-change.md)):
-  `discover.md` is product's (context, use case, criteria `- AC-1: …`),
+  `discover.md` is product's (context, use case, criteria `- AC-1: …`, [open points](troubleshooting.md#open-points)),
   `design.md` the architect's (it names every criterion), `tasks.md` the
   developer's (each task names its `REQ-NNN`). A lite change starts with the
   Discover and the delta alone; `--full` scaffolds and owes the other two.

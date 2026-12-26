@@ -9,7 +9,13 @@
  * as its file descriptor 3 so it can write while this process waits (REQ-496).
  */
 import * as path from "node:path";
-import { spawnSync, SpawnSyncReturns, StdioOptions } from "node:child_process";
+import {
+  spawnSync,
+  type SpawnSyncOptionsWithStringEncoding,
+  type SpawnSyncReturns,
+  type StdioOptions,
+} from "node:child_process";
+import { liveOn, liveSpawn, liveStop } from "./live";
 
 const RUNNER = path.join(__dirname, "deadline-runner.js");
 
@@ -46,6 +52,8 @@ export function runWithDeadline(
     show?: boolean;
     /** REQ-857: a file the command reads as its standard input. */
     stdinFile?: string;
+    /** live-progress: the step's name, and what names the command from one run to the next. */
+    live?: { label: string; key?: string };
   }
 ): SpawnSyncReturns<string> {
   const streaming = typeof opts.streamFd === "number";
@@ -56,7 +64,12 @@ export function runWithDeadline(
       : opts.show
         ? ["ignore", 1, 2]
         : ["ignore", "pipe", "pipe"];
-  const r = spawnSync(process.execPath, [RUNNER], {
+  // live-progress REQ-992: output that goes straight to the terminal would land on
+  // the live lines. What is to be shown is shown once the command ends.
+  const shown = !!opts.show && liveOn();
+  const direct = streaming || !!opts.toStderr;
+  if (direct) liveStop();
+  const options: SpawnSyncOptionsWithStringEncoding = {
     cwd: opts.cwd,
     encoding: "utf8",
     maxBuffer: opts.maxBuffer,
@@ -76,7 +89,18 @@ export function runWithDeadline(
     // A backstop only: the runner kills the group at the deadline itself.
     timeout: opts.timeoutMs + 30_000,
     killSignal: "SIGKILL",
-  });
+  };
+  const r = direct
+    ? spawnSync(process.execPath, [RUNNER], options)
+    : liveSpawn(process.execPath, [RUNNER], options, {
+        label: opts.live?.label || command,
+        key: opts.live?.key || command,
+        merged: shown,
+      });
+  if (shown) {
+    process.stdout.write(r.stdout);
+    r.stdout = ""; // shown, not captured: the caller gets what it gets without the lines
+  }
   if (r.status === INTERRUPTED_STATUS || (r.signal && r.signal !== "SIGKILL")) {
     interruptedOnce = true;
     throw new HarnessInterrupted();

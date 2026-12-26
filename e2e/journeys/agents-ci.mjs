@@ -63,8 +63,8 @@ export default [
         "/specgate:check runs check"
       );
       t.expect(
-        /That mention is the link/.test(t.read(dir, "AGENTS.md")),
-        "AGENTS.md teaches the mention as the link"
+        /one per scenario, naming it \(`REQ-007 SCN-007a`\)/.test(t.read(dir, "AGENTS.md")),
+        "AGENTS.md teaches one test per scenario, naming it"
       );
     },
   },

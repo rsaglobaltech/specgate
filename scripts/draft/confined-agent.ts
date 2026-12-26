@@ -232,6 +232,7 @@ export function runConfinedAgent(o: {
       // its lines land in order. In --json mode it is captured: stdout is one
       // document and nothing else.
       show: o.showOutput,
+      live: { label: "The agent works", key: o.command },
     });
   } finally {
     removeTempFile(promptFile);

@@ -6,7 +6,6 @@
  */
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { spawnSync } from "node:child_process";
 import { BaseCommand } from "../../../lib/command";
 import { agentIo, wantsJson } from "../../../lib/agent";
 import { error } from "../../../lib/diagnostics";
@@ -14,6 +13,7 @@ import type { Diagnostic } from "../../../lib/diagnostics";
 import { forShell } from "../../../lib/shell-command";
 import * as ui from "../../../lib/ui";
 import { readHarnessConfig } from "../../../../packages/core/src/infrastructure/HarnessConfigFile";
+import { liveSpawn } from "../../../lib/live";
 
 const NULL_SHAPE = { scenarios: null };
 const SCENARIO =
@@ -136,12 +136,16 @@ export class ScenariosCommand extends BaseCommand {
         ? bddCmd.split("{tags}").join(tag)
         : `${bddCmd} ${tag}`;
       if (!json) process.stderr.write(ui.info(`Running ${s.id} — ${s.name}…`));
-      const run = spawnSync(forShell(command), {
-        cwd: projectDir,
-        encoding: "utf8",
-        shell: true,
-        maxBuffer: 32 * 1024 * 1024,
-      });
+      const run = liveSpawn(
+        forShell(command),
+        null,
+        {
+          cwd: projectDir,
+          encoding: "utf8",
+          maxBuffer: 32 * 1024 * 1024,
+        },
+        { label: `Scenario ${s.id}` }
+      );
       const output = `${run.stdout || ""}${run.stderr || ""}`
         .trimEnd()
         .split("\n")

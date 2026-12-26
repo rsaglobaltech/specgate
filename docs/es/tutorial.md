@@ -1,4 +1,4 @@
-<!-- translation-of: 4141b2699650 -->
+<!-- translation-of: f8baadf5609c -->
 <!-- specgate:allow-placeholders — this file documents the {{VAR}} template syntax. -->
 # 🚗 Tutorial de principio a fin — construyendo **Smart Parking**
 
@@ -103,7 +103,7 @@ Si quieres, instala la CLI de forma global para que `specgate` funcione en todas
 
 ```bash
 npm install -g @rsaglobaltech/specgate@latest
-specgate --version          # 1.11.0
+specgate --version          # 1.12.0
 specgate --help             # the six you start with: init; propose, apply, status, archive; check
 specgate --help --all       # the whole surface
 ```
@@ -351,6 +351,8 @@ El bucle de cada requisito son siempre los mismos cuatro movimientos:
    especificación ejecutable, la fuente de verdad del comportamiento.
 2. **Escribe primero el test**, y **nombra el requisito en él**:
    `REQ-001` en el nombre del test o en un comentario. Esa mención es el enlace.
+   Nombra también cada uno de sus escenarios (`SCN-001`): `apply` se niega
+   mientras alguno no tenga test.
 3. **Escribe el código de producción** hasta que el test pase.
 4. **Entrégalo** con `apply`, que primero ejecuta el gate.
 
@@ -363,7 +365,7 @@ specgate apply REQ-001
 ```
 
 ```text
-  ◆ specgate · apply REQ-001   Implemented
+  ◆ specgate · apply REQ-001
 
   ✖  REQ-001  REQ-001 has no test that names it yet (TDD-1).  [apply_no_test]
      fix: write a test that names REQ-001 (and its scenario SCN-001), then run specgate apply REQ-001

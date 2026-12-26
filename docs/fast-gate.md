@@ -68,9 +68,36 @@ does — with `--affected` too, which it ignores (`affected_ignored_ci`) — and
 never uses the cache. `apply` fills `{files}` with the test files of the
 requirement it delivers.
 
+`check` and `apply` share what passed: when the whole suite passed in one and
+nothing changed since, the other does not run it again and says so.
+`--no-cache` runs it. A delivery that ran only its own tests does not count as
+the whole suite. Deliver the requirements you finished together —
+`specgate apply REQ-007 REQ-008` — and the suite runs once for all.
+
 A test that reaches code by starting a process or a browser is selected by
 the matrix, through its requirement — not by its imports. Name the
 requirement in it, and `--affected` finds it.
+
+## Before a change is closed
+
+`specgate archive` runs the whole suite, the scenarios of what is delivered (with
+`bdd: required`) and the quality checks with `when: ci`. What already passed on
+the same code does not run again, so after a green `specgate check` it is quick.
+One that fails keeps the change open: `archive_suite_failed`, `--force` or not. A
+CI check whose tool is not on the machine is said (`archive_check_not_run`).
+
+A Playwright or Cypress configuration that none of the project's commands runs
+is said too, with `e2e_not_run`. To run those tests there and in CI:
+
+```yaml
+checks:
+  - name: e2e
+    run: npx playwright test
+    when: ci
+```
+
+Over MCP every command has 60 seconds: with a longer suite, run `specgate check`
+in a terminal first.
 
 ## The architecture check beside the tests
 
@@ -82,6 +109,23 @@ Maven runs on `target/`, say — run them one after the other:
 ```bash
 specgate config set gate_parallel false
 ```
+
+## While it runs
+
+On a terminal, a step that takes more than a second shows how long it has run
+and, under it, the last line its command printed:
+
+```text
+  ◌  Tests           npx jest…
+     ██████░░░░░░░░░░░░░░  1m 00s · ~2m left
+     PASS src/orders/cancel.spec.ts
+```
+
+The time left comes from the last run of the same command that passed on this
+machine, so the first run has none, and a slower one says `longer than last
+time`. Every command shows it, not only `check` and `apply`. When the step ends
+the lines go and its result stays. They are never drawn in CI, with `--json`,
+with `NO_COLOR`, or when the output is not a terminal.
 
 ## What it says
 

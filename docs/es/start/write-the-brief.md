@@ -454,8 +454,8 @@ Examples
 - The one where Ana follows "Spanish A2".
 
 Questions
-- Can a student follow two courses at once?
-- Do students pay per course or per month?
+- Can a student follow two courses at once? — owner: the school's director — due: 2027-01-15
+- Do students pay per course or per month? — owner: the school's director — due: 2027-01-15
 ````
 
 **The values you may use** — write them exactly so; any other value goes
@@ -466,8 +466,8 @@ in `assumptions.md` or becomes a question:
 **Questions to copy into `questions.md`**, each with the requirements it
 blocks:
 
-- Can a student follow two courses at once?
-- Do students pay per course or per month?
+- Can a student follow two courses at once? — owner: the school's director — due: 2027-01-15
+- Do students pay per course or per month? — owner: the school's director — due: 2027-01-15
 
 **Quality requirements to write** — from the brief's `## Quality` section
 (ISO/IEC 25010). Each becomes one requirement of kind `non-functional`,

@@ -118,7 +118,15 @@ The system SHALL round an invoice total, VAT included, to the cent.
 - A scenario with numbers is a claim someone can check. "Totals are correct"
   is not.
 
-Tick the first tasks in the change's `tasks.md` as you finish them.
+Then say what the request leaves open, under `## Open points` in the change's
+`discover.md`. Here nothing is, and one line says why:
+
+```markdown
+- None: the code and its test already say how a total is rounded
+```
+
+A question for the person goes as `- Q: …`, and something you decided as
+`- Assumed: …`.
 
 ## 5. See it in flight
 

@@ -1,0 +1,12 @@
+▶ dist/tests/unit/propose-from-model.test.js
+✔ REQ-1016 SCN-1016a: --json answers the import and the draft in one document (836.100125ms)
+✔ REQ-1016 SCN-1016b: what is wrong is said, with --json too, and nothing is written (3676.014458ms)
+✔ REQ-1016 SCN-1016c: the same boards again say what is next, the draft untouched (983.565875ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5545.481417

@@ -1,4 +1,4 @@
-<!-- translation-of: 0af7ec43965e -->
+<!-- translation-of: 8da98abbbebd -->
 # Lenguaje del dominio: glosario, reglas y diagramas
 
 Al final de esta página, tu especificación usa una palabra para cada cosa, cada
@@ -109,6 +109,33 @@ el fichero a un proyecto que no lo tiene—. Sin ningún actor en ninguna parte,
 errata o un actor olvidado salen a la luz antes de que un diagrama lo omita.
 Las mayúsculas no importan: `actor=customer` es el `Customer` del brief, y se
 dibuja con la grafía del brief.
+
+## Desde un taller de DDD
+
+Modelaste el dominio en tableros con [DDD Toolbox](https://dddtoolbox.com):
+Domain Storytelling, Event Storming o Bounded Context Canvas. Guarda cada tablero
+(Save as…) en una carpeta y ejecuta:
+
+```bash
+specgate propose --from-model boards/                       # el brief, los modelos y el primer borrador
+specgate propose --from-model boards/ --agent "claude -p"   # lo mismo, con el borrador escrito por tu agente
+```
+
+- Cada bounded context pasa a ser un módulo de `docs/brief.md`, que conserva todas
+  sus líneas, y un modelo legible, `docs/brief/models/<context>.yaml`.
+- Primero se redacta el contexto principal (*core*). El comando nombra los demás:
+  `specgate propose --from-brief <module>`.
+- Un flujo que ningún canvas reclama se coloca en el contexto principal por
+  suposición: el comando dice cuántos, y el borrador confirma o pregunta cada uno.
+- Un archivo de la carpeta que no sea un tablero se deja fuera y se nombra.
+
+Cuando los tableros cambien, ejecútalo otra vez: los modelos se vuelven a escribir
+desde los tableros, así que cambia los tableros y no los modelos. No se toca ningún
+borrador. A partir de ahí, el camino es el de cualquier brief:
+[Desde el brief de un cliente](from-a-brief.md).
+
+`specgate brief import` hace solo la importación, `specgate brief model` muestra el
+modelo de dominio y `specgate brief export` lo vuelve a escribir como tableros.
 
 ## Generados, no editados
 

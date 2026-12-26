@@ -1,0 +1,12 @@
+▶ dist/tests/unit/clear-results.test.js
+✔ REQ-1022 SCN-1022a: a delivery refused for a red test never reads as Implemented (788.074583ms)
+✔ REQ-1022 SCN-1022b: a delivery says so after its checks, not before (825.019ms)
+✔ REQ-1022 SCN-1022c: of two, only the one delivered is Implemented (819.011375ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2484.994417

@@ -8,6 +8,7 @@ import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
+import { liveSpawn } from "./live";
 
 export const PROGRESS_FILE_VAR = "SPECGATE_PROGRESS_FILE";
 
@@ -41,7 +42,7 @@ export function progress(e: ProgressEvent): void {
 export function runLogged(stage: string, command: string, cwd: string): SpawnSyncReturns<string> {
   if (!process.env[PROGRESS_FILE_VAR]) {
     progress({ stage, state: "running" });
-    return spawnSync(command, { cwd, encoding: "utf8", shell: true });
+    return liveSpawn(command, null, { cwd, encoding: "utf8" }, { label: stage });
   }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "specgate-progress-"));
   const log = path.join(dir, `${stage}.log`);

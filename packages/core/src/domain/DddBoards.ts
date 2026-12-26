@@ -420,7 +420,7 @@ export const slugOf = (s: string) =>
     .replace(/^-|-$/g, "") || "dominio";
 
 /** A board's kind, by what it holds. */
-function boardKind(snapshot: unknown): "canvas" | "story" | "event-storming" | null {
+export function boardKind(snapshot: unknown): "canvas" | "story" | "event-storming" | null {
   const types = new Set(shapesOf(snapshot).map((s) => s.type));
   if (types.has("name-section")) return "canvas";
   if (types.has("sticky-note")) return "event-storming";
