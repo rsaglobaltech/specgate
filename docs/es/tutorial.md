@@ -1,4 +1,4 @@
-<!-- translation-of: 1b2201bf6af2 -->
+<!-- translation-of: 0872ef2fb0f8 -->
 <!-- specgate:allow-placeholders — this file documents the {{VAR}} template syntax. -->
 # 🚗 Tutorial de principio a fin — construyendo **Smart Parking**
 
@@ -1594,7 +1594,7 @@ La columna 📍 / 📦 es lo que hay que recordar: **dónde** lo ejecutas.
 | `specgate propose --from-ticket <KEY>` | 📍 proyecto | De una historia de Jira a un change en su propia rama, comprobado contra el ticket |
 | `specgate apply [<REQ-NNN …>] [--status <S>]` | 📍 proyecto | Rechaza si ningún test lo nombra; si no, ejecuta el gate y lo marca como Implemented |
 | `specgate status` | 📍 proyecto | Lo que aún necesita cada requisito —changes abiertos incluidos— y el siguiente comando que ejecutar |
-| `specgate archive <id> [--dry-run]` | 📍 proyecto | Hace merge de un change cuyos requisitos están todos en Implemented |
+| `specgate archive <id> [<id> …] [--dry-run]` | 📍 proyecto | Hace merge de un change cuyos requisitos están todos en Implemented |
 | `specgate check` | 📍 proyecto | El gate, en local y en CI: `validate --strict` y después tu `test_cmd` |
 | `specgate new "<title>"` | 📍 proyecto | Un requisito directamente en `spec.md`: su sección, su escenario etiquetado, su fila |
 | `specgate explore ["<question>"]` | 📍 proyecto | Un resumen de cómo está el proyecto, para pensar antes de que exista un change |
