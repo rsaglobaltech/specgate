@@ -8,9 +8,30 @@ on:
     # break a suite that neither side broke alone.
     branches: [main, develop]
   pull_request:
+  # One Node on a pull request: the one `.node-version` names. publish-npm.yml
+  # calls this on the older ones `package.json` still promises, so a release
+  # that breaks them does not reach npm. By hand, before a release:
+  # gh workflow run ci.yml --ref <branch>
+  workflow_call:
+    inputs:
+      nodes:
+        description: 'Node versions, as a JSON list. Empty: the one in .node-version.'
+        required: false
+        default: ''
+        type: string
+  workflow_dispatch:
+    inputs:
+      nodes:
+        description: 'Node versions, as a JSON list. Empty: the one in .node-version.'
+        required: false
+        default: '["22", "24"]'
+        type: string
+
+permissions:
+  contents: read
 
 jobs:
-  # ── Lint (once, Ubuntu/Node 24) ──────────────────────────────────────────────
+  # ── Lint (once, Ubuntu) ───────────────────────────────────────────────────────
   lint:
     name: Lint and format
     runs-on: ubuntu-latest
@@ -18,7 +39,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version-file: .node-version
           cache: 'npm'
       - run: npm ci
       - run: chmod +x bin/*.js scripts/*.cjs
@@ -40,28 +61,28 @@ jobs:
           command -v shellcheck >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck; }
           shellcheck --severity=warning $(git ls-files '*.sh')
 
-  # ── Cross-platform test matrix ───────────────────────────────────────────────
+  # ── The full suite, on the three systems ─────────────────────────────────────
   test:
-    name: Test (${{ matrix.os }} / Node ${{ matrix.node }})
+    # No version in the name on a pull request: `main` requires these checks by
+    # name, and a new Node must not mean new names.
+    name: Test (${{ matrix.os }}${{ matrix.node && format(' / Node {0}', matrix.node) || '' }})
     needs: lint
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        node: ['22', '24']
-        # macOS on Node 24 only. Its runners are scarce: two macOS jobs per run,
-        # and a push to develop plus its pull request run twice, left jobs
-        # queued for 15 minutes and cancelled with no step run (1.4.0). The
-        # Node 22 floor is still tested on Linux and Windows.
-        exclude:
-          - os: macos-latest
-            node: '22'
+        node: ${{ fromJSON(inputs.nodes || '[""]') }}
+        # The older versions run on Linux and Windows only: macOS runners are
+        # scarce, and jobs waiting for one were cancelled before (1.4.0).
+        exclude: ${{ fromJSON(inputs.nodes && '[{"os":"macos-latest"}]' || '[]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
+          # Empty on a pull request: then the file says which one.
           node-version: ${{ matrix.node }}
+          node-version-file: .node-version
           cache: 'npm'
       - run: npm ci
       - name: Ensure executable permissions
@@ -160,7 +181,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version-file: .node-version
           cache: 'npm'
       - run: npm ci
       # RealCliTest answers a question through dist/, the build users install.
@@ -175,7 +196,7 @@ jobs:
         run: ./gradlew test buildPlugin verifyPluginStructure --no-daemon
         working-directory: packages/intellij-spec-driven
 
-  # ── Package validation (Ubuntu/Node 24) ──────────────────────────────────────
+  # ── Package validation (Ubuntu) ───────────────────────────────────────────────
   package:
     name: Package
     needs: test
@@ -184,7 +205,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version-file: .node-version
           cache: 'npm'
       - run: npm ci
       - run: chmod +x bin/*.js scripts/*.cjs

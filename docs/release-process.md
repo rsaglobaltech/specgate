@@ -63,10 +63,12 @@ path, and a fix on `main` has to be evaluated against the previous minor too.
 If that ever stops being sustainable, the honest move is to change this
 paragraph in a release and say so under Breaking — not to quietly stop.
 
-**Node.js.** `package.json` declares `>=22` and CI tests Node 22 and 24 on
-Linux and Windows — the floor and the current LTS, so a break at either end
-shows up — and Node 24 on macOS, whose runners are too scarce for both. The jobs that run once — lint, packaging, publishing, the site —
-and the Docker image use Node 24. Raising the floor is **breaking** for the CLI, never a quiet
+**Node.js.** `package.json` declares `>=22`. Pull requests run on one version, the
+current LTS that `.node-version` names, on Linux, macOS and Windows; every other job
+reads the same file, and the Docker image uses the same major. Node 22 and 24, the
+floor and the LTS before, run the full suite on Linux and Windows before anything is
+published to npm: `publish-npm.yml` waits for them. To know earlier, run them on the
+release branch: `gh workflow run ci.yml --ref <branch>`. Raising the floor is **breaking** for the CLI, never a quiet
 minor: an `npx` invocation that used to work and now refuses to run is breaking,
 whatever the changelog calls it.
 
@@ -135,7 +137,7 @@ the CLI supports, so getting this backwards fails CI rather than users.
    compatibility exam ran this version (`specgate compat run --level L0 --task deliver`).
    `.specgate/compat.yaml` lists the `required:` tools (with no file, all) and the `optional:` ones, which never block.
 6. Open a PR to **`develop`** — never straight to `main`, which is protected:
-   the twelve [required checks](../CONTRIBUTING.md#required-checks) must pass.
+   the ten [required checks](../CONTRIBUTING.md#required-checks) must pass.
 7. Merge into `develop`, wait for CI on `develop` itself, then fast-forward
    `main` to it. A release is cut from a `main` that has been green the whole
    way, not from one that was red for the twenty minutes it took to notice.
