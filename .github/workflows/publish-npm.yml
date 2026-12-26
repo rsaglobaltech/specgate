@@ -32,9 +32,17 @@ jobs:
   e2e:
     uses: ./.github/workflows/e2e.yml
 
+  # Pull requests run on one Node. The older ones `engines` still promises are
+  # tested here, before anything is published.
+  supported-node:
+    name: Supported Node
+    uses: ./.github/workflows/ci.yml
+    with:
+      nodes: '["22", "24"]'
+
   publish:
     name: Publish package
-    needs: e2e
+    needs: [e2e, supported-node]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -90,7 +98,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version-file: .node-version
           registry-url: 'https://registry.npmjs.org'
           cache: 'npm'
 
@@ -216,7 +224,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version: 'lts/*'
 
       - name: Installed from the registry, then used
         env:

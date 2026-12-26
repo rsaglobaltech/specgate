@@ -13,6 +13,10 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 
 - `specgate archive` closes several changes with one run of the tests: all of them, or none (REQ-1035, REQ-1036).
 
+### Changed
+
+- The Docker image runs on Node 26; Node 22 and later are still supported (#663).
+
 ## [1.12.0] — 2026-12-25
 
 ### Added

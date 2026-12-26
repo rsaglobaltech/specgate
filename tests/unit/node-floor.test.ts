@@ -70,13 +70,33 @@ test("no workflow pins a Node older than the floor", () => {
   }
 });
 
-test("the CI matrix covers the floor itself", () => {
-  // Testing only newer runtimes proves the floor compiles, not that it runs.
+test("pull requests run on one Node, the one .node-version names", () => {
+  const version = read(".node-version").trim();
+  assert.match(version, /^\d+\.\d+\.\d+$/);
+  const major = Number(version.split(".")[0]);
+  assert.ok(major >= FLOOR, `.node-version is ${version}, below the ${FLOOR} floor`);
+  // An odd major never becomes LTS: it loses support months after its release.
+  assert.equal(major % 2, 0, `.node-version is ${version}, a line with no long-term support`);
+  assert.match(read("Dockerfile.cli"), new RegExp(`FROM node:${major}-`));
+
   const ci = read(".github/workflows/ci.yml");
-  const matrix = /node:\s*\[([^\]]+)\]/.exec(ci);
-  assert.ok(matrix, "ci.yml declares no node matrix");
-  const versions = (matrix[1].match(/\d+/g) || []).map(Number);
-  assert.ok(versions.includes(FLOOR), `matrix ${versions.join(", ")} omits the floor`);
+  assert.match(ci, /node: \$\{\{ fromJSON\(inputs\.nodes \|\| '\[""\]'\) \}\}/);
+  const dir = path.join(ROOT_DIR, ".github", "workflows");
+  for (const name of fs.readdirSync(dir).filter((f: string) => f.endsWith(".yml")))
+    assert.doesNotMatch(
+      fs.readFileSync(path.join(dir, name), "utf8"),
+      /node-version:\s*['"]?\d/,
+      `${name} pins its own Node: use node-version-file: .node-version`
+    );
+});
+
+test("the floor itself is tested before anything reaches npm", () => {
+  // Testing only newer runtimes proves the floor compiles, not that it runs.
+  const publish = read(".github/workflows/publish-npm.yml");
+  const nodes = /supported-node:[\s\S]*?ci\.yml[\s\S]*?nodes: '(\[[^\]]+\])'/.exec(publish);
+  assert.ok(nodes, "publish-npm.yml does not test the supported versions");
+  assert.ok(JSON.parse(nodes![1]).map(Number).includes(FLOOR), `${nodes![1]} omits the floor`);
+  assert.match(publish, /needs: \[e2e, supported-node\]/, "publishing does not wait for them");
 });
 
 test("the Docker image is built on the floor", () => {
