@@ -1,4 +1,3 @@
-@change:release-next-first
 Feature: npm publishes through trusted publishing
 
   @REQ-556 @SCN-556a

@@ -1,4 +1,3 @@
-@change:archive-several
 Feature: All of them are closed, or none
 
   @REQ-1036 @SCN-1036a

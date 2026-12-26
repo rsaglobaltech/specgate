@@ -764,6 +764,10 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-1020 | SCN-1020a | `features/trusted-gate/REQ-1020.feature` | - | - | - | - | `scripts/lib/controls.ts` | tests/unit/verify-on-openspec.test.ts | Implemented |
 | REQ-1026 | SCN-1026a | `features/trusted-gate/REQ-1026.feature` | - | - | - | - | `packages/core/src/domain/CiGateControls.ts, scripts/lib/controls.ts` | tests/unit/promises-kept.test.ts | Implemented |
 | REQ-1027 | SCN-1027a | `features/trusted-gate/REQ-1027.feature` | - | - | - | - | `packages/core/src/domain/ContractChange.ts, scripts/lib/controls.ts` | tests/unit/reviewed-controls.test.ts | Implemented |
+| REQ-1035 | SCN-1035a | `features/trusted-gate/REQ-1035.feature` | - | - | - | - | `scripts/cli/commands/change/ChangeCommand.ts, scripts/lib/archive-together.ts` | tests/unit/archive-together.test.ts | Implemented |
+| REQ-1036 | SCN-1036a | `features/trusted-gate/REQ-1036.feature` | - | - | - | - | `scripts/cli/commands/change/ChangeCommand.ts, scripts/lib/archive-together.ts` | tests/unit/archive-together.test.ts | Implemented |
+| REQ-1038 | SCN-1038a | `features/trusted-gate/REQ-1038.feature` | - | - | - | - | - | tests/unit/release-workflows.test.ts | Implemented |
+| REQ-1039 | SCN-1039a | `features/trusted-gate/REQ-1039.feature` | - | - | - | - | - | tests/unit/release-workflows.test.ts | Implemented |
 | REQ-290 | SCN-290a | `features/workspace/REQ-290.feature` | - | - | - | - | `scripts/cli/commands/workspace/WorkspaceCommand.ts` | tests/unit/workspace.test.ts | Implemented |
 | REQ-291 | SCN-291a | `features/workspace/REQ-291.feature` | - | - | - | - | - | tests/unit/workspace.test.ts | Implemented |
 | REQ-292 | SCN-292a | `features/workspace/REQ-292.feature` | - | - | - | - | - | tests/unit/workspace.test.ts | Implemented |

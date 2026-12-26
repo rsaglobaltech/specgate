@@ -1,4 +1,3 @@
-@change:archive-several
 Feature: Several changes are closed with one run
 
   @REQ-1035 @SCN-1035a
