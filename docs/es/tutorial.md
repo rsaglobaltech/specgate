@@ -1,4 +1,4 @@
-<!-- translation-of: 0872ef2fb0f8 -->
+<!-- translation-of: 03c23ce45abe -->
 <!-- specgate:allow-placeholders — this file documents the {{VAR}} template syntax. -->
 # 🚗 Tutorial de principio a fin — construyendo **Smart Parking**
 
@@ -475,7 +475,7 @@ max_attempts: 1
 </div>
 </div>
 <p class="term__meta">
-Grabado con <strong>v1.12.0</strong>. <a href="./reverse.html">Un repositorio existente →</a> <a href="./tutorial.html">La ejecución del harness, explicada →</a>
+Grabado con <strong>v1.12.1</strong>. <a href="./reverse.html">Un repositorio existente →</a> <a href="./tutorial.html">La ejecución del harness, explicada →</a>
 </p>
 
 ---
@@ -511,7 +511,7 @@ Si quieres, instala la CLI de forma global para que `specgate` funcione en todas
 
 ```bash
 npm install -g @rsaglobaltech/specgate@latest
-specgate --version          # 1.12.0
+specgate --version          # 1.12.1
 specgate --help             # the six you start with: init; propose, apply, status, archive; check
 specgate --help --all       # the whole surface
 ```

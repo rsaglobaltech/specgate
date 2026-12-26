@@ -474,7 +474,7 @@ max_attempts: 1
 </div>
 </div>
 <p class="term__meta">
-Recorded from <strong>v1.12.0</strong>. <a href="./reverse.html">An existing repository →</a> <a href="./tutorial.html">The harness run, explained →</a>
+Recorded from <strong>v1.12.1</strong>. <a href="./reverse.html">An existing repository →</a> <a href="./tutorial.html">The harness run, explained →</a>
 </p>
 
 ---
@@ -510,7 +510,7 @@ Optionally install the CLI globally so `specgate` works everywhere:
 
 ```bash
 npm install -g @rsaglobaltech/specgate@latest
-specgate --version          # 1.12.0
+specgate --version          # 1.12.1
 specgate --help             # the six you start with: init; propose, apply, status, archive; check
 specgate --help --all       # the whole surface
 ```
