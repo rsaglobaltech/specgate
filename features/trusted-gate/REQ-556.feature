@@ -1,7 +1,14 @@
+@change:release-next-first
 Feature: npm publishes through trusted publishing
 
   @REQ-556 @SCN-556a
-  Scenario: The publish job is ready for OIDC
+  Scenario: The jobs that talk to npm are ready for OIDC
     Given the repository's `publish-npm.yml`
-    When a maintainer reads its publish job
-    Then it grants `id-token: write`, installs npm 11.5.1 or later before publishing, and passes `NPM_TOKEN` only to the version check and the publish steps
+    When a maintainer reads the job that publishes and the job that moves `latest`
+    Then each grants `id-token: write` and installs npm 11.21.0 or later before it talks to npm
+
+  @REQ-556 @SCN-556b
+  Scenario: No stored token
+    Given every workflow of the repository
+    When a maintainer looks for `NPM_TOKEN`
+    Then none reads it
