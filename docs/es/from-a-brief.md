@@ -1,4 +1,4 @@
-<!-- translation-of: fc4fd9ece694 -->
+<!-- translation-of: 7c243f0a1ea3 -->
 # Del brief de un cliente a una especificación
 
 Un proyecto suele empezar como un brief: una página, un documento, unas
@@ -239,8 +239,8 @@ requisitos que la pregunta retenía en cuanto su texto dice la respuesta.
 Un borrador es un change como cualquier otro, y su revisión es el pull
 request. Cuando la lista de comprobación dice **Ready to review**, una persona
 lee los requisitos y `assumptions.md` con quien conoce el negocio, responde lo
-que puede y aprueba el borrador en una terminal; un agente no puede
-(`approve_needs_person`). Después los requisitos se construyen de uno en uno:
+que puede y aprueba el borrador en una terminal; el comando
+rechaza una sesión sin ella, como la de un agente (`approve_needs_person`). Después los requisitos se construyen de uno en uno:
 
 ```bash
 specgate change approve draft-reservas   # a person, once it reads right; apply waits for it

@@ -1,4 +1,4 @@
-<!-- translation-of: 75c8e693533c -->
+<!-- translation-of: 1525a107b4a1 -->
 # Proyecto existente · 3 — Cierra el primer requisito
 
 > **La versión corta** de un proyecto existente, en seis comandos: [Empezar](../start.md). Esta página es el mismo paso en detalle, con la salida grabada.
@@ -19,8 +19,8 @@ especificación.
 
 ## Primero: aprueba el change
 
-Leíste el delta en la fase 2. Aprobarlo te toca a ti, en tu terminal: un
-agente no puede, porque la aprobación rechaza una sesión sin terminal
+Leíste el delta en la fase 2. Aprobarlo te toca a ti, en tu terminal: el
+comando rechaza una sesión sin ella, como la de un agente
 (`approve_needs_person`), y `apply` no entrega nada de un change que nadie
 aprobó (`change_not_approved`).
 

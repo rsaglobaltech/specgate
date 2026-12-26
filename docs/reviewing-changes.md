@@ -163,7 +163,7 @@ for is open to anyone. Each approval goes in the change's `approvals.json`.
 - **Approving needs a terminal.** `change approve` refuses when its input is
   not a terminal (`approve_needs_person`), and an agent's tool has none. A
   person runs it in a terminal, or approves in the studio's Review.
-  `SPECGATE_ASSUME_TTY=1` exists for scripted tests, not for agents.
+  `SPECGATE_ASSUME_TTY=1` is for scripted tests. A program can fake one: [have CI ask for a review](gate/policy.md#approvals-a-reviewer-backs).
 - **Approval seals the requirements.** Each requirement is recorded by its
   hash. One changed after approval fails the gate
   (`approved_requirement_changed`) until a person approves it again; editing a
@@ -201,8 +201,8 @@ the next requirement `status` names. `apply` does not commit: commit after it.
 ### Sealed acceptance tests
 
 A change can also carry acceptance tests written by someone other than the
-implementing agent, approved by a person and sealed, so the agent cannot change
-them: [Sealed acceptance tests](sealed-acceptance.md).
+implementing agent, approved by a person and sealed, so that a change to them
+fails the gate: [Sealed acceptance tests](sealed-acceptance.md).
 
 ## 6. Archive it
 

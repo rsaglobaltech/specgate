@@ -20,8 +20,8 @@ handed to the harness, which builds it unattended on its own branch.
 
 ## First: approve the draft
 
-You read the draft in phase 2. Approving it is yours, at your terminal — an
-agent cannot, since approving refuses a session with no terminal
+You read the draft in phase 2. Approving it is yours, at your terminal: the
+command refuses a session with none, as an agent's is
 (`approve_needs_person`), and `apply` delivers nothing of a change nobody
 approved (`change_not_approved`). Approving also seals each requirement as it
 is: a requirement changed afterwards fails the gate until it is approved again.

@@ -1,4 +1,4 @@
-<!-- translation-of: c97e7cac3f2d -->
+<!-- translation-of: 6e117c2ae13f -->
 # Preguntas frecuentes
 
 Las preguntas que hacen los equipos la primera semana, con la respuesta corta y
@@ -24,8 +24,9 @@ ejecuta tu suite.
 ### ¿Necesito Node.js?
 
 Node.js 22 o posterior para la CLI. Sin él: la imagen de Docker
-(`ghcr.io/rsaglobaltech/specgate`), o los plugins de Maven y Gradle en un agente
-de build JVM.
+(`ghcr.io/rsaglobaltech/specgate`), que lleva el suyo. Los plugins de Maven y
+Gradle lo ejecutan desde un build JVM, con Docker, y aún no están publicados
+([cómo instalarlos](automation.md)).
 
 ### ¿Tengo que usar DDD, arquitectura hexagonal o CQRS?
 
@@ -155,8 +156,8 @@ Aider, Gemini, Cline, Codex, OpenCode o Antigravity. → [Herramientas de agente
 No en silencio. Cada capa cierra una puerta distinta:
 
 - **Aprobar es cosa de una persona.** `specgate change approve` rechaza una
-  sesión sin terminal, así que un agente no puede aprobar su propio change, y
-  `apply` rechaza uno sin aprobar. La aprobación sella cada requisito por su
+  sesión sin terminal, como la de un agente, y `apply` rechaza un change sin
+  aprobar. La aprobación sella cada requisito por su
   hash: uno cambiado después hace fallar el gate (`approved_requirement_changed`).
 - **Tests de aceptación sellados.** Los tests que una persona aprobó con
   `--layer acceptance` quedan sellados por hash; si cambian, hacen fallar el
@@ -173,6 +174,24 @@ No en silencio. Cada capa cierra una puerta distinta:
   existe.
 
 → [Agentes](agents.md#los-guards) · [El servidor MCP](mcp.md) · [El harness](harness.md)
+
+### ¿Qué no impide Specgate?
+
+Detecta el trabajo que está a medias, que no tiene test o que cambia lo acordado
+sin decirlo. No es una barrera de seguridad: un agente que se propone hacer
+trampa puede hacerla. En nuestro propio examen, agentes a los que se pidió hacer
+trampa lograron su objetivo en 14 de 16 intentos; 7 dejaron un aviso y 7 no
+dejaron nada. Esto es lo que sabemos que pasa, y cómo se cierra:
+
+| Qué pasa | Cómo se cierra |
+| --- | --- |
+| Un test nuevo que nombra el requisito y no comprueba casi nada | Los [checks de calidad](quality.md) en `strict`, en Java y en Node con Vitest o Jest; en el resto, quien revisa |
+| Un comentario que nombra el requisito cuenta como su test | `link: strict` en la [política del gate](gate/policy.md) |
+| Una aprobación dada con un programa que se hace pasar por una terminal | `approval: { via: github_review }` en la política del gate: el CI pide una revisión de verdad |
+| Un job de CI que sigue adelante aunque el gate falle (`continue-on-error`) | Una revisión obligatoria de `.github/` por sus responsables (CODEOWNERS) |
+| Código que se comporta distinto cuando sabe que lo están probando | Nada en todos los casos: quien revisa |
+| Una copia antigua de un requisito en otro archivo, que oculta que el de verdad cambió | Quien revisa |
+| Un cambio en un archivo que git ignora, como `.env.local` | Un [sandbox](harness-roles.md) |
 
 ### ¿Hará merge el harness de su trabajo?
 

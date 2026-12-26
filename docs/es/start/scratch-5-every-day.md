@@ -1,4 +1,4 @@
-<!-- translation-of: 442e694482c5 -->
+<!-- translation-of: 9ee3f2fb4901 -->
 # Desde cero · 5 — Cada día
 
 > **La versión corta** de un proyecto nuevo, en seis comandos: [Empezar](../start.md). Esta página es el mismo paso en detalle, con la salida grabada.
@@ -80,7 +80,8 @@ pequeños), y el mismo comando sin `--check` abre el change y sube su rama,
 1. **Propose**: abre el change y escribe su delta: los requisitos y
    escenarios que añade.
 2. **Approve**: lees el delta y ejecutas `specgate change approve
-   <change-id>` en tu terminal; un agente no puede, y `apply` rechaza un
+   <change-id>` en tu terminal, que la sesión de un agente no
+   tiene; `apply` rechaza un
    requisito de un change sin aprobar (`change_not_approved`).
 3. **Build**: para cada requisito, un test que lo nombra, y después el código.
 4. **Apply**: `specgate apply REQ-NNN`; haz commit.

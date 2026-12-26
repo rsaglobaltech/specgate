@@ -229,7 +229,8 @@ text says the answer.
 A draft is a change like any other, and its review is the pull request. Once
 the checklist says **Ready to review**, a person reads the requirements and
 `assumptions.md` with whoever knows the business, answers what they can, and
-approves the draft at a terminal — an agent cannot (`approve_needs_person`).
+approves the draft at a terminal; the command refuses
+a session with none, as an agent's is (`approve_needs_person`).
 Then the requirements are built one at a time:
 
 ```bash

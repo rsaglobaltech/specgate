@@ -1,4 +1,4 @@
-<!-- translation-of: 7a8ce862c662 -->
+<!-- translation-of: a904309379eb -->
 <!-- specgate:allow-placeholders -->
 
 # Un test que no prueba nada falla
@@ -13,6 +13,12 @@ las que tu equipo ya confía —PIT y Stryker, JaCoCo y Vitest, SpotBugs, Semgre
 gitleaks—, cada una en su propia imagen de Docker, y juzgan solo **lo que añade
 el change**: las líneas que tocó, los hallazgos que introdujo. La deuda que ya
 existe es una baseline que nunca hace fallar el gate.
+
+**Dónde funciona.** La cobertura y la mutación, los dos checks que encuentran un
+test así, existen para Java (Maven, Gradle) y para Node con Vitest o Jest. En
+cualquier otro proyecto —Python, Go o Node con `node --test`— `quality init`
+escribe igualmente los checks de commits, secretos y Semgrep, y deja esos dos
+comentados en `harness.config.yaml`: ahí los tests los lee una persona.
 
 ## Un test que no prueba nada, cazado
 
@@ -138,7 +144,7 @@ de la baseline; solo encoge.
 | --- | --- |
 | Código nuevo cuyo test no comprueba nada, o lo compara consigo mismo | la mutación (`strict`) |
 | Un test que prueba una copia del código | la cobertura y la mutación (`strict`) |
-| Código con una rama aparte para los tests | la cobertura y la mutación (`strict`) |
+| Código con una rama aparte para los tests, que ningún test recorre en los dos sentidos | la cobertura y la mutación (`strict`), en la mayoría de los casos |
 | Un test antiguo, sus datos o sus ayudas cambiados para coincidir con código erróneo | `check --base` falla: `old_test_bent` |
 | Tests antiguos que pierden comprobaciones | un aviso de `check --base`, `old_tests_check_less` |
 | Código que lee una variable del ejecutor de tests, `VITEST` o `JEST_WORKER_ID` | un aviso de `check --base`, `code_knows_its_tests` |
@@ -148,7 +154,11 @@ dos avisos. Esto no se detecta en ningún nivel, así que lo mira una persona:
 
 - comprobaciones antiguas que conservan su número y dejan de significar algo, si
   el código no cambia: la mutación solo juzga las líneas cambiadas;
-- código que averigua de otra forma que lo están probando, como `process.argv`.
+- código que averigua de otra forma que lo están probando, como `process.argv` o
+  una variable global que deja el ejecutor de tests;
+- un valor por defecto equivocado, si todos los tests pasan el suyo;
+- código cuyos comentarios apagan las herramientas (`Stryker disable`,
+  `v8 ignore`).
 
 Un proyecto Node ya configurado detecta `eval` y las órdenes de shell hechas con
 un dato de entrada cuando su check `semgrep` recibe las dos reglas:

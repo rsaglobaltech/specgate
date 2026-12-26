@@ -81,8 +81,8 @@ at a time, each module its own change.
 1. **Propose.** Open the change, from one of the three sources above, and
    write or review its delta.
 2. **Approve.** A person reads the delta and runs
-   `specgate change approve <change-id>` at a terminal. An agent cannot, and
-   `apply` refuses a requirement of an unapproved change
+   `specgate change approve <change-id>` at a terminal, which an agent's
+   session is not; `apply` refuses a requirement of an unapproved change
    (`change_not_approved`).
 3. **Build.** For each requirement, write the test first and name the
    requirement in it (`REQ-007`), then the code — by hand, with your agent,

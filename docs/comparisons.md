@@ -19,7 +19,7 @@ test that runs the code without checking it fails.
 | Change lifecycle (propose → apply → archive) | ✅ | ✅ **their idea first** | ⚠️ specify → plan → tasks → implement | ⚠️ requirements → design → tasks | ❌ |
 | A person approves before the agent delivers | ✅ `change approve`, at a terminal only | ❌ | ❌ | ⚠️ approval between phases, in the IDE | ❌ |
 | Delivery refused until a test names the requirement and passes | ✅ `apply`, `check` in CI | ❌ unchecked tasks ask, `--yes` skips | ❌ | ⚠️ with your own hook | ❌ |
-| **A test that tests nothing fails** (mutation on the changed lines) | ✅ at the strict level: PIT, Stryker, scored per change | ❌ | ❌ | ⚠️ with your own hook | ❌ |
+| **A test that tests nothing fails** (mutation on the changed lines) | ✅ at the strict level, on Java and on Node with Vitest or Jest: PIT, Stryker, scored per change | ❌ | ❌ | ⚠️ with your own hook | ❌ |
 | Coverage of the changed lines, with a threshold | ✅ | ❌ | ❌ | ⚠️ with your own hook | ❌ |
 | Existing debt as a baseline that only shrinks | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Guards on the agent's session; sealed acceptance tests | ⚠️ plugin hooks, sealed by hash; not a barrier: [the attacks](index.html#second-exam) | ❌ | ❌ | ⚠️ hooks, editable by the agent's user | ❌ |

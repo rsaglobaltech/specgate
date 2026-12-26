@@ -79,7 +79,8 @@ same command without `--check` opens the change and pushes its branch,
 1. **Propose** — open the change and write its delta: the requirements and
    scenarios it adds.
 2. **Approve** — you read the delta and run `specgate change approve
-   <change-id>` in your terminal; an agent cannot, and `apply` refuses a
+   <change-id>` in your terminal, which an agent's session
+   has not; `apply` refuses a
    requirement of an unapproved change (`change_not_approved`).
 3. **Build** — for each requirement, a test that names it, then the code.
 4. **Apply** — `specgate apply REQ-NNN`; commit.

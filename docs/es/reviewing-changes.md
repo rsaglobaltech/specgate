@@ -1,4 +1,4 @@
-<!-- translation-of: e4e7c555c764 -->
+<!-- translation-of: 6f396ee35449 -->
 # Cambia un requisito ya entregado
 
 Al final de esta página puedes añadir o cambiar requisitos en un proyecto vivo
@@ -163,7 +163,10 @@ rol para el que no se nombra a nadie queda abierto a cualquiera. Cada aprobació
 - **Aprobar necesita una terminal.** `change approve` se niega cuando su
   entrada no es una terminal (`approve_needs_person`), y la herramienta de un
   agente no tiene. Una persona lo ejecuta en una terminal, o aprueba en Review
-  del studio. `SPECGATE_ASSUME_TTY=1` existe para tests con scripts, no para agentes.
+  del studio. `SPECGATE_ASSUME_TTY=1` existe para tests con scripts, no para agentes. Un
+  programa que se hace pasar por una terminal sí entra: cuando eso importe, haz
+  que el CI pida una revisión de GitHub
+  ([Aprobaciones que respalda un revisor](gate/policy.md#aprobaciones-que-respalda-un-revisor)).
 - **La aprobación sella los requisitos.** Cada requisito queda registrado por
   su hash. Uno que cambia después de la aprobación hace fallar el gate
   (`approved_requirement_changed`) hasta que una persona lo vuelve a aprobar;
@@ -201,8 +204,8 @@ siguiente requisito que nombra `status`. `apply` no commitea: commitea después.
 ### Tests de aceptación sellados
 
 Un change también puede llevar tests de aceptación escritos por alguien
-distinto del agente que implementa, aprobados por una persona y sellados, para
-que el agente no pueda cambiarlos: [Tests de aceptación sellados](sealed-acceptance.md).
+distinto del agente que implementa, aprobados por una persona y sellados, de
+modo que cambiarlos hace fallar el gate: [Tests de aceptación sellados](sealed-acceptance.md).
 
 ## 6. Archívalo
 

@@ -18,7 +18,7 @@
 when an AI agent writes the code. Specgate ties the three together and fails the build when they disagree.
 
 - **A gate in CI** — `specgate check` fails a pull request when a delivered requirement has no scenario, no test that names it, or a red suite.
-- **Tests that test nothing, found** — with `quality init --level strict`, mutation and coverage on the lines a change touched, in Docker: a test that runs the code and checks nothing is named, line by line. Today's findings are a baseline, so only new ones fail.
+- **Tests that test nothing, found** — with `quality init --level strict`, mutation and coverage on the lines a change touched, in Docker, for Java and for Node with Vitest or Jest: a test that runs the code and checks nothing is named, line by line. Today's findings are a baseline, so only new ones fail.
 - **From the client's brief** — requirements and Gherkin scenarios drafted from the brief; a value it never gave becomes a question, not a guess.
 - **Evidence before and after** — each requirement's run before its code and after it: screenshots, why it was red, the calls to the service, the code drawn as UML and checked against the run.
 - **Guardrails for coding agents** — test first, approved scope, sealed approvals: a person approves, the agent delivers. Claude Code, Codex and OpenCode.
@@ -112,7 +112,7 @@ What the closest alternatives cover, from their own documentation (December 2026
 | --- | :-: | :-: | :-: | :-: |
 | Spec and change lifecycle in the repo | ✅ | ✅ | ⚠️ | ⚠️ |
 | Delivery refused until a test names the requirement | ✅ | ❌ | ❌ | ⚠️ own hook |
-| A test that tests nothing fails (diff mutation) | ✅ strict level | ❌ | ❌ | ⚠️ own hook |
+| A test that tests nothing fails (diff mutation) | ✅ strict level, Java and Vitest/Jest | ❌ | ❌ | ⚠️ own hook |
 | A person approves, at a terminal | ✅ | ❌ | ❌ | ⚠️ |
 | Work from Jira tickets or a client brief | ✅ | ❌ | ❌ | ❌ |
 | Any agent, any editor | ✅ | ✅ | ✅ | ❌ |
@@ -136,7 +136,7 @@ It is not a security barrier either. → [Both exams and their limits](https://r
 ## 🧰 Companion tools
 
 [Language server](packages/lsp-spec-driven) · [Maven](packages/maven-plugin) and
-[Gradle](packages/gradle-plugin) plugins for builds without Node · Docker image `ghcr.io/rsaglobaltech/specgate`
+[Gradle](packages/gradle-plugin) plugins, not published yet · Docker image `ghcr.io/rsaglobaltech/specgate`
 
 ## 🤝 Contributing
 

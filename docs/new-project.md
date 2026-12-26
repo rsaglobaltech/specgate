@@ -146,8 +146,8 @@ The requirement then waits: `status` lists it under "Waiting for an answer",
 drug-interaction alerts stayed there — nobody may invent that table.
 
 When you have read it, approve the draft yourself, at your terminal:
-`npx specgate change approve draft-<module>`. An agent cannot, and `apply`
-refuses a requirement of a change nobody approved (`change_not_approved`).
+`npx specgate change approve draft-<module>`. It refuses a
+session with no terminal, as an agent's is, and `apply` refuses a requirement of a change nobody approved (`change_not_approved`).
 
 ### 9. Build each requirement, test first
 

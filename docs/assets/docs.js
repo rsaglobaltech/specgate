@@ -53,10 +53,35 @@
   var menuBtn = $(".top__menu");
   var side = $("#side");
   if (menuBtn && side) {
-    menuBtn.addEventListener("click", function () {
-      var open = side.classList.toggle("is-open");
+    var menu = function (open) {
+      side.classList.toggle("is-open", open);
+      document.documentElement.classList.toggle("nav-open", open);
       menuBtn.setAttribute("aria-expanded", String(open));
+      menuBtn.setAttribute(
+        "aria-label",
+        open
+          ? say_("Close navigation", "Cerrar la navegación")
+          : say_("Open navigation", "Abrir la navegación")
+      );
+    };
+    menuBtn.addEventListener("click", function () {
+      menu(!side.classList.contains("is-open"));
     });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && side.classList.contains("is-open")) {
+        menu(false);
+        menuBtn.focus();
+      }
+    });
+    document.addEventListener("click", function (event) {
+      if (!side.classList.contains("is-open")) return;
+      if (!side.contains(event.target) && !menuBtn.contains(event.target)) menu(false);
+    });
+  }
+  // The page you are on, in sight inside a long menu.
+  var here = side && $(".is-active", side);
+  if (here && here.offsetTop > side.clientHeight - 80) {
+    side.scrollTop = here.offsetTop - side.clientHeight / 2;
   }
 
   // ── Copy buttons ─────────────────────────────────────────────────────────
@@ -144,9 +169,11 @@
         /* private browsing: groups just start as the generator left them */
       }
     }
-    group.addEventListener("toggle", function () {
+    // The click, not `toggle`: that one also fires for the group the page opens
+    // by itself, and every section ever visited would stay unfolded.
+    $("summary", group).addEventListener("click", function () {
       try {
-        localStorage.setItem(key, group.open ? "open" : "shut");
+        localStorage.setItem(key, group.open ? "shut" : "open");
       } catch (e) {
         /* nothing to remember, nothing to do */
       }
@@ -223,8 +250,18 @@
       return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     };
 
+    // Without accents and case: «adopcion» finds «adopción». One letter in, one
+    // letter out, so a position in the plain text is the same in the original.
+    var plain = function (value) {
+      return Array.prototype.map
+        .call(String(value || ""), function (ch) {
+          return ch.normalize("NFD").charAt(0).toLowerCase() || ch;
+        })
+        .join("");
+    };
+
     var mark = function (text, needle) {
-      var at = text.toLowerCase().indexOf(needle);
+      var at = plain(text).indexOf(needle);
       if (at === -1) return escapeHtml(text.slice(0, 110));
       // A window around the match, so the match is visible rather than
       // truncated away in a long paragraph.
@@ -242,7 +279,8 @@
     };
 
     var render = function (query) {
-      var needle = query.trim().toLowerCase();
+      var needle = plain(query.trim());
+      var words = needle.split(/\s+/);
       results.innerHTML = "";
       hits = [];
       active = -1;
@@ -260,18 +298,34 @@
         return;
       }
 
+      // Every record is ranked before any is dropped: the best match may be the last one.
       var found = [];
-      for (var i = 0; i < records.length && found.length < 30; i++) {
-        var r = records[i];
-        var inTitle = (r.title || "").toLowerCase().indexOf(needle) !== -1;
-        var inSection = (r.section || "").toLowerCase().indexOf(needle) !== -1;
-        var inText = (r.text || "").toLowerCase().indexOf(needle) !== -1;
-        if (!inTitle && !inSection && !inText) continue;
-        // A title match is what the reader most often meant.
-        found.push({ r: r, rank: inTitle ? 0 : inSection ? 1 : 2 });
-      }
+      records.forEach(function (r) {
+        var p = r.p || (r.p = { t: plain(r.title), s: plain(r.section), x: plain(r.text) });
+        var all = p.t + " " + p.s + " " + p.x;
+        var every = words.every(function (w) {
+          return all.indexOf(w) !== -1;
+        });
+        if (!every) return;
+        var has = function (where) {
+          return where.indexOf(needle) !== -1;
+        };
+        var name = r.section ? p.s : p.t;
+        var rank = name === needle ? 0 : has(name) ? 1 : has(p.t) ? 2 : has(p.x) ? 3 : 4;
+        if (r.slug.indexOf("specs/") === 0) rank += 5;
+        found.push({ r: r, rank: rank });
+      });
       found.sort(function (a, b) {
         return a.rank - b.rank;
+      });
+      found = found.slice(0, 30);
+      // One heading per page, in the order of its best match.
+      var order = [];
+      found.forEach(function (e) {
+        if (order.indexOf(e.r.slug) === -1) order.push(e.r.slug);
+      });
+      found.sort(function (a, b) {
+        return order.indexOf(a.r.slug) - order.indexOf(b.r.slug);
       });
 
       if (found.length === 0) {
@@ -284,10 +338,11 @@
       }
 
       var currentPage = null;
+      var first = words[0];
       found.forEach(function (entry) {
         var r = entry.r;
-        if (r.title !== currentPage) {
-          currentPage = r.title;
+        if (r.slug !== currentPage) {
+          currentPage = r.slug;
           var head = document.createElement("div");
           head.className = "palette__group";
           head.textContent = r.title;
@@ -301,7 +356,7 @@
           "<strong>" +
           escapeHtml(r.section || r.title) +
           "</strong><span>" +
-          mark(r.text || "", needle) +
+          mark(r.text || "", r.p.x.indexOf(needle) !== -1 ? needle : first) +
           "</span>";
         results.appendChild(a);
         hits.push(a);
@@ -314,6 +369,7 @@
       active = (index + hits.length) % hits.length;
       hits.forEach(function (a, i) {
         a.classList.toggle("is-active", i === active);
+        a.setAttribute("aria-selected", i === active);
       });
       hits[active].scrollIntoView({ block: "nearest" });
     };
@@ -396,36 +452,35 @@
   }
 
   // ── Highlight the section being read ─────────────────────────────────────
+  // The last heading above the reader's eye line: there is always one marked.
   var tocLinks = $$(".toc a");
-  if (tocLinks.length > 0 && "IntersectionObserver" in window) {
-    var byId = {};
-    tocLinks.forEach(function (a) {
-      byId[a.getAttribute("href").slice(1)] = a;
+  if (tocLinks.length > 0) {
+    var heads = tocLinks.map(function (a) {
+      return document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1)));
     });
-    var seen = [];
-    var observer = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          var id = entry.target.id;
-          if (entry.isIntersecting) {
-            if (seen.indexOf(id) === -1) seen.push(id);
-          } else {
-            seen = seen.filter(function (s) {
-              return s !== id;
-            });
-          }
-        });
-        tocLinks.forEach(function (a) {
-          a.classList.remove("is-active");
-        });
-        if (seen.length > 0 && byId[seen[0]]) byId[seen[0]].classList.add("is-active");
+    var waiting = false;
+    var markSection = function () {
+      waiting = false;
+      var at = 0;
+      heads.forEach(function (h, i) {
+        if (h && h.getBoundingClientRect().top < 140) at = i;
+      });
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) at = heads.length - 1;
+      tocLinks.forEach(function (a, i) {
+        a.classList.toggle("is-active", i === at);
+      });
+    };
+    window.addEventListener(
+      "scroll",
+      function () {
+        if (!waiting) {
+          waiting = true;
+          requestAnimationFrame(markSection);
+        }
       },
-      { rootMargin: "-72px 0px -70% 0px" }
+      { passive: true }
     );
-    Object.keys(byId).forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
+    markSection();
   }
 
   // ── The recorded terminal ────────────────────────────────────────────────

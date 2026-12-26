@@ -1,4 +1,4 @@
-<!-- translation-of: 84d29bd71a21 -->
+<!-- translation-of: b79e3ed54fa4 -->
 # Proyecto existente · 5 — Cada día
 
 > **La versión corta** de un proyecto existente, en seis comandos: [Empezar](../start.md). Esta página es el mismo paso en detalle, con la salida grabada.
@@ -82,8 +82,8 @@ cada vez, cada módulo su propio change.
 1. **Propose.** Abre el change, desde una de las tres fuentes de arriba, y
    escribe o revisa su delta.
 2. **Approve.** Una persona lee el delta y ejecuta
-   `specgate change approve <change-id>` en una terminal. Un agente no puede, y
-   `apply` rechaza un requisito de un change sin aprobar
+   `specgate change approve <change-id>` en una terminal, que la sesión de
+   un agente no tiene; `apply` rechaza un requisito de un change sin aprobar
    (`change_not_approved`).
 3. **Build.** Para cada requisito, escribe primero el test y nombra en él el
    requisito (`REQ-007`), y después el código: a mano, con tu agente, o con

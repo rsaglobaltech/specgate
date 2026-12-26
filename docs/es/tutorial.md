@@ -1,4 +1,4 @@
-<!-- translation-of: f8baadf5609c -->
+<!-- translation-of: c8be11c08e8a -->
 <!-- specgate:allow-placeholders — this file documents the {{VAR}} template syntax. -->
 # 🚗 Tutorial de principio a fin — construyendo **Smart Parking**
 
@@ -478,8 +478,8 @@ y las vistas de casos de uso agrupan los requisitos por él. `specgate status` l
 
 `apply` también espera a una persona: rechaza un requisito de un change que nadie
 aprobó (`change_not_approved`). Lee el delta y después aprueba el change
-tú, en tu terminal. Un agente no puede: aprobar rechaza una sesión sin
-terminal (`approve_needs_person`).
+tú, en tu terminal. Aprobar rechaza una sesión sin terminal, como
+la de un agente (`approve_needs_person`).
 
 ```bash
 specgate change approve add-reservations
@@ -1195,7 +1195,7 @@ La columna 📍 / 📦 es lo que hay que recordar: **dónde** lo ejecutas.
 | `specgate plan [--json]` | 📍 proyecto | El detalle por requisito de los requisitos de la especificación; los de un change abierto están en `status` |
 | `specgate fix [--dry-run]` | 📍 proyecto | Aplica las reparaciones que sugiere `validate` |
 | `specgate change status \| validate \| show \| list` | 📍 proyecto | Qué escribir ahora · comprobar los deltas · inspeccionar · enumerar |
-| `specgate change approve <id>` | 📍 proyecto, una persona en un terminal | Aprueba un change antes de que `apply` entregue sus requisitos; un agente no puede |
+| `specgate change approve <id>` | 📍 proyecto, una persona en un terminal | Aprueba un change antes de que `apply` entregue sus requisitos |
 | `specgate specops add --pack-repo … --pack-version … --pack … --var …` | 📍 proyecto | Trae un pack; escribe `.specops.lock` y la baseline de `.specops/` |
 | `specgate specops diff [--pack-version …] [--var …]` | 📍 proyecto | Previsualiza lo que cambiaría un sync; no escribe nada |
 | `specgate specops sync [--pack-version …] [--var …]` | 📍 proyecto | Vuelve a renderizar el pack y hace un merge a tres bandas en el proyecto |

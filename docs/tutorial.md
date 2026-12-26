@@ -476,8 +476,8 @@ and the use-case views group requirements by it. `specgate status` now lists
 
 `apply` also waits for a person: it refuses a requirement of a change nobody
 approved (`change_not_approved`). Read the delta, then approve the change
-yourself, in your terminal. An agent cannot: approving refuses a session with
-no terminal (`approve_needs_person`).
+yourself, in your terminal. Approving refuses a session with no
+terminal, as an agent's is (`approve_needs_person`).
 
 ```bash
 specgate change approve add-reservations
@@ -1194,7 +1194,7 @@ The 📍 / 📦 column is the thing to remember — **where** you run it.
 | `specgate plan [--json]` | 📍 project | The per-requirement detail for the specification's requirements — an open change's are in `status` |
 | `specgate fix [--dry-run]` | 📍 project | Apply the repairs `validate` suggests |
 | `specgate change status \| validate \| show \| list` | 📍 project | What to write next · check the deltas · inspect · enumerate |
-| `specgate change approve <id>` | 📍 project, a person at a terminal | Approve a change before `apply` delivers its requirements; an agent cannot |
+| `specgate change approve <id>` | 📍 project, a person at a terminal | Approve a change before `apply` delivers its requirements |
 | `specgate specops add --pack-repo … --pack-version … --pack … --var …` | 📍 project | Pull a pack in; writes `.specops.lock` and the `.specops/` baseline |
 | `specgate specops diff [--pack-version …] [--var …]` | 📍 project | Preview what a sync would change — writes nothing |
 | `specgate specops sync [--pack-version …] [--var …]` | 📍 project | Re-render and three-way merge the pack into the project |

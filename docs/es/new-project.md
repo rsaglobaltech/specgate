@@ -1,4 +1,4 @@
-<!-- translation-of: 5dcabf3c1acd -->
+<!-- translation-of: 5d19df432300 -->
 # Un producto nuevo, paso a paso
 
 Esta página es el orden de trabajo para un producto nuevo, desde el brief de un
@@ -154,8 +154,8 @@ alertas de interacción entre fármacos se quedaron ahí: nadie puede inventar e
 tabla.
 
 Cuando lo hayas leído, aprueba el borrador tú, en tu terminal:
-`npx specgate change approve draft-<module>`. Un agente no puede, y `apply`
-rechaza un requisito de un change que nadie aprobó (`change_not_approved`).
+`npx specgate change approve draft-<module>`. Rechaza una
+sesión sin terminal, como la de un agente, y `apply` rechaza un requisito de un change que nadie aprobó (`change_not_approved`).
 
 ### 9. Construye cada requisito, primero el test
 

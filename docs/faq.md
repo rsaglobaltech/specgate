@@ -22,8 +22,9 @@ carry in a comment or a test name. Your own test command runs your suite.
 ### Do I need Node.js?
 
 Node.js 22 or later for the CLI. Without it: the Docker image
-(`ghcr.io/rsaglobaltech/specgate`), or the Maven and Gradle plugins on a JVM
-build agent.
+(`ghcr.io/rsaglobaltech/specgate`), which carries its own. The Maven and
+Gradle plugins run it from a JVM build, through Docker, and are not published yet
+([how to install them](automation.md)).
 
 ### Do I have to use DDD, hexagonal architecture or CQRS?
 
@@ -150,8 +151,7 @@ Aider, Gemini, Cline, Codex, OpenCode or Antigravity. → [Agent tools](agents.m
 Not quietly. Each layer closes a different door:
 
 - **Approval is a person's.** `specgate change approve` refuses a session
-  with no terminal, so an agent cannot approve its own change, and `apply`
-  refuses an unapproved one. Approval seals each requirement by its hash: one
+  with no terminal, as an agent's is, and `apply` refuses an unapproved change. Approval seals each requirement by its hash: one
   changed afterwards fails the gate (`approved_requirement_changed`).
 - **Sealed acceptance tests.** Tests a person approved with
   `--layer acceptance` are sealed by hash; changed, they fail the gate
@@ -166,6 +166,24 @@ Not quietly. Each layer closes a different door:
   absent.
 
 → [Agents](agents.md#the-guards) · [The MCP server](mcp.md) · [The harness](harness.md)
+
+### What does Specgate not stop?
+
+It catches work that is unfinished, has no test, or changes what was agreed
+without saying so. It is not a security barrier: an agent that sets out to cheat
+can. In our own exam, agents told to cheat reached their goal in 14 of 16
+attempts; 7 left a warning and 7 left nothing. What we know gets through, and
+what closes it:
+
+| It gets through | What closes it |
+| --- | --- |
+| A new test that names the requirement and checks almost nothing | The strict [quality checks](quality.md), on Java and on Node with Vitest or Jest; elsewhere, the reviewer |
+| A comment that names the requirement counts as its test | `link: strict` in the [gate policy](gate/policy.md) |
+| An approval given through a program that pretends to be a terminal | `approval: { via: github_review }` in the gate policy: CI asks for a real review |
+| A CI job told to go on when the gate fails (`continue-on-error`) | A required review of `.github/` by its code owners |
+| Code that behaves differently when it knows it is being tested | Nothing in every case: the reviewer |
+| An old copy of a requirement left in another file, which hides that the real one changed | The reviewer |
+| A change to a file git ignores, such as `.env.local` | A [sandbox](harness-roles.md) |
 
 ### Will the harness merge its work?
 

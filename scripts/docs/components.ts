@@ -55,6 +55,15 @@ const CALLOUTS: Record<string, { label: string; icon: string }> = {
   goal: { label: "In this phase", icon: "rocket" },
 };
 
+/** The same labels on a Spanish page. */
+const CALLOUTS_ES: Record<string, string> = {
+  note: "Nota",
+  tip: "Consejo",
+  warning: "Aviso",
+  danger: "Cuidado",
+  goal: "En esta fase",
+};
+
 function escapeAttr(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 }
@@ -212,8 +221,9 @@ function steps(inner: string, slug: string, renderInline: RenderInline): string 
 
 // ── callouts ─────────────────────────────────────────────────────────────────
 
-function callout(kind: string, inner: string, renderInline: RenderInline): string {
-  const { label, icon: ic } = CALLOUTS[kind];
+function callout(kind: string, inner: string, renderInline: RenderInline, lang: string): string {
+  const { icon: ic } = CALLOUTS[kind];
+  const label = (lang === "es" && CALLOUTS_ES[kind]) || CALLOUTS[kind].label;
   return (
     `\n<div class="callout callout--${kind}" role="note">` +
     `<p class="callout__label">${icon(ic, "icon callout__icon")}${label}</p>` +
@@ -235,7 +245,8 @@ export function expandComponents(
   source: string,
   slug: string,
   renderInline: RenderInline,
-  rewriteHref: RewriteHref
+  rewriteHref: RewriteHref,
+  lang = "en"
 ): string {
   let out = source;
 
@@ -243,7 +254,7 @@ export function expandComponents(
   out = replaceRegions(out, "tabs", slug, (inner) => tabs(inner, slug, renderInline));
   out = replaceRegions(out, "steps", slug, (inner) => steps(inner, slug, renderInline));
   for (const kind of Object.keys(CALLOUTS)) {
-    out = replaceRegions(out, kind, slug, (inner) => callout(kind, inner, renderInline));
+    out = replaceRegions(out, kind, slug, (inner) => callout(kind, inner, renderInline, lang));
   }
 
   // A stray closer means someone deleted the opener and left the pair broken.

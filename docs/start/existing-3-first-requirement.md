@@ -18,8 +18,8 @@ specification.
 
 ## First: approve the change
 
-You read the delta in phase 2. Approving it is yours, at your terminal — an
-agent cannot, since approving refuses a session with no terminal
+You read the delta in phase 2. Approving it is yours, at your terminal: the
+command refuses a session with none, as an agent's is
 (`approve_needs_person`), and `apply` delivers nothing of a change nobody
 approved (`change_not_approved`).
 

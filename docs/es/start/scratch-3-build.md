@@ -1,4 +1,4 @@
-<!-- translation-of: 94a4ac0b5a76 -->
+<!-- translation-of: 2a73e72fabb2 -->
 # Desde cero · 3 — Construye el primer requisito
 
 > **La versión corta** de un proyecto nuevo, en seis comandos: [Empezar](../start.md). Esta página es el mismo paso en detalle, con la salida grabada.
@@ -21,8 +21,8 @@ entregado al harness, que lo construye sin supervisión en su propia rama.
 
 ## Primero: aprueba el borrador
 
-Leíste el borrador en la fase 2. Aprobarlo te toca a ti, en tu terminal: un
-agente no puede, porque la aprobación rechaza una sesión sin terminal
+Leíste el borrador en la fase 2. Aprobarlo te toca a ti, en tu terminal: el
+comando rechaza una sesión sin ella, como la de un agente
 (`approve_needs_person`), y `apply` no entrega nada de un change que nadie
 aprobó (`change_not_approved`). Aprobar también sella cada requisito tal como
 está: un requisito que cambia después hace fallar el gate hasta que se aprueba de nuevo.

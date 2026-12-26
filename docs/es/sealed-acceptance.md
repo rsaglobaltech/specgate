@@ -1,11 +1,11 @@
-<!-- translation-of: e5f40473030f -->
+<!-- translation-of: 89e6952a8a6f -->
 # Tests de aceptación sellados
 
 El agente que implementa un requisito no debería escribir también el test que
 lo juzga: un test equivocado lo sigue, o lo escribe, la misma mano.
 Los tests de aceptación sellados separan los papeles. Los escribe otra persona,
-una persona los aprueba, y a partir de entonces el agente no puede cambiarlos:
-el gate los ejecuta con tu propio comando de tests.
+una persona los aprueba, y a partir de entonces cambiarlos hace fallar el gate,
+que los ejecuta con tu propio comando de tests.
 
 <!-- specgate:diagram sealed-acceptance -->
 

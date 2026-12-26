@@ -1,4 +1,4 @@
-<!-- translation-of: 62dd2c111640 -->
+<!-- translation-of: a9732b58e2cf -->
 # El primer pull request de tu equipo con Specgate
 
 Para quienes escriben el pull request y para quienes lo revisan.
@@ -73,8 +73,8 @@ specgate propose invoices-pdf       # discover, design, tasks, a delta, REQ ids 
 
 No toques `docs/specs/traceability.md`. Es generado.
 
-Después una persona aprueba el change, en una terminal (un agente no puede:
-`approve_needs_person`), o en Review del studio:
+Después una persona aprueba el change, en una terminal (rechaza
+una sesión sin ella, como la de un agente: `approve_needs_person`), o en Review del studio:
 
 ```bash
 specgate change approve invoices-pdf   # --layer discover|design|tasks for one layer

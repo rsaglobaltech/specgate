@@ -3,7 +3,7 @@
 The agent that implements a requirement should not also write the test that
 judges it: a wrong test is then followed, or written, by the same hand.
 Sealed acceptance tests separate the roles. Someone else writes them, a person
-approves them, and from then on the agent cannot change them — the gate runs
+approves them, and from then on a change to them fails the gate, which runs
 them with your own test command.
 
 <!-- specgate:diagram sealed-acceptance -->

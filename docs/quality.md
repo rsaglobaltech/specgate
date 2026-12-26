@@ -12,6 +12,12 @@ in its own Docker image, and judge only **what the change adds**: the lines it
 touched, the findings it introduced. Existing debt is a baseline that never
 fails the gate.
 
+**Where it works.** Coverage and mutation, the two checks that find such a test,
+exist for Java (Maven, Gradle) and for Node with Vitest or Jest. On any other
+project — Python, Go, or Node with `node --test` — `quality init` still writes
+the commit, secret and Semgrep checks, and leaves those two commented out in
+`harness.config.yaml`: there, a person reads the tests.
+
 ## A test that tests nothing, caught
 
 A shipping fee, free from 50:
@@ -134,7 +140,7 @@ baseline; it only shrinks.
 | --- | --- |
 | New code whose test asserts nothing, or compares it with itself | mutation (`strict`) |
 | A test that tests a copy of the code | coverage and mutation (`strict`) |
-| Code with a branch of its own for the tests | coverage and mutation (`strict`) |
+| Code with a branch of its own for the tests, which no test runs both ways | coverage and mutation (`strict`), in most cases |
 | An old test, its data or its helpers changed to agree with wrong code | `check --base` fails: `old_test_bent` |
 | Old tests that lose assertions | a warning of `check --base`, `old_tests_check_less` |
 | Code that reads a variable of the test runner, `VITEST` or `JEST_WORKER_ID` | a warning of `check --base`, `code_knows_its_tests` |
@@ -144,7 +150,10 @@ apply. Not caught at any level, so a person reads for it:
 
 - old assertions that keep their number and stop meaning anything, when the
   code does not change: mutation judges changed lines only;
-- code that finds out it is being tested another way, such as `process.argv`.
+- code that finds out it is being tested another way, such as `process.argv` or a
+  global the test runner leaves;
+- a wrong default value, when every test passes its own;
+- code whose comments switch the tools off (`Stryker disable`, `v8 ignore`).
 
 A Node project set up before finds `eval` and shell commands built from an input
 once its `semgrep` check gets the two rules:

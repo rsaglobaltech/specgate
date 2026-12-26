@@ -1,4 +1,4 @@
-<!-- translation-of: 9fc45a813c4b -->
+<!-- translation-of: 04291fc16df8 -->
 # Comparación: `specgate` frente a las alternativas
 
 Todas las herramientas de esta página ayudan a un agente a construir a partir
@@ -21,7 +21,7 @@ código sin comprobarlo falla.
 | Ciclo de un change (propose → apply → archive) | ✅ | ✅ **la idea fue suya** | ⚠️ specify → plan → tasks → implement | ⚠️ requirements → design → tasks | ❌ |
 | Una persona aprueba antes de que el agente entregue | ✅ `change approve`, solo en una terminal | ❌ | ❌ | ⚠️ aprobación entre fases, en el IDE | ❌ |
 | Entrega rechazada hasta que un test nombra el requisito y pasa | ✅ `apply`, `check` en CI | ❌ las tareas sin marcar preguntan, `--yes` se las salta | ❌ | ⚠️ con tu propio hook | ❌ |
-| **Un test que no prueba nada falla** (mutación en las líneas cambiadas) | ✅ en el nivel strict: PIT, Stryker, puntuado por change | ❌ | ❌ | ⚠️ con tu propio hook | ❌ |
+| **Un test que no prueba nada falla** (mutación en las líneas cambiadas) | ✅ en el nivel strict, en Java y en Node con Vitest o Jest: PIT, Stryker, puntuado por change | ❌ | ❌ | ⚠️ con tu propio hook | ❌ |
 | Cobertura de las líneas cambiadas, con umbral | ✅ | ❌ | ❌ | ⚠️ con tu propio hook | ❌ |
 | La deuda existente como baseline que solo encoge | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Guards en la sesión del agente; tests de aceptación sellados | ⚠️ hooks del plugin, sellados por hash; no son una barrera: [los ataques](index.html#second-exam) | ❌ | ❌ | ⚠️ hooks, editables por quien usa el agente | ❌ |

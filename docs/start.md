@@ -23,14 +23,14 @@ An empty folder, maybe with a client's brief.
 
 1. Create the project, answering a few questions — `npx @rsaglobaltech/specgate@latest init` — then, in its folder, set up your agent: `npx specgate agents init --tool claude`
 2. Save the plan as `docs/brief.md` and turn one module into a draft a person reviews: `npx specgate propose --from-brief`
-3. Once you have read the draft, approve it yourself, at your terminal — an agent cannot, and `apply` waits for it: `npx specgate change approve <change-id>`
+3. Once you have read the draft, approve it yourself, at your terminal — it refuses a session with no terminal, as an agent's is, and `apply` waits for it: `npx specgate change approve <change-id>`
 4. Write a test that names a requirement of the draft — its ids start at `REQ-002`; `REQ-001` is the baseline `init` wrote — write the code, and deliver it: `npx specgate apply REQ-002`
 5. Once every requirement of the change is applied, merge it into the specification: `npx specgate archive <change-id>`
 6. Before each pull request, run the gate CI runs too: `npx specgate check`
 
 ## Next
 
-- [Quality checks](quality.md) — a test that proves nothing fails: `npx specgate quality init --level strict`
+- [Quality checks](quality.md) — on Java, and on Node with Vitest or Jest, new code whose test checks nothing fails: `npx specgate quality init --level strict`
 - [Concepts](concepts.md) — the words: change, delta, gate, matrix
 - [Command reference](commands.md) — every command
 - [The studio](studio.md) — the same paths in an app

@@ -19,9 +19,11 @@ first.
 1. **The specification lives in the repository.** Numbered requirements with
    Gherkin scenarios, reviewed in pull requests like code, versioned with it.
    → [Concepts](concepts.md)
-2. **Nothing is done until a test proves it.** A requirement is `Implemented`
-   only when a test names it and the gate passes; `specgate apply` writes
-   nothing otherwise. The same gate runs locally and in CI.
+2. **Nothing is done without a test that names it.** A requirement is
+   `Implemented` only when a test names it and the gate passes; `specgate apply`
+   writes nothing otherwise. Whether that test checks enough is for the
+   [quality checks](quality.md) and the reviewer. The same gate runs locally and
+   in CI.
    → [Validating](validating.md)
 3. **Ambiguity is asked, never guessed.** A draft from a brief or a ticket is
    held to its source text; every value nobody gave becomes an assumption or a
@@ -31,8 +33,8 @@ first.
    a change; the code follows the delta, never the other way round.
    → [Change a shipped requirement](reviewing-changes.md)
 5. **The agent works inside the same rules.** It gets the same loop, a test
-   before the code, a gate it cannot talk round, files it may not touch and
-   decisions it must leave to a person. → [The harness](harness.md)
+   before the code, a gate that judges the files and not its report, files it
+   may not touch and decisions it must leave to a person. → [The harness](harness.md)
 6. **The people who decide can read it.** A change becomes a page anyone can
    open; acceptance is signed by a person; the guide is written per actor.
    → [Review with the business](business-review.md)

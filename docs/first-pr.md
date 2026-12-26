@@ -72,8 +72,8 @@ specgate propose invoices-pdf       # discover, design, tasks, a delta, REQ ids 
 
 Leave `docs/specs/traceability.md` alone. It is generated.
 
-Then a person approves the change, in a terminal (an agent cannot:
-`approve_needs_person`), or in the studio's Review:
+Then a person approves the change, in a terminal (it refuses
+a session with none, as an agent's is: `approve_needs_person`), or in the studio's Review:
 
 ```bash
 specgate change approve invoices-pdf   # --layer discover|design|tasks for one layer

@@ -1,4 +1,4 @@
-<!-- translation-of: 726201c32c41 -->
+<!-- translation-of: a0ec1c64275e -->
 # El método
 
 Specgate es una herramienta, y la herramienta codifica una forma de trabajar.
@@ -20,9 +20,11 @@ cambio en el sistema la cambia primero a ella.
 1. **La especificación vive en el repositorio.** Requisitos numerados con
    escenarios Gherkin, revisados en pull requests como el código, versionados
    con él. → [Conceptos](concepts.md)
-2. **Nada está hecho hasta que un test lo demuestra.** Un requisito está
+2. **Nada está hecho sin un test que lo nombre.** Un requisito está
    `Implemented` solo cuando un test lo nombra y el gate pasa; si no,
-   `specgate apply` no escribe nada. El mismo gate se ejecuta en local y en CI.
+   `specgate apply` no escribe nada. Si ese test comprueba lo suficiente lo
+   dicen los [checks de calidad](quality.md) y quien revisa. El mismo gate se
+   ejecuta en local y en CI.
    → [Validar](validating.md)
 3. **La ambigüedad se pregunta, nunca se adivina.** Un borrador a partir de un
    brief o de un ticket se ciñe a su texto de origen; cada valor que nadie dio
@@ -32,7 +34,7 @@ cambio en el sistema la cambia primero a ella.
    abren un change; el código sigue al delta, nunca al revés.
    → [Cambia un requisito ya entregado](reviewing-changes.md)
 5. **El agente trabaja dentro de las mismas reglas.** Recibe el mismo ciclo, un
-   test antes del código, un gate al que no puede convencer, ficheros que no
+   test antes del código, un gate que juzga los ficheros y no su informe, ficheros que no
    puede tocar y decisiones que debe dejar a una persona. → [El harness](harness.md)
 6. **Las personas que deciden pueden leerla.** Un change se convierte en una
    página que cualquiera puede abrir; la aceptación la firma una persona; la

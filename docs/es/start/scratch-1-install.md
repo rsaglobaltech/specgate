@@ -1,4 +1,4 @@
-<!-- translation-of: 7b3118cc4a04 -->
+<!-- translation-of: 69e2676007d4 -->
 # Desde cero · 1 — Instala y configura
 
 > **La versión corta** de un proyecto nuevo, en seis comandos: [Empezar](../start.md). Esta página es el mismo paso en detalle, con la salida grabada.
@@ -169,8 +169,9 @@ git add -A && git commit -m "Specgate set up"
 | `command not found: specgate` | Está instalado en el proyecto, no en tu PATH | Escribe `npx specgate` delante del comando, como en `npx specgate check` |
 
 **¿Quieres más que tests en el gate?** `specgate quality init` escribe los
-[checks de calidad](../quality.md) para tu stack —cobertura y mutación de lo
-que añade cada change, SAST, secretos, dependencias—, cada uno ejecutado en Docker.
+[checks de calidad](../quality.md) para tu stack —SAST, secretos y dependencias y,
+en Java o en Node con Vitest o Jest, cobertura y mutación de lo que añade cada
+change—, cada uno ejecutado en Docker.
 
 **¿Usas un agente?** `specgate agents init --tool claude` (o `cursor`,
 `copilot`, `gemini`, …) le instala los comandos `/specgate:*`. Consulta

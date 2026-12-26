@@ -106,6 +106,17 @@ const UI: Record<Lang, Record<string, string>> = {
       'Specifications that are checked, not admired. <a href="start.html">Start here</a> — an existing project or a new one, six commands each — or <a href="quickstart.html">Joining a project</a> if somebody set it up for you.',
     install: "Install",
     copy: "Copy",
+    copyLabel: "Copy to clipboard",
+    homeAsk: "What do you want to do?",
+    homeLede:
+      "Pick where to start. If you know what you are after, search for it or find it in the menu.",
+    homeNew: "Start from scratch",
+    homeNewBody: "From the first requirement to the first delivery, with your agent.",
+    homeOpenspec: "Add it to OpenSpec",
+    homeOpenspecBody: "One command and one step in your CI. Your specifications stay as they are.",
+    homeFix: "Fix a failure",
+    homeFixBody: "What the message you got means, and what to do about it.",
+    homeAll: "All the documentation",
   },
   es: {
     skip: "Ir al contenido",
@@ -136,6 +147,16 @@ const UI: Record<Lang, Record<string, string>> = {
       'Especificaciones que se comprueban, no que se admiran. <a href="start.html">Empieza aquí</a> — un proyecto existente o uno nuevo, seis comandos cada uno — o <a href="quickstart.html">Unirte a un proyecto</a> si alguien ya lo configuró.',
     install: "Instalar",
     copy: "Copiar",
+    copyLabel: "Copiar al portapapeles",
+    homeAsk: "¿Qué quieres hacer?",
+    homeLede: "Elige por dónde empezar. Si ya sabes qué necesitas, búscalo o ábrelo desde el menú.",
+    homeNew: "Empezar de cero",
+    homeNewBody: "Del primer requisito a la primera entrega, con tu agente.",
+    homeOpenspec: "Añadirlo a OpenSpec",
+    homeOpenspecBody: "Un comando y un paso en tu CI. No toca tus especificaciones.",
+    homeFix: "Arreglar un fallo",
+    homeFixBody: "Qué significa el mensaje que has recibido y cómo resolverlo.",
+    homeAll: "Toda la documentación",
   },
 };
 const t = (key: string): string => UI[LANG][key] ?? UI.en[key];
@@ -153,6 +174,8 @@ interface Page {
   title: string;
   html: string;
   headings: Array<{ id: string; text: string; level: number }>;
+  /** Above the columns; only the documentation home has one. */
+  hero?: string;
   /** Plain text, for the search index. */
   text: string;
   /** A Spanish page: `missing` shows the English text, `stale` a translation behind it. */
@@ -210,6 +233,9 @@ function rewriteLink(href: string, slug: string): string {
   }
   void depth;
 
+  // `assets/` is published once, at the root, like `docs/specs/`.
+  if (LANG === "es" && resolved.startsWith("assets/"))
+    return `${"../".repeat(slug.split("/").length)}${resolved}${hash ? `#${hash}` : ""}`;
   if (!target.endsWith(".md")) return href;
   // `docs/specs/` is published once, at the root: a Spanish page climbs out of `es/`.
   if (LANG === "es" && resolved.startsWith("specs/")) {
@@ -282,6 +308,11 @@ function renderMarkdown(
     );
   };
 
+  // A Spanish page is one folder deeper than its source: `rewriteLink` climbs.
+  const plainImage = renderer.image;
+  renderer.image = (token: Tokens.Image) =>
+    plainImage.call(renderer, { ...token, href: rewriteLink(token.href, currentSlug) });
+
   renderer.link = ({ href, title: linkTitle, tokens }: Tokens.Link) => {
     const text = renderer.parser.parseInline(tokens);
     const target = rewriteLink(String(href || ""), currentSlug);
@@ -313,7 +344,7 @@ function renderMarkdown(
       `<figure class="code" data-lang="${escapeHtml(language)}">` +
       `<figcaption class="code__head">` +
       `<span class="code__lang">${escapeHtml(label || language)}</span>` +
-      `<button class="code__copy" type="button" aria-label="Copy to clipboard">Copy</button>` +
+      `<button class="code__copy" type="button" aria-label="${t("copyLabel")}">${t("copy")}</button>` +
       `</figcaption>` +
       `<pre><code class="language-${escapeHtml(language)}">${highlight(text, language)}</code></pre>` +
       `</figure>\n`
@@ -371,7 +402,7 @@ function terminalBlock(text: string): string {
     `<figure class="code code--term" data-lang="text">` +
     `<figcaption class="code__head"><span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>` +
     `<span class="code__lang">Terminal</span>` +
-    `<button class="code__copy" type="button" aria-label="Copy to clipboard">Copy</button>` +
+    `<button class="code__copy" type="button" aria-label="${t("copyLabel")}">${t("copy")}</button>` +
     `</figcaption><pre><code class="language-text">${body}</code></pre></figure>\n`
   );
 }
@@ -516,7 +547,9 @@ function candidateBanner(up: string, opts: SiteOptions): string {
  * `up` climbs to this language's root; `slug` is the page's, the same in both.
  */
 export function languagePicker(slug: string, up: string, lang: Lang): string {
-  const href = lang === "en" ? `${up}es/${slug}.html` : `${up}../${slug}.html`;
+  // `docs/specs/` is English only: its Spanish side is the documentation's home.
+  const other = slug.startsWith("specs/") ? "docs" : slug;
+  const href = lang === "en" ? `${up}es/${other}.html` : `${up}../${slug}.html`;
   const item = (l: Lang) =>
     l === lang
       ? `<span aria-current="true">${l.toUpperCase()}</span>`
@@ -566,16 +599,16 @@ function pageShell(page: Page, version: string, opts: SiteOptions = {}): string 
 <title>${escapeHtml(page.title)} — Specgate</title>
 <meta name="description" content="${description}">
 <link rel="alternate" hreflang="en" href="${SITE}/${escapeHtml(page.slug)}.html">
-<link rel="alternate" hreflang="es" href="${SITE}/es/${escapeHtml(page.slug)}.html">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+${page.slug.startsWith("specs/") ? "" : `<link rel="alternate" hreflang="es" href="${SITE}/es/${escapeHtml(page.slug)}.html">\n`}<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=Funnel+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="icon" href="${assets}favicon.svg" type="image/svg+xml">
 <meta property="og:title" content="${escapeHtml(page.title)} — Specgate">
 <meta property="og:description" content="${description}">
 <meta property="og:image" content="${SITE}/assets/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="${assets}docs.css">
+<link rel="stylesheet" href="${assets}docs-theme.css">
 <script>
   // Applied before paint so the page never flashes the wrong theme.
   (function () {
@@ -589,9 +622,10 @@ function pageShell(page: Page, version: string, opts: SiteOptions = {}): string 
 
 <header class="top">
   <button class="top__menu" type="button" aria-label="${t("openNav")}" aria-expanded="false">
-    <span aria-hidden="true">☰</span>
+    <i aria-hidden="true"></i><i aria-hidden="true"></i>
   </button>
-  <a class="top__brand" href="${up}index.html"><span aria-hidden="true">⬡</span> specgate<span class="top__brand-sub">/docs</span></a>
+  <a class="top__brand" href="${up}index.html"><svg width="24" height="24" viewBox="12 9 40 46" aria-hidden="true"><path d="M32 13 48 22.5v19L32 51 16 41.5v-19Z" fill="none" stroke="#ff5b1f" stroke-width="5" stroke-linejoin="round"/><circle cx="32" cy="32" r="4.5" fill="#ff5b1f"/></svg>Specgate</a>
+  <a class="top__home" href="${up}docs.html">${t("documentation")}</a>
   ${versionBadge(version, up, opts)}
   <button class="top__search" id="search" type="button" aria-label="${t("searchLabel")}"
           aria-keyshortcuts="Meta+K Control+K">
@@ -600,15 +634,15 @@ function pageShell(page: Page, version: string, opts: SiteOptions = {}): string 
     <kbd class="top__kbd"><span class="top__kbd-mod">⌘</span>K</kbd>
   </button>
   <nav class="top__links">
-    <a href="${up}docs.html">${t("docs")}</a>
     <a href="${up}projects/index.html">${t("projects")}</a>
-    <a href="${REPO}" target="_blank" rel="noreferrer">GitHub</a>
     <a href="https://www.npmjs.com/package/@rsaglobaltech/specgate" target="_blank" rel="noreferrer">npm</a>
+    <a class="top__gh" href="${REPO}" target="_blank" rel="noreferrer" aria-label="GitHub"><svg width="21" height="21" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.83-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg></a>
   </nav>
   ${languagePicker(page.slug, up, LANG)}
-  <button class="top__theme" type="button" aria-label="${t("theme")}">◐</button>
+  <button class="top__theme" type="button" aria-label="${t("theme")}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor"/></svg></button>
 </header>
 
+${page.hero || ""}
 <div class="shell">
   <aside class="side" id="side">
     <nav aria-label="${t("documentation")}">${sidebar(page.slug, up)}</nav>
@@ -715,6 +749,22 @@ function copyVerbatim(
  * existed. Generated rather than hand-written, so a page added to `NAV` appears
  * here without anybody remembering to add it twice.
  */
+/** The three ways in, above everything else: they are what most readers came for. */
+function homeHero(): string {
+  const assets = LANG === "es" ? "../assets/" : "assets/";
+  const way = (slug: string, ship: string, title: string) =>
+    `<a href="${slug}.html"><img src="${assets}${ship}.webp" width="460" height="240" alt="">` +
+    `<strong>${t(title)}</strong><span>${t(`${title}Body`)}</span></a>`;
+  return (
+    `<section class="hero"><div class="hero__in"><h1>${t("homeAsk")}</h1><p>${t("homeLede")}</p>` +
+    `<div class="hero__ways">` +
+    way("start/scratch-1-install", "nave-explorador", "homeNew") +
+    way("openspec", "nave-correo", "homeOpenspec") +
+    way("gate/failures", "nave-carguero", "homeFix") +
+    `</div></div></section>`
+  );
+}
+
 function docsHome(version: string, opts: SiteOptions): string {
   // The page's table of contents links to each section by this id: the heading must carry it.
   const groupIds = new Set<string>();
@@ -745,12 +795,13 @@ function docsHome(version: string, opts: SiteOptions): string {
       level: 2,
     })),
     text: "",
+    hero: homeHero(),
     html:
-      `<h1>${t("docsTitle")}</h1>` +
+      `<h2 class="home__all">${t("homeAll")}</h2>` +
       `<p class="home__lede">${t("docsLede")}</p>` +
       `<figure class="code" data-lang="bash">` +
       `<figcaption class="code__head"><span class="code__lang">${t("install")}</span>` +
-      `<button class="code__copy" type="button" aria-label="Copy to clipboard">${t("copy")}</button>` +
+      `<button class="code__copy" type="button" aria-label="${t("copyLabel")}">${t("copy")}</button>` +
       `</figcaption>` +
       `<pre><code class="language-bash">npx @rsaglobaltech/specgate@latest init</code></pre>` +
       `</figure>` +
@@ -759,12 +810,19 @@ function docsHome(version: string, opts: SiteOptions): string {
   return pageShell(page, version, opts);
 }
 
-/** Markdown reduced to prose: no fences, no marker punctuation. */
+/**
+ * Markdown reduced to prose: no fences, no marker punctuation. What people paste
+ * into the search — `change_not_approved`, `--strict` — keeps its characters.
+ */
 function plainText(markdown: string): string {
   return markdown
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/<!--[\s\S]*?-->/g, " ")
-    .replace(/[#*`>|_-]/g, " ")
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/^\s*[-+]\s+/gm, " ")
+    .replace(/-{3,}/g, " ")
+    .replace(/[#*`>|]/g, " ")
+    .replace(/(?<![A-Za-z0-9])_|_(?![A-Za-z0-9])/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -777,7 +835,9 @@ function plainText(markdown: string): string {
  */
 function sectionChunks(
   markdown: string,
-  headings: Page["headings"]
+  headings: Page["headings"],
+  /** Characters kept of each section: a guide's whole tables, a record's start. */
+  limit = 600
 ): Array<{ section: string; hash: string; text: string }> {
   const out: Array<{ section: string; hash: string; text: string }> = [];
   const lines = markdown.split("\n");
@@ -785,7 +845,7 @@ function sectionChunks(
   let current: { section: string; hash: string; body: string[] } | null = null;
   const flush = () => {
     if (!current) return;
-    const text = plainText(current.body.join("\n")).slice(0, 600);
+    const text = plainText(current.body.join("\n")).slice(0, limit);
     if (text) out.push({ section: current.section, hash: current.hash, text });
   };
 
@@ -828,7 +888,8 @@ function renderPage(
     cleaned,
     slug,
     (md) => renderMarkdown(md, slug).html,
-    (href) => rewriteLink(href, slug)
+    (href) => rewriteLink(href, slug),
+    LANG
   );
   const { html, headings, title } = renderMarkdown(expanded, slug);
   const entry = navEntry(slug);
@@ -846,7 +907,7 @@ function renderPage(
   fs.writeFileSync(target, pageShell(page, version, opts), "utf8");
 
   index.push({ slug, title: page.title, text: page.text });
-  for (const chunk of sectionChunks(cleaned, headings)) {
+  for (const chunk of sectionChunks(cleaned, headings, slug.startsWith("specs/") ? 600 : 6000)) {
     index.push({ slug, title: page.title, ...chunk });
   }
 }
