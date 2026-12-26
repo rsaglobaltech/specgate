@@ -9,6 +9,10 @@ The release process is in [`docs/release-process.md`](docs/release-process.md).
 
 ## [Unreleased]
 
+### Changed
+
+- The Docker image runs on Node 26; Node 22 and later are still supported (#663).
+
 ## [1.12.0] — 2026-12-25
 
 ### Added

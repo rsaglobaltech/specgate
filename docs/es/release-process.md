@@ -1,4 +1,4 @@
-<!-- translation-of: 85433ad681bf -->
+<!-- translation-of: ef467fa016e3 -->
 # Versiones y despliegue
 
 Cómo se corta y se publica una versión de Specgate —en npm, en el registro de
@@ -64,10 +64,10 @@ un camino de publicación, y una corrección en `main` también hay que evaluarl
 frente a la minor anterior. Si eso deja de ser sostenible, lo honesto es
 cambiar este párrafo en una versión y decirlo en Breaking, no dejarlo en silencio.
 
-**Node.js.** `package.json` declara `>=22` y CI prueba Node 22 y 24 en Linux
-y Windows —el mínimo y la LTS actual, para que una rotura en cualquiera de los
-extremos aparezca— y Node 24 en macOS, cuyos runners son demasiado escasos para ambos. Los jobs que se ejecutan una vez —lint, empaquetado, publicación, el sitio—
-y la imagen Docker usan Node 24. Subir el mínimo es **breaking** para la CLI, nunca una minor
+**Node.js.** `package.json` declara `>=22`. Los pull requests se prueban con una sola
+versión, la LTS actual que indica `.node-version`, y la imagen Docker usa la misma versión
+mayor. Node 22 y 24 ejecutan todas las pruebas en Linux y Windows antes de publicar nada
+en npm; para saberlo antes: `gh workflow run ci.yml --ref <rama de la versión>`. Subir el mínimo es **breaking** para la CLI, nunca una minor
 silenciosa: una invocación de `npx` que funcionaba y ahora se niega a ejecutarse es breaking,
 la llame como la llame el changelog.
 
@@ -135,7 +135,7 @@ esquema más nuevo que el que soporta la CLI, así que hacerlo al revés hace fa
    examen de compatibilidad ejecutó esta versión (`specgate compat run --level L0 --task deliver`).
    `.specgate/compat.yaml` lista las herramientas `required:` (sin archivo, todas) y las `optional:`, que nunca bloquean.
 6. Abre un PR a **`develop`** —nunca directamente a `main`, que está protegida—:
-   deben pasar los doce [checks obligatorios](../../CONTRIBUTING.md#required-checks).
+   deben pasar los diez [checks obligatorios](../../CONTRIBUTING.md#required-checks).
 7. Haz merge en `develop`, espera a CI en el propio `develop` y luego haz
    fast-forward de `main` hasta él. Una versión se corta desde un `main` que ha
    estado en verde todo el camino, no desde uno que estuvo en rojo los veinte minutos que se tardó en notarlo.

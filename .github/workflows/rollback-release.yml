@@ -49,7 +49,7 @@ jobs:
     steps:
       - uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version: 'lts/*'
 
       - name: The versions are real, final and different
         run: |
@@ -112,7 +112,7 @@ jobs:
       # Trusted publishing covers `npm publish` only: these two need the token.
       - uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version: 'lts/*'
           registry-url: 'https://registry.npmjs.org'
       - name: latest is the good version, the bad one says why
         env:
