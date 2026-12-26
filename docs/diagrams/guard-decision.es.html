@@ -1,0 +1,93 @@
+<figure class="dia dia--card dia--guard">
+  <div class="dia__scroll">
+  <svg viewBox="0 -30 960 380" class="dia__svg" role="img" aria-label="Cómo decide el guard ante una llamada a una herramienta" aria-describedby="sg-gd-d">
+    <title id="sg-gd-t">Cómo decide el guard ante una llamada a una herramienta</title>
+    <desc id="sg-gd-d">Una llamada para escribir, editar, aplicar un parche o usar la terminal pasa por cuatro preguntas. ¿Es un acto de una persona, como aprobar un cambio, apagar el guard o escribir un archivo de control? Entonces se rechaza. ¿Escribe un test sellado? Se rechaza, porque es lo acordado. ¿Escribe un archivo de código? Si no, se permite. Si lo es, tiene que haber un cambio abierto y un test modificado o sellado que nombre uno de sus requisitos: así se permite y se registran los pasos; si no, se rechaza.</desc>
+
+    <defs>
+      <marker id="sg-gd-a" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="9" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 4 L0 8 Z" fill="var(--fg-soft)"/>
+      </marker>
+      <marker id="sg-gd-g" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="9" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 4 L0 8 Z" fill="var(--green)"/>
+      </marker>
+      <marker id="sg-gd-r" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="9" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 4 L0 8 Z" fill="var(--red)"/>
+      </marker>
+    </defs>
+
+    <g class="dia__box dia__box--ink"><rect x="4" y="130" width="140" height="80"/></g>
+    <g class="dia__dec">
+      <polygon points="258,116 342,170 258,224 174,170"/>
+      <polygon points="456,116 540,170 456,224 372,170"/>
+      <polygon points="654,116 738,170 654,224 570,170"/>
+      <polygon points="862,104 950,170 862,236 774,170"/>
+    </g>
+    <g class="dia__box dia__box--no">
+      <rect x="158" y="-22" width="200" height="88"/>
+      <rect x="376" y="8" width="160" height="56"/>
+      <rect x="772" y="-22" width="180" height="88"/>
+    </g>
+    <g class="dia__box dia__box--ok">
+      <rect x="574" y="282" width="160" height="56"/>
+      <rect x="782" y="282" width="160" height="56"/>
+    </g>
+
+    <g class="dia__ico dia__ico--brand" transform="translate(16 142) scale(.75)"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></g>
+
+    <g text-anchor="middle">
+      <text x="84" y="157" class="dia__h dia__on-ink">Llamada</text>
+      <text x="74" y="180" class="dia__s dia__on-ink">Write · Edit ·</text>
+      <text x="74" y="197" class="dia__s dia__on-ink">patch · terminal</text>
+
+      <text x="258" y="166" class="dia__s dia__h">¿Acto de una</text>
+      <text x="258" y="184" class="dia__s dia__h">persona?</text>
+      <text x="456" y="166" class="dia__s dia__h">¿Test</text>
+      <text x="456" y="184" class="dia__s dia__h">sellado?</text>
+      <text x="654" y="166" class="dia__s dia__h">¿Archivo de</text>
+      <text x="654" y="184" class="dia__s dia__h">código?</text>
+      <text x="862" y="158" class="dia__s dia__h">Un cambio abierto</text>
+      <text x="862" y="175" class="dia__s dia__h">y un test que</text>
+      <text x="862" y="192" class="dia__s dia__h">nombre su REQ?</text>
+
+      <text x="258" y="0" class="dia__h dia__no-t">Rechaza</text>
+      <text x="258" y="19" class="dia__s">acto de una persona: aprobar,</text>
+      <text x="258" y="36" class="dia__s">el guard, un control —</text>
+      <text x="258" y="54" class="dia__s">.specgate/ · approvals.json</text>
+      <text x="456" y="32" class="dia__h dia__no-t">Rechaza</text>
+      <text x="456" y="51" class="dia__s">es lo acordado</text>
+      <text x="862" y="0" class="dia__h dia__no-t">Rechaza</text>
+      <text x="862" y="19" class="dia__s">sin cambio abierto: abre uno</text>
+      <text x="862" y="36" class="dia__s dia__mono">specgate propose &lt;id&gt;</text>
+      <text x="862" y="54" class="dia__s">si no: escribe antes el test</text>
+
+      <text x="654" y="315" class="dia__h dia__ok-t">Permite</text>
+      <text x="862" y="306" class="dia__h dia__ok-t">Permite</text>
+      <text x="862" y="325" class="dia__s">y registra los pasos</text>
+    </g>
+
+    <g class="dia__msg">
+      <line x1="146" y1="170" x2="170" y2="170" marker-end="url(#sg-gd-a)"/>
+      <line x1="344" y1="170" x2="368" y2="170" marker-end="url(#sg-gd-a)"/>
+      <text x="356" y="160" text-anchor="middle">no</text>
+      <line x1="542" y1="170" x2="566" y2="170" marker-end="url(#sg-gd-a)"/>
+      <text x="554" y="160" text-anchor="middle">no</text>
+      <line x1="740" y1="170" x2="770" y2="170" marker-end="url(#sg-gd-a)"/>
+      <text x="755" y="160" text-anchor="middle">sí</text>
+
+      <line x1="258" y1="114" x2="258" y2="71" class="dia__no" marker-end="url(#sg-gd-r)"/>
+      <text x="268" y="96" class="dia__no-t">sí</text>
+      <line x1="456" y1="114" x2="456" y2="69" class="dia__no" marker-end="url(#sg-gd-r)"/>
+      <text x="466" y="96" class="dia__no-t">sí</text>
+      <line x1="862" y1="102" x2="862" y2="71" class="dia__no" marker-end="url(#sg-gd-r)"/>
+      <text x="872" y="91" class="dia__no-t">no</text>
+
+      <line x1="654" y1="226" x2="654" y2="277" class="dia__ok" marker-end="url(#sg-gd-g)"/>
+      <text x="664" y="256" class="dia__ok-t">no</text>
+      <line x1="862" y1="238" x2="862" y2="277" class="dia__ok" marker-end="url(#sg-gd-g)"/>
+      <text x="872" y="262" class="dia__ok-t">sí</text>
+    </g>
+  </svg>
+  </div>
+  <figcaption>El guard hace cuatro preguntas ante cada llamada, en este orden. Un archivo de control cuenta como acto de una persona, y escribir código sin un cambio abierto se rechaza. Al rechazar, dice qué paso dar.</figcaption>
+</figure>

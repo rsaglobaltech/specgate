@@ -702,6 +702,15 @@ export const NAV: readonly NavSection[] = [
           blurb: "En qué se diferencia de OpenSpec, Spec Kit y de escribirlo tú mismo.",
         },
       },
+      {
+        slug: "what-was-measured",
+        label: "What was measured",
+        blurb: "Both exams, the one with an advantage and the one without, and the nine controls.",
+        es: {
+          label: "Qué se ha medido",
+          blurb: "Los dos exámenes, el que salió bien y el que no, y los nueve controles.",
+        },
+      },
     ],
   },
   {

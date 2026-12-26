@@ -1,5 +1,5 @@
 /**
- * What the landing page's terminals show, declared as data.
+ * What the tutorial's terminals show, declared as data.
  *
  * Four recordings, one per question a visitor brings — "what happens to my
  * client's brief?", "what stops a bad change?", "what about the code I already
@@ -13,7 +13,7 @@
  *
  * ## Why these beats, for the harness
  *
- * A landing page is not a video: it is read beside prose, by someone deciding
+ * A page is not a video: it is read beside prose, by someone deciding
  * whether to spend an afternoon on this. So the beats that survive are the ones
  * that answer a question an evaluator actually has —
  *
@@ -61,7 +61,7 @@ export interface Beat {
   readonly expectExit?: number;
 }
 
-/** One recording: a tab on the landing page and a JSON file beside it. */
+/** One recording: a tab in the tutorial and a JSON file beside it. */
 export interface Storyboard {
   /** `brief`, `gate`, `harness`. Also the tab's id. */
   readonly id: string;
@@ -71,7 +71,7 @@ export interface Storyboard {
   readonly title: string;
   /** Under `docs/assets/`. */
   readonly file: string;
-  /** The `specgate:<block>` sentinel in `docs/index.html` holding the fallback. */
+  /** The `specgate:<block>` sentinel in `docs/tutorial.md` holding the fallback. */
   readonly block: string;
   readonly beats: readonly Beat[];
 }

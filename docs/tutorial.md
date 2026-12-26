@@ -71,6 +71,414 @@ folder. After that, you `cd` into it and stay there.
 
 ---
 
+## Watch it run
+
+Four real runs of this version of the CLI, recorded and checked against it at
+every release: every refusal you see is still a refusal.
+
+<div class="demo" data-demo>
+<div class="demo__tabs" role="tablist" aria-label="Recordings">
+<button class="demo__tab" role="tab" type="button" id="tab-brief" aria-controls="rec-brief" aria-selected="true"><span class="demo__tab-n">1</span>From a brief</button>
+<button class="demo__tab" role="tab" type="button" id="tab-gate" aria-controls="rec-gate" aria-selected="false"><span class="demo__tab-n">2</span>The gate says no</button>
+<button class="demo__tab" role="tab" type="button" id="tab-existing" aria-controls="rec-existing" aria-selected="false"><span class="demo__tab-n">3</span>A repository that already ships</button>
+<button class="demo__tab" role="tab" type="button" id="tab-harness" aria-controls="rec-harness" aria-selected="false"><span class="demo__tab-n">4</span>The harness builds one</button>
+</div>
+<div class="demo__panel" role="tabpanel" id="rec-brief" aria-labelledby="tab-brief">
+<p class="demo__lede">A four-sentence brief. The agent's draft invents a fee; the drafting checklist catches it, and the fee becomes a question for the client.</p>
+<figure class="term" data-term-src="./assets/terminal-brief.json" data-term-lazy>
+<figcaption class="term__bar">
+<span class="term__dots" aria-hidden="true"></span>
+<span class="term__title">courts — from a brief</span>
+<span class="term__controls">
+<button class="term__btn term__btn--speed" type="button" hidden aria-label="Playback speed">1×</button>
+<button class="term__btn term__btn--toggle" type="button" hidden>Pause</button>
+<button class="term__btn term__btn--skip" type="button" hidden>Show all</button>
+<button class="term__btn term__btn--replay" type="button" hidden>Replay</button>
+</span>
+</figcaption>
+<div class="term__progress" aria-hidden="true"></div>
+<div class="term__screen" aria-hidden="true"></div>
+<p class="term__caption" aria-hidden="true"></p>
+
+<!-- specgate:terminal-brief:begin — generated; edit the source, not this block -->
+<pre class="term__transcript"><code>~/courts $ cat docs/brief.md
+---
+product: Court bookings for a tennis club
+surfaces: [api]
+actors:
+  - { name: Member, surfaces: [api] }
+modules: [bookings]
+---
+
+# Brief
+
+Members book a court for one hour. A court cannot be booked twice for
+the same hour. Members can cancel a booking. Late cancellations may be charged.
+
+~/courts $ specgate propose --from-brief bookings
+  ◆ specgate · propose --from-brief bookings   docs/brief.md
+
+  3 requirement(s) · 4 scenario(s)
+
+  ✖  D6_unlisted_value  SCN-002 states &quot;201&quot;, which is not in the brief and not listed as an assumption for SCN-002 or REQ-002.
+     fix: List it in assumptions.md with SCN-002 (or REQ-002) in its row, or use the value the brief gives.
+  ✖  D6_unlisted_value  SCN-004 states &quot;court already booked&quot;, which is not in the brief and not listed as an assumption for SCN-004 or REQ-003.
+     fix: List it in assumptions.md with SCN-004 (or REQ-003) in its row, or use the value the brief gives.
+  ✖  D6_unlisted_value  SCN-004 states &quot;409&quot;, which is not in the brief and not listed as an assumption for SCN-004 or REQ-003.
+     fix: List it in assumptions.md with SCN-004 (or REQ-003) in its row, or use the value the brief gives.
+  ✖  D6_unlisted_value  SCN-005 states &quot;204&quot;, which is not in the brief and not listed as an assumption for SCN-005 or REQ-004.
+     fix: List it in assumptions.md with SCN-005 (or REQ-004) in its row, or use the value the brief gives.
+  ✖  D6_unlisted_value  SCN-005 states &quot;5&quot;, which is not in the brief and not listed as an assumption for SCN-005 or REQ-004.
+     fix: List it in assumptions.md with SCN-005 (or REQ-004) in its row, or use the value the brief gives.
+
+  ✖  5 finding(s) to fix — each says how; DRAFTING.md has the formats
+
+  What now ───────────────────────────────────────────────
+… 2 more lines
+
+~/courts $ git diff -U0 docs/specs/changes/draft-bookings/specs | grep -E '^[-+]' | grep -vE '^(---|[+]{3}) '
+-&lt;!-- specgate:trace actor=Member kind=functional uc=UC-003 --&gt;
++&lt;!-- specgate:trace actor=Member kind=functional uc=UC-003 status=&quot;Needs Clarification&quot; --&gt;
+-fee of 5 euros when they cancel less than 24 hours before.
++late cancellation the fee the club decides (Q1).
+-- THEN the response is 204 and a fee of 5 euros is charged
++- THEN the response is 204 and the late-cancellation fee is charged
+
+~/courts $ cat docs/specs/changes/draft-bookings/questions.md
+# Open questions
+
+| # | Question | Blocks | Options seen |
+|---|---|---|---|
+| Q1 | How much is a late cancellation, and how late is late? | REQ-004 | A flat fee · the full hour · nothing in the first season |
+
+~/courts $ specgate propose --from-brief bookings
+  ◆ specgate · propose --from-brief bookings   docs/brief.md
+
+  3 requirement(s) · 4 scenario(s)
+
+  ✔  Ready to review
+
+  What now ───────────────────────────────────────────────
+   1  Read docs/specs/changes/draft-bookings/specs/ with whoever knows the business
+   2  Answer what you can in docs/specs/changes/draft-bookings/questions.md
+   3  ➜ specgate change approve draft-bookings   you, at your terminal, once it reads right — apply waits for it
+… 2 more lines
+
+~/courts $ specgate status
+  ◆ specgate · status   courts
+
+  Requirements  ░░░░░░░░░░░░░░░░░░░░  0 of 3 done
+
+  To do ──────────────────────────────────────────────────
+    ○ REQ-002  A member books a court for one hour           a test and code
+    ○ REQ-003  A court is never booked twice for the same …  a test and code
+
+  ·  REQ-001 Preserve existing behaviour: your test suite holds it on every check.
+     To close it, name REQ-001 in a test that starts the product.
+
+  Waiting for an answer ──────────────────────────────────
+    ○ REQ-004  A member cancels a booking  an answer to Q1
+    Questions: Q1 (docs/specs/changes/draft-bookings/questions.md)
+
+  Brief         ████████████████████  1 of 1 module(s) drafted   docs/brief.md
+… 4 more lines
+</code></pre>
+<!-- specgate:terminal-brief:end -->
+</figure>
+</div>
+<div class="demo__panel" role="tabpanel" id="rec-gate" aria-labelledby="tab-gate">
+<p class="demo__lede">Calling a requirement done before it has a test, and closing one that is still waiting for the client. Both refused.</p>
+<figure class="term" data-term-src="./assets/terminal-gate.json" data-term-lazy>
+<figcaption class="term__bar">
+<span class="term__dots" aria-hidden="true"></span>
+<span class="term__title">courts — the gate</span>
+<span class="term__controls">
+<button class="term__btn term__btn--speed" type="button" hidden aria-label="Playback speed">1×</button>
+<button class="term__btn term__btn--toggle" type="button" hidden>Pause</button>
+<button class="term__btn term__btn--skip" type="button" hidden>Show all</button>
+<button class="term__btn term__btn--replay" type="button" hidden>Replay</button>
+</span>
+</figcaption>
+<div class="term__progress" aria-hidden="true"></div>
+<div class="term__screen" aria-hidden="true"></div>
+<p class="term__caption" aria-hidden="true"></p>
+
+<!-- specgate:terminal-gate:begin — generated; edit the source, not this block -->
+<pre class="term__transcript"><code>~/courts $ specgate change approve draft-bookings
+  ◆ specgate · change approve   draft-bookings
+
+  ✔  draft-bookings approved on 2026-01-01 — discover.
+
+    + features/bookings/REQ-002.feature   its scenarios, to run before any code
+    + features/bookings/REQ-003.feature   its scenarios, to run before any code
+    + features/bookings/REQ-004.feature   its scenarios, to run before any code
+
+~/courts $ specgate apply REQ-002
+  ◆ specgate · apply REQ-002
+
+
+  ✖  REQ-002  REQ-002 has no test that names it yet (TDD-1).  [apply_no_test]
+     fix: write a test that names REQ-002 (and its scenario SCN-002), then run specgate apply REQ-002
+
+~/courts $ cat test/bookings.test.js
+const test = require(&quot;node:test&quot;);
+const assert = require(&quot;node:assert&quot;);
+const { book, list } = require(&quot;../src/bookings&quot;);
+
+test(&quot;REQ-002 SCN-002: booking a free court lasts one hour&quot;, () =&gt; {
+  assert.deepEqual(book(&quot;ana&quot;, &quot;centre&quot;, &quot;mon-18&quot;), { status: 201, minutes: 60 });
+});
+
+test(&quot;REQ-002 SCN-003: a member sees their bookings&quot;, () =&gt; {
+  assert.equal(list(&quot;ana&quot;).length, 1);
+});
+
+~/courts $ specgate apply REQ-002
+  ◆ specgate · apply REQ-002
+
+  ✔  Specification   the gate, for REQ-002
+  ✔  Tests           node --test
+
+  ✔  REQ-002 → Implemented (1 row updated)
+… 5 more lines
+
+~/courts $ specgate apply REQ-004
+  ◆ specgate · apply REQ-004
+
+
+  ✖  REQ-004  not marked Implemented: REQ-004 is waiting for an answer (Needs Clarification).  [done_needs_clarification]
+     fix: Answer the question that blocks it in its change's questions.md, remove `status=&quot;Needs Clarification&quot;` from its `specgate:trace`, write its test, then run `specgate apply`.
+
+~/courts $ specgate archive draft-bookings
+  ✖  draft-bookings  Change 'draft-bookings' has 2 requirement(s) not delivered yet: REQ-003, REQ-004.  [archive_requirements_pending]
+     fix: specgate apply REQ-003
+
+~/courts $ specgate check
+  ◆ specgate · check   courts
+
+  ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls weakened
+  ↻  docs/specs/actors.md regenerated from its sources
+  ·  docs/specs/glossary.md does not define Member — archive adds them as rows to fill
+  ·  Ids            not compared with a base — this is main, the base branch: nothing to compare with
+  ✔  Specification   validate --strict
+  ✔  Tests           the whole suite cached — passed before on the same code (--no-cache runs it)
+  ·  Architecture    not checked — specgate config set arch_cmd &quot;&lt;command&gt;&quot;
+
+  ✔  Gate passed — the specification and `node --test`
+</code></pre>
+<!-- specgate:terminal-gate:end -->
+</figure>
+</div>
+<div class="demo__panel" role="tabpanel" id="rec-existing" aria-labelledby="tab-existing">
+<p class="demo__lede">A Node repository with code, tests and history and no specification. Specgate adopts it without touching a source file, your agent drafts one module into requirements that cite their source, and the gate is green the same day.</p>
+<figure class="term" data-term-src="./assets/terminal-existing.json" data-term-lazy>
+<figcaption class="term__bar">
+<span class="term__dots" aria-hidden="true"></span>
+<span class="term__title">invoices — an existing repository</span>
+<span class="term__controls">
+<button class="term__btn term__btn--speed" type="button" hidden aria-label="Playback speed">1×</button>
+<button class="term__btn term__btn--toggle" type="button" hidden>Pause</button>
+<button class="term__btn term__btn--skip" type="button" hidden>Show all</button>
+<button class="term__btn term__btn--replay" type="button" hidden>Replay</button>
+</span>
+</figcaption>
+<div class="term__progress" aria-hidden="true"></div>
+<div class="term__screen" aria-hidden="true"></div>
+<p class="term__caption" aria-hidden="true"></p>
+
+<!-- specgate:terminal-existing:begin — generated; edit the source, not this block -->
+<pre class="term__transcript"><code>~/invoices $ git log --oneline
+c5da000 invoices 1.4: refunds
+
+~/invoices $ specgate init
+  ◆ specgate · init
+
+  ℹ  Existing code found (package.json) — adopting this repository in place. Nothing in your code is touched.
+  ℹ  To scaffold a separate new project instead: specgate init --new
+
+  Stack detection: package.json ──────────────────────────
+    · Project: invoices
+    · Stack: Node.js
+    · Test command: npm test
+    + spec.md
+    + features/adoption/baseline.feature
+    + docs/specs/traceability.md
+    + docs/specs/adr/README.md
+    + docs/specs/glossary.md
+… 34 more lines
+
+~/invoices $ git status --short
+?? .gitattributes
+?? .github/
+?? .specgate/
+?? AGENTS.md
+?? README.md
+?? docs/
+?? features/
+?? harness.config.yaml
+?? spec.md
+
+~/invoices $ specgate reverse --modules
+  ◆ specgate · reverse --modules   invoices
+
+  src/billing                      node     1 file(s)
+  src/notify                       node     1 file(s)
+
+  Next ───────────────────────────────────────────────────
+  ➜  specgate reverse &lt;module&gt;
+     one module per run, reviewed before the next
+
+~/invoices $ specgate reverse src/billing --agent &quot;reverse-agent {prompt_file}&quot;
+  ◆ specgate · reverse   src/billing
+
+  ℹ  The agent is reading 1 file(s) of src/billing…
+  ✔  2 requirement(s) drafted into docs/specs/changes/reverse-billing, every one Draft.
+  ℹ  1 behaviour(s) that may be defects — asked in docs/specs/changes/reverse-billing/questions.md.
+
+  Next ───────────────────────────────────────────────────
+  ➜  specgate change validate reverse-billing
+     after you review each requirement against its source=
+
+~/invoices $ cat docs/specs/changes/reverse-billing/questions.md
+# Questions — reverse-billing
+
+| # | Question | Blocks | Options seen | Answer | Status |
+|---|---|---|---|---|---|
+| Q1 | The code does this: The system truncates a refund to two decimals. (src/billing/invoice.js:14). Is it a rule to keep, or a defect? Truncating rounds every refund down, by up to a cent: it reads like a defect, not a rule. |  |  |  | open |
+
+~/invoices $ specgate check
+  ◆ specgate · check   invoices
+
+  ·  Policy         .specgate/gate.yaml (standard): coverage warning, use_cases warning, scope warning, controls weakened
+  ·  Ids            not compared with a base — this is main, the base branch: nothing to compare with
+  ▲  Change reverse-billing cannot be approved yet: Question Q1 blocks no requirement.  [change_not_approvable]
+     fix: specgate change validate reverse-billing
+  ✔  Specification   validate --strict
+  ✔  Tests           npm test
+  ·  Architecture    not checked — specgate config set arch_cmd &quot;&lt;command&gt;&quot;
+
+  ✔  Gate passed — the specification and `npm test`
+</code></pre>
+<!-- specgate:terminal-existing:end -->
+</figure>
+</div>
+<div class="demo__panel" role="tabpanel" id="rec-harness" aria-labelledby="tab-harness">
+<p class="demo__lede">A project generated from a seven-line config, its queue, then the harness hands one requirement to an agent in its own git worktree — and keeps it only because the gate passed.</p>
+<figure class="term" data-term-src="./assets/terminal-demo.json" data-term-lazy>
+<figcaption class="term__bar">
+<span class="term__dots" aria-hidden="true"></span>
+<span class="term__title">smart-parking — the harness</span>
+<span class="term__controls">
+<button class="term__btn term__btn--speed" type="button" hidden aria-label="Playback speed">1×</button>
+<button class="term__btn term__btn--toggle" type="button" hidden>Pause</button>
+<button class="term__btn term__btn--skip" type="button" hidden>Show all</button>
+<button class="term__btn term__btn--replay" type="button" hidden>Replay</button>
+</span>
+</figcaption>
+<div class="term__progress" aria-hidden="true"></div>
+<div class="term__screen" aria-hidden="true"></div>
+<p class="term__caption" aria-hidden="true"></p>
+
+<!-- specgate:terminal:begin — generated; edit the source, not this block -->
+<pre class="term__transcript"><code>~ $ cat smart-parking.yaml
+PROJECT_NAME: Smart Parking
+PROJECT_SLUG: smart-parking
+PROJECT_TYPE: backend
+DOMAIN: parking operations
+STACK: Node 20, Express, PostgreSQL
+API_STYLE: REST with DTO boundaries
+TESTING: node:test
+
+~ $ specgate init --config ./smart-parking.yaml --out . --no-git
+  ◆ specgate · init
+
+  ℹ  🧩 Rendering base template
+  ℹ  🛠️ Applying project type template: backend
+  ℹ  🧩 No optional modules selected. Generating base + project-type features only.
+  ℹ  🚦 Policy: .specgate/gate.yaml — the standard preset; edit a rule to change what fails
+  ℹ  🚦 CI: .github/workflows/spec-gate.yml — the spec gate; `specgate ci status` says what it checks
+
+  Summary ────────────────────────────────────────────────
+    · Project: Smart Parking
+    · Slug: smart-parking
+    · Type: backend
+    · Domain: parking operations
+    · Output: ~/smart-parking
+… 8 more lines
+
+~/smart-parking $ specgate plan
+  ◆ specgate · plan
+
+  Requirements  ░░░░░░░░░░░░░░░░░░░░  0 of 1 done
+
+  Needs Test Artifact (TDD) ──────────────────────────────
+    REQ-000   SCN-000
+      ✔ feature `features/core/health.feature`
+      ○ code    `API /health, smoke test`
+
+~/smart-parking $ cat harness.config.yaml
+harness_version: 1
+agent: 'specgate-stub-agent {prompt_file}'
+test_cmd: 'node --test test/*.test.js'
+max_attempts: 1
+
+~/smart-parking $ specgate harness run --req REQ-000
+  ◇  the agent inherits 3 variable(s) that look like secrets: GIT_AUTHOR_DATE, GIT_AUTHOR_EMAIL, GIT_AUTHOR_NAME — agent_env: in harness.config.yaml chooses what it gets
+
+  ◆ specgate · harness run   1 requirement(s) from HEAD
+
+  ◇  REQ-000   attempt 1/1
+  ◇  REQ-000   started validate --strict
+  ◇  REQ-000   passed validate --strict in 1.2 s
+  ◇  REQ-000   started test command
+  ◇  REQ-000   passed test command in 1.2 s
+
+  Harness report ─────────────────────────────────────────
+  ✔  REQ-000   pass      1 attempt   → harness/REQ-000
+
+  ████████████████████  1 of 1 passed   1 passed · 0 failed · 0 skipped
+… 5 more lines
+
+~/smart-parking $ git diff --stat main harness/REQ-000
+ .../REQ-000-2026-01-01T00-00-00-000Z-attempt-1-agent.md | 97 +++++++++++++++++++++++++
+ docs/specs/traceability.md                              |  2 +-
+ spec.md                                                 |  2 +-
+ src/health.js                                           |  9 +++
+ test/health.test.js                                     | 11 +++
+ 5 files changed, 119 insertions(+), 2 deletions(-)
+
+~/smart-parking $ git switch -q harness/REQ-000 &amp;&amp; node --test test/*.test.js
+✔ REQ-000 SCN-000: GET /health reports the service as UP (12ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1.234
+
+~/smart-parking $ specgate validate .
+  ◆ specgate · validate   smart-parking
+
+  ▲  The scenarios are not executable yet: no feature runner is required by this project's gate.
+  ✔  Validation passed
+     · Features detected: 1
+     · Base SDD structure: complete
+     · Traceability mode: rich
+
+… 1 more lines
+</code></pre>
+<!-- specgate:terminal:end -->
+</figure>
+</div>
+</div>
+<p class="term__meta">
+Recorded from <strong>v1.12.0</strong>. <a href="./reverse.html">An existing repository →</a> <a href="./tutorial.html">The harness run, explained →</a>
+</p>
+
+---
+
 ## Table of contents
 
 1. [Prerequisites](#1-prerequisites)

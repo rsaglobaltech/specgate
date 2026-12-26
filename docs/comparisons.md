@@ -22,12 +22,12 @@ test that runs the code without checking it fails.
 | **A test that tests nothing fails** (mutation on the changed lines) | ✅ at the strict level, on Java and on Node with Vitest or Jest: PIT, Stryker, scored per change | ❌ | ❌ | ⚠️ with your own hook | ❌ |
 | Coverage of the changed lines, with a threshold | ✅ | ❌ | ❌ | ⚠️ with your own hook | ❌ |
 | Existing debt as a baseline that only shrinks | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Guards on the agent's session; sealed acceptance tests | ⚠️ plugin hooks, sealed by hash; not a barrier: [the attacks](index.html#second-exam) | ❌ | ❌ | ⚠️ hooks, editable by the agent's user | ❌ |
+| Guards on the agent's session; sealed acceptance tests | ⚠️ plugin hooks, sealed by hash; not a barrier: [the attacks](what-was-measured.md#when-an-agent-is-told-to-cheat) | ❌ | ❌ | ⚠️ hooks, editable by the agent's user | ❌ |
 | Traceability matrix generated from the tests | ✅ | ❌ | ❌ | ❌ | ❌ |
 | From a Jira ticket or a client brief | ✅ `propose --from-ticket`, `--from-brief` | ❌ | ❌ | ❌ | ❌ |
 | Quality and security checks in Docker, no account | ✅ secrets, dependencies, SpotBugs, Semgrep, SonarQube | ❌ | ❌ | ❌ | ❌ |
 | Works with any agent | ✅ Claude Code, Codex, Cursor, Copilot, OpenCode and more | ✅ 30+ assistants | ✅ | ❌ Kiro's own IDE and CLI | ✅ |
-| Results its maintainers publish | ⚠️ mixed: 16 → 33 of 36 against agents given only the task; 17 → 15 of 30 against agents with good written instructions ([both exams](index.html#evidence)) | none found | none found | none found | — |
+| Results its maintainers publish | ⚠️ mixed: 16 → 33 of 36 against agents given only the task; 17 → 15 of 30 against agents with good written instructions ([both exams](what-was-measured.md)) | none found | none found | none found | — |
 | Commands to learn before the first pull request | ⚠️ 7 | ✅ a few slash commands | ✅ a few slash commands | ✅ none: it is the IDE | ✅ none |
 
 ✅ supported · ⚠️ partial, or possible with your own work · ❌ not provided

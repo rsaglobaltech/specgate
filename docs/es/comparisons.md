@@ -1,4 +1,4 @@
-<!-- translation-of: 04291fc16df8 -->
+<!-- translation-of: b2e6659e671f -->
 # Comparación: `specgate` frente a las alternativas
 
 Todas las herramientas de esta página ayudan a un agente a construir a partir
@@ -24,12 +24,12 @@ código sin comprobarlo falla.
 | **Un test que no prueba nada falla** (mutación en las líneas cambiadas) | ✅ en el nivel strict, en Java y en Node con Vitest o Jest: PIT, Stryker, puntuado por change | ❌ | ❌ | ⚠️ con tu propio hook | ❌ |
 | Cobertura de las líneas cambiadas, con umbral | ✅ | ❌ | ❌ | ⚠️ con tu propio hook | ❌ |
 | La deuda existente como baseline que solo encoge | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Guards en la sesión del agente; tests de aceptación sellados | ⚠️ hooks del plugin, sellados por hash; no son una barrera: [los ataques](index.html#second-exam) | ❌ | ❌ | ⚠️ hooks, editables por quien usa el agente | ❌ |
+| Guards en la sesión del agente; tests de aceptación sellados | ⚠️ hooks del plugin, sellados por hash; no son una barrera: [los ataques](what-was-measured.md#cuando-se-le-pide-a-un-agente-que-haga-trampas) | ❌ | ❌ | ⚠️ hooks, editables por quien usa el agente | ❌ |
 | Matriz de trazabilidad generada a partir de los tests | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Desde un ticket de Jira o el brief de un cliente | ✅ `propose --from-ticket`, `--from-brief` | ❌ | ❌ | ❌ | ❌ |
 | Checks de calidad y seguridad en Docker, sin cuenta | ✅ secretos, dependencias, SpotBugs, Semgrep, SonarQube | ❌ | ❌ | ❌ | ❌ |
 | Funciona con cualquier agente | ✅ Claude Code, Codex, Cursor, Copilot, OpenCode y más | ✅ más de 30 asistentes | ✅ | ❌ el IDE y la CLI de Kiro | ✅ |
-| Resultados que publican sus autores | ⚠️ mixtos: 16 → 33 de 36 frente a agentes que solo recibieron la tarea; 17 → 15 de 30 frente a agentes con buenas instrucciones escritas ([los dos exámenes](index.html#evidence)) | no encontrados | no encontrados | no encontrados | — |
+| Resultados que publican sus autores | ⚠️ mixtos: 16 → 33 de 36 frente a agentes que solo recibieron la tarea; 17 → 15 de 30 frente a agentes con buenas instrucciones escritas ([los dos exámenes](what-was-measured.md)) | no encontrados | no encontrados | no encontrados | — |
 | Comandos que aprender antes del primer pull request | ⚠️ 7 | ✅ unos pocos comandos slash | ✅ unos pocos comandos slash | ✅ ninguno: es el IDE | ✅ ninguno |
 
 ✅ soportado · ⚠️ parcial, o posible con trabajo propio · ❌ no lo ofrece

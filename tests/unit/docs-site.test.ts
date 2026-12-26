@@ -199,41 +199,26 @@ test("every page carries the shell: sidebar, search and a way back", () => {
   }
 });
 
-test("the landing page still names the daily loop and what each step does", () => {
-  // A redesign moved this section from a numbered list to a staged journey and
-  // silently dropped two of its commands along the way: the page kept its
-  // shape and lost the thing it was for. A visual review does not catch that,
-  // so the loop is pinned here — the four verbs of ADR-0035, the gate, and the
-  // harness that hands the same loop to an agent.
+test("the landing page names the way in, and the Start guide the rest of the daily loop", () => {
+  // A redesign once dropped two commands of the loop: the page kept its shape
+  // and lost the thing it was for. The landing now shows how to begin and what
+  // the harness runs; the guide it sends a newcomer to has to name the rest.
   const html = fs.readFileSync(path.join(ROOT, "docs", "index.html"), "utf8");
-  for (const command of [
-    "specgate propose",
-    "specgate apply",
-    "specgate status",
-    "specgate archive",
-    "specgate check",
-    "specgate harness run",
-    "specgate init",
-  ]) {
-    assert.match(
-      html,
-      new RegExp(`<code>${command}</code>`),
-      `the landing page no longer names \`${command}\``
-    );
+  for (const command of ["init", "propose", "change approve", "apply", "harness run"]) {
+    assert.ok(html.includes(`specgate ${command}`), `the landing no longer names ${command}`);
   }
-
-  // What each one is for, not only that it exists.
-  assert.match(html, /the single next\s+command to run/);
-  assert.match(html, /marks it Implemented only if it\s+passes/);
-  assert.match(html, /This is what CI runs/);
-  assert.match(html, /stops if the gate says no/);
+  assert.match(html, /href="\.\/start\.html"/);
+  const start = fs.readFileSync(path.join(ROOT, "docs", "start.md"), "utf8");
+  for (const command of ["init", "propose", "apply", "archive", "check"]) {
+    assert.ok(start.includes(`specgate ${command}`), `start.md no longer names ${command}`);
+  }
 });
 
 test("the landing page keeps the claims a reader decides on", () => {
   // Three facts an evaluator checks before reading anything else. They are
   // cheap to drop in a redesign and expensive to notice missing.
   const html = fs.readFileSync(path.join(ROOT, "docs", "index.html"), "utf8");
-  for (const claim of ["Zero runtime dependencies", "Any agent CLI", "MIT"]) {
+  for (const claim of ["no dependencies", "Works with your agent", "MIT license"]) {
     assert.ok(html.includes(claim), `the landing page no longer claims: ${claim}`);
   }
 });
@@ -454,57 +439,24 @@ test("the landing page routes to the documentation", () => {
   }
 });
 
-test("the landing page counts what the repository actually has", () => {
-  // Every figure on that page is checkable, so it is checked.
-  const html = fs.readFileSync(path.join(DOCS, "index.html"), "utf8");
+test("a count on the landing page is the repository's own", () => {
+  // The page no longer counts its commands or its agent tools. If a count comes
+  // back, it has to be the real one.
   const { SURFACE } = require("../../scripts/lib/surface");
-  // The commands a person learns: the ones `specgate --help` shows — start,
-  // every day, CI. The rest are behind `--help --all`; counting them sold
-  // size, when what a newcomer weighs is how much there is to learn.
+  const { ALL_TOOLS } = require("../../scripts/agents/init");
   const toLearn = SURFACE.filter((c: any) =>
     ["start", "daily", "ci"].includes(c.coreHelp && c.coreHelp.group)
   ).length;
-  assert.ok(html.includes(`<dt>${toLearn}</dt>`), `command count is not ${toLearn}`);
-  const daily = SURFACE.filter((c: any) => c.coreHelp && c.coreHelp.group === "daily").length;
-  assert.match(
-    html,
-    new RegExp(
-      `<dt>${toLearn}</dt><dd>commands to learn, ${["zero", "one", "two", "three", "four", "five"][daily]} of them for every day`
-    )
-  );
-  assert.ok(html.includes("<dt>0</dt>"), "the zero-runtime-dependencies claim is missing");
-});
-
-test("the landing page's pilot figures are the projects page's, added up", () => {
-  // The pack count used to sit here, as "11 curated domain packs" — eleven
-  // starter examples nobody had used on a product. What the page claims now is
-  // the six pilots, and the only place their numbers are written down is the
-  // projects page. Summed from its table, so the two cannot disagree.
-  const html = fs.readFileSync(path.join(DOCS, "index.html"), "utf8");
-  const table = fs.readFileSync(path.join(DOCS, "projects", "index.md"), "utf8");
-  const rows = table
-    .split("\n")
-    .filter((line: string) => /^\| \[/.test(line))
-    .map((line: string) => line.split("|").map((c: string) => c.trim()));
-  assert.equal(rows.length, 6, "the projects table should list six pilots");
-  let delivered = 0;
-  let waiting = 0;
-  for (const cells of rows) {
-    const m = /^(\d+) of (\d+)$/.exec(cells[4]);
-    assert.ok(m, `unreadable requirements cell: ${cells[4]}`);
-    delivered += Number(m![1]);
-    waiting += Number(m![2]) - Number(m![1]);
+  for (const file of ["index.html", "es/index.html"]) {
+    const text = fs.readFileSync(path.join(DOCS, file), "utf8").replace(/<[^>]*>/g, " ");
+    for (const m of text.matchAll(/(\d+)\s+(?:commands|comandos)\b/g))
+      assert.equal(Number(m[1]), toLearn, `${file}: ${m[0]}`);
+    for (const m of text.matchAll(/(\d+)\s+(?:agent tools|herramientas de agente)\b/g))
+      assert.equal(Number(m[1]), ALL_TOOLS.length, `${file}: ${m[0]}`);
   }
-  assert.ok(html.includes(`<dt>${rows.length}</dt>`), `the pilot count is not ${rows.length}`);
-  assert.ok(html.includes(`<dt>${delivered}</dt>`), `requirements delivered is not ${delivered}`);
-  assert.ok(html.includes(`<dt>${waiting}</dt>`), `requirements waiting is not ${waiting}`);
-  for (const cells of rows) {
-    const m = /^(\d+) of (\d+)$/.exec(cells[4])!;
-    assert.ok(
-      html.includes(`<strong>${m[1]} of ${m[2]}</strong>`),
-      `the landing's card for ${cells[1]} does not say ${m[1]} of ${m[2]}`
-    );
-  }
+  // "No dependencies" is a claim about package.json.
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
+  assert.deepEqual(Object.keys(pkg.dependencies || {}), []);
 });
 
 test("every project page says, at the top, what kind of evidence it is", () => {
@@ -555,8 +507,11 @@ test("every diagram the pages ask for exists, and every diagram is asked for", (
   assert.deepEqual(missing, [], `asked for but not in docs/diagrams/: ${missing.join(", ")}`);
 
   // The other direction: a diagram nobody shows is 3 KB published for nothing,
-  // and is how the last two dead stylesheets got there.
-  const unused = [...available.keys()].filter((name) => !requested.has(name)).sort();
+  // and is how the last two dead stylesheets got there. `NAME.es` is NAME's
+  // Spanish version: it is shown wherever NAME is.
+  const unused = [...available.keys()]
+    .filter((name) => !requested.has(name.replace(/\.es$/, "")))
+    .sort();
   assert.deepEqual(unused, [], `in docs/diagrams/ and shown nowhere: ${unused.join(", ")}`);
 });
 
@@ -630,28 +585,18 @@ test("every specgate command the landing page names is a command the CLI has", (
   );
 });
 
-test("the landing page lists every agent tool it claims a number for", () => {
-  const { ALL_TOOLS } = require("../../scripts/agents/init");
-  const html = fs.readFileSync(path.join(DOCS, "index.html"), "utf8");
-  assert.ok(
-    html.includes(`<dt>${ALL_TOOLS.length}</dt>`),
-    `agent-tool count is not ${ALL_TOOLS.length}`
-  );
-  const missing = ALL_TOOLS.filter((tool: string) => !html.includes(`<code>${tool}</code>`));
-  assert.deepEqual(missing, [], `counted but not listed: ${missing.join(", ")}`);
-});
-
 test("the project wears one mark everywhere", () => {
   // The README said 🧭 and the site said ⬡ — two brands for one product, and
   // nothing would ever have reported it.
   const MARK = "⬡";
   const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8").split("\n")[2];
   assert.ok(readme.includes(MARK), `the README heading no longer carries ${MARK}: ${readme}`);
-  const html = fs.readFileSync(path.join(DOCS, "index.html"), "utf8");
-  assert.ok(
-    html.includes(`<span aria-hidden="true">${MARK}</span>`),
-    "the site header lost its mark"
-  );
+  // On the site the hexagon is drawn, the same one on the landing and the guides.
+  const HEXAGON = 'd="M32 13 48 22.5v19L32 51 16 41.5v-19Z"';
+  for (const file of ["docs/index.html", "docs/es/index.html", "scripts/docs/build-site.ts"]) {
+    const source = fs.readFileSync(path.join(ROOT, file), "utf8");
+    assert.ok(source.includes(HEXAGON), `${file} lost the mark in its header`);
+  }
 });
 
 test("the social card and the favicon are published, and the pages point at them", () => {

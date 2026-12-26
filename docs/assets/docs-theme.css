@@ -256,3 +256,16 @@ code, pre, .top__kbd { font-variant-ligatures: none; }
 
 /* A long link in the text breaks instead of widening the page. */
 main p a, main li a, .content a { overflow-wrap: anywhere; }
+
+/* ── Recordings, in tabs ─────────────────────────────────────────────────── */
+.demo { margin: var(--space-6) 0; }
+.demo__tabs { display: flex; flex-wrap: wrap; gap: 0 var(--space-6); margin-bottom: var(--space-4); border-bottom: 1px solid var(--line); }
+.demo__tab { appearance: none; border: 0; background: none; padding: 0.75rem 0; min-height: 44px; font: 500 var(--text-sm) / 1.3 var(--sans); color: var(--fg-soft); cursor: pointer; text-align: left; }
+.demo__tab:hover { color: var(--fg); }
+.demo__tab[aria-selected="true"] { color: var(--fg); box-shadow: inset 0 -2px 0 var(--brand); }
+.demo__tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.demo__tab-n { display: none; }
+.demo__lede { margin: 0 0 var(--space-4); color: var(--fg-soft); }
+.demo__panel { margin-bottom: var(--space-6); }
+/* The narrowest phones: only the other language is a link, so only it takes room. */
+@media (max-width: 400px) { .top__lang [aria-current] { display: none; } }

@@ -140,6 +140,6 @@ test("the Spanish landing, once written, states the version this repository is o
   assert.ok(fs.readFileSync(file, "utf8").includes(`v${version}`), "update docs/es/index.html");
   const html = read("es/index.html");
   assert.match(html, /<html lang="es"/);
-  assert.match(html, /href="\.\.\/assets\/docs\.css"/);
+  assert.match(html, /href="\.\.\/assets\/home\.css"/);
   assert.match(html, /<nav class="top__lang"[^>]*>.*href="\.\.\/" hreflang="en"/);
 });

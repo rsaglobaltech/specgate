@@ -1,4 +1,4 @@
-<!-- translation-of: 2a73e72fabb2 -->
+<!-- translation-of: e1cd225e08c9 -->
 # Desde cero · 3 — Construye el primer requisito
 
 > **La versión corta** de un proyecto nuevo, en seis comandos: [Empezar](../start.md). Esta página es el mismo paso en detalle, con la salida grabada.
@@ -157,8 +157,8 @@ specgate harness run --req REQ-003 --agent "claude -p < {prompt_file}" --max-att
 ```
 
 Los requisitos que esperan una respuesta se omiten a propósito: `harness run --req
-REQ-004` dice que espera una respuesta (Needs Clarification) y no arranca ningún agente. La página de inicio
-tiene [una grabación de una ejecución completa del harness](../index.html#watch), y
+REQ-004` dice que espera una respuesta (Needs Clarification) y no arranca ningún agente. El tutorial
+tiene [una grabación de una ejecución completa del harness](../tutorial.md#miralo-funcionar), y
 [la guía del harness](../harness.md) cubre agentes, reintentos, concurrencia y coste.
 
 ## Revisa y haz merge

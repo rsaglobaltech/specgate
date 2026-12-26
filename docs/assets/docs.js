@@ -513,6 +513,40 @@
       });
   });
 
+  // ── Recording tabs ────────────────────────────────────────────────────────
+  //
+  // A hidden panel never intersects, so its recording does not start until the
+  // reader opens it: the player waits for that on its own.
+  document.querySelectorAll("[data-demo]").forEach(function (root) {
+    var tabs = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
+    function select(i, focus) {
+      tabs.forEach(function (tab, n) {
+        var on = n === i;
+        tab.setAttribute("aria-selected", on ? "true" : "false");
+        tab.tabIndex = on ? 0 : -1;
+        var panel = document.getElementById(tab.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !on;
+        if (on && focus) tab.focus();
+      });
+    }
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener("click", function () {
+        select(i);
+      });
+      tab.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          select((i + 1) % tabs.length, true);
+        }
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          select((i - 1 + tabs.length) % tabs.length, true);
+        }
+      });
+    });
+    select(0);
+  });
+
   function reducedMotion() {
     return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }

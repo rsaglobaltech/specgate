@@ -86,9 +86,14 @@ export function diagrams(docsDir: string): Map<string, string> {
  * toggle, which is the one case where it would visibly disagree with the page
  * around it.
  */
-export function inlineDiagrams(source: string, available: Map<string, string>): string {
+export function inlineDiagrams(
+  source: string,
+  available: Map<string, string>,
+  lang: "en" | "es" = "en"
+): string {
   return source.replace(/<!--\s*specgate:diagram\s+([a-z0-9-]+)\s*-->/g, (_match, name: string) => {
-    const svg = available.get(name);
+    // `NAME.es.html`, where there is one, is the same figure with its words in Spanish.
+    const svg = (lang === "es" && available.get(`${name}.es`)) || available.get(name);
     if (!svg) {
       throw new Error(`no diagram named "${name}" in docs/${DIAGRAM_DIR}/`);
     }

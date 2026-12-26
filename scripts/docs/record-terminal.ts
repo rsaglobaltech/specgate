@@ -1,5 +1,5 @@
 /**
- * The landing page's terminal, recorded from the real CLI.
+ * The tutorial's terminals, recorded from the real CLI.
  *
  * ## Why a recording and not a GIF
  *
@@ -273,7 +273,7 @@ export function renderTranscript(rec: Recording): string {
 }
 
 /**
- * The no-JavaScript fallback, written into `index.html` between sentinels.
+ * The no-JavaScript fallback, written into `tutorial.md` between sentinels.
  *
  * The player hides this only after its JSON has parsed, so a blocked fetch, a
  * `file://` origin or a schema version it does not know all leave the reader
@@ -890,9 +890,8 @@ export function recordTranscript(board: Storyboard): Recording {
 
 // ── Writing ──────────────────────────────────────────────────────────────────
 
-export const INDEX_PATH = path.join(DOCS, "index.html");
-/** The Spanish landing carries the same transcripts: the CLI speaks English. */
-export const LANDINGS = [INDEX_PATH, path.join(DOCS, "es", "index.html")];
+/** The tutorial, in both languages: the transcripts are the same, the CLI speaks English. */
+export const PAGES = [path.join(DOCS, "tutorial.md"), path.join(DOCS, "es", "tutorial.md")];
 
 export function jsonPath(board: Storyboard): string {
   return path.join(DOCS, "assets", board.file);
@@ -904,9 +903,9 @@ export function serialise(rec: Recording): string {
 
 export function writeRecording(board: Storyboard, rec: Recording): void {
   fs.writeFileSync(jsonPath(board), serialise(rec), "utf8");
-  for (const landing of LANDINGS.filter((f) => fs.existsSync(f))) {
-    const index = fs.readFileSync(landing, "utf8");
-    fs.writeFileSync(landing, replaceBlock(index, board.block, renderFallbackHtml(rec)), "utf8");
+  for (const page of PAGES.filter((f) => fs.existsSync(f))) {
+    const source = fs.readFileSync(page, "utf8");
+    fs.writeFileSync(page, replaceBlock(source, board.block, renderFallbackHtml(rec)), "utf8");
   }
 }
 
@@ -963,11 +962,11 @@ function main(): void {
     if (strip(onDisk) !== strip(serialise(rec))) {
       problems.push(`docs/assets/${board.file} is out of date — run \`npm run docs:terminal\``);
     }
-    for (const landing of LANDINGS.filter((f) => fs.existsSync(f))) {
-      const block = readBlock(fs.readFileSync(landing, "utf8"), board.block);
+    for (const page of PAGES.filter((f) => fs.existsSync(f))) {
+      const block = readBlock(fs.readFileSync(page, "utf8"), board.block);
       if ((block || "").trim() !== renderFallbackHtml(rec).trim()) {
         problems.push(
-          `the ${board.block} fallback in ${path.relative(path.dirname(DOCS), landing)} no longer matches the recording`
+          `the ${board.block} fallback in ${path.relative(path.dirname(DOCS), page)} no longer matches the recording`
         );
       }
     }

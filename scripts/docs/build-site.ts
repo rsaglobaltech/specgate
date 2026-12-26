@@ -608,7 +608,11 @@ ${page.slug.startsWith("specs/") ? "" : `<link rel="alternate" hreflang="es" hre
 <meta property="og:image" content="${SITE}/assets/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="${assets}docs.css">
-<link rel="stylesheet" href="${assets}docs-theme.css">
+<link rel="stylesheet" href="${assets}docs-theme.css">${
+    page.html.includes('class="term"')
+      ? `\n<link rel="stylesheet" href="${assets}terminal.css">`
+      : ""
+  }
 <script>
   // Applied before paint so the page never flashes the wrong theme.
   (function () {
@@ -880,7 +884,8 @@ function renderPage(
   // The marker is ours and means nothing to a reader.
   const cleaned = inlineDiagrams(
     source.replace(/^<!--\s*specgate:allow-placeholders[^>]*-->\s*\n?/gm, ""),
-    available
+    available,
+    LANG
   );
   // Components expand before `marked` sees the source, and are handed the
   // site's own renderer so a tab can hold a code block and a callout a list.
@@ -1008,7 +1013,7 @@ function buildSpanish(
   // The landing: written with the root's paths, served one level down.
   const landing = path.join(DOCS, "es", "index.html");
   if (fs.existsSync(landing)) {
-    const html = inlineDiagrams(fs.readFileSync(landing, "utf8"), available)
+    const html = inlineDiagrams(fs.readFileSync(landing, "utf8"), available, "es")
       .replace(/(href|src|data-term-src)="\.\/assets\//g, '$1="../assets/')
       .replace(/<span class="top__version">[^<]*<\/span>/, () => versionBadge(version, "", opts));
     fs.writeFileSync(path.join(esDir, "index.html"), html, "utf8");
