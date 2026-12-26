@@ -20,7 +20,7 @@ The system SHALL show, in one section of `docs/index.html` and of `docs/es/index
 - WHEN the reader follows its link
 - THEN the guide "What was measured" opens in the language of the page
 
-<!-- specgate:trace actor=Developer feature=features/docs-site/REQ-762.feature kind=functional status=Draft -->
+<!-- specgate:trace status=Implemented feature=features/docs-site/REQ-762.feature actor=Developer kind=functional -->
 
 ### Requirement: REQ-763 — The guide of what was measured shows where each control runs
 
@@ -34,7 +34,7 @@ The system SHALL show in the guide "What was measured", in English and in Spanis
 - WHEN a screen reader reads it
 - THEN it finds a figure named for the trust boundary that names the outside judge, and one named for the guard's decision
 
-<!-- specgate:trace actor=Developer feature=features/docs-site/REQ-763.feature kind=functional status=Draft -->
+<!-- specgate:trace status=Implemented feature=features/docs-site/REQ-763.feature actor=Developer kind=functional -->
 
 ### Requirement: REQ-764 — The guide of what was measured lists the nine controls and what agents tried
 
@@ -48,7 +48,7 @@ The system SHALL list in the guide "What was measured", in English and in Spanis
 - WHEN a reader looks for the controls
 - THEN each page lists C1 to C9, and the Spanish one in Spanish
 
-<!-- specgate:trace actor=Developer feature=features/docs-site/REQ-764.feature kind=functional status=Draft -->
+<!-- specgate:trace status=Implemented feature=features/docs-site/REQ-764.feature actor=Developer kind=functional -->
 
 ## ADDED Requirements
 
@@ -68,7 +68,7 @@ The system SHALL say, before any other section of `docs/index.html` and `docs/es
 - WHEN a reader who uses OpenSpec chooses that way
 - THEN they reach `specgate verify` and `specgate verify --since`, and a link to the OpenSpec guide
 
-<!-- specgate:trace actor=Developer feature=features/docs-site/REQ-1030.feature kind=functional -->
+<!-- specgate:trace status=Implemented feature=features/docs-site/REQ-1030.feature actor=Developer kind=functional -->
 
 ### Requirement: REQ-1031 — One site, the same in both languages
 
@@ -86,7 +86,7 @@ The system SHALL publish the landing page and every guide with the same header, 
 - WHEN they open the documentation, search for a guide, open it and change the language
 - THEN each page has the same header, and the last one is the same guide in English
 
-<!-- specgate:trace actor=Developer feature=features/docs-site/REQ-1031.feature kind=functional -->
+<!-- specgate:trace status=Implemented feature=features/docs-site/REQ-1031.feature actor=Developer kind=functional -->
 
 ### Requirement: REQ-1032 — The landing page says nothing the repository does not
 
@@ -110,7 +110,7 @@ The system SHALL name on the two landing pages only commands and options the CLI
 - WHEN a reader finds a result of an exam or of the attempts to deceive Specgate
 - THEN the page says which version or build it was measured on
 
-<!-- specgate:trace actor=Developer feature=features/docs-site/REQ-1032.feature kind=functional -->
+<!-- specgate:trace status=Implemented feature=features/docs-site/REQ-1032.feature actor=Developer kind=functional -->
 
 ### Requirement: REQ-1033 — The links to today's site still arrive
 
@@ -128,7 +128,7 @@ The system SHALL publish every page address the site of 1.12.0 has, in both lang
 - WHEN a reader opens it
 - THEN they arrive at the nine controls in the guide "What was measured"
 
-<!-- specgate:trace actor=Developer feature=features/docs-site/REQ-1033.feature kind=functional -->
+<!-- specgate:trace status=Implemented feature=features/docs-site/REQ-1033.feature actor=Developer kind=functional -->
 
 ### Requirement: REQ-1034 — The site can be read without its animations, on a phone and with the keyboard
 
@@ -158,4 +158,4 @@ The system SHALL show all the text of the landing pages and the way to start whe
 - WHEN they move through the landing page
 - THEN they can open the menu, search, change tabs and follow the links, and always see where they are
 
-<!-- specgate:trace actor=Developer feature=features/docs-site/REQ-1034.feature kind=functional -->
+<!-- specgate:trace status=Implemented feature=features/docs-site/REQ-1034.feature actor=Developer kind=functional -->

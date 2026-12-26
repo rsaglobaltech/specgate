@@ -1,4 +1,3 @@
-@change:new-site
 Feature: The guide of what was measured shows where each control runs
 
   @REQ-763 @SCN-763a

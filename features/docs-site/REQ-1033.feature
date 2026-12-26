@@ -1,4 +1,3 @@
-@change:new-site
 Feature: The links to today's site still arrive
 
   @REQ-1033 @SCN-1033a

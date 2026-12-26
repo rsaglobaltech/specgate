@@ -1,4 +1,3 @@
-@change:new-site
 Feature: The landing page says nothing the repository does not
 
   @REQ-1032 @SCN-1032a

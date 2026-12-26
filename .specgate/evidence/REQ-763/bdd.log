@@ -1,5 +1,5 @@
 ▶ dist/tests/unit/landing-evidence.test.js
-✔ REQ-763 SCN-763a: named figures — the trust boundary with the outside judge, and the guard's decision (2.156541ms)
+✔ REQ-763 SCN-763a: named figures — the trust boundary with the outside judge, and the guard's decision (1.501083ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -7,4 +7,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 309.366
+ℹ duration_ms 2789.594042
