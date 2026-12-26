@@ -1,0 +1,12 @@
+▶ dist/tests/unit/new-site.test.js
+✔ REQ-1032 SCN-1032a: the landing names only commands and options the CLI has (15.716208ms)
+✔ REQ-1032 SCN-1032b: a project's figures are the projects page's (5.297917ms)
+✔ REQ-1032 SCN-1032c: a result says which version it was measured on, and the page its own (2.8735ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2511.890833

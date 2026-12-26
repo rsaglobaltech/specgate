@@ -1,4 +1,3 @@
-@change:new-site
 Feature: The guide of what was measured lists the nine controls and what agents tried
 
   @REQ-764 @SCN-764a
