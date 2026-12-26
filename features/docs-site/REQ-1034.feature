@@ -1,4 +1,3 @@
-@change:new-site
 Feature: The site can be read without its animations, on a phone and with the keyboard
 
   @REQ-1034 @SCN-1034a

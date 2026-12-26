@@ -1,4 +1,3 @@
-@change:new-site
 Feature: The landing page shows both exams, the one with an advantage and the one without
 
   @REQ-762 @SCN-762a

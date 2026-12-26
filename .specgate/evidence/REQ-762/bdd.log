@@ -1,10 +1,11 @@
 ▶ dist/tests/unit/landing-evidence.test.js
-✔ REQ-762 SCN-762a: the first screen — without and with the gate, and the measured figures (0.75775ms)
-ℹ tests 1
+✔ REQ-762 SCN-762a: one section shows both exams, the one with no advantage too (1.389667ms)
+✔ REQ-762 SCN-762b: that section leads to the guide, in the page's language (0.59625ms)
+ℹ tests 2
 ℹ suites 0
-ℹ pass 1
+ℹ pass 2
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 76.549
+ℹ duration_ms 2297.946209

@@ -1,0 +1,14 @@
+{
+  "requirement": "REQ-1032",
+  "at": "2026-12-26T11:33:13.545Z",
+  "scenarios": {
+    "command": "node scripts/scenarios.mjs @REQ-1032",
+    "exitCode": 0,
+    "ms": 2783,
+    "tags": [
+      "@REQ-1032"
+    ],
+    "ran": "unknown"
+  },
+  "artifacts": []
+}
