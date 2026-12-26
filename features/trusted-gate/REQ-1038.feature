@@ -1,4 +1,3 @@
-@change:release-next-first
 Feature: Nobody gets a version by default before it was tried
 
   @REQ-1038 @SCN-1038a

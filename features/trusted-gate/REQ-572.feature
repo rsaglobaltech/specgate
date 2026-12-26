@@ -1,4 +1,3 @@
-@change:release-next-first
 Feature: A published version is installed and used
 
   @REQ-572 @SCN-572a

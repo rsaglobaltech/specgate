@@ -1,4 +1,3 @@
-@change:release-next-first
 Feature: A release can be undone without a stored token
 
   @REQ-1039 @SCN-1039a

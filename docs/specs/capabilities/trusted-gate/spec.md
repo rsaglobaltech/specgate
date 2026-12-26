@@ -335,13 +335,19 @@ The system SHALL publish a version whose number has a prerelease part (`1.0.0-rc
 
 ### Requirement: REQ-556 — npm publishes through trusted publishing
 
-The system SHALL run the npm publish job with `id-token: write` and npm 11.5.1 or later, so that npm authenticates the publish through trusted publishing (OIDC) when the package's trusted publisher names this repository and `publish-npm.yml`; the job SHALL NOT pass a token to any step other than the publish steps and the version check; and `docs/release-process.md` SHALL describe configuring the trusted publisher and removing the token after the first trusted publish.
+The system SHALL publish to npm and move its dist-tags only from `publish-npm.yml`, with `id-token: write` and npm 11.21.0 or later, so that npm authenticates both through trusted publishing (OIDC) when the package's trusted publisher names this repository and that workflow and allows `npm publish` and `npm dist-tag`; no workflow SHALL read a stored npm token; and `docs/release-process.md` SHALL describe configuring the trusted publisher, with both permissions, and deleting the token after the first release without it.
 
-#### Scenario: SCN-556a — The publish job is ready for OIDC
+#### Scenario: SCN-556a — The jobs that talk to npm are ready for OIDC
 
 - GIVEN the repository's `publish-npm.yml`
-- WHEN a maintainer reads its publish job
-- THEN it grants `id-token: write`, installs npm 11.5.1 or later before publishing, and passes `NPM_TOKEN` only to the version check and the publish steps
+- WHEN a maintainer reads the job that publishes and the job that moves `latest`
+- THEN each grants `id-token: write` and installs npm 11.21.0 or later before it talks to npm
+
+#### Scenario: SCN-556b — No stored token
+
+- GIVEN every workflow of the repository
+- WHEN a maintainer looks for `NPM_TOKEN`
+- THEN none reads it
 
 <!-- specgate:trace actor=Maintainer feature=features/trusted-gate/REQ-556.feature kind=functional status=Implemented -->
 
@@ -395,13 +401,13 @@ The system SHALL, in the npm publish job and before publishing, run `contract:ch
 
 ### Requirement: REQ-572 — A published version is installed and used
 
-The system SHALL, after publishing a version to npm, install it from the registry as a user would — once the registry serves it — check that the dist-tag it was meant for names it, and run `specgate --version`, `sgate --version`, `specgate init --yes` and `specgate status --json` with it, failing the workflow when any of them fails.
+The system SHALL, after publishing a version to npm and before `latest` names it, install that exact version from the registry as a user would — once the registry serves it — check that the dist-tag it was published under names it, and run `specgate --version`, `sgate --version`, `specgate init --yes` and `specgate status --json` with it, failing the workflow when any of them fails.
 
 #### Scenario: SCN-572a — The published package, installed
 
 - GIVEN the publish workflow
 - WHEN a version is published
-- THEN a job after it installs that version from npm, checks its dist-tag, and runs `--version`, `init` and `status`
+- THEN a job after it installs that version from npm, checks its dist-tag, and runs `--version`, `init` and `status`, and the job that moves `latest` waits for it
 
 <!-- specgate:trace actor=Maintainer feature=features/trusted-gate/REQ-572.feature kind=functional status=Implemented -->
 
@@ -2757,3 +2763,99 @@ The system SHALL, when it compares the requirements delivered at the merge base 
 - THEN the gate says nothing of SCN-031a
 
 <!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-1027.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-1035 — Several changes are closed with one run
+
+The system SHALL accept several change identifiers on `specgate archive`; SHALL check every one before it runs anything, with the rules that one change already has; SHALL run what REQ-996 says once for all of them; and SHALL then close them in the order given, with the same specification, matrix, feature files and archive folders as closing them one by one. With one identifier it SHALL answer as it does today.
+
+#### Scenario: SCN-1035a — Three changes, one run
+
+- GIVEN three approved changes whose requirements are Implemented, and a test command that has not run on this code
+- WHEN the Developer runs `specgate archive` with the three identifiers
+- THEN the test command runs once and the three changes are archived
+
+#### Scenario: SCN-1035b — The same result as one by one
+
+- GIVEN two copies of a project with the same three delivered changes, two of them of the same capability
+- WHEN the Developer archives them together in one copy and one by one, in the same order, in the other
+- THEN the specifications, the matrix, `features/` and the archive folders are the same in both
+
+#### Scenario: SCN-1035c — What it would do, and the answer for a program
+
+- GIVEN two delivered changes
+- WHEN the Developer runs `specgate archive` on both with `--dry-run` and `--json`
+- THEN the answer has one entry per change, in the order given, and nothing is written
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-1035.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-1036 — All of them are closed, or none
+
+The system SHALL, when `specgate archive` receives several change identifiers and one of them cannot be closed, is named twice, or modifies or removes a requirement that another of them also changes, refuse all of them before it runs anything, naming that change and the reason; SHALL close none when a test, a scenario or a CI check fails, with `archive_suite_failed`; and SHALL, when writing one of them fails, leave the project as it was before the command.
+
+#### Scenario: SCN-1036a — One is not delivered
+
+- GIVEN two delivered changes and a third with a requirement still Draft
+- WHEN the Developer runs `specgate archive` with the three
+- THEN it refuses with `archive_requirements_pending`, naming the third, the test command does not run and the three stay open
+
+#### Scenario: SCN-1036b — The suite fails
+
+- GIVEN two delivered changes and a failing test of another requirement
+- WHEN the Developer runs `specgate archive` with both
+- THEN it refuses with `archive_suite_failed` and both stay open
+
+#### Scenario: SCN-1036c — Two change the same requirement
+
+- GIVEN two delivered changes that both modify REQ-010
+- WHEN the Developer runs `specgate archive` with both
+- THEN it refuses naming both changes and REQ-010, and both stay open
+
+#### Scenario: SCN-1036d — Writing the second one fails
+
+- GIVEN two delivered changes, and a disk that refuses a file of the second
+- WHEN the Developer runs `specgate archive` with both
+- THEN it refuses with `archive_spec_update_failed`, and the files of the project are the ones it had before
+
+<!-- specgate:trace actor=Developer feature=features/trusted-gate/REQ-1036.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-1038 — Nobody gets a version by default before it was tried
+
+The system SHALL, for a final version, publish it to npm under `next`, and move `latest` to it only after REQ-572 passed; SHALL publish to GitHub Packages and to Docker, with their `latest`, only after npm's `latest` names it; SHALL, for a prerelease, never move `latest` anywhere, and publish to the other two only after REQ-572 passed; and SHALL run the project's tests once per release, before anything is published.
+
+#### Scenario: SCN-1038a — The trial fails
+
+- GIVEN a tag of a final version whose installed package does not answer
+- WHEN the release runs
+- THEN npm keeps its `latest`, and the jobs of GitHub Packages and Docker do not start
+
+#### Scenario: SCN-1038b — npm refuses the publish
+
+- GIVEN a tag whose publish to npm fails
+- WHEN the release runs
+- THEN neither the trial, nor `latest`, nor GitHub Packages, nor Docker runs
+
+#### Scenario: SCN-1038c — A release candidate
+
+- GIVEN the tag v1.13.0-rc.1
+- WHEN the release runs and the trial passes
+- THEN it is published under `next` on npm and GitHub Packages and by its version on Docker, and `latest` does not move
+
+<!-- specgate:trace actor=Maintainer feature=features/trusted-gate/REQ-1038.feature kind=functional status=Implemented -->
+
+### Requirement: REQ-1039 — A release can be undone without a stored token
+
+The system SHALL, on the rollback workflow, write in its summary the two commands an owner of the package runs to move npm's `latest` to the good version and mark the bad one as deprecated; SHALL, when it is not a dry run, refuse to change GitHub Packages, Docker or the GitHub release until npm's `latest` names the good version; and `docs/rolling-back.md` SHALL describe those steps.
+
+#### Scenario: SCN-1039a — What the owner runs
+
+- GIVEN 1.12.1 published and failing, and 1.12.0 good
+- WHEN a maintainer runs the rollback as a dry run
+- THEN its summary has `npm dist-tag add` for 1.12.0 and `npm deprecate` for 1.12.1, with the reason, and nothing changes
+
+#### Scenario: SCN-1039b — npm was not moved yet
+
+- GIVEN npm's `latest` still names 1.12.1
+- WHEN a maintainer runs the rollback for real
+- THEN it fails saying so, with the two commands, and the other places do not change
+
+<!-- specgate:trace actor=Maintainer feature=features/trusted-gate/REQ-1039.feature kind=functional status=Implemented -->
