@@ -1,4 +1,3 @@
-@change:new-site
 Feature: The first screen says what Specgate does and offers two ways to start
 
   @REQ-1030 @SCN-1030a

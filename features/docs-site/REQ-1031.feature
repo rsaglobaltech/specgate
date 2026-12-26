@@ -1,4 +1,3 @@
-@change:new-site
 Feature: One site, the same in both languages
 
   @REQ-1031 @SCN-1031a

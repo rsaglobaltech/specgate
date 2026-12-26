@@ -352,5 +352,13 @@
 {"req":"REQ-1025","capability":"daily-surface","at":"2026-12-24T20:33:18.100Z"}
 {"req":"REQ-1026","capability":"trusted-gate","at":"2026-12-24T20:33:18.433Z"}
 {"req":"REQ-1027","capability":"trusted-gate","at":"2026-12-24T22:05:18.058Z"}
+{"req":"REQ-762","capability":"docs-site","at":"2026-12-26T11:33:11.548Z"}
+{"req":"REQ-763","capability":"docs-site","at":"2026-12-26T11:33:11.998Z"}
+{"req":"REQ-764","capability":"docs-site","at":"2026-12-26T11:33:12.531Z"}
+{"req":"REQ-1030","capability":"docs-site","at":"2026-12-26T11:33:12.869Z"}
+{"req":"REQ-1031","capability":"docs-site","at":"2026-12-26T11:33:13.201Z"}
+{"req":"REQ-1032","capability":"docs-site","at":"2026-12-26T11:33:13.536Z"}
+{"req":"REQ-1033","capability":"docs-site","at":"2026-12-26T11:33:13.870Z"}
+{"req":"REQ-1034","capability":"docs-site","at":"2026-12-26T11:33:14.214Z"}
 {"req":"REQ-1035","capability":"trusted-gate","at":"2026-12-26T13:08:29.048Z"}
 {"req":"REQ-1036","capability":"trusted-gate","at":"2026-12-26T13:08:29.288Z"}

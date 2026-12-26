@@ -1,0 +1,13 @@
+▶ dist/tests/unit/new-site.test.js
+✔ REQ-1034 SCN-1034a: with reduced motion or without 3D the page asks before moving anything (1.615ms)
+✔ REQ-1034 SCN-1034b: without scripts every section, every tab and the commands are on the page (4.9505ms)
+✔ REQ-1034 SCN-1034c: the page is as wide as the phone, and the menu says whether it is open (0.745042ms)
+✔ REQ-1034 SCN-1034d: the keyboard reaches everything a mouse does, and the focus is seen (1.785958ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2498.312875

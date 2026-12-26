@@ -1,13 +1,14 @@
 {
   "requirement": "REQ-763",
-  "at": "2026-11-26T11:05:48.414Z",
+  "at": "2026-12-26T11:33:12.019Z",
   "scenarios": {
     "command": "node scripts/scenarios.mjs @REQ-763",
     "exitCode": 0,
-    "ms": 1008,
+    "ms": 3082,
     "tags": [
       "@REQ-763"
-    ]
+    ],
+    "ran": "unknown"
   },
   "artifacts": []
 }

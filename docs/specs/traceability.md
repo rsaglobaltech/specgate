@@ -309,6 +309,11 @@ Map requirements to scenarios, domain model elements, implementation artifacts, 
 | REQ-762 | SCN-762a | `features/docs-site/REQ-762.feature` | - | - | - | - | - | tests/unit/landing-evidence.test.ts | Implemented |
 | REQ-763 | SCN-763a | `features/docs-site/REQ-763.feature` | - | - | - | - | - | tests/unit/landing-evidence.test.ts | Implemented |
 | REQ-764 | SCN-764a | `features/docs-site/REQ-764.feature` | - | - | - | - | - | tests/unit/landing-evidence.test.ts | Implemented |
+| REQ-1030 | SCN-1030a | `features/docs-site/REQ-1030.feature` | - | - | - | - | - | tests/unit/new-site.test.ts | Implemented |
+| REQ-1031 | SCN-1031a | `features/docs-site/REQ-1031.feature` | - | - | - | - | - | tests/unit/new-site.test.ts | Implemented |
+| REQ-1032 | SCN-1032a | `features/docs-site/REQ-1032.feature` | - | - | - | - | - | tests/unit/new-site.test.ts | Implemented |
+| REQ-1033 | SCN-1033a | `features/docs-site/REQ-1033.feature` | - | - | - | - | - | tests/unit/new-site.test.ts | Implemented |
+| REQ-1034 | SCN-1034a | `features/docs-site/REQ-1034.feature` | - | - | - | - | - | tests/unit/new-site.test.ts | Implemented |
 | REQ-538 | SCN-538a | `features/domain-language/REQ-538.feature` | - | - | - | - | `packages/core/src/domain/Glossary.ts, scripts/cli/commands/project/AdoptCommand.ts, scripts/cli/commands/quality/ValidateSpecsCommand.ts, scripts/lib/domain-docs.ts` | tests/unit/domain-language.test.ts | Implemented |
 | REQ-539 | SCN-539a | `features/domain-language/REQ-539.feature` | - | - | - | - | `packages/core/src/domain/BusinessRules.ts, scripts/lib/domain-docs.ts` | tests/unit/domain-language.test.ts | Implemented |
 | REQ-540 | SCN-540a | `features/domain-language/REQ-540.feature` | - | - | - | - | `packages/core/src/domain/DomainDiagrams.ts, scripts/cli/commands/quality/CheckCommand.ts, scripts/lib/domain-docs.ts, scripts/lib/in-flight.ts` | tests/unit/domain-language.test.ts | Implemented |
