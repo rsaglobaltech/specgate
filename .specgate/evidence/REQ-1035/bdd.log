@@ -1,0 +1,12 @@
+▶ dist/tests/unit/archive-together.test.js
+✔ REQ-1035 SCN-1035a: three changes are closed with one run of the tests (401.002833ms)
+✔ REQ-1035 SCN-1035b: together, the project reads the same as one by one (1400.774042ms)
+✔ REQ-1035 SCN-1035c: a dry run answers for each, in order, and writes nothing (517.565833ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2376.767291

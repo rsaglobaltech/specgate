@@ -24,7 +24,7 @@ The system SHALL accept several change identifiers on `specgate archive`; SHALL 
 - WHEN the Developer runs `specgate archive` on both with `--dry-run` and `--json`
 - THEN the answer has one entry per change, in the order given, and nothing is written
 
-<!-- specgate:trace actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
 
 ### Requirement: REQ-1036 — All of them are closed, or none
 
@@ -54,4 +54,4 @@ The system SHALL, when `specgate archive` receives several change identifiers an
 - WHEN the Developer runs `specgate archive` with both
 - THEN it refuses with `archive_spec_update_failed`, and the files of the project are the ones it had before
 
-<!-- specgate:trace actor=Developer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Developer kind=functional -->
