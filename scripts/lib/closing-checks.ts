@@ -40,8 +40,13 @@ export interface ClosingChecks {
   output: string;
 }
 
-/** Run everything a change owes before it closes, up to the first failure. */
-export function closingChecks(projectDir: string, changeId: string): ClosingChecks {
+/** Run everything changes owe before they close, once for all, up to the first failure. */
+export function closingChecks(projectDir: string, changeIds: readonly string[]): ClosingChecks {
+  const changeId = changeIds.join(" ");
+  const open =
+    changeIds.length === 1
+      ? `Change '${changeId}' stays open`
+      : `Changes ${changeIds.map((id) => `'${id}'`).join(", ")} stay open`;
   const harness: Partial<HarnessSettings> = readHarnessConfig(projectDir) || {};
   const files = projectFiles(projectDir);
   const warnings: Diagnostic[] = [];
@@ -49,7 +54,7 @@ export function closingChecks(projectDir: string, changeId: string): ClosingChec
     errors: [
       error(
         "archive_suite_failed",
-        `Change '${changeId}' stays open: ${what}. Every test, scenario and CI check passes before a change is closed.`,
+        `${open}: ${what}. Every test, scenario and CI check passes before a change is closed.`,
         {
           target: changeId,
           fix: `Repair the code, not the test, and run \`specgate archive ${changeId}\` again: what passed does not run twice.`,

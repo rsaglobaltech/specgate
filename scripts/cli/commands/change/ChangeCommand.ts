@@ -35,6 +35,7 @@ import {
 import type { Diagnostic } from "../../../lib/diagnostics";
 import { archiveBaseMoved, recordBases } from "../../../lib/change-base";
 import type { OpenPoints } from "../../../../packages/core/src/domain/OpenPoints";
+import { allOrNothing, notTogether, rehearse } from "../../../lib/archive-together";
 import { closingChecks } from "../../../lib/closing-checks";
 import { buildInstructions } from "../../../change/instructions";
 import type { Instructions } from "../../../change/instructions";
@@ -54,7 +55,11 @@ import { changeRequirements, DELIVERED } from "../../../lib/in-flight";
 import { readGatePolicy } from "../../../lib/gate-policy";
 import { readBefore } from "../../../lib/evidence";
 import { writeEvidencePage } from "../../../lib/evidence-page";
-import { ArchiveChangeUseCase } from "../../../../packages/core/src/application/ArchiveChangeUseCase";
+import {
+  ArchiveChangeUseCase,
+  type ArchiveOptions,
+} from "../../../../packages/core/src/application/ArchiveChangeUseCase";
+import type { ArchivePlan } from "../../../../packages/core/src/domain/ArchivePlan";
 import { DiskProjectRepository } from "../../../../packages/core/src/infrastructure/DiskProjectRepository";
 import {
   CHANGE_ID_RE,
@@ -197,9 +202,10 @@ function verbUsage(sub: string) {
     process.stdout.write(
       `\n  ${c.bold}${c.cyan}📦 archive${c.reset}  ${c.dim}— close a change${c.reset}\n\n` +
         `  ${c.bold}USAGE${c.reset}\n` +
-        `    ${c.cyan}specgate archive${c.reset} <change-id> [--dry-run] [--force] [--project-dir <path>] [--json]\n\n` +
+        `    ${c.cyan}specgate archive${c.reset} <change-id> [<change-id> …] [--dry-run] [--force] [--project-dir <path>] [--json]\n\n` +
         `  Merges the change into the capability specs, the matrix and features/ once every\n` +
         `  requirement it adds or modifies is Implemented (specgate apply). Nothing skips that.\n` +
+        `  Several are closed in the order given with one run of the tests: all of them, or none.\n` +
         `  --force archives with unchecked tasks or a draft whose checklist fails, and overwrites\n` +
         `  existing feature files.\n\n`
     );
@@ -223,7 +229,7 @@ function usage() {
       `    ${c.green}impact <REQ|id>${c.reset} ${c.dim}Spec, features, tests, files and requirements a change to it touches.${c.reset}\n` +
       `    ${c.green}approve <id>${c.reset}   ${c.dim}Approve the layers you own (--layer discover|design|tasks), or seal its acceptance tests (--layer acceptance).${c.reset}\n` +
       `    ${c.green}note <id> "<text>"${c.reset} ${c.dim}Ask the draft for a change in your words (--req REQ).${c.reset}\n` +
-      `    ${c.green}archive <id>${c.reset}   ${c.dim}Once its requirements are Implemented: merge, sync traceability, archive.${c.reset}\n\n` +
+      `    ${c.green}archive <id…>${c.reset}  ${c.dim}Once its requirements are Implemented: merge, sync traceability, archive.${c.reset}\n\n` +
       `  ${c.bold}OPTIONS${c.reset}\n` +
       `    ${c.green}--project-dir <path>${c.reset}  ${c.dim}Project root (default: auto-detected).${c.reset}\n` +
       `    ${c.green}--json${c.reset}                ${c.dim}One JSON document on stdout; prose on stderr.${c.reset}\n` +
@@ -1582,23 +1588,27 @@ function cmdValidate(opts: ChangeOptions) {
 
 // ── archive ───────────────────────────────────────────────────────────────────
 
-function cmdArchive(opts: ChangeOptions) {
-  const projectDir = resolveProjectDir(opts.projectDir);
-  const changeId = opts.positional[0];
-  const nullShape = { archive: null };
+/** A change that may be closed, and what closing it needs to know. */
+interface Archivable {
+  id: string;
+  isDraft: boolean;
+  ticketKey: string | undefined;
+  evidenceOn: boolean;
+  noBefore: string[];
+  notes: Diagnostic[];
+  options: ArchiveOptions;
+}
 
-  if (!changeId) {
-    return fail(opts, nullShape, [
-      error("archive_change_name_required", "`change archive` expects a change id.", {
-        fix: "e.g. `specgate change archive add-dynamic-pricing`",
-      }),
-    ]);
-  }
-
+/** Every rule a change passes before anything runs; nothing is written. */
+function archivable(
+  projectDir: string,
+  changeId: string,
+  opts: ChangeOptions
+): Archivable | { refused: Diagnostic[] } {
   // REQ-352: two requirements naming one feature file would lose scenarios.
   if (fs.existsSync(paths(projectDir).change(changeId))) {
     const shared = sharedFeatureFiles(projectDir, changeId);
-    if (shared.length) return fail(opts, nullShape, shared);
+    if (shared.length) return { refused: shared };
   }
 
   // A draft (a change opened from a brief) is archived only once its
@@ -1622,23 +1632,25 @@ function cmdArchive(opts: ChangeOptions) {
     const checked = draftReport(projectDir, changeId);
     if ("report" in checked && checked.report.status.length > 0) {
       const codes = [...new Set(checked.report.status.map((d) => d.code))].join(", ");
-      return fail(opts, nullShape, [
-        error(
-          "archive_draft_not_ready",
-          `Draft '${changeId}' has ${checked.report.status.length} open finding(s) in its checklist (${codes}).`,
-          {
-            target: changeId,
-            fix: `Run \`specgate propose ${ticketKey ? `--from-ticket ${ticketKey}` : `--from-brief ${draftModuleOf(changeId)}`}\`, fix what it reports, then archive — or pass --force to archive it as it is.`,
-          }
-        ),
-      ]);
+      return {
+        refused: [
+          error(
+            "archive_draft_not_ready",
+            `Draft '${changeId}' has ${checked.report.status.length} open finding(s) in its checklist (${codes}).`,
+            {
+              target: changeId,
+              fix: `Run \`specgate propose ${ticketKey ? `--from-ticket ${ticketKey}` : `--from-brief ${draftModuleOf(changeId)}`}\`, fix what it reports, then archive — or pass --force to archive it as it is.`,
+            }
+          ),
+        ],
+      };
     }
   }
 
   // Never over a requirement that moved under the delta (REQ-168): archiving
   // would drop the other change's rewrite without a conflict. Not --force-able.
   const moved = archiveBaseMoved(projectDir, changeId);
-  if (moved.length > 0) return fail(opts, nullShape, moved);
+  if (moved.length > 0) return { refused: moved };
 
   // A change is archived when its code is done (ADR-0035): every requirement
   // it adds or modifies went through the gate. `--force` does not skip this —
@@ -1646,13 +1658,15 @@ function cmdArchive(opts: ChangeOptions) {
   const owned = changeRequirements(projectDir, changeId);
   const owed = owned.filter((r) => !DELIVERED.includes(r.status));
   if (owed.length > 0) {
-    return fail(opts, nullShape, [
-      error(
-        "archive_requirements_pending",
-        `Change '${changeId}' has ${owed.length} requirement(s) not delivered yet: ${owed.map((r) => r.id).join(", ")}.`,
-        { target: changeId, fix: `specgate apply ${owed[0].id}` }
-      ),
-    ]);
+    return {
+      refused: [
+        error(
+          "archive_requirements_pending",
+          `Change '${changeId}' has ${owed.length} requirement(s) not delivered yet: ${owed.map((r) => r.id).join(", ")}.`,
+          { target: changeId, fix: `specgate apply ${owed[0].id}` }
+        ),
+      ],
+    };
   }
 
   // REQ-813: the evidence closes with the change. Where the scenarios run, a
@@ -1670,12 +1684,14 @@ function cmdArchive(opts: ChangeOptions) {
     const required = policy.evidence === "required";
     const message = `${noBefore.join(", ")} delivered with no before: the evidence shows only the after.`;
     if (required && !opts.force) {
-      return fail(opts, nullShape, [
-        error("archive_no_before", message, {
-          target: changeId,
-          fix: "The before is taken once the test is written, before the code (`specgate evidence before REQ-NNN`). `.specgate/gate.yaml` sets evidence: required; to archive this change as it is, pass --force.",
-        }),
-      ]);
+      return {
+        refused: [
+          error("archive_no_before", message, {
+            target: changeId,
+            fix: "The before is taken once the test is written, before the code (`specgate evidence before REQ-NNN`). `.specgate/gate.yaml` sets evidence: required; to archive this change as it is, pass --force.",
+          }),
+        ],
+      };
     }
     evidenceNotes.push(
       warning("archive_no_before", message, {
@@ -1685,93 +1701,91 @@ function cmdArchive(opts: ChangeOptions) {
     );
   }
 
-  const repo = new DiskProjectRepository(projectDir);
-  const useCase = new ArchiveChangeUseCase(repo);
-  const plan = useCase.execute(changeId, {
-    force: opts.force,
-    draft: isDraft,
+  return {
+    id: changeId,
+    isDraft,
+    ticketKey,
+    evidenceOn,
+    noBefore,
+    notes: evidenceNotes,
     // The gate is the evidence for a change with requirements; its task boxes
     // are then a reminder, not a second gate.
-    gated: owned.length > 0,
-  });
+    options: { force: opts.force, draft: isDraft, gated: owned.length > 0 },
+  };
+}
 
-  if (!plan.ok) {
-    return fail(opts, nullShape, plan.diagnostics);
-  }
+type ArchiveSummary = ReturnType<typeof archiveSummary>;
 
-  const archivedAs = plan.move ? path.basename(plan.move.to) : `${changeId}-archived`;
-  const rel = (f: string) => path.relative(projectDir, f).split(path.sep).join("/");
-  const summary = {
-    change: changeId,
-    archivedAs: archivedAs,
+function archiveSummary(root: string, plan: ArchivePlan, change: Archivable, dryRun: boolean) {
+  const rel = (f: string) => path.relative(root, f).split(path.sep).join("/");
+  return {
+    change: change.id,
+    archivedAs: plan.move ? path.basename(plan.move.to) : `${change.id}-archived`,
     specsUpdated: plan.totals.specsWritten > 0 || plan.totals.specsRetired > 0,
     totals: plan.totals,
     writes: plan.writes.map((w) => ({ file: rel(w.file), kind: w.kind })),
     deletes: plan.deletes.map((d) => ({ file: rel(d.file), reason: d.reason })),
-    warnings: [...plan.warnings, ...evidenceNotes],
-    evidence: evidenceOn ? { page: !opts.dryRun, noBefore } : null,
+    warnings: [...plan.warnings, ...change.notes],
+    evidence: change.evidenceOn
+      ? { page: !dryRun, noBefore: change.noBefore }
+      : (null as { page: boolean; noBefore: string[] } | null),
   };
+}
 
-  if (opts.dryRun) {
-    return emit(opts, { archive: { ...summary, dryRun: true } }, () => {
-      process.stdout.write(
-        ui.header(
-          VERB === "archive" ? "archive" : "change archive",
-          `${changeId} · dry run, nothing written`
-        ) + ui.section("Archive plan")
-      );
-      for (const w of summary.writes) process.stdout.write(ui.fileLine("changed", w.file, w.kind));
-      for (const d of summary.deletes)
-        process.stdout.write(ui.fileLine("removed", d.file, d.reason));
-      if (plan.move) {
-        process.stdout.write(
-          `    ${c.accent}${ui.sym.arrow}${c.reset} ${rel(plan.move.from)} ${ui.muted("moves to")} ${rel(plan.move.to)}\n`
-        );
-      }
-      if (plan.warnings.length > 0) {
-        process.stdout.write("\n");
-        printDiagnostics(plan.warnings, process.stdout);
-      }
-      process.stdout.write("\n");
-    });
+const archiveTitle = () => (VERB === "archive" ? "archive" : "change archive");
+
+function printArchivePlan(root: string, plan: ArchivePlan, summary: ArchiveSummary) {
+  const rel = (f: string) => path.relative(root, f).split(path.sep).join("/");
+  process.stdout.write(
+    ui.header(archiveTitle(), `${summary.change} · dry run, nothing written`) +
+      ui.section("Archive plan")
+  );
+  for (const w of summary.writes) process.stdout.write(ui.fileLine("changed", w.file, w.kind));
+  for (const d of summary.deletes) process.stdout.write(ui.fileLine("removed", d.file, d.reason));
+  if (plan.move) {
+    process.stdout.write(
+      `    ${c.accent}${ui.sym.arrow}${c.reset} ${rel(plan.move.from)} ${ui.muted("moves to")} ${rel(plan.move.to)}\n`
+    );
   }
-
-  // affected-by-default REQ-996: last, when nothing cheaper refuses it. Not --force-able.
-  const closing = closingChecks(projectDir, changeId);
-  if (closing.errors.length > 0) {
-    if (closing.output && !opts.json) process.stderr.write(`${closing.output}\n\n`);
-    return fail(opts, nullShape, [...closing.errors, ...closing.warnings]);
+  if (plan.warnings.length > 0) {
+    process.stdout.write("\n");
+    printDiagnostics(plan.warnings, process.stdout);
   }
-  summary.warnings.push(...closing.warnings);
+  process.stdout.write("\n");
+}
 
-  if (evidenceOn) {
+/** A plan of a later change that no longer holds once the ones before it are written. */
+class PlanRefused extends Error {
+  constructor(readonly diagnostics: Diagnostic[]) {
+    super("the plan was refused");
+  }
+}
+
+/** Write one change into the specification; throws with the project unchanged by its plan. */
+function writeArchive(projectDir: string, change: Archivable, first: ArchivePlan | null) {
+  const repo = new DiskProjectRepository(projectDir);
+  const plan = first ?? new ArchiveChangeUseCase(repo).execute(change.id, change.options);
+  if (!plan.ok) throw new PlanRefused(plan.diagnostics);
+  const summary = archiveSummary(projectDir, plan, change, false);
+  if (change.evidenceOn) {
     try {
-      writeEvidencePage(projectDir, changeId);
+      writeEvidencePage(projectDir, change.id);
     } catch (err) {
-      summary.evidence = { page: false, noBefore };
+      summary.evidence = { page: false, noBefore: change.noBefore };
       summary.warnings.push(
         warning("archive_evidence_page", `EVIDENCE.md could not be written: ${errorMessage(err)}`, {
-          target: changeId,
-          fix: `specgate evidence ${changeId}, then archive`,
+          target: change.id,
+          fix: `specgate evidence ${change.id}, then archive`,
         })
       );
     }
   }
+  repo.executePlan(plan);
+  return { change, plan, summary };
+}
 
-  try {
-    repo.executePlan(plan);
-  } catch (err) {
-    return fail(opts, nullShape, [
-      error(
-        "archive_spec_update_failed",
-        `Archive failed and was rolled back: ${errorMessage(err)}`,
-        {
-          target: changeId,
-          fix: "Fix the underlying filesystem error and re-run; the project is unchanged.",
-        }
-      ),
-    ]);
-  }
+/** What the specification regenerates once a change is in it. */
+function afterArchive(projectDir: string, changeId: string) {
   // A generated matrix is rebuilt from the capability specs just written, so
   // the rows archive wrote and the rows derivation produces cannot disagree.
   refreshDerivedMatrix(projectDir);
@@ -1781,65 +1795,187 @@ function cmdArchive(opts: ChangeOptions) {
   // they come from changed here, not only at the next `check`.
   const regenerated = refreshDomainDiagrams(projectDir);
   // REQ-595: the names this change brought in, as glossary rows to define.
-  const newTerms = addGlossaryTerms(projectDir);
-  // sandbox-swarm REQ-700: the change is done — its sandboxes go, with their rules.
-  const sandboxesRemoved = removeChangeSandboxes(projectDir, changeId);
+  return { regenerated, newTerms: addGlossaryTerms(projectDir) };
+}
 
-  emit(opts, { archive: { ...summary, glossaryAdded: newTerms, sandboxesRemoved } }, () => {
-    const t = plan.totals;
-    // Set on every plan that gets this far: only a failed plan returns early.
-    const trace = t.traceability!;
-    process.stdout.write(
-      ui.header(VERB === "archive" ? "archive" : "change archive", changeId) +
-        ui.ok(`Archived as ${c.bold}${archivedAs}${c.reset}`) +
-        "\n" +
-        regenerated.map((f) => `  ${ui.muted(`↻  ${f} regenerated from its sources`)}\n`).join("") +
-        (newTerms.length > 0
-          ? `  ${ui.muted(`+  docs/specs/glossary.md: ${newTerms.join(", ")} — write their definitions`)}\n`
-          : "") +
-        sandboxesRemoved
-          .map((n) => `  ${ui.muted(`−  sandbox ${n} removed, with its rules`)}\n`)
-          .join("") +
-        ui
-          .kv("Specs", `${t.added} added · ${t.modified} modified · ${t.removed} removed`, 14)
-          .replace(/^ {2}/, "    ") +
-        ui
-          .kv(
-            "Traceability",
-            `${trace.added} row(s) added · ${trace.updated} updated · ${trace.removed} removed`,
-            14
-          )
-          .replace(/^ {2}/, "    ") +
-        ui
-          .kv(
-            "Features",
-            `${plan.writes.filter((w) => w.kind === "feature").length} materialised`,
-            14
-          )
-          .replace(/^ {2}/, "    ") +
-        // The archived requirements are Draft: they owe nothing yet, so the
-        // gate passes. Saying it "will fail until the tests exist" was wrong
-        // (#92); what comes next is the queue, or the next module.
-        ui.next(
-          ticketKey
-            ? `specgate alm pr ${changeId}`
-            : isDraft
-              ? "specgate propose --from-brief"
-              : "specgate status",
-          ticketKey
-            ? `${ticketKey}'s pull request, with this archive in it`
-            : isDraft
-              ? "the next module of the brief, or what to build first"
-              : "what each requirement still needs"
-        )
+function cmdArchive(opts: ChangeOptions) {
+  const projectDir = resolveProjectDir(opts.projectDir);
+  const ids = opts.positional;
+  const nullShape = { archive: null };
+  const several = ids.length > 1;
+  /** One change answers as it always did; several, one entry each (REQ-1035). */
+  const shaped = <T>(entries: T[]) => ({ archive: several ? entries : entries[0] });
+
+  if (ids.length === 0) {
+    return fail(opts, nullShape, [
+      error("archive_change_name_required", "`change archive` expects a change id.", {
+        fix: "e.g. `specgate change archive add-dynamic-pricing`",
+      }),
+    ]);
+  }
+
+  // REQ-1036: all of them are looked at before anything runs.
+  const refused: Diagnostic[] = [];
+  const changes: Archivable[] = [];
+  for (const id of ids) {
+    const looked = archivable(projectDir, id, opts);
+    if ("refused" in looked) refused.push(...looked.refused);
+    else changes.push(looked);
+  }
+  if (several) refused.push(...notTogether(projectDir, ids));
+  if (refused.length > 0) return fail(opts, nullShape, refused);
+
+  const { plans, root } = several
+    ? rehearse(projectDir, changes)
+    : {
+        plans: [
+          new ArchiveChangeUseCase(new DiskProjectRepository(projectDir)).execute(
+            ids[0],
+            changes[0].options
+          ),
+        ],
+        root: projectDir,
+      };
+  const bad = plans.find((p) => !p.ok);
+  if (bad) return fail(opts, nullShape, bad.diagnostics);
+
+  if (opts.dryRun) {
+    const summaries = plans.map((p, i) => archiveSummary(root, p, changes[i], true));
+    return emit(opts, shaped(summaries.map((s) => ({ ...s, dryRun: true }))), () =>
+      plans.forEach((p, i) => printArchivePlan(root, p, summaries[i]))
     );
-    if (summary.evidence?.page) {
-      process.stdout.write(
-        `  ${ui.muted(`📸  EVIDENCE.md written with the change: each requirement before and after`)}\n`
-      );
+  }
+
+  // affected-by-default REQ-996: last, when nothing cheaper refuses it. Not
+  // --force-able. Once for all of them (REQ-1035).
+  const closing = closingChecks(projectDir, ids);
+  if (closing.errors.length > 0) {
+    if (closing.output && !opts.json) process.stderr.write(`${closing.output}\n\n`);
+    return fail(opts, nullShape, [...closing.errors, ...closing.warnings]);
+  }
+
+  const written: Array<ReturnType<typeof writeArchive> & ReturnType<typeof afterArchive>> = [];
+  let current = ids[0];
+  const failed = (err: unknown) =>
+    fail(
+      opts,
+      nullShape,
+      err instanceof PlanRefused
+        ? err.diagnostics
+        : [
+            error(
+              "archive_spec_update_failed",
+              `Archive failed and was rolled back: ${errorMessage(err)}`,
+              {
+                target: current,
+                fix: "Fix the underlying filesystem error and re-run; the project is unchanged.",
+              }
+            ),
+          ]
+    );
+  if (several) {
+    try {
+      allOrNothing(projectDir, () => {
+        for (const change of changes) {
+          current = change.id;
+          const done = writeArchive(projectDir, change, null);
+          written.push({ ...done, ...afterArchive(projectDir, change.id) });
+        }
+      });
+    } catch (err) {
+      return failed(err);
     }
-    if (summary.warnings.length > 0) printDiagnostics(summary.warnings, process.stdout);
-  });
+  } else {
+    let done: ReturnType<typeof writeArchive>;
+    try {
+      done = writeArchive(projectDir, changes[0], plans[0]);
+    } catch (err) {
+      return failed(err);
+    }
+    written.push({ ...done, ...afterArchive(projectDir, ids[0]) });
+  }
+  written[0].summary.warnings.push(...closing.warnings);
+
+  // sandbox-swarm REQ-700: the change is done — its sandboxes go, with their rules.
+  const results = written.map((w) => ({
+    ...w,
+    sandboxesRemoved: removeChangeSandboxes(projectDir, w.change.id),
+  }));
+  emit(
+    opts,
+    shaped(
+      results.map((r) => ({
+        ...r.summary,
+        glossaryAdded: r.newTerms,
+        sandboxesRemoved: r.sandboxesRemoved,
+      }))
+    ),
+    () => results.forEach((r, i) => printArchived(r, i === results.length - 1))
+  );
+}
+
+function printArchived(
+  done: ReturnType<typeof writeArchive> &
+    ReturnType<typeof afterArchive> & { sandboxesRemoved: string[] },
+  last: boolean
+) {
+  const { plan, summary, regenerated, newTerms, sandboxesRemoved } = done;
+  const { id: changeId, ticketKey, isDraft } = done.change;
+  const t = plan.totals;
+  // Set on every plan that gets this far: only a failed plan returns early.
+  const trace = t.traceability!;
+  process.stdout.write(
+    ui.header(archiveTitle(), changeId) +
+      ui.ok(`Archived as ${c.bold}${summary.archivedAs}${c.reset}`) +
+      "\n" +
+      regenerated.map((f) => `  ${ui.muted(`↻  ${f} regenerated from its sources`)}\n`).join("") +
+      (newTerms.length > 0
+        ? `  ${ui.muted(`+  docs/specs/glossary.md: ${newTerms.join(", ")} — write their definitions`)}\n`
+        : "") +
+      sandboxesRemoved
+        .map((n) => `  ${ui.muted(`−  sandbox ${n} removed, with its rules`)}\n`)
+        .join("") +
+      ui
+        .kv("Specs", `${t.added} added · ${t.modified} modified · ${t.removed} removed`, 14)
+        .replace(/^ {2}/, "    ") +
+      ui
+        .kv(
+          "Traceability",
+          `${trace.added} row(s) added · ${trace.updated} updated · ${trace.removed} removed`,
+          14
+        )
+        .replace(/^ {2}/, "    ") +
+      ui
+        .kv(
+          "Features",
+          `${plan.writes.filter((w) => w.kind === "feature").length} materialised`,
+          14
+        )
+        .replace(/^ {2}/, "    ") +
+      // The archived requirements are Draft: they owe nothing yet, so the
+      // gate passes. Saying it "will fail until the tests exist" was wrong
+      // (#92); what comes next is the queue, or the next module.
+      (last
+        ? ui.next(
+            ticketKey
+              ? `specgate alm pr ${changeId}`
+              : isDraft
+                ? "specgate propose --from-brief"
+                : "specgate status",
+            ticketKey
+              ? `${ticketKey}'s pull request, with this archive in it`
+              : isDraft
+                ? "the next module of the brief, or what to build first"
+                : "what each requirement still needs"
+          )
+        : "")
+  );
+  if (summary.evidence?.page) {
+    process.stdout.write(
+      `  ${ui.muted(`📸  EVIDENCE.md written with the change: each requirement before and after`)}\n`
+    );
+  }
+  if (summary.warnings.length > 0) printDiagnostics(summary.warnings, process.stdout);
 }
 
 // ── entry ─────────────────────────────────────────────────────────────────────

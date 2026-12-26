@@ -20,7 +20,7 @@ proposes new or changed requirements; the **gate** is `specgate check`. See
 | `specgate propose <change-id>` | Opens a change: a proposal, a delta and a reserved range of REQ ids.         | [Change a shipped requirement](reviewing-changes.md)                    |
 | `specgate apply [<REQ>]`       | Delivers one requirement: refused until a test names it and the gate passes. | [Writing specs](writing-specs.md#after-implementing-apply-it)           |
 | `specgate status`              | What is left, and the one command to run next.                               | [Writing specs](writing-specs.md#close-the-loop-status-implement-apply) |
-| `specgate archive <change-id>` | Merges a change into the specs once every requirement in it is Implemented.  | [Change a shipped requirement](reviewing-changes.md#6-archive-it)       |
+| `specgate archive <change-id>` | Merges a change into the specs once every requirement in it is Implemented. Several ids: one run of the tests, and all are closed or none.  | [Change a shipped requirement](reviewing-changes.md#6-archive-it)       |
 | `specgate check`               | The gate: `validate --strict`, your architecture check, then your tests.     | [Validating](validating.md)                                             |
 
 `apply` does not commit; commit after it. `archive` runs on your branch, before

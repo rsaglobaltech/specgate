@@ -360,3 +360,5 @@
 {"req":"REQ-1032","capability":"docs-site","at":"2026-12-26T11:33:13.536Z"}
 {"req":"REQ-1033","capability":"docs-site","at":"2026-12-26T11:33:13.870Z"}
 {"req":"REQ-1034","capability":"docs-site","at":"2026-12-26T11:33:14.214Z"}
+{"req":"REQ-1035","capability":"trusted-gate","at":"2026-12-26T13:08:29.048Z"}
+{"req":"REQ-1036","capability":"trusted-gate","at":"2026-12-26T13:08:29.288Z"}

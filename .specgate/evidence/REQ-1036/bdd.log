@@ -1,0 +1,15 @@
+▶ dist/tests/unit/archive-together.test.js
+✔ REQ-1036 SCN-1036a: one that is not delivered keeps all open, and nothing runs (296.615041ms)
+✔ REQ-1036: one named twice, or that does not exist, is refused before anything runs (561.118167ms)
+✔ REQ-1036 SCN-1036b: a failing suite closes none (362.822917ms)
+✔ REQ-1036 SCN-1036c: two that change the same requirement are refused, both named (284.601084ms)
+✔ REQ-1036 SCN-1036d: when the second cannot be written, the project is as it was (404.148625ms)
+✔ REQ-1036: what was written, removed or moved is put back, and only that (9.090334ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1974.3995

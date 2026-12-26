@@ -1,4 +1,4 @@
-<!-- translation-of: 3e644ca35f5b -->
+<!-- translation-of: 0d67aed07227 -->
 # Referencia de comandos
 
 Cada comando de Specgate, una línea cada uno, agrupados por la tarea que estás
@@ -21,7 +21,7 @@ propone requisitos nuevos o cambiados; el **gate** es `specgate check`. Consulta
 | `specgate propose <change-id>` | Abre un change: una propuesta, un delta y un rango reservado de ids REQ. | [Cambiar un requisito ya entregado](reviewing-changes.md) |
 | `specgate apply [<REQ>]` | Entrega un requisito: se rechaza hasta que un test lo nombra y el gate pasa. | [Escribir specs](writing-specs.md) |
 | `specgate status` | Qué queda, y el único comando que ejecutar a continuación. | [Escribir specs](writing-specs.md) |
-| `specgate archive <change-id>` | Fusiona un change en los specs cuando todos sus requisitos están Implemented. | [Cambiar un requisito ya entregado](reviewing-changes.md) |
+| `specgate archive <change-id>` | Fusiona un change en los specs cuando todos sus requisitos están Implemented. Con varios ids, las pruebas corren una vez y se cierran todos o ninguno. | [Cambiar un requisito ya entregado](reviewing-changes.md) |
 | `specgate check` | El gate: `validate --strict`, tu check de arquitectura y después tus tests. | [Validar](validating.md) |
 
 `apply` no hace commit; haz commit después. `archive` se ejecuta en tu rama,

@@ -1593,7 +1593,7 @@ The 📍 / 📦 column is the thing to remember — **where** you run it.
 | `specgate propose --from-ticket <KEY>` | 📍 project | From a Jira story to a change on its own branch, checked against the ticket |
 | `specgate apply [<REQ-NNN …>] [--status <S>]` | 📍 project | Refuse with no test naming it; else run the gate, then mark it Implemented |
 | `specgate status` | 📍 project | What each requirement still needs — open changes included — and the next command to run |
-| `specgate archive <id> [--dry-run]` | 📍 project | Merge a change whose requirements are all Implemented |
+| `specgate archive <id> [<id> …] [--dry-run]` | 📍 project | Merge a change whose requirements are all Implemented |
 | `specgate check` | 📍 project | The gate, locally and in CI: `validate --strict`, then your `test_cmd` |
 | `specgate new "<title>"` | 📍 project | One requirement straight into `spec.md`: its section, its tagged scenario, its row |
 | `specgate explore ["<question>"]` | 📍 project | A brief of where the project stands, to think with before a change exists |
