@@ -1,8 +1,8 @@
 name: Publish Docker image
 
 on:
-  push:
-    tags: ['v*']
+  # REQ-1038: a tag's release calls it from publish-npm.yml, after npm.
+  workflow_call:
   workflow_dispatch:
 
 permissions:

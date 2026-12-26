@@ -63,10 +63,10 @@ path, and a fix on `main` has to be evaluated against the previous minor too.
 If that ever stops being sustainable, the honest move is to change this
 paragraph in a release and say so under Breaking — not to quietly stop.
 
-**Node.js.** `package.json` declares `>=22` and CI tests Node 22 and 24 on
-Linux and Windows — the floor and the current LTS, so a break at either end
-shows up — and Node 24 on macOS, whose runners are too scarce for both. The jobs that run once — lint, packaging, publishing, the site —
-and the Docker image use Node 24. Raising the floor is **breaking** for the CLI, never a quiet
+**Node.js.** `package.json` declares `>=22`. Pull requests run on one version, the
+current LTS that `.node-version` names, and the Docker image uses the same major. Node
+22 and 24 run the full suite on Linux and Windows before anything is published to npm;
+to know earlier: `gh workflow run ci.yml --ref <release branch>`. Raising the floor is **breaking** for the CLI, never a quiet
 minor: an `npx` invocation that used to work and now refuses to run is breaking,
 whatever the changelog calls it.
 
@@ -77,10 +77,8 @@ maintenance the floor moves in the next release, and the changelog says so under
 Breaking.
 
 **Docker.** Images are tagged `X.Y.Z` and `latest`, for `linux/amd64` and
-`linux/arm64`. While `publish-docker.yml` is disabled, `latest` is the newest
-image that was built — **0.17.10** — not the newest npm version. A published
-tag is never rebuilt in place: re-running a workflow against an old tag checks
-out the workflow *as it was at that tag*. Pin `X.Y.Z` in CI.
+`linux/arm64`. A published tag is never rebuilt in place: re-running a workflow against
+an old tag checks out the workflow *as it was at that tag*. Pin `X.Y.Z` in CI.
 
 ## Compatibility windows
 
@@ -135,7 +133,7 @@ the CLI supports, so getting this backwards fails CI rather than users.
    compatibility exam ran this version (`specgate compat run --level L0 --task deliver`).
    `.specgate/compat.yaml` lists the `required:` tools (with no file, all) and the `optional:` ones, which never block.
 6. Open a PR to **`develop`** — never straight to `main`, which is protected:
-   the twelve [required checks](../CONTRIBUTING.md#required-checks) must pass.
+   the ten [required checks](../CONTRIBUTING.md#required-checks) must pass.
 7. Merge into `develop`, wait for CI on `develop` itself, then fast-forward
    `main` to it. A release is cut from a `main` that has been green the whole
    way, not from one that was red for the twenty minutes it took to notice.
@@ -180,8 +178,8 @@ it locally too (WSL for Linux), then tags. This is how 0.27.4 shipped:
 3. **`develop`, then `main`** — merge into `develop`, open the
    `develop → main` pull request, then fast-forward `main` to that exact
    commit with `git push origin "${R}:refs/heads/main"` (an admin bypass: only a commit step 1 ran).
-4. **Publish** — tag, push the tag. All three (`publish-npm.yml`,
-   `publish-github-packages.yml`, `publish-docker.yml`) trigger on it:
+4. **Publish** — tag, push the tag. `publish-npm.yml` starts on it, and calls
+   `publish-github-packages.yml` and `publish-docker.yml` when npm is done:
 
    ```bash
    git tag -a vX.Y.Z <release-sha> -m "vX.Y.Z"
@@ -189,13 +187,13 @@ it locally too (WSL for Linux), then tags. This is how 0.27.4 shipped:
    ```
 
    The tag runs the E2E journeys on Linux, macOS and Windows, then
-   `test:all`, then publishes with provenance.
-5. **Check the registry.** `publish-npm.yml`'s `smoke` job installs the
-   version from npm under its dist-tag and runs `--version`, `init` and
-   `status` (REQ-572); its job failing is a published version to patch at once.
+   `test:all`, then publishes to npm with provenance, under `next`.
+5. **Check the registry.** The `smoke` job installs the version from npm and runs
+   `--version`, `init` and `status` (REQ-572). Only if it passes does `latest`
+   move to it, and only then do GitHub Packages and Docker publish (REQ-1038).
 
-   Only npm gates on the E2E (Windows included): 0.19.0 failed it after the
-   other two published, so it shipped as 0.19.1 (0.27.0 too, as 0.27.1) — a published tag is never rebuilt.
+   If npm refuses the publish, nothing went out: correct it and re-run the failed jobs.
+   If `smoke` fails, nobody gets the version by default: the fix ships as the next patch.
 
 6. **Release notes** — `gh release create vX.Y.Z --notes-file <changelog entry>`.
 
@@ -207,14 +205,15 @@ the version only, never `latest` (REQ-281), its GitHub release `--prerelease`.
 
 ## Trusted publishing
 
-`publish-npm.yml` is ready for npm's trusted publishing (REQ-556): npm tries
-OIDC before the `NPM_TOKEN` secret. Switch once, **right before a release** — a
-trusted publisher that has not published within two days expires:
+npm lets `publish-npm.yml` publish and move `latest` without a stored token (REQ-556).
+An owner of the package sets it once, **right before a release** — a trusted
+publisher that has not published within two days expires:
 
 1. npmjs.com, the package's **Settings → Trusted Publisher → GitHub Actions**:
-   `rsaglobaltech` / `specgate` / `publish-npm.yml`, no environment.
+   `rsaglobaltech` / `specgate` / `publish-npm.yml`, no environment. Allow
+   `npm publish` and tick **Allow npm dist-tag**: both are needed.
 2. Tag and push the release; npmjs.com shows it built by `publish-npm.yml`.
-3. Delete the `NPM_TOKEN` secret and the `NODE_AUTH_TOKEN` lines, then in
+3. Delete the old `NPM_TOKEN` secret, which no workflow reads, then in
    **Settings → Publishing access** choose "disallow tokens".
 
 ## Before you tag — the gate
