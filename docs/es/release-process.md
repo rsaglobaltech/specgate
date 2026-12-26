@@ -1,4 +1,4 @@
-<!-- translation-of: f8863de85594 -->
+<!-- translation-of: ef467fa016e3 -->
 # Versiones y despliegue
 
 Cómo se corta y se publica una versión de Specgate —en npm, en el registro de
@@ -65,11 +65,9 @@ frente a la minor anterior. Si eso deja de ser sostenible, lo honesto es
 cambiar este párrafo en una versión y decirlo en Breaking, no dejarlo en silencio.
 
 **Node.js.** `package.json` declara `>=22`. Los pull requests se prueban con una sola
-versión, la LTS actual que indica `.node-version`, en Linux, macOS y Windows; los demás
-jobs leen el mismo archivo y la imagen Docker usa la misma versión mayor. Node 22 y 24,
-el mínimo y la LTS anterior, ejecutan todas las pruebas en Linux y Windows antes de
-publicar nada en npm: `publish-npm.yml` las espera. Para saberlo antes, ejecútalas en la
-rama de la versión: `gh workflow run ci.yml --ref <rama>`. Subir el mínimo es **breaking** para la CLI, nunca una minor
+versión, la LTS actual que indica `.node-version`, y la imagen Docker usa la misma versión
+mayor. Node 22 y 24 ejecutan todas las pruebas en Linux y Windows antes de publicar nada
+en npm; para saberlo antes: `gh workflow run ci.yml --ref <rama de la versión>`. Subir el mínimo es **breaking** para la CLI, nunca una minor
 silenciosa: una invocación de `npx` que funcionaba y ahora se niega a ejecutarse es breaking,
 la llame como la llame el changelog.
 

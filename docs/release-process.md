@@ -64,11 +64,9 @@ If that ever stops being sustainable, the honest move is to change this
 paragraph in a release and say so under Breaking — not to quietly stop.
 
 **Node.js.** `package.json` declares `>=22`. Pull requests run on one version, the
-current LTS that `.node-version` names, on Linux, macOS and Windows; every other job
-reads the same file, and the Docker image uses the same major. Node 22 and 24, the
-floor and the LTS before, run the full suite on Linux and Windows before anything is
-published to npm: `publish-npm.yml` waits for them. To know earlier, run them on the
-release branch: `gh workflow run ci.yml --ref <branch>`. Raising the floor is **breaking** for the CLI, never a quiet
+current LTS that `.node-version` names, and the Docker image uses the same major. Node
+22 and 24 run the full suite on Linux and Windows before anything is published to npm;
+to know earlier: `gh workflow run ci.yml --ref <release branch>`. Raising the floor is **breaking** for the CLI, never a quiet
 minor: an `npx` invocation that used to work and now refuses to run is breaking,
 whatever the changelog calls it.
 
