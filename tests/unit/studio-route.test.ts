@@ -290,26 +290,65 @@ test("REQ-213 SCN-213a: a project is created in an empty folder", () => {
   assert.equal(lib().route(dir).steps[0].state, "done");
 });
 
-test("REQ-213 SCN-213a: the studio stays up in an empty folder", async () => {
-  const dir = tmp();
-  const http = require("node:http");
-  const port = 47000 + Math.floor(Math.random() * 2000);
+/**
+ * Starts the studio and waits for the address it prints. When it does not
+ * start, the error carries its output, its exit code and the port (#659).
+ */
+function startStudio(dir: string, asked: number) {
   // The studio runs in a process of its own: kill the group, not only the CLI.
-  const child = spawn(process.execPath, [CLI, "studio", "--port", String(port)], {
+  const child = spawn(process.execPath, [CLI, "studio", "--port", String(asked)], {
     cwd: dir,
     env: { ...process.env, NO_COLOR: "1" },
     detached: process.platform !== "win32",
   });
-  try {
-    await new Promise<void>((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error("studio did not start")), 8000);
-      child.stdout.on("data", (d: Buffer) => {
-        if (String(d).includes("http://")) {
-          clearTimeout(timer);
-          resolve();
-        }
-      });
+  let out = "";
+  let err = "";
+  const port = new Promise<number>((resolve, reject) => {
+    const fail = (why: string) =>
+      reject(new Error(`studio did not start (${why}) on port ${asked}\n${out}${err}`));
+    const timer = setTimeout(() => fail("nothing after 8 s"), 8000);
+    child.once("close", (code: number | null, signal: string | null) => {
+      clearTimeout(timer);
+      fail(signal ? `ended by ${signal}` : `exit ${code}`);
     });
+    child.stderr.on("data", (d: Buffer) => (err += d));
+    child.stdout.on("data", (d: Buffer) => {
+      out += d;
+      const at = /http:\/\/localhost:(\d+)/.exec(out);
+      if (!at) return;
+      clearTimeout(timer);
+      resolve(Number(at[1]));
+    });
+  });
+  return { child, port };
+}
+
+test("#659: a studio that does not start says the port, its exit code and why", async () => {
+  const taken = require("node:net").createServer();
+  await new Promise<void>((resolve) => taken.listen(0, "127.0.0.1", () => resolve()));
+  try {
+    const { port } = taken.address();
+    await assert.rejects(startStudio(tmp(), port).port, (e: Error) => {
+      assert.match(e.message, new RegExp(`exit 1\\) on port ${port}\\b`));
+      assert.match(e.message, new RegExp(`Port ${port} is taken by another program`));
+      return true;
+    });
+  } finally {
+    taken.close();
+  }
+});
+
+test("REQ-213 SCN-213a: the studio stays up in an empty folder", async () => {
+  const dir = tmp();
+  const http = require("node:http");
+  // One the system gives: free, and not in a range it reserves.
+  const free = require("node:net").createServer();
+  await new Promise<void>((resolve) => free.listen(0, "127.0.0.1", () => resolve()));
+  const asked = free.address().port;
+  await new Promise<void>((resolve) => free.close(() => resolve()));
+  const { child, port: started } = startStudio(dir, asked);
+  try {
+    const port = await started;
     const get = (url: string) =>
       new Promise<number>((resolve, reject) => {
         http
