@@ -18,7 +18,7 @@ The system SHALL publish to npm and move its dist-tags only from `publish-npm.ym
 - WHEN a maintainer looks for `NPM_TOKEN`
 - THEN none reads it
 
-<!-- specgate:trace actor=Maintainer feature=features/trusted-gate/REQ-556.feature kind=functional status=Draft -->
+<!-- specgate:trace status=Implemented feature=features/trusted-gate/REQ-556.feature actor=Maintainer kind=functional -->
 
 ### Requirement: REQ-572 — A published version is installed and used
 
@@ -30,7 +30,7 @@ The system SHALL, after publishing a version to npm and before `latest` names it
 - WHEN a version is published
 - THEN a job after it installs that version from npm, checks its dist-tag, and runs `--version`, `init` and `status`, and the job that moves `latest` waits for it
 
-<!-- specgate:trace actor=Maintainer feature=features/trusted-gate/REQ-572.feature kind=functional status=Draft -->
+<!-- specgate:trace status=Implemented feature=features/trusted-gate/REQ-572.feature actor=Maintainer kind=functional -->
 
 ## ADDED Requirements
 
@@ -56,7 +56,7 @@ The system SHALL, for a final version, publish it to npm under `next`, and move 
 - WHEN the release runs and the trial passes
 - THEN it is published under `next` on npm and GitHub Packages and by its version on Docker, and `latest` does not move
 
-<!-- specgate:trace actor=Maintainer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Maintainer kind=functional -->
 
 ### Requirement: REQ-1039 — A release can be undone without a stored token
 
@@ -74,4 +74,4 @@ The system SHALL, on the rollback workflow, write in its summary the two command
 - WHEN a maintainer runs the rollback for real
 - THEN it fails saying so, with the two commands, and the other places do not change
 
-<!-- specgate:trace actor=Maintainer kind=functional -->
+<!-- specgate:trace status=Implemented actor=Maintainer kind=functional -->

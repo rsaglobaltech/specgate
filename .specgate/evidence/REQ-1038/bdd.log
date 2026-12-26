@@ -1,0 +1,13 @@
+▶ dist/tests/unit/release-workflows.test.js
+✔ REQ-1038 SCN-1038a, SCN-572a: latest waits for the trial, and the others for latest (1.8205ms)
+✔ REQ-1038 SCN-1038a, SCN-1038b, SCN-1038c: what starts after each ending (1.545ms)
+✔ REQ-1038 SCN-1038c: a final version goes out as next, a candidate too (14.397916ms)
+✔ REQ-1038: a release runs the tests once, before anything is published (0.225625ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 67.562708
