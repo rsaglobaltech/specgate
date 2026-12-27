@@ -22,7 +22,9 @@ const { parseTeamConfig, roleOf, teamBranch, teamGate } = require("../../scripts
 
 const madeDirs: string[] = [];
 require("node:test").after(() => {
-  for (const d of madeDirs) fs.rmSync(d, { recursive: true, force: true });
+  // Windows keeps the folder of a studio that is still closing.
+  for (const d of madeDirs)
+    fs.rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 const git = (dir: string, ...args: string[]) =>

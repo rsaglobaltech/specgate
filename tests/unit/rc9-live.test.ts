@@ -22,7 +22,8 @@ const CLI = path.join(ROOT_DIR, "bin", "specgate.js");
 
 const made: string[] = [];
 test.after(() => {
-  for (const d of made) fs.rmSync(d, { recursive: true, force: true });
+  for (const d of made)
+    fs.rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 function sg(cwd: string, ...args: string[]) {
