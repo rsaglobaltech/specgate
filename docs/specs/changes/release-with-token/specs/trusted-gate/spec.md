@@ -18,4 +18,4 @@ The system SHALL publish to npm and move its dist-tags only from `publish-npm.ym
 - WHEN a maintainer looks for `NPM_TOKEN`
 - THEN only `publish-npm.yml` reads it, in the step that publishes and in the step that moves `latest`
 
-<!-- specgate:trace status=Approved feature=features/trusted-gate/REQ-556.feature actor=Maintainer kind=functional -->
+<!-- specgate:trace status=Implemented feature=features/trusted-gate/REQ-556.feature actor=Maintainer kind=functional -->
