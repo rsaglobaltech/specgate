@@ -17,7 +17,7 @@ the reason people will read.
 3. Run it again with **dry run** off. GitHub Packages, the Docker image and the GitHub release point at the good
    version as `latest`. It stops, with nothing changed, if npm does not give the good one yet.
 
-No npm token is stored: npm lets only the workflow that publishes act without one, and not to deprecate.
+The rollback gets no npm token: npm lets only the workflow that publishes act without one, and not to deprecate.
 
 Nothing is deleted, and a published number is never used again: the fix ships as the next version. Whoever
 already installed the bad version has to change it.

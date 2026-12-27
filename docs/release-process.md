@@ -206,6 +206,7 @@ the version only, never `latest` (REQ-281), its GitHub release `--prerelease`.
 ## Trusted publishing
 
 npm lets `publish-npm.yml` publish and move `latest` without a stored token (REQ-556).
+Until that is set up, both steps use the `NPM_TOKEN` secret, and no other step gets it.
 An owner of the package sets it once, **right before a release** — a trusted
 publisher that has not published within two days expires:
 
@@ -213,7 +214,7 @@ publisher that has not published within two days expires:
    `rsaglobaltech` / `specgate` / `publish-npm.yml`, no environment. Allow
    `npm publish` and tick **Allow npm dist-tag**: both are needed.
 2. Tag and push the release; npmjs.com shows it built by `publish-npm.yml`.
-3. Delete the old `NPM_TOKEN` secret, which no workflow reads, then in
+3. If its log shows no use of the token, delete the `NPM_TOKEN` secret, then in
    **Settings → Publishing access** choose "disallow tokens".
 
 ## Before you tag — the gate

@@ -1,4 +1,4 @@
-<!-- translation-of: 0d5fa104532b -->
+<!-- translation-of: 725a0f8fa22b -->
 # Volver atrás una versión
 
 Si una versión publicada resulta mala, devuelve la última buena a quien instale Specgate:
@@ -18,7 +18,7 @@ motivo que leerá la gente.
 3. Ejecútalo otra vez con **dry run** desactivado. GitHub Packages, la imagen de Docker y la versión de GitHub
    apuntan a la buena como `latest`. Se detiene, sin cambiar nada, si npm todavía no da la buena.
 
-No hay ningún token de npm guardado: npm solo deja actuar sin él al workflow que publica, y no para marcar una versión como obsoleta.
+La vuelta atrás no recibe ningún token de npm: npm solo deja actuar sin él al workflow que publica, y no para marcar una versión como obsoleta.
 
 No se borra nada, y un número publicado no se vuelve a usar: la corrección sale como la versión siguiente. Quien
 ya instaló la mala tiene que cambiarla.
