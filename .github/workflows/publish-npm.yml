@@ -108,8 +108,9 @@ jobs:
           cache: 'npm'
 
       # REQ-556: npm publishes and moves its tags through trusted publishing
-      # (OIDC), which needs npm 11.21.0 or later for the tags. No token is
-      # stored (docs/release-process.md, "Trusted publishing").
+      # (OIDC), which needs npm 11.21.0 or later for the tags. Until an owner
+      # sets that up, the two steps that change npm use the stored token
+      # (docs/release-process.md, "Trusted publishing").
       - name: npm for trusted publishing
         run: |
           npm install -g npm@^11.21.0
@@ -212,11 +213,13 @@ jobs:
         if: steps.publish_settings.outputs.dry_run == 'true'
         run: npm publish --tag "${{ steps.publish_settings.outputs.publish_tag }}" --access public --provenance --dry-run
 
-      # --loglevel verbose says why npm refuses the trusted publisher, when it
-      # does. Nothing is published anywhere then: correct it and run this again.
+      # --loglevel verbose says how npm authenticated, or why it refused:
+      # nothing is published anywhere then. Correct it and run this again.
       - name: Publish
         if: steps.publish_settings.outputs.dry_run != 'true'
         run: npm publish --tag "${{ steps.publish_settings.outputs.publish_tag }}" --access public --provenance --loglevel verbose
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   # REQ-572: what was published, installed from the registry as a user would,
   # under the dist-tag it was published to. A failure here is a version nobody
@@ -297,6 +300,8 @@ jobs:
 
       - name: latest names it
         run: npm dist-tag add "${PACKAGE}@${VERSION}" latest
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: npm gives it to everybody
         env:

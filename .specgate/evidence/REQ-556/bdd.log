@@ -1,6 +1,6 @@
 ▶ dist/tests/unit/release-workflows.test.js
-✔ REQ-556 SCN-556a: the jobs that talk to npm are ready for OIDC (1.335833ms)
-✔ REQ-556 SCN-556b: no workflow reads a stored npm token (0.728083ms)
+✔ REQ-556 SCN-556a: the jobs that talk to npm are ready for OIDC (1.909875ms)
+✔ REQ-556 SCN-556b: only the two steps that change npm receive the stored token (1.11825ms)
 ℹ tests 2
 ℹ suites 0
 ℹ pass 2
@@ -8,4 +8,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 51.232459
+ℹ duration_ms 80.535167

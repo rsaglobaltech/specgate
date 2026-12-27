@@ -109,9 +109,25 @@ test("REQ-556 SCN-556a: the jobs that talk to npm are ready for OIDC", () => {
   assert.match(doc, /disallow tokens/);
 });
 
-test("REQ-556 SCN-556b: no workflow reads a stored npm token", () => {
+test("REQ-556 SCN-556b: only the two steps that change npm receive the stored token", () => {
   const dir = path.join(ROOT, ".github", "workflows");
-  for (const file of fs.readdirSync(dir)) assert.doesNotMatch(workflow(file), /NPM_TOKEN/, file);
+  const token = "NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}";
+  for (const file of fs.readdirSync(dir))
+    if (file !== "publish-npm.yml") assert.doesNotMatch(workflow(file), /NPM_TOKEN/, file);
+  const yaml = workflow("publish-npm.yml");
+  assert.equal(yaml.split("NPM_TOKEN").length, 3, "read twice, and named nowhere else");
+  for (const [name, step, talks] of [
+    ["publish", "Publish", "run: npm publish"],
+    ["latest", "latest names it", "run: npm dist-tag add"],
+  ]) {
+    const body = job(yaml, name);
+    const from = body.indexOf(`- name: ${step}\n`);
+    assert.ok(from > 0, `${name}: the step ${step}`);
+    const next = body.indexOf("\n      - ", from);
+    const text = body.slice(from, next < 0 ? undefined : next);
+    assert.ok(text.includes(talks), `${step}: it changes npm`);
+    assert.ok(text.includes(token), `${step}: it receives the token`);
+  }
 });
 
 test("REQ-571 SCN-571a: the version is checked against the public surface before it is published", () => {

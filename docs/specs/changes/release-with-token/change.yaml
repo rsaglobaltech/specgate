@@ -1,0 +1,9 @@
+specgate_change_version: 1
+schema: layered
+created: 2026-12-27
+rigor: lite
+skip_specs: false
+retire_capabilities: false
+req_range: [REQ-1041, REQ-1043]
+based_on: [REQ-556@aa6d56e0b23d]
+approved: 2026-12-27

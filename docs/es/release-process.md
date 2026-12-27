@@ -1,4 +1,4 @@
-<!-- translation-of: d2b57c570f6d -->
+<!-- translation-of: 51301dce9c87 -->
 # Versiones y despliegue
 
 Cómo se corta y se publica una versión de Specgate —en npm, en el registro de
@@ -206,6 +206,7 @@ se etiqueta solo con la versión, nunca `latest` (REQ-281), y su release de GitH
 ## Trusted publishing
 
 npm permite que `publish-npm.yml` publique y mueva `latest` sin un token guardado (REQ-556).
+Hasta configurarlo, esos dos pasos usan el secreto `NPM_TOKEN`, y ningún otro paso lo recibe.
 Un dueño del paquete lo configura una vez, **justo antes de una versión**: un
 trusted publisher que no ha publicado en dos días caduca:
 
@@ -213,7 +214,7 @@ trusted publisher que no ha publicado en dos días caduca:
    `rsaglobaltech` / `specgate` / `publish-npm.yml`, sin entorno. Permite
    `npm publish` y marca **Allow npm dist-tag**: hacen falta los dos.
 2. Etiqueta y haz push de la versión; npmjs.com la muestra construida por `publish-npm.yml`.
-3. Borra el antiguo secreto `NPM_TOKEN`, que ningún workflow lee, y luego en
+3. Si su registro no muestra que usó el token, borra el secreto `NPM_TOKEN`, y luego en
    **Settings → Publishing access** elige «disallow tokens».
 
 ## Antes de etiquetar: el gate

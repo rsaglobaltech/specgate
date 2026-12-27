@@ -224,6 +224,6 @@ test("REQ-203 SCN-203a: the live model carries every open question, and the page
     assert.match(block, /<label for="live-answer-draft-examen-Q6"/);
     assert.match(block, /specgate ask REQ-031/);
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   }
 });
